@@ -39,6 +39,11 @@ export function Stat({ n, label, suffix = "" }: { n: number; label: string; suff
 
 const QUICK = [["/teachings/audio", Headphones, "Audio"], ["/teachings/videos", PlayCircle, "Videos"], ["/teachings/books", BookOpen, "Books"], ["/teachings/quotes", QuoteIcon, "Quotes"], ["/gurudeva/diaries", NotebookPen, "Diary"], ["/gurudeva/gallery", ImageIcon, "Gallery"]] as const;
 
+/** Flowers offered from above: petals of his garland's colours, falling slowly behind him and never before him.
+    left %, size px, seconds to fall, delay, sway px, colour */
+const PETALS = [[4, 15, 17, -3, 46, 0], [15, 11, 21, -14, -38, 1], [27, 13, 19, -8, 42, 2], [-2, 12, 23, -19, 42, 1], [40, 10, 24, -5, -34, 0], [9, 14, 20, -11, 44, 2], [74, 11, 22, -17, 30, 0], [88, 14, 18, -6, -40, 1], [97, 10, 25, -21, -30, 2], [62, 10, 26, -9, 40, 0]] as const;
+const PETAL = ["linear-gradient(160deg,#fff,#ffd9dc 55%,#e58b98)", "linear-gradient(160deg,#ffe9b0,#f6a53a 60%,#dc7417)", "linear-gradient(160deg,#fff,#fff3e6 60%,#f0cfae)"];
+
 /** The first screen: a white ground opening into a pale sky, the motto, the ways in, and Śrīla Gurudeva complete on his
     āsana among soft clouds, speaking hari-kathā with his finger raised. The words come out of the
     cloud one by one; the sky (home/sky.tsx) opens before him and then drifts. His picture itself never moves. */
@@ -85,6 +90,7 @@ export function Hero() {
         {/* the whole photograph of his body, never cropped; his seat rests in the clouds */}
         <div className="order-1 flex justify-center self-end lg:order-2 lg:justify-end"><div className="relative w-fit">
           <span aria-hidden className="hm-sky" /><span aria-hidden className="hm-light" /><span aria-hidden className="hm-cloud hm-far" /><span aria-hidden className="hm-cloud hm-back" />
+          <span aria-hidden className="hm-petals">{PETALS.map(([l, z, t, d, w, c], i) => <i key={i} style={{ left: `${l}%`, width: z, height: z * 0.8, animationDuration: `${t}s`, animationDelay: `${d}s`, "--w": `${w}px` } as React.CSSProperties}><b style={{ background: PETAL[c], animationDuration: `${t / 3.2}s` }} /></i>)}</span>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/photos/gurudeva-harikatha.webp" srcSet="/photos/gurudeva-harikatha-sm.webp 850w, /photos/gurudeva-harikatha.webp 1700w" sizes="(min-width: 1024px) 38vw, 80vw" alt="Śrīla Gurudeva speaking hari-kathā, his finger raised, the open book before him" width={1700} height={2295} fetchPriority="high" className="hm-him relative h-auto w-auto max-w-full max-h-[56svh] hf-him" />
           {/* the clouds before him always cover the soft ends of his seat, wherever they have drifted */}
