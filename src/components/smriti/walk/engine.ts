@@ -33,7 +33,7 @@ const TINT: Record<string, [number, number, number]> = {
 const SMALL = new Set(["black", "steel", "bamboo", "beads", "pen", "leather", "glass", "clip", "bulb", "silk"]);
 const POLISHED = new Set(["marble", "darkstone", "teakfloor", "inlay", "rose", "brassdull"]);
 /** How wide the eye opens in each room. */
-const EYES: Record<string, number> = { out: 1.3, places: 1.35, portraits: 3, belongings: 2.7, writing: 2.3, listening: 2.7, remembrance: 2.5, samadhi: 2.7 };
+const EYES: Record<string, number> = { out: 1.3, places: 1.35, portraits: 3, belongings: 2.7, writing: 2.3, listening: 3.2, remembrance: 2.5, samadhi: 3.4 };
 const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2); const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 
 const ORDER: RoomId[] = ["portraits", "places", "belongings", "writing", "listening", "remembrance", "samadhi"];
@@ -52,7 +52,6 @@ export class Walk {
     this.r = new T.WebGLRenderer({ antialias: true, powerPreference: "high-performance" }); this.r.setPixelRatio(Math.min(devicePixelRatio, 2)); this.r.toneMapping = T.CustomToneMapping; this.r.toneMappingExposure = 1.75; el.appendChild(this.r.domElement);
     this.r.domElement.className = "block h-full w-full touch-none"; this.r.domElement.setAttribute("aria-hidden", "true"); this.r.domElement.addEventListener("webglcontextlost", (e) => { e.preventDefault(); this.on.onLost(); });
     this.mirror = { rt: new T.WebGLRenderTarget(16, 16, { generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter, type: T.HalfFloatType }), cam: new T.PerspectiveCamera(), mat: new T.Matrix4(), on: !small }; this.uni.tRefl.value = this.mirror.rt.texture;
-    (window as any).__w = this; //PEEK
     if (start) this.place(start); else this.place("gate");
     this.ring = new T.Mesh(new T.RingGeometry(0.2, 0.25, 40).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: "#fff3dd", transparent: true, opacity: 0.8, depthWrite: false, toneMapped: false })); this.ring.visible = false; this.scene.add(this.ring);
     this.ro = new ResizeObserver(() => this.size()); this.ro.observe(el); this.size(); this.listen(); this.load().catch((e) => { console.error(e); this.on.onLost(); });
@@ -149,7 +148,7 @@ export class Walk {
       if (t.kind === "book") { mesh = new T.Mesh(new T.BoxGeometry(h.w, h.h, 0.045), [wood, wood, wood, wood, face, wood]); mesh.position.set(0, h.h / 2, 0.0); mesh.rotation.x = -0.09; load = picture(t.img!); }
       else if (t.kind === "photo") { const rich = t.at === "altar" || t.at === "speaker" || t.at === "gopal", f = rich ? 0.17 : 0.06 + Math.max(h.w, h.h) * 0.018, d = rich ? 0.09 : 0.06; mesh = new T.Mesh(new T.PlaneGeometry(h.w, h.h), face); mesh.position.z = d * 0.45; g.add(new T.Mesh(this.frame(h.w, h.h, f, d), rich ? gold : wood)); if (!rich) { const lip = new T.Mesh(this.frame(h.w, h.h, 0.018, d * 0.62), gold); lip.position.z = 0.012; g.add(lip); } load = picture(t.img!, t.full !== t.img ? t.full : undefined); this.under(g, h.w + 2 * f, h.h + 2 * f, shade); }
       else if (t.kind === "film" || t.kind === "talks") { mesh = new T.Mesh(new T.PlaneGeometry(s.w, s.h), face); mesh.position.z = 0.05; g.add(new T.Mesh(this.frame(s.w, s.h, 0.05, 0.07), wood)); const show = (im?: HTMLImageElement) => { if (this.dead) return; const x = new T.CanvasTexture(drawFilm(h, im)); x.colorSpace = T.SRGBColorSpace; x.anisotropy = 8; face.map?.dispose(); face.map = x; face.color.set("#f6efe5"); face.needsUpdate = true; }; load = () => { show(); const im = new Image(); im.onload = () => show(im); im.src = t.kind === "film" ? t.img! : t.full!; }; this.under(g, s.w + 0.1, s.h + 0.1, shade); }
-      else { mesh = new T.Mesh(new T.BoxGeometry(s.w, s.h, 0.035), [wood, wood, wood, wood, face, wood]); mesh.position.z = 0.018; load = () => { const x = new T.CanvasTexture(drawPanel(h, s.w > 5 ? 300 : 340)); x.colorSpace = T.SRGBColorSpace; x.anisotropy = 8; face.map = x; face.color.set("#f3ece2"); face.needsUpdate = true; }; this.under(g, s.w, s.h, shade); }
+      else { mesh = new T.Mesh(new T.BoxGeometry(s.w, s.h, 0.035), [wood, wood, wood, wood, face, wood]); mesh.position.z = 0.018; load = () => { const x = new T.CanvasTexture(drawPanel(h, t.kind === "names" ? 680 : 340)); x.colorSpace = T.SRGBColorSpace; x.anisotropy = 8; face.map = x; face.color.set("#f3ece2"); face.needsUpdate = true; }; this.under(g, s.w, s.h, shade); }
       mesh.userData.id = t.id; g.add(mesh); this.things.push({ mesh, h, load, loaded: false });
     }
   }
