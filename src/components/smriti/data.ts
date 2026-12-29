@@ -7,6 +7,7 @@ import { filmsAbout } from "@/lib/content/films";
 import { when } from "@/components/diary/dates";
 import type { Bhavan, Entry, Group, Room, Thing } from "./model";
 import { relicOf } from "./relics";
+import { houseThings, ownFilms } from "./house-things";
 
 const n = (x: number, one: string, many = one + "s") => `${x.toLocaleString("en")} ${x === 1 ? one : many}`;
 const dot = (...x: (string | null | undefined)[]) => x.filter(Boolean).join(" · ");
@@ -29,9 +30,9 @@ const audioHref = (a: Audio) => (a.kind !== "lecture" ? "/teachings/kirtans" : a
 const track = (a: Audio) => (a.url ? { slug: a.slug, title: a.title, subtitle: dot(a.d, a.place), duration: a.sec || 0, url: a.url, href: audioHref(a) } : undefined);
 
 export async function bhavan(): Promise<Bhavan> {
-  const [things, secs, albums, memories, offerings, centres, places, disciples, letters, diary, lib, past, mem, glo] = await Promise.all([
+  const [things, secs, albums, memories, offerings, centres, places, disciples, letters, diary, lib, past, mem, glo, own] = await Promise.all([
     listItems("belongings"), sectionsOf("belongings"), listItems("gallery"), listItems("memories"), listItems("glorifications"), listItems("centres"), listItems("places"), listItems("disciples"), listItems("letters"),
-    diaryIndex(), library(), filmsAbout("pastimes", 60), filmsAbout("memories", 60), filmsAbout("glorifications", 60),
+    diaryIndex(), library(), filmsAbout("pastimes", 60), filmsAbout("memories", 60), filmsAbout("glorifications", 60), ownFilms(),
   ]);
   const order = secs.map((x) => x.key); const relics = [...things].sort((a, b) => order.indexOf(a.section || "") - order.indexOf(b.section || ""));
   const otherPlaces = places.filter((p) => !centres.some((c) => c.slug === p.slug));
@@ -115,5 +116,6 @@ export async function bhavan(): Promise<Bhavan> {
       { t: "Śrīla Prabhupāda", s: "His beloved spiritual master", h: "/gurudeva/srila-prabhupada" }, { t: "Śrī Śrī Rādhā-Gopāl Jiu", s: "His beloved Deity", h: "/gurudeva/radha-gopal-jiu" }, { t: "Projects in his relation", h: "/gurudeva/projects-in-his-relation" }, { t: "Taptajīvanam projects", h: "/gurudeva/taptajivanam-projects" },
     ]),
   ].filter((x) => x.items.length);
-  return { rooms, things: T, groups };
+  const good = lectures.filter((a) => a.d && !later(a) && a.url && readable(a.title) && !/homage/i.test(a.title)).slice(0, 10).map((a) => ({ title: a.title, sub: dot(a.d, a.place), href: audioHref(a), track: track(a) }));
+  return { rooms, things: T, house: houseThings({ albums, flat: T, lectures: good, own, memories: mem.films }), groups };
 }

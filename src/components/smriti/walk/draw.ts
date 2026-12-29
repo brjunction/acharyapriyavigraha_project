@@ -18,3 +18,14 @@ export function drawPanel(h: Hung, ppm: number): HTMLCanvasElement {
   else { let y = m + 0.15; y = text(t.title, m, y, s.w - 2 * m, 0.152, 0.19, ink, 600, 3); y = text(t.sub || "", m, y - 0.03, s.w - 2 * m, 0.092, 0.13, soft, 400, 2); text(t.text || "", m, y + 0.08, s.w - 2 * m, 0.1, 0.152, dark ? PALE : INK, 400, Math.max(1, Math.floor((s.h - y - 0.1) / 0.152))); }
   return c;
 }
+
+/** A film on the wall: its still, a play mark and its name. Also used for the recorded classes. */
+export function drawFilm(h: Hung, im?: HTMLImageElement): HTMLCanvasElement {
+  const { thing: t, slot: s } = h, W = 1024, H = Math.round((W * s.h) / s.w), c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d")!; const film = t.kind === "film";
+  const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#3a170b"); bg.addColorStop(1, "#1c0a05"); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  if (im) { let sx = 0, sy = 0, sw = im.width, sh = im.height; if (film && sw / sh < 1.5) { const k = (sw * 9) / 16; sy = (sh - k) / 2; sh = k; } const r = Math.max(W / sw, H / sh), w = W / r, hh = H / r; sx += (sw - w) / 2; sy += film ? (sh - hh) / 2 : 0; g.drawImage(im, sx, sy, w, hh, 0, 0, W, H); }
+  const f = g.createLinearGradient(0, H - 300, 0, H); f.addColorStop(0, "rgba(20,7,3,0)"); f.addColorStop(1, "rgba(20,7,3,.9)"); g.fillStyle = f; g.fillRect(0, H - 300, W, 300);
+  g.font = `600 ${film ? 46 : 60}px ${F}`; g.fillStyle = "#fff1dc"; const words = t.title.split(" "), lines: string[] = [""]; for (const w of words) { const k = lines.length - 1, n = lines[k] ? `${lines[k]} ${w}` : w; if (g.measureText(n).width > W - 250 && lines[k]) lines.push(w); else lines[k] = n; }
+  const L = lines.slice(0, 2); L.forEach((x, i) => g.fillText(x + (i === 1 && lines.length > 2 ? "…" : ""), 190, H - 62 - (L.length - 1 - i) * (film ? 56 : 70)));
+  g.beginPath(); g.arc(104, H - 88, 52, 0, 7); g.fillStyle = "#ffe9cb"; g.fill(); g.fillStyle = "#6a2606"; g.beginPath(); g.moveTo(88, H - 116); g.lineTo(132, H - 88); g.lineTo(88, H - 60); g.fill(); return c;
+}

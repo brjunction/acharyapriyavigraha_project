@@ -6,16 +6,18 @@ import type { Track } from "@/components/providers";
 export type RoomId = "portraits" | "places" | "belongings" | "writing" | "listening" | "remembrance" | "samadhi";
 export type View = "3d" | "2d" | "simple";
 export type Room = { id: RoomId; title: string; line: string; all: { label: string; href: string }[] };
-export type Kind = "photo" | "belonging" | "diary" | "letter" | "book" | "memory" | "names" | "link" | "plaque" | "speaker" | "talks" | "shelf" | "altar";
+export type Kind = "photo" | "belonging" | "diary" | "letter" | "book" | "memory" | "names" | "link" | "plaque" | "speaker" | "talks" | "shelf" | "altar" | "film" | "model";
 export type Row = { title: string; sub?: string; href: string; track?: Track };
 export type Thing = {
   id: string; room: RoomId; kind: Kind; title: string; sub?: string; text?: string; href: string; cta: string;
   /** the picture on the wall, the full picture, and its shape (width / height) */
   img?: string; full?: string; ratio?: number; example?: boolean; rows?: Row[]; names?: string[]; paras?: string[];
+  /** in the 3D house: its group of places there, and the film it shows (YouTube) */
+  at?: string; film?: string;
 };
 export type Entry = { t: string; s?: string; h: string; img?: string; track?: Track };
 export type Group = { id: string; room: RoomId; title: string; href: string; hrefLabel: string; layout: "photos" | "covers" | "rows" | "names" | "cards"; items: Entry[]; total: number; note?: string };
-export type Bhavan = { rooms: Room[]; things: Thing[]; groups: Group[] };
+export type Bhavan = { rooms: Room[]; things: Thing[]; /** what the 3D house holds */ house: Thing[]; groups: Group[] };
 
 export type Side = "n" | "s" | "e" | "w";
 export type Slot = { room: string; wall: Side; x: number; y: number; z: number; w: number; h: number; d?: number; kind?: string };

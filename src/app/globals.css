@@ -1064,3 +1064,11 @@ html.tj-immersive body { overflow: hidden; }
 .bh-stick svg:nth-of-type(1) { left: 47px; top: 6px; } .bh-stick svg:nth-of-type(2) { right: 6px; top: 47px; } .bh-stick svg:nth-of-type(3) { left: 47px; bottom: 6px; } .bh-stick svg:nth-of-type(4) { left: 6px; top: 47px; }
 .bh-stick span { position: absolute; left: 32px; top: 32px; width: 48px; height: 48px; border-radius: 50%; background: #fff5e6; box-shadow: 0 6px 16px -5px rgba(20,6,0,.75), inset 0 -3px 6px rgba(150,90,40,.22); transition: transform .16s ease-out; }
 .bh-stick.is-held span { transition: none; }
+.bh-ask { position: absolute; left: 50%; bottom: 92px; z-index: 12; display: flex; width: min(460px, calc(100% - 24px)); transform: translateX(-50%); align-items: center; gap: 14px; border-radius: 18px; background: rgba(38,17,7,.9); padding: 10px 8px 10px 10px; box-shadow: 0 18px 44px -18px rgba(10,2,0,.8), inset 0 0 0 1px rgba(255,226,186,.14); backdrop-filter: blur(14px); animation: bh-ask .28s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes bh-ask { from { opacity: 0; transform: translate(-50%, 12px); } }
+.bh-ask-pic { display: flex; width: 58px; height: 62px; flex: none; align-items: center; justify-content: center; overflow: hidden; border-radius: 10px; background: rgba(255,238,218,.08); }
+.bh-ask-pic img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.bh-ask-yes { min-height: 44px; flex: none; border-radius: 999px; background: #ffe9cb; padding: 0 20px; font-size: 14.5px; font-weight: 600; color: #451b08; transition: background .2s; }
+.bh-ask-yes:hover { background: #fff; }
+.bh-ask kbd { display: inline-flex; min-width: 22px; height: 22px; align-items: center; justify-content: center; border-radius: 5px; background: rgba(255,238,218,.16); box-shadow: inset 0 0 0 1px rgba(255,238,218,.34); font: 600 12px/1 Inter, sans-serif; }
+@media (hover: none), (pointer: coarse) { .bh-ask { bottom: 214px; } }
