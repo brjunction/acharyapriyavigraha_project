@@ -5,9 +5,9 @@
    chapters, filling in as you read; each moment opens in full. Simple = the timeline; Advanced adds a side panel
    (search, chapters, kinds of moment, places). */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, MapPin, Users, Search, X, Link2, Check, ExternalLink, Headphones, ArrowRight, ZoomIn, ZoomOut } from "lucide-react";
+import { ChevronLeft, ChevronRight, MapPin, Users, Search, X, Link2, Check, ExternalLink, Headphones, ArrowRight, ZoomIn, ZoomOut, Globe2 } from "lucide-react";
 import Link from "next/link";
-import { KINDS, kindOf, when, eraOf, type Era, type LifeEvent } from "@/lib/content/timeline-shared";
+import { KINDS, kindOf, when, eraOf, type Countries, type Era, type LifeEvent } from "@/lib/content/timeline-shared";
 
 const fold = (t: string) => t.normalize("NFKD").replace(/\p{M}+/gu, "").toLowerCase();
 const span = (e: Era) => (e.year_from === e.year_to ? `${e.year_from}` : `${e.year_from}–${e.year_to}`);
@@ -19,7 +19,7 @@ const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct
 const tOf = (e: LifeEvent) => e.year + ((e.month || 1) - 1) / 12 + ((e.month && e.day ? e.day : 1) - 1) / 365;
 const ZOOMS: [string, number][] = [["Life", 0], ["10 years", 10], ["1 year", 1], ["1 month", 1 / 12]];
 
-export function TimelineChapters({ eras, events, recordings = {}, advanced, onMode }: { eras: Era[]; events: LifeEvent[]; recordings?: Record<number, number>; advanced: boolean; onMode: (adv: boolean) => void }) {
+export function TimelineChapters({ eras, events, recordings = {}, countries = {}, advanced, onMode }: { eras: Era[]; events: LifeEvent[]; recordings?: Record<number, number>; countries?: Countries; advanced: boolean; onMode: (adv: boolean) => void }) {
   const [open, setOpen] = useState<number | null>(null);
   const all = useMemo(() => [...events].sort((a, b) => tOf(a) - tOf(b)), [events]);
   const [q, setQ] = useState(""); const [kinds, setKinds] = useState<string[]>([]); const [place, setPlace] = useState("");
@@ -28,6 +28,8 @@ export function TimelineChapters({ eras, events, recordings = {}, advanced, onMo
   const usedKinds = KINDS.filter(([k]) => all.some((e) => e.kind === k));
   const places = useMemo(() => { const m = new Map<string, number>(); all.forEach((e) => e.place && m.set(e.place, (m.get(e.place) || 0) + 1)); return [...m.entries()].sort((a, b) => b[1] - a[1]); }, [all]);
   const filtered = advanced && (q.trim() || kinds.length || place);
+  // Years in which he travelled but no moment is written yet still get their place on the line.
+  const travelBetween = (a: number, b: number) => (filtered ? [] : Object.keys(countries).map(Number).filter((y) => y > a && y < b).sort((x, y) => x - y));
   const lifeFrom = all.length ? Math.floor(tOf(all[0])) : 0, lifeTo = all.length ? Math.floor(tOf(all[all.length - 1])) + 1 : 1;
   const [cur, setCur] = useState(0); const [drag, setDrag] = useState(false);
   const [win, setWin] = useState<[number, number]>([lifeFrom, lifeTo]);
@@ -176,6 +178,7 @@ export function TimelineChapters({ eras, events, recordings = {}, advanced, onMo
           const k = kindOf(e.kind); const right = advanced || i % 2 === 1; const era = eras[ei]; const on = i === cur;
           return (
             <div key={e.id}>
+              {prev && newYear && travelBetween(prev.year, e.year).map((y) => <Year key={y} y={y} countries={countries[y]} advanced={advanced} />)}
               {newEra && era && (
                 <div className={`tlc-in relative z-10 mb-6 ${i === 0 ? "mt-0" : "mt-14"} ${advanced ? "ml-[28px] sm:ml-[36px]" : "ml-[44px] sm:ml-[64px] lg:mx-auto lg:max-w-[520px] lg:text-center"}`}>
                   <div className="inline-block rounded-2xl bg-white px-5 py-4 text-left shadow-[0_10px_30px_-20px_rgba(60,30,10,.45),0_0_0_1px_rgba(0,0,0,.04)] lg:text-inherit">
@@ -184,7 +187,7 @@ export function TimelineChapters({ eras, events, recordings = {}, advanced, onMo
                     {era.summary && <p className="mt-1 text-[14px] leading-relaxed text-ink-3">{era.summary}</p>}
                   </div>
                 </div>)}
-              {newYear && <div className={`relative z-10 mb-3 mt-6 flex items-center ${advanced ? "" : "lg:justify-center"}`}><span className="rounded-full bg-white px-3 py-1 text-[13px] font-semibold tabular-nums tracking-wide text-ink shadow-[0_1px_3px_rgba(0,0,0,.1),0_0_0_1px_rgba(0,0,0,.05)]">{e.year}</span></div>}
+              {newYear && <Year y={e.year} countries={countries[e.year]} advanced={advanced} />}
               <article id={`m-${e.slug}`} data-ev={i} className={`tlc-in relative mb-5 ${advanced ? "pl-[28px] sm:pl-[36px]" : "pl-[44px] sm:pl-[64px] lg:grid lg:grid-cols-2 lg:gap-14 lg:pl-0"}`}>
                 <span aria-hidden className={`absolute top-6 z-10 -translate-x-1/2 rounded-full ring-4 ring-[#fcfaf7] transition-all duration-300 ${advanced ? "left-[8px] sm:left-[12px]" : "left-[28px] sm:left-[40px] lg:left-1/2"} ${on ? "tl-pulse size-[13px]" : "size-[10px]"}`} style={{ background: k[2] }} />
                 <div className={right ? "lg:col-start-2" : "lg:col-start-1"}>
@@ -205,11 +208,25 @@ export function TimelineChapters({ eras, events, recordings = {}, advanced, onMo
               </article>
             </div>);
         })}
+        {list.length > 0 && travelBetween(list[list.length - 1].year, 9999).map((y) => <Year key={y} y={y} countries={countries[y]} advanced={advanced} />)}
         {list.length > 0 && <div className={`relative z-10 mt-8 flex ${advanced ? "" : "lg:justify-center"}`}><span className="rounded-full bg-ink px-3.5 py-1 text-[13px] font-semibold tabular-nums text-white">{Math.floor(tOf(list[list.length - 1]))}</span></div>}
       </div>
       </div></div>
       {open !== null && list[open] && <Moment e={list[open]} chapter={eras[eraIx(list[open])]} rec={recordings[list[open].year]} onClose={() => setOpen(null)}
         onPrev={open > 0 ? () => { go(open - 1); setOpen(open - 1); } : undefined} onNext={open < list.length - 1 ? () => { go(open + 1); setOpen(open + 1); } : undefined} />}
+    </div>);
+}
+
+/** A year on the line, with the countries he visited in it. */
+function Year({ y, countries, advanced }: { y: number; countries?: string[]; advanced: boolean }) {
+  return (
+    <div className={`relative z-10 mb-4 mt-7 flex flex-col items-start gap-2 ${advanced ? "" : "lg:items-center"}`}>
+      <span className="rounded-full bg-white px-3.5 py-1 text-[14px] font-semibold tabular-nums tracking-wide text-ink shadow-[0_1px_3px_rgba(0,0,0,.1),0_0_0_1px_rgba(0,0,0,.05)]">{y}</span>
+      {!!countries?.length && (
+        <div className={`rounded-2xl bg-[#fff8ec] px-4 py-2.5 shadow-[0_0_0_1px_rgba(181,101,29,.22)] ${advanced ? "ml-[28px] sm:ml-[36px]" : "ml-[44px] sm:ml-[64px] lg:ml-0 lg:max-w-[560px] lg:text-center"}`}>
+          <p className={`flex items-center gap-1.5 text-[12.5px] text-saffron ${advanced ? "" : "lg:justify-center"}`}><Globe2 size={15} aria-hidden />Countries visited</p>
+          <p className="text-[14.5px] leading-snug text-ink">{countries.join(" · ")}</p>
+        </div>)}
     </div>);
 }
 

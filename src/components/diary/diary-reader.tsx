@@ -1,5 +1,5 @@
 "use client";
-/* His Diary — a calm reader: dates on the left, one page at a time on the right. */
+/* Devotional Diary — a calm reader: dates on the left, one page at a time on the right. */
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, ChevronDown, Search, X, Bookmark, BookmarkCheck, Link2, Check, CalendarDays, Shuffle } from "lucide-react";
@@ -33,7 +33,7 @@ export function DiaryReader({ entries, start, initialText }: { entries: Entry[];
   useEffect(() => { const f = () => { const sl = location.pathname.split("/").pop(); const k = entries.findIndex((x) => x.slug === sl); if (k >= 0) go(k, false); }; window.addEventListener("popstate", f); return () => window.removeEventListener("popstate", f); }, [entries, go]);
   // Texts of this page and its neighbours.
   useEffect(() => {
-    if (!e) return; store.set("tj_diary_last", e.slug); document.title = `His Diary, ${long(e)} · Taptajīvanam`;
+    if (!e) return; store.set("tj_diary_last", e.slug); document.title = `Devotional Diary, ${long(e)} · Taptajīvanam`;
     const want = entries.slice(Math.max(0, cur - 2), cur + 4).map((x) => x.slug).filter((s) => !asked.current.has(s)); if (!want.length) return; want.forEach((s) => asked.current.add(s));
     fetch(`/api/diary?slugs=${want.map(encodeURIComponent).join(",")}`).then((r) => r.json()).then((rows: { slug: string; translation: string | null }[]) => setTexts((t) => { const n = { ...t }; want.forEach((s) => (n[s] = rows.find((r) => r.slug === s)?.translation ?? null)); return n; })).catch(() => want.forEach((s) => asked.current.delete(s)));
   }, [cur, e, entries]);
@@ -50,7 +50,7 @@ export function DiaryReader({ entries, start, initialText }: { entries: Entry[];
   const span = years.filter(([y]) => y !== "Undated"); const range = span.length ? `${span[0][0]}–${span[span.length - 1][0]}` : "";
 
   if (!entries.length) return (
-    <div className="mx-auto max-w-[760px] px-5 py-20 text-center"><h1 className="text-[26px] text-ink" style={serif}>His Diary</h1><p className="mt-3 text-[14px] text-ink-2">Throughout his life Śrīla Gurudeva wrote to his beloved Deity, Śrī Gopāl Jiu. The English translations of his diary will appear here, page by page.</p></div>
+    <div className="mx-auto max-w-[760px] px-5 py-20 text-center"><h1 className="text-[26px] text-ink" style={serif}>Devotional Diary</h1><p className="mt-3 text-[14px] text-ink-2">Throughout his life Śrīla Gurudeva wrote to his beloved Deity, Śrī Gopāl Jiu. The English translations of his diary will appear here, page by page.</p></div>
   );
 
   const yearList = years.filter(([y]) => y !== "Undated");
@@ -64,9 +64,9 @@ export function DiaryReader({ entries, start, initialText }: { entries: Entry[];
   return (
     <div className="bg-white pb-20 lg:pb-0">
       <div className="mx-auto max-w-[1100px] px-4 pt-6 sm:px-6">
-        <nav className="text-[12px] text-ink-3"><Link href="/gurudeva" className="hover:text-saffron">Śrīla Gurudeva</Link> <span className="mx-1">/</span> His Diary</nav>
+        <nav className="text-[12px] text-ink-3"><Link href="/gurudeva" className="hover:text-saffron">Śrīla Gurudeva</Link> <span className="mx-1">/</span> Devotional Diary</nav>
         <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
-          <div><h1 className="text-[28px] leading-tight text-ink sm:text-[34px]" style={serif}>His Diary</h1><p className="mt-1 text-[14px] text-ink-2">Prayers to Śrī Gopāl Jiu — {entries.length.toLocaleString()} pages{range ? `, ${range}` : ""}.</p></div>
+          <div><h1 className="text-[28px] leading-tight text-ink sm:text-[34px]" style={serif}>Devotional Diary</h1><p className="mt-1 text-[14px] text-ink-2">Prayers to Śrī Gopāl Jiu — {entries.length.toLocaleString()} pages{range ? `, ${range}` : ""}.</p></div>
           <div className="flex w-full items-center gap-2 sm:w-auto">
             <label className="relative flex-1 sm:w-64 sm:flex-none"><Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-3" /><input value={q} onChange={(x) => setQ(x.target.value)} placeholder="Search the diary" className="h-10 w-full rounded-full border border-line-strong bg-white pl-9 pr-8 text-[13px] outline-none focus:border-saffron" />{q && <button onClick={() => setQ("")} className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-3"><X size={14} /></button>}</label>
             <label className="relative" title="Go to a date"><CalendarDays size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-3" /><input type="date" onChange={(x) => jumpDate(x.target.value)} className="h-10 w-[150px] rounded-full border border-line-strong bg-white pl-9 pr-2 text-[12.5px] text-ink-2 outline-none focus:border-saffron" /></label>

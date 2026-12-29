@@ -2,15 +2,14 @@
 import { Hero } from "@/components/home-client";
 import { Blessing } from "@/components/home/blessing";
 import { ThreeThings, OnPrabhupada } from "@/components/gurudeva-instructions";
-import { NumbersSection, type HomeLecture, type HomeBook } from "@/components/home/sections";
+import { NumbersSection, WebFolioSection, type HomeLecture, type HomeBook } from "@/components/home/sections";
 import { KrishnaSentOpening, VerseBand } from "@/components/home/opening";
 import { FounderJourney } from "@/components/home/founder-journey";
-import { ListenNew, BooksNew, ThanksNew } from "@/components/home/new-sections";
-import { SubjectIndex, Shelves, WebFolioBook } from "@/components/home/archive-sections";
+import { ListenNew, BooksNew, EverythingNew, ThanksNew } from "@/components/home/new-sections";
+import { SubjectIndex } from "@/components/home/archive-sections";
 import { sql, hasDb } from "@/lib/db";
 import { STATS } from "@/lib/data";
 import { topics as getTopics } from "@/lib/content/topics";
-import { nav as getFolio } from "@/lib/webfolio/data";
 
 
 const one = async (q: Promise<any[]>) => { try { return Number((await q)[0]?.n || 0); } catch { return 0; } };
@@ -18,7 +17,7 @@ const rows = async <T,>(q: Promise<any[]>) => { try { return (await q) as T[]; }
 
 export async function HomePage({ blessing }: { blessing?: string }) {
   const db = hasDb();
-  const [lectures, kirtans, videos, transcripts, books, quotes, latest, shelf, tps, folio] = await Promise.all([
+  const [lectures, kirtans, videos, transcripts, books, quotes, latest, shelf, tps] = await Promise.all([
     db ? one(sql`select count(*)::int n from audios where status = 'published' and kind not in ('kirtan','bhajan')`) : STATS.lectures,
     db ? one(sql`select count(*)::int n from audios where status = 'published' and kind in ('kirtan','bhajan')`) : 0,
     db ? one(sql`select count(*)::int n from videos where status = 'published'`) : STATS.videos,
@@ -28,7 +27,6 @@ export async function HomePage({ blessing }: { blessing?: string }) {
     db ? rows<HomeLecture>(sql`select slug, title, to_char(date, 'YYYY-MM-DD') date, place, duration_sec, transcript_status from audios where status = 'published' and kind not in ('kirtan','bhajan') order by created_at desc limit 5`) : [],
     db ? rows<HomeBook>(sql`select slug, title, cover_url, language from books where status = 'published' and library = 'main' order by position, title limit 8`) : [],
     getTopics().catch(() => []),
-    getFolio().catch(() => []),
   ]);
   const topics = tps.map((t) => ({ name: t.name, slug: t.slug, parent: t.parent }));
   return (
@@ -51,8 +49,8 @@ export async function HomePage({ blessing }: { blessing?: string }) {
       <OnPrabhupada />
       <BooksNew shelf={shelf} />
       <SubjectIndex topics={topics} />
-      <Shelves folio={folio} subjects={tps.length} />
-      <WebFolioBook folio={folio} subjects={tps.length} />
+      <EverythingNew />
+      <WebFolioSection />
       <ThanksNew />
     </>
   );

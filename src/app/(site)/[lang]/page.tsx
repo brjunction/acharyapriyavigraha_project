@@ -17,7 +17,8 @@ const COPY: Record<string, { welcome: string; intro: string }> = {
   es: { welcome: "Hare Kṛṣṇa, bienvenidos", intro: "Conferencias, citas y libros de Śrī Śrīmad Gour Govinda Swāmī Gurudeva en español." },
 };
 
-export function generateStaticParams() { return ALL_LANGUAGES.filter((l) => l.code !== "en").map((l) => ({ lang: l.code })); }
+/** Any other one-word address is looked up in the Studio’s own pages, which needs the visitor’s sign-in; so this page is made on request. */
+export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }) { const { lang } = await params; return ALL_LANGUAGES.some((x) => x.code === lang) ? {} : cmsMetadata([lang]); }
 
 export default async function LanguageHome({ params }: { params: Promise<{ lang: string }> }) {

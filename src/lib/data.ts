@@ -27,10 +27,16 @@ export const SITE = {
     { name: "YouTube", href: "https://www.youtube.com/@taptajivanam" },
   ],
   locations: [
-    { name: "ISKCON Pattamundai", lines: ["Śrī Śrī Rādhā-Gopāljiu Gośālā", "Sana Mulabasanta, Pattamundai", "Kendrapada, Odisha 754215, India"] },
-    { name: "ISKCON Gadeigiri", lines: ["Śrī Śrī Rādhā-Gopāljiu Mandira", "Gadeigiri, Odisha, India"] },
-    { name: "ISKCON Bhubaneswar", lines: ["Śrī Śrī Kṛṣṇa-Balarāma", "NH16, near Krishna Plaza, IRC Village", "Nayapalli, Bhubaneswar, Odisha 751015, India"] },
-    { name: "ISKCON Jagannathpur", lines: ["New temple under construction", "Odisha, India"] },
+    { name: "ISKCON Pattamundai", href: "/gurudeva/iskcon-pattamundai", lines: ["Śrī Śrī Rādhā-Gopāljiu Gośālā", "Sana Mulabasanta, Pattamundai", "Kendrapada, Odisha 754215, India"] },
+    { name: "ISKCON Gadeigiri", href: "/gurudeva/iskcon-gadei-giri", lines: ["Śrī Śrī Rādhā-Gopāljiu Mandira", "Gadeigiri, Odisha, India"] },
+    { name: "ISKCON Bhubaneswar", href: "/gurudeva/iskcon-bhubaneswar", lines: ["Śrī Śrī Kṛṣṇa-Balarāma", "NH16, near Krishna Plaza, IRC Village", "Nayapalli, Bhubaneswar, Odisha 751015, India"] },
+    { name: "ISKCON Jagatsinghpur", href: "/gurudeva/iskcon-jagatsinghpur", lines: ["New temple under construction", "Odisha, India"] },
+  ],
+  /** The other temples of the menu’s Projects list. Their addresses are not known yet, so the footer shows only the names. */
+  moreTemples: [
+    { name: "ISKCON Vrajapali", href: "/gurudeva/iskcon-vrajapali", lines: [] },
+    { name: "ISKCON Jantaribol", href: "/gurudeva/iskcon-jantaribol", lines: [] },
+    { name: "Atala Goshala", href: "/gurudeva/atala-goshala", lines: [] },
   ],
 };
 

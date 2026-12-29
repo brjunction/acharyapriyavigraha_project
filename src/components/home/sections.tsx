@@ -1,10 +1,11 @@
 /* New home page sections, in the owner's design language: tracked saffron kickers, semibold headings,
    two-column sections with a living preview beside the words, soft cream bands, pill buttons. */
 import Link from "next/link";
-import { ArrowRight, Headphones, Music2, Video, BookOpen, Quote, Network, NotebookPen, Image as ImageIcon, Mail, HandHeart, MapPin, Gift, History, Search, Languages, Keyboard, Columns2, FileText, Newspaper, HeartHandshake, Mic, PenLine, Images, Code2, type LucideIcon } from "lucide-react";
+import { ArrowRight, Headphones, Music2, Video, BookOpen, Quote, Network, NotebookPen, Image as ImageIcon, Mail, HandHeart, MapPin, Gift, History, Search, Languages, Keyboard, Columns2, FileText, Newspaper, HeartHandshake, Mic, PenLine, Images, Code2, Download, WifiOff, MonitorDown, ChevronRight, type LucideIcon } from "lucide-react";
 import { durText } from "@/lib/content/text";
 import { LiveNumbers, BlessingLetters, TopicCloud } from "./live";
 import { Backdrop } from "@/components/backdrop";
+import { VMask } from "@/components/motifs";
 import { FOUNDER_STEPS, THANKS } from "./home-data";
 
 export function Kicker({ children, center }: { children: React.ReactNode; center?: boolean }) {
@@ -183,7 +184,7 @@ export function TattvaSection({ topics, quotes }: { topics: { name: string; slug
 
 /* ------------------------------------------------------------------ gurudeva */
 export function GurudevaSection() {
-  const links: [string, LucideIcon, string][] = [["/gurudeva/who-is-srila-gurudeva", HandHeart, "Who is Śrīla Gurudeva"], ["/gurudeva/timeline", History, "Life timeline"], ["/gurudeva/diaries", NotebookPen, "His diary to Śrī Gopāl Jiu"], ["/gurudeva/memories", HeartHandshake, "Memories & pastimes"], ["/gurudeva/glorifications", Gift, "Glorifications"], ["/gurudeva/letters", Mail, "Letters"], ["/gurudeva/gallery", ImageIcon, "Gallery"], ["/gurudeva/places-of-remembrance", MapPin, "Smṛti Bhavan"]];
+  const links: [string, LucideIcon, string][] = [["/gurudeva/who-is-srila-gurudeva", HandHeart, "Who is Śrīla Gurudeva"], ["/gurudeva/timeline", History, "Life timeline"], ["/gurudeva/diaries", NotebookPen, "His diary to Śrī Gopāl Jiu"], ["/gurudeva/memories", HeartHandshake, "Memories & pastimes"], ["/gurudeva/glorifications", Gift, "Glorifications"], ["/gurudeva/letters", Mail, "Letters"], ["/gurudeva/gallery", ImageIcon, "Gallery"], ["/gurudeva/smriti-bhavan", MapPin, "Smṛti Bhavan"]];
   return (
     <section className="reveal">
       <div className="mx-auto grid max-w-6xl items-center gap-8 px-5 py-10 sm:gap-12 sm:py-20 lg:grid-cols-[0.9fr_1.1fr]">
@@ -230,6 +231,33 @@ export function EverythingSection() {
             <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-[#eadcc0] bg-[#fbf7ef] text-saffron sm:size-11"><I size={17} /></span>
             <span><span className="block text-[12.5px] font-medium leading-snug text-ink group-hover:text-saffron sm:text-[15px]">{t}</span><span className="mt-0.5 line-clamp-2 block text-[10.5px] leading-snug text-ink-2 sm:mt-1 sm:text-[13px]">{d}</span></span>
           </Link>))}</div>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ webfolio */
+export function WebFolioSection() {
+  const side: [string, string][] = [["#d97706", "Śrīla Gurudeva"], ["#0d9488", "Audio lectures"], ["#7c3aed", "Transcriptions"], ["#db2777", "Kīrtanas"], ["#2563eb", "Books"], ["#65a30d", "Compilations"], ["#ea580c", "Articles"], ["#0891b2", "Magazines"]];
+  return (
+    <section className="reveal relative isolate overflow-hidden bg-[radial-gradient(70%_90%_at_78%_35%,#7d1c16_0%,#560f0f_50%,#3d090b_100%)] text-white">
+      <VMask name="mandala-gold" className="pointer-events-none absolute -right-40 top-1/2 -z-10 size-[860px] -translate-y-1/2 text-[#f3c77a] opacity-[0.06]" />
+      <div className="relative mx-auto grid max-w-6xl items-center gap-8 px-5 py-10 sm:gap-12 sm:py-20 lg:grid-cols-[1fr_1.15fr]">
+        <div>
+          <p className="mb-3 text-[11.5px] font-medium uppercase tracking-[0.3em] text-[#f3d9a4]">WebFolio</p>
+          <h2 className="mb-4 text-[22px] font-semibold leading-tight tracking-[-0.02em] text-white sm:text-[36px]">The whole archive, as one book you can carry</h2>
+          <p className="mb-6 text-[13.5px] leading-relaxed text-white/75 sm:mb-8 sm:text-[15px]">Every lecture, transcription, book, compilation and page — arranged like documentation, searchable in an instant, and yours to keep offline.</p>
+          <ul className="grid grid-cols-2 gap-x-4 gap-y-3 sm:gap-x-8 sm:gap-y-4">{([[Search, "Search everything", "Ctrl K — any word, without diacritics"], [WifiOff, "Completely offline", "Every page, book and transcription, with no internet"], [Download, "Download audio", "Lectures and kīrtanas, kept on your device"], [MonitorDown, "Install as an app", "One tap, and it opens like any app"]] as [LucideIcon, string, string][]).map(([I, t, d]) => <li key={t} className="flex gap-3"><span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-[#e8c766]/15 text-[#e8c766]"><I size={15} /></span><span><span className="block text-[13px] font-semibold text-white sm:text-[14px]">{t}</span><span className="block text-[11.5px] leading-snug text-white/60 sm:text-[12.5px]">{d}</span></span></li>)}</ul>
+          <div className="mt-6"><p className="text-[10.5px] font-semibold uppercase tracking-[0.2em] text-[#f3d9a4]/80">On every device</p><ul className="mt-2.5 flex flex-wrap gap-1.5">{["Android", "iPhone & iPad", "Windows", "Mac", "Linux", "Any browser"].map((x) => <li key={x} className="rounded-full border border-[#e8c766]/30 bg-white/5 px-3 py-1 text-[11.5px] font-medium text-white/85 sm:text-[12px]">{x}</li>)}</ul></div>
+          <div className="mt-6 flex flex-wrap gap-2 sm:mt-8 sm:gap-3"><Link href="/webfolio" className="inline-flex items-center gap-2 rounded-full bg-[#e8c766] px-4 py-2 text-[13px] sm:px-6 sm:py-3 sm:text-[14px] font-medium text-[#2a1206] transition hover:brightness-105">Open WebFolio <ArrowRight size={16} /></Link><Link href="/webfolio/download" className="inline-flex items-center gap-2 rounded-full border border-white/25 px-6 py-3 text-[13px] text-white transition hover:border-[#e8c766] sm:text-[14px]">Download for offline</Link></div>
+        </div>
+        <div className="overflow-hidden rounded-2xl border border-white/15 bg-white text-ink shadow-[0_40px_80px_-30px_rgba(0,0,0,0.7)]">
+          <div className="flex items-center gap-2 border-b border-line bg-[#fafafa] px-4 py-2.5"><span className="size-2.5 rounded-full bg-[#ff5f57]" /><span className="size-2.5 rounded-full bg-[#febc2e]" /><span className="size-2.5 rounded-full bg-[#28c840]" /><span className="ml-3 flex-1 rounded-md border border-line bg-white px-3 py-1 text-[11.5px] text-ink-3">taptajivanam.com/webfolio</span></div>
+          <div className="grid grid-cols-[170px_1fr] text-[12px]">
+            <div className="border-r border-line p-3"><div className="mb-3 flex items-center gap-2 rounded-md border border-line px-2 py-1.5 text-ink-3"><Search size={12} />Search<kbd className="ml-auto rounded border border-line px-1 text-[10px]">⌘K</kbd></div>{side.map(([c, l], i) => <div key={l} className={`flex items-center gap-2 rounded-md px-2 py-1.5 ${i === 1 ? "bg-band font-medium text-ink" : "text-ink-2"}`}><span className="size-2 rounded-sm" style={{ background: c }} />{l}{i === 1 && <ChevronRight size={12} className="ml-auto text-ink-3" />}</div>)}</div>
+            <div className="p-5"><p className="text-[11px] text-ink-3">Audio lectures / 1993 / Bhubaneswar</p><p className="mt-1 text-[17px] font-semibold tracking-[-0.01em]">Śrīmad-Bhāgavatam 1.2.6</p><div className="mt-3 flex items-center gap-2 rounded-lg border border-line p-2"><span className="flex size-7 items-center justify-center rounded-full bg-ink text-white"><Headphones size={13} /></span><span className="h-1 flex-1 rounded-full bg-band"><span className="block h-full w-1/3 rounded-full bg-ink/70" /></span><span className="text-[10.5px] text-ink-3">1:02:00</span></div><div className="mt-4 space-y-2">{[100, 94, 97, 70, 88, 92, 60].map((w, i) => <span key={i} className="block h-2 rounded bg-band" style={{ width: `${w}%` }} />)}</div></div>
+          </div>
+        </div>
       </div>
     </section>
   );

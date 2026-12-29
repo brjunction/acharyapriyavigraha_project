@@ -1,6 +1,6 @@
 /* Home page sections in the newer design: deep saffron and gold, Indian ornament, soft gradients and slow motion. The words are as before. */
 import Link from "next/link";
-import { ArrowRight, Headphones, BookOpen, MapPin, Captions, Languages, Search as SearchIcon, Type } from "lucide-react";
+import { ArrowRight, Headphones, Music2, Video, BookOpen, FileText, Newspaper, Quote, Network, Columns2, MapPin, Captions, Languages, Search as SearchIcon, Type } from "lucide-react";
 import type { HomeLecture, HomeBook } from "@/components/home/sections";
 import { THANKS } from "@/components/home/home-data";
 import { VMask, Padma } from "@/components/motifs";
@@ -102,6 +102,28 @@ export function BooksNew({ shelf }: { shelf: HomeBook[] }) {
                 <li key={t} className="rounded-2xl bg-white/5 p-3 ring-1 ring-[#f3b363]/15 sm:p-4"><I size={16} className="text-[#f3c77a]" /><p className="mt-2 font-semibold text-white">{t}</p><p className="mt-0.5 text-[11.5px] leading-snug text-[#ffe9cc]/60 sm:text-[12.5px]">{d}</p></li>))}
             </ul>
             <div className="mt-8 flex flex-wrap gap-2.5"><Btn href="/teachings/books" light>Open the library</Btn><Btn href="/gurudeva/who-is-srila-gurudeva" ghost light>Books about him</Btn></div>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
+
+export function EverythingNew() {
+  return (
+    <>
+      {/* ───────── Everything, in one place ───────── */}
+      <section className="relative isolate overflow-hidden bg-[linear-gradient(135deg,#f8d7a4_0%,#f3b363_55%,#e8913c_100%)] py-16 sm:py-24">
+        <div aria-hidden className="tv-aurora-light absolute inset-0 -z-10" />
+        <VMask name="paisley-red" repeat="repeat" size="380px" className="pointer-events-none absolute inset-0 -z-10 text-[#853500] opacity-[0.05]" />
+        <div className={W}>
+          <div className="reveal text-center"><p className="flex items-center justify-center gap-3 text-[10.5px] font-semibold uppercase tracking-[0.22em] text-saffron-ink sm:text-[11px]"><Padma className="size-4 text-saffron-ink" layers={2} />On this website</p><H2>Everything, in one place</H2></div>
+          <div className="mt-10 grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-3">
+            {([["/teachings/audio", Headphones, "Audio lectures", "By year, place, scripture and type, with transcriptions."], ["/teachings/kirtans", Music2, "Kīrtanas & bhajanas", "Songs he sang, by song, author and place."], ["/teachings/videos", Video, "Videos", "Every video from the channels, sorted for you."], ["/teachings/books", BookOpen, "Books", "Four readers, translations, search inside."], ["/teachings/articles", FileText, "Articles", "Essays and compilations by many authors."], ["/teachings/magazines", Newspaper, "Magazines", "Issues of the magazines, to read online."], ["/teachings/quotes", Quote, "Compilations", "Quotes, instructions, desires, verses and stories."], ["/tattva", Network, "Tattva", "Every subject, with everything said on it."], ["/webfolio", Columns2, "WebFolio", "The whole archive as one document — offline too."]] as const).map(([h, I, t, d], k) => (
+              <Link key={h} href={h} className="reveal group relative flex flex-col gap-3 overflow-hidden rounded-[22px] bg-white/75 p-4 ring-1 ring-white/70 backdrop-blur transition duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-[0_24px_44px_-26px_rgba(90,30,0,.6)] sm:flex-row sm:gap-4 sm:p-5" style={{ transitionDelay: `${(k % 3) * 40}ms` }}>
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-[linear-gradient(140deg,#c2621d,#853500)] text-white shadow-[0_10px_20px_-10px_rgba(133,53,0,.8)] transition duration-500 group-hover:rotate-[-6deg] sm:size-12"><I size={19} strokeWidth={1.7} /></span>
+                <span><span className="block text-[13px] font-semibold text-ink sm:text-[15.5px]">{t}</span><span className="mt-0.5 line-clamp-2 block text-[11px] leading-snug text-ink-2 sm:text-[13px]">{d}</span></span>
+              </Link>))}
           </div>
         </div>
       </section>

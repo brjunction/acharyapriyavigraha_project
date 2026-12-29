@@ -9,7 +9,7 @@ import { Img } from "./img";
 import { CutOut, PortraitFrame, Orn, Padma, PaisleyField, Petals, Rosette, LogoMark, VMask, Toran } from "./motifs";
 import { usePrefs, usePlayer } from "./providers";
 import { Backdrop } from "./backdrop";
-import { GurudevaLotus } from "./home/gurudeva-lotus";
+import { GurudevaPortrait } from "./home/gurudeva-portrait";
 
 /* ------------------------------------------------------------------ Hero */
 
@@ -81,7 +81,7 @@ export function Hero() {
       <div aria-hidden className="hero-vig pointer-events-none absolute inset-0 -z-10" />
       <div aria-hidden className="pointer-events-none absolute inset-0 z-0 overflow-hidden">{Array.from({ length: 14 }, (_, k) => <span key={k} className="hero-spark" style={{ left: `${(k * 37 + 7) % 100}%`, animationDuration: `${16 + (k % 6) * 2.5}s`, animationDelay: `${-((k * 13) % 21)}s`, width: k % 4 ? 2 : 3, height: k % 4 ? 2 : 3 }} />)}</div>
       <VMask name="mandala-saffron" className="hero-spin-rev pointer-events-none absolute -bottom-24 -left-24 size-[240px] text-[#e8b872] opacity-[0.12] sm:-bottom-32 sm:-left-32 sm:size-[360px]" />
-            <div className="relative mx-auto grid max-w-[1240px] grid-cols-[minmax(0,1fr)] content-center items-center gap-5 px-5 py-8 min-h-[calc(100svh-52px)] sm:min-h-[calc(100svh-58px)] sm:gap-9 sm:px-10 sm:py-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:py-28">
+            <div className="relative mx-auto grid max-w-[1240px] grid-cols-[minmax(0,1fr)] content-center items-center gap-5 px-5 py-8 min-h-[calc(100svh-52px)] sm:min-h-[calc(100svh-58px)] sm:gap-9 sm:px-10 sm:py-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:py-14">
         <div className="relative order-2 text-center lg:order-1 lg:text-left">
           <span className="hero-pill hx-sweep relative inline-flex items-center gap-2.5 overflow-hidden rounded-full bg-[linear-gradient(135deg,rgba(232,145,60,.35),rgba(194,98,29,.25))] py-1 pl-2 pr-4 text-[11px] font-semibold leading-snug text-[#fff3d6] shadow-[0_12px_30px_-16px_rgba(40,5,2,.6),inset_0_1px_0_rgba(255,255,255,.22)] ring-1 ring-[#f3c77a]/55 backdrop-blur-md sm:gap-3 sm:py-1.5 sm:pr-5 sm:text-[12px]">
             <span role="img" aria-label="ISKCON" className="block h-6 w-[30px] shrink-0 text-[#ffd98a] sm:h-7 sm:w-[34px]" style={{ WebkitMaskImage: "url(/iskcon-mask.png)", maskImage: "url(/iskcon-mask.png)", WebkitMaskSize: "contain", maskSize: "contain", WebkitMaskRepeat: "no-repeat", maskRepeat: "no-repeat", WebkitMaskPosition: "center", maskPosition: "center", background: "currentColor" }} />
@@ -116,9 +116,9 @@ export function Hero() {
           </div>
         </div>
 
-        {/* Portrait at the heart of a turning gold-and-ivory lotus; sized so the whole lotus always fits */}
-        <div className="relative order-1 mx-auto w-full max-w-[min(340px,86vw,44svh)] sm:max-w-[min(440px,48svh)] lg:order-2 lg:max-w-[min(540px,72svh)]">
-          <GurudevaLotus src="/photos/gurudeva-hero.webp" alt="Śrī Śrīmad Gour Govinda Swāmī Gurudeva" focus="center 30%" />
+        {/* Śrīla Gurudeva, large, in a golden circle; sized so that the whole circle is on the first screen */}
+        <div className="relative order-1 mx-auto w-full max-w-[min(400px,92vw,50svh)] sm:max-w-[min(520px,56svh)] lg:order-2 lg:-mr-2 lg:max-w-[min(620px,82svh)]">
+          <GurudevaPortrait src="/photos/gurudeva-hero-large.webp" alt="Śrī Śrīmad Gour Govinda Swāmī Gurudeva" />
         </div>
       </div>
     </section>

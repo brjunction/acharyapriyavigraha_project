@@ -10,7 +10,7 @@ export const revalidate = 300;
 const ABOUT: Record<string, [string, string]> = {
   "/gurudeva/who-is-srila-gurudeva": ["His life, and the books about him", ""], "/gurudeva/radha-gopal-jiu": ["Śrī Gopāl Jiu of Gaḍeigiri", ""], "/gurudeva/diaries": ["His prayers to Śrī Gopāl Jiu", "diary_entries"], "/gurudeva/timeline": ["His life, year by year", "life_events"],
   "/gurudeva/pastimes-and-glorifications": ["Those who knew him remember and glorify him", ""], "/gurudeva/on-this-day": ["His life, lectures and diary on today’s date", ""],
-  "/gurudeva/gallery": ["Photographs by occasion", "gallery"], "/gurudeva/places-of-remembrance": ["His belongings and everything related to him", "places"],
+  "/gurudeva/gallery": ["Photographs by occasion", "gallery"], "/gurudeva/smriti-bhavan": ["His belongings and everything related to him", "places"],
   "/gurudeva/guru-parampara": ["The disciplic succession", ""], "/gurudeva/srila-prabhupada": ["His beloved spiritual master", ""], "/gurudeva/disciples": ["His initiated disciples", "disciples"], "/gurudeva/letters": ["With Śrīla Prabhupāda, disciples and others", "letters"],
   "/gurudeva/projects": ["Bhubaneswar, temples and initiatives", "projects"],
 };

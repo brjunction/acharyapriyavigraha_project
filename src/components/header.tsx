@@ -6,16 +6,17 @@ import { createPortal } from "react-dom";
 import { ChevronDown, ChevronRight, ChevronLeft, Search, Menu, X, ArrowRight } from "lucide-react";
 import { ACCENT, type NavMenu } from "@/lib/nav";
 import { useMenus } from "./menus-context";
-import { LogoMark, Rosette } from "./motifs";
+import { Rosette } from "./motifs";
 import { usePrefs } from "./providers";
 import { Img } from "./img";
 
+/** The logo: the name Taptajīvanam on its red plate, the j lit by a small lamp flame. No portrait, no movement. */
 export function Logo({ compact = false }: { compact?: boolean }) {
   return (
-    <Link href="/" className="logo-link group flex items-center" aria-label="Taptajīvanam home"
+    <Link href="/" className="flex shrink-0 items-center rounded-[4px]" aria-label="Taptajīvanam home"
       onClick={(e) => { if (window.location.pathname === "/") { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); } }}>
-      <span className="logo-medal relative z-10 flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-full">{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/logo.png" alt="" className="h-full w-full rounded-full object-cover" /></span>
-      {!compact && <span className="logo-box -ml-3.5 py-[5px] pl-5 pr-3.5 text-[13.5px] font-bold leading-none tracking-[-0.02em] text-ink">Taptajīvanam</span>}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={compact ? "/logo-emblem.svg" : "/logo.svg"} alt="" width={compact ? 36 : 200} height={36} className="h-[34px] w-auto sm:h-[37px]" />
     </Link>
   );
 }

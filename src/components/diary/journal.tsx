@@ -1,5 +1,5 @@
 "use client";
-/* His Diary — a full-screen diary reader (the website's own menu and footer step aside).
+/* Devotional Diary — a full-screen diary reader (the website's own menu and footer step aside).
    Views: Calendar (default — the month's calendar beside one clean sheet; days with entries are links, and the same day in
    other years is listed), Diary pages (the entry laid out as pages you turn, two facing pages on wide screens, one on a phone),
    Scroll (one long page), Compact (dense, for reading quickly), and Book format (the book reader, chosen from the menu).
@@ -10,8 +10,11 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, List, X, Home, Search, LayoutTemplate, Check, Languages, SlidersHorizontal } from "lucide-react";
 
+import { langName, langNative } from "@/lib/content/book-langs";
+import type { DiaryTr } from "@/lib/content/diary-translations";
+
 export type JEntry = { slug: string; date: string | null; date_note: string | null; volume: string | null; page: string | null };
-export type JPage = JEntry & { title: string | null; place: string | null; translation: string | null; original: string | null; original_lang: string | null; scan_url: string | null; notes: string | null };
+export type JPage = JEntry & { title: string | null; place: string | null; translation: string | null; original: string | null; original_lang: string | null; scan_url: string | null; others?: DiaryTr[] };
 const MON = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const WD = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const when = (e: JEntry) => (e.date ? (([y, m, d]) => `${d} ${MON[m - 1]} ${y}`)(e.date.split("-").map(Number)) : e.date_note || "Undated");
@@ -47,7 +50,7 @@ type S = { view: View; theme: string; font: string; size: number; lead: number; 
 const DEF: S = { view: "calendar", theme: "ivory", font: "inter", size: 16, lead: 1.75, width: "normal", orig: "off" };
 const SIZES = [13, 14, 15, 16, 17, 18, 20, 22, 24, 27, 30];
 
-export function DiaryJournal({ e, list }: { e: JPage; list: JEntry[] }) {
+export function DiaryJournal({ e, list, startLang }: { e: JPage; list: JEntry[]; startLang?: string }) {
   const router = useRouter(); const [s, setS] = useState<S>(DEF); const [panel, setPanel] = useState<"" | "toc" | "style" | "view">(""); const [q, setQ] = useState("");
   useEffect(() => { try { setS({ ...DEF, ...JSON.parse(localStorage.getItem("tj_diary_view") || "{}"), view: "calendar" }); /* always opens in Calendar */ } catch {} }, []);
   const set = (p: Partial<S>) => setS((o) => { const n = { ...o, ...p }; try { localStorage.setItem("tj_diary_view", JSON.stringify(n)); } catch {} return n; });
@@ -57,12 +60,18 @@ export function DiaryJournal({ e, list }: { e: JPage; list: JEntry[] }) {
   useEffect(() => { try { localStorage.setItem("tj_diary_last", JSON.stringify(e.slug)); } catch {} }, [e.slug]);
   const T = THEMES[s.theme] || THEMES.ivory; const F = FONTS[s.font]?.[1] || FONTS.inter[1];
   const size = (d: number) => { const k = SIZES.findIndex((x) => x >= s.size); set({ size: SIZES[Math.max(0, Math.min(SIZES.length - 1, (k < 0 ? SIZES.length - 1 : k) + d))] }); };
-  const orig = paras(e.original); const tr = paras(e.translation); const showOrig = s.orig !== "off" && orig.length > 0;
+  // the translation being read: English, or another language of this page; the choice is remembered from page to page
+  const others = e.others || []; const english = paras(e.translation);
+  const langs = [...(english.length ? ["en"] : []), ...others.map((t) => t.lang)];
+  const [want, setWant] = useState(startLang || "en"); const lang = langs.includes(want) ? want : langs[0] || "en"; const other = others.find((t) => t.lang === lang);
+  useEffect(() => { if (startLang) return; try { const l = localStorage.getItem("tj_diary_lang"); if (l) setWant(l); } catch {} }, [startLang]);
+  const read = (l: string) => { setWant(l); try { localStorage.setItem("tj_diary_lang", l); } catch {} };
+  const orig = paras(e.original); const tr = other ? paras(other.text) : english; const showOrig = s.orig !== "off" && orig.length > 0;
 
   /* ----- Diary pages: the entry flows into fixed-height columns; each column is a page, turned one spread at a time ----- */
   const flow = useRef<HTMLDivElement>(null); const [spread, setSpread] = useState(0); const [spreads, setSpreads] = useState(1); const [two, setTwo] = useState(false);
   const measure = useCallback(() => { const el = flow.current; if (!el) return; const w = el.clientWidth; const gap = parseFloat(getComputedStyle(el).columnGap) || 0; setSpreads(Math.max(1, Math.round((el.scrollWidth + gap) / (w + gap)))); setTwo(window.innerWidth >= 1024); }, []);
-  useLayoutEffect(() => { if (s.view !== "pages") return; setSpread(0); const t = setTimeout(measure, 60); window.addEventListener("resize", measure); (document as any).fonts?.ready?.then(measure); return () => { clearTimeout(t); window.removeEventListener("resize", measure); }; }, [s.view, s.size, s.lead, s.font, s.width, s.orig, e.slug, measure]);
+  useLayoutEffect(() => { if (s.view !== "pages") return; setSpread(0); const t = setTimeout(measure, 60); window.addEventListener("resize", measure); (document as any).fonts?.ready?.then(measure); return () => { clearTimeout(t); window.removeEventListener("resize", measure); }; }, [s.view, s.size, s.lead, s.font, s.width, s.orig, lang, e.slug, measure]);
   useEffect(() => { const el = flow.current; if (!el || s.view !== "pages") return; const gap = parseFloat(getComputedStyle(el).columnGap) || 0; el.scrollTo({ left: spread * (el.clientWidth + gap), behavior: "smooth" }); }, [spread, s.view]);
   const turn = useCallback((d: number) => {
     if (s.view === "pages") { const n = spread + d; if (n >= 0 && n < spreads) { setSpread(n); return; } }
@@ -80,19 +89,20 @@ export function DiaryJournal({ e, list }: { e: JPage; list: JEntry[] }) {
   const sameDay = e.date ? list.filter((x) => x.slug !== e.slug && x.date?.slice(5) === e.date!.slice(5)) : [];
   const head = (
     <header className="mb-[1.6em] text-center" style={{ breakInside: "avoid" }}>
-      <p className="text-[0.66em] font-semibold uppercase tracking-[0.24em]" style={{ color: T.soft }}>{[weekday(e), e.place].filter(Boolean).join(" · ") || "His Diary"}</p>
+      <p className="text-[0.66em] font-semibold uppercase tracking-[0.24em]" style={{ color: T.soft }}>{[weekday(e), e.place].filter(Boolean).join(" · ") || "Devotional Diary"}</p>
       <h1 className="mt-[0.35em] text-[1.55em] font-semibold leading-tight tracking-[-0.01em]">{when(e)}</h1>
-      {e.title && <p className="mt-[0.2em] text-[0.9em]" style={{ color: T.soft }}>{e.title}</p>}
+      {(other?.title || e.title) && <p className="mt-[0.2em] text-[0.9em]" style={{ color: T.soft }}>{other?.title || e.title}</p>}
+      {langs.length > 1 && <div role="group" aria-label="Read in" className="mt-[0.8em] flex flex-wrap justify-center gap-1.5 text-[0.8em]">{langs.map((l) => <button key={l} lang={l} title={langName(l)} aria-pressed={l === lang} onClick={() => read(l)} className="min-h-10 rounded-full px-4 transition" style={l === lang ? { background: T.ink, color: T.dark ? "#141414" : "#fff" } : { boxShadow: `inset 0 0 0 1px ${T.soft}77` }}>{langNative(l)}</button>)}</div>}
       <span aria-hidden className="mx-auto mt-[0.9em] block h-px w-16" style={{ background: T.soft, opacity: .5 }} />
     </header>);
   const ps = (xs: string[], lang?: string | null, dim = false) => <div lang={lang || undefined} style={{ opacity: dim ? .88 : 1 }}>{xs.map((p, k) => <p key={k} className="mb-[0.85em] whitespace-pre-line text-left sm:text-justify" style={{ hyphens: "auto", orphans: 2, widows: 2 }}>{p}</p>)}</div>;
-  const tail = <>{e.notes && <p className="mt-[1.5em] border-t pt-[0.8em] text-[0.8em]" style={{ borderColor: `${T.soft}55`, color: T.soft }}>{e.notes}</p>}
+  const tail = <>{other?.translator && <p className="mt-[1.5em] border-t pt-[0.8em] text-[0.8em]" style={{ borderColor: `${T.soft}55`, color: T.soft }}>Translated into {langName(other.lang)} by {other.translator}</p>}
     {e.scan_url && /* eslint-disable-next-line @next/next/no-img-element */ <figure className="mt-[1.5em]" style={{ breakInside: "avoid" }}><img src={e.scan_url} alt={`The page in his own hand, ${when(e)}`} className="max-h-[60vh] w-full rounded object-contain" loading="lazy" /><figcaption className="mt-1 text-center text-[0.75em]" style={{ color: T.soft }}>The page in his own hand</figcaption></figure>}
     <p className="mt-[1.5em] text-center text-[0.72em] tabular-nums tracking-[0.06em]" style={{ color: T.soft }}>{[e.volume ? `Volume ${e.volume}` : null, e.page ? `page ${e.page}` : null].filter(Boolean).join(" · ")}</p></>;
   const textBlock = (<>
     {head}
-    {showOrig && s.orig === "side" ? <div className="grid gap-8 md:grid-cols-2"><div>{ps(orig, e.original_lang, true)}</div><div>{tr.length ? ps(tr) : <p style={{ color: T.soft }}>The translation of this page is being prepared.</p>}</div></div>
-      : <>{tr.length ? ps(tr) : <p className="text-center" style={{ color: T.soft }}>The translation of this page is being prepared.</p>}{showOrig && s.orig === "below" && <div className="mt-[1.2em] border-t pt-[1.2em]" style={{ borderColor: `${T.soft}44` }}>{ps(orig, e.original_lang, true)}</div>}</>}
+    {showOrig && s.orig === "side" ? <div className="grid gap-8 md:grid-cols-2"><div>{ps(orig, e.original_lang, true)}</div><div>{tr.length ? ps(tr, lang) : <p style={{ color: T.soft }}>The translation of this page is being prepared.</p>}</div></div>
+      : <>{tr.length ? ps(tr, lang) : <p className="text-center" style={{ color: T.soft }}>The translation of this page is being prepared.</p>}{showOrig && s.orig === "below" && <div className="mt-[1.2em] border-t pt-[1.2em]" style={{ borderColor: `${T.soft}44` }}>{ps(orig, e.original_lang, true)}</div>}</>}
     {tail}</>);
   const maxW = s.width === "narrow" ? 560 : s.width === "wide" ? 860 : 680;
   const bar = `flex h-10 min-w-10 items-center justify-center gap-1.5 rounded-full px-3 text-[13px] font-medium transition ${T.dark ? "text-white/80 hover:bg-white/10" : "text-black/70 hover:bg-black/[0.06]"}`;
@@ -239,7 +249,7 @@ function DiaryCalendar({ list, at, T }: { list: JEntry[]; at: string; T: { page:
           return <button key={yy} onClick={() => { setY(yy); setMode("months"); }} className={`flex flex-col items-center rounded-lg py-2 tabular-nums transition hover:bg-black/[0.07] ${on ? "bg-[#c2621d] text-white hover:bg-[#c2621d]" : c ? "" : "opacity-35"}`}><span className="font-medium">{yy}</span><span className="text-[10.5px] opacity-75">{c ? `${c} pages` : "–"}</span></button>; })}
       </div>}
       <div className="mt-3 flex items-center justify-between gap-2 text-[11.5px]" style={{ color: T.soft }}>
-        <span>{mode === "days" ? `${count.get(ym) || 0} pages in ${MON[m - 1]}` : mode === "months" ? `${count.get(String(y)) || 0} pages in ${y}` : `${list.length} pages, ${years[0] ?? ""}–${years[years.length - 1] ?? ""}`}</span>
+        <span>{mode === "days" ? `${count.get(ym) || 0} ${count.get(ym) === 1 ? "page" : "pages"} in ${MON[m - 1]}` : mode === "months" ? `${count.get(String(y)) || 0} ${count.get(String(y)) === 1 ? "page" : "pages"} in ${y}` : `${list.length} pages, ${years[0] ?? ""}–${years[years.length - 1] ?? ""}`}</span>
         {mode === "days" && !count.get(ym) && firstOfMonth(String(y)) ? <Link href={`/gurudeva/diaries/${firstOfMonth(String(y))!.slug}`} className="underline">First page of {y}</Link>
           : away || mode !== "days" ? <button onClick={() => { setY(Number(at.slice(0, 4))); setM(Number(at.slice(5, 7))); setMode("days"); }} className="underline">This page</button> : null}
       </div>
