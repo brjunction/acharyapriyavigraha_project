@@ -79,7 +79,7 @@ export async function POST(req: Request) {
         const r = await resolve(raw); const dup = (await sql`select id from video_sources where ref = ${r.ref}`)[0] as any;
         let sid = dup?.id as string | undefined;
         if (dup) await sql`update video_sources set section_id = ${id} where id = ${dup.id}`;
-        else { const m = await sourceMeta({ kind: r.kind, ref: r.ref }, key); sid = ((await sql`insert into video_sources (url, name, kind, ref, avatar, description, section_id, show_as, position) values (${raw}, ${r.name}, ${r.kind}, ${r.ref}, ${m.avatar}, ${m.description}, ${id}, ${r.kind === "channel" ? "channel" : "row"}, (select coalesce(max(position), 0) + 1 from video_sources)) on conflict (url) do update set section_id = ${id}, ref = excluded.ref returning id`)[0] as any).id; }
+        else { const m = await sourceMeta({ kind: r.kind, ref: r.ref }, key); r.name ||= m.name || null; sid = ((await sql`insert into video_sources (url, name, kind, ref, avatar, description, section_id, show_as, position) values (${raw}, ${r.name}, ${r.kind}, ${r.ref}, ${m.avatar}, ${m.description}, ${id}, ${r.kind === "channel" ? "channel" : "row"}, (select coalesce(max(position), 0) + 1 from video_sources)) on conflict (url) do update set section_id = ${id}, ref = excluded.ref returning id`)[0] as any).id; }
         out.push({ url: raw, ok: true, note: `${r.kind === "playlist" ? "Playlist" : "Channel"}${r.name ? ` “${r.name}”` : ""} ${dup ? "is already here — linked to this section" : "added"}`, source: sid });
       } catch (e: any) { out.push({ url: raw, ok: false, note: e?.name === "TimeoutError" ? "YouTube was slow to answer — try this link again." : e.message }); }
     }
