@@ -62,10 +62,10 @@ export async function Footer() {
             </div>
           </div>
 
-          <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-5 border-t border-white/10 pt-7 sm:mt-14 sm:gap-x-8 sm:gap-y-6 sm:pt-9 lg:grid-cols-4">
+          <div className="mt-10 flex flex-wrap justify-center gap-y-6 border-t border-white/10 pt-7 sm:mt-14 sm:gap-y-9 sm:pt-9">
             {[...SITE.locations, ...SITE.moreTemples].map((l) => (
-              <div key={l.name} className="flex gap-2 text-[11px] leading-snug sm:gap-3 sm:text-[12px]">
-                <MapPin size={14} className="mt-0.5 shrink-0 text-[#e6c9b4]" />
+              <div key={l.name} className="flex w-1/2 flex-col items-center gap-1.5 text-balance px-2 text-center text-[11px] leading-snug sm:px-4 sm:text-[12px] lg:w-1/4">
+                <MapPin size={15} className="shrink-0 text-[#e6c9b4]" />
                 <div><p className="font-semibold text-white"><Link href={l.href} className="underline-offset-4 hover:underline">{l.name}</Link></p>{l.lines.map((x) => <p key={x} className="text-[#f0dfd1]/65">{x}</p>)}</div>
               </div>
             ))}
