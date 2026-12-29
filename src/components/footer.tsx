@@ -23,8 +23,8 @@ export async function Footer() {
             <span className="absolute left-1/2 top-0 z-10 block h-[108px] w-[108px] sm:h-[148px] sm:w-[148px] -translate-x-1/2 rounded-full bg-[#5d140c] p-2 shadow-[0_14px_34px_rgba(0,0,0,0.5)] ring-2 ring-[#e8b872]/60"><Orn src="mandala-gold" className="spin-slow h-full w-full" /></span>
             <div className="relative rounded-[28px] border border-white/20 bg-gradient-to-b from-white/[0.13] to-white/[0.05] px-5 pb-7 pt-[62px] sm:px-6 sm:pb-10 sm:pt-[88px] shadow-[0_34px_70px_-24px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.2)] backdrop-blur-sm sm:px-14">
               <div className="pointer-events-none absolute inset-2.5 rounded-[20px] border border-dashed border-[#e9c9a8]/30" />
-              <p className="relative text-[24px] font-semibold leading-snug tracking-[-0.01em] text-white sm:text-[32.5px]">{SITE.verse}</p>
-              <p className="relative mx-auto mt-3 max-w-xl text-[16px] sm:mt-4 sm:text-[17px] leading-relaxed text-[#f3e2d2]/90">{SITE.verseTranslation}</p>
+              <p className="relative text-[20px] font-semibold leading-snug tracking-[-0.02em] text-white sm:text-[29.5px]">{SITE.verse}</p>
+              <p className="relative mx-auto mt-3 max-w-xl text-[12.5px] sm:mt-4 sm:text-[13.5px] leading-relaxed text-[#f3e2d2]/90">{SITE.verseTranslation}</p>
             </div>
             <div className="mt-7 flex flex-col items-center gap-2">
               <Signature src={IMG.sign} className="h-12 w-auto brightness-0 invert opacity-90" />
@@ -34,8 +34,8 @@ export async function Footer() {
           <div className="mt-14 grid grid-cols-2 items-start gap-x-5 gap-y-8 sm:mt-24 sm:gap-x-8 sm:gap-y-10 lg:grid-cols-4">
             {MENUS.slice(0, 3).map((m) => (
               <div key={m.key}>
-                <h4 className="text-[14px] font-semibold uppercase tracking-[0.14em] text-[#f1d3a4]">{m.label}</h4>
-                <ul className="mt-3 space-y-1 text-[15px] sm:mt-3.5 sm:space-y-1.5 sm:text-[16px]">
+                <h4 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#f1d3a4]">{m.label}</h4>
+                <ul className="mt-3 space-y-1 text-[12px] sm:mt-3.5 sm:space-y-1.5 sm:text-[12.5px]">
                   {m.groups.flatMap((g) => g.links).slice(0, 6).map((l) => (
                     <li key={l.href + l.label}><Link href={l.href} className="text-[#f0dfd1]/75 transition hover:text-white">{l.label}</Link></li>
                   ))}
@@ -43,10 +43,10 @@ export async function Footer() {
               </div>
             ))}
             <div>
-              <h4 className="text-[14px] font-semibold uppercase tracking-[0.14em] text-[#f1d3a4]">Stay connected</h4>
+              <h4 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#f1d3a4]">Stay connected</h4>
               <Link href="/about/subscribe" className="group mt-3 flex items-center gap-2.5 rounded-2xl border border-white/15 bg-white/[0.07] p-2.5 sm:mt-3.5 sm:gap-3 sm:p-3.5 transition hover:bg-white/[0.12]">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#e8b872]/90 text-[#4a1a00] sm:h-10 sm:w-10"><Mail size={17} /></span>
-                <span className="min-w-0 flex-1 text-[14.5px] leading-snug text-white sm:text-[15px]"><span className="block font-semibold">Gopāl Jiu magazine</span><span className="text-[#f0dfd1]/70">Subscribe</span></span>
+                <span className="min-w-0 flex-1 text-[11.5px] leading-snug text-white sm:text-[12px]"><span className="block font-semibold">Gopāl Jiu magazine</span><span className="text-[#f0dfd1]/70">Subscribe</span></span>
                 <ArrowUpRight size={16} className="hidden text-[#f0dfd1]/60 sm:block transition group-hover:text-white" />
               </Link>
               <div className="mt-3 flex gap-2">
@@ -55,7 +55,7 @@ export async function Footer() {
                     className="flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-white/5 text-white transition sm:h-9 sm:w-9 hover:-translate-y-0.5 hover:bg-white hover:text-[#592300]"><I size={15} /></a>
                 ); })}
               </div>
-              <ul className="mt-3 space-y-1.5 break-all text-[14px] text-[#f0dfd1]/80 sm:mt-4 sm:break-normal sm:text-[15px]">
+              <ul className="mt-3 space-y-1.5 break-all text-[11px] text-[#f0dfd1]/80 sm:mt-4 sm:break-normal sm:text-[12px]">
                 <li className="flex items-center gap-2"><Mail size={13} className="text-[#e6c9b4]" />{SITE.email}</li>
                 <li className="flex items-center gap-2"><Phone size={13} className="text-[#e6c9b4]" />{SITE.phone}</li>
               </ul>
@@ -64,15 +64,15 @@ export async function Footer() {
 
           <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-5 border-t border-white/10 pt-7 sm:mt-14 sm:gap-x-8 sm:gap-y-6 sm:pt-9 lg:grid-cols-4">
             {SITE.locations.map((l) => (
-              <div key={l.name} className="flex gap-2 text-[14px] leading-snug sm:gap-3 sm:text-[15px]">
+              <div key={l.name} className="flex gap-2 text-[11px] leading-snug sm:gap-3 sm:text-[12px]">
                 <MapPin size={14} className="mt-0.5 shrink-0 text-[#e6c9b4]" />
                 <div><p className="font-semibold text-white">{l.name}</p>{l.lines.map((x) => <p key={x} className="text-[#f0dfd1]/65">{x}</p>)}</div>
               </div>
             ))}
           </div>
 
-          <div className="mt-8 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-5 text-center text-[14px] sm:text-[14.5px] text-[#f0dfd1]/65 sm:flex-row">
-            <div className="flex items-center gap-2"><LogoMark className="h-6 w-6 text-white" flame="#e8a33a" /><span className="text-[14.5px] font-medium text-white sm:text-[16px]">Dedicated to Śrī Śrīmad Gour Govinda Swāmī Gurudeva</span></div>
+          <div className="mt-8 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-5 text-center text-[11px] sm:text-[11.5px] text-[#f0dfd1]/65 sm:flex-row">
+            <div className="flex items-center gap-2"><LogoMark className="h-6 w-6 text-white" flame="#e8a33a" /><span className="text-[11.5px] font-medium text-white sm:text-[12.5px]">Dedicated to Śrī Śrīmad Gour Govinda Swāmī Gurudeva</span></div>
             <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1">
               <Link href="/thank-list" className="hover:text-white">Our Thank List</Link>
               <Link href="/about" className="hover:text-white">About</Link>

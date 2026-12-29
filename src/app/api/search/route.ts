@@ -4,7 +4,7 @@ import { fold, slugify } from "@/lib/content/text";
 import { COLLECTIONS } from "@/lib/archive/config";
 
 export type Hit = { type: string; title: string; href: string; sub: string; snippet: string };
-const TYPES: Record<string, string> = { lecture: "Lectures", kirtan: "Kīrtanas", video: "Videos", book: "Books", chapter: "Book chapters", article: "Articles", quote: "Quotes & compilations", topic: "Topics", diary: "Devotional Diary", archive: "Śrīla Gurudeva", life: "Life timeline", issue: "Magazine issues" };
+const TYPES: Record<string, string> = { lecture: "Lectures", kirtan: "Kīrtanas", video: "Videos", book: "Books", chapter: "Book chapters", article: "Articles", quote: "Quotes & compilations", topic: "Topics", diary: "His diary", archive: "Śrīla Gurudeva", life: "Life timeline", issue: "Magazine issues" };
 const snip = (text: string, q: string) => { const t = String(text || "").replace(/\s+/g, " "); const i = fold(t).indexOf(q.split(" ")[0]); if (i < 0) return t.slice(0, 160); const s = Math.max(0, i - 70); return (s ? "…" : "") + t.slice(s, i + 130) + "…"; };
 const q_ = async (p: Promise<any[]>) => { try { return await p; } catch { return []; } };
 
@@ -39,7 +39,7 @@ export async function GET(req: Request) {
     { type: "chapter", hits: chapters.map((r: any) => ({ type: "chapter", title: r.title, href: `/books/${r.book}?find=${encodeURIComponent(raw)}`, sub: r.btitle, snippet: snip(r.t, q) })) },
     { type: "article", hits: articles.map((r: any) => ({ type: "article", title: r.title, href: `/teachings/articles/${r.slug}`, sub: r.author || "", snippet: snip(r.t, q) })) },
     { type: "quote", hits: quotes.filter((r: any) => ROUTE[r.kind]).map((r: any) => ({ type: "quote", title: r.title || snip(r.t, q).slice(0, 90), href: `${ROUTE[r.kind]}/${r.slug}`, sub: r.kind, snippet: snip(r.t, q) })) },
-    { type: "diary", hits: diary.map((r: any) => ({ type: "diary", title: r.date || r.date_note || "Devotional Diary", href: `/gurudeva/diaries/${r.slug}`, sub: "Devotional diary to Śrī Gopāl Jiu", snippet: snip(r.t, q) })) },
+    { type: "diary", hits: diary.map((r: any) => ({ type: "diary", title: r.date || r.date_note || "His diary", href: `/gurudeva/diaries/${r.slug}`, sub: "His diary to Śrī Gopāl Jiu", snippet: snip(r.t, q) })) },
     { type: "archive", hits: archive.filter((r: any) => COLLECTIONS[r.collection]).map((r: any) => ({ type: "archive", title: r.title, href: `${COLLECTIONS[r.collection].base}/${r.slug}`, sub: COLLECTIONS[r.collection].label, snippet: snip(r.t, q) })) },
     { type: "life", hits: life.map((r: any) => ({ type: "life", title: r.title, href: `/gurudeva/timeline#m-${r.slug}`, sub: String(r.year), snippet: snip(r.t, q) })) },
     { type: "issue", hits: issues.map((r: any) => { const toc = (() => { try { return (JSON.parse(r.t || "[]") as { title: string; page: number }[]); } catch { return []; } })(); const m = toc.find((x) => words.every((w) => fold(x.title).includes(w))); return { type: "issue", title: [r.number, r.title].filter(Boolean).join(" · ") || "Issue", href: `/teachings/magazines/${r.mslug}/${r.slug}`, sub: [r.mtitle, r.date].filter(Boolean).join(" · "), snippet: m ? `p. ${m.page} · ${m.title}` : "" }; }) },

@@ -15,7 +15,7 @@ export type Prefs = {
   zoom: number;
   autoHide: boolean;
 };
-const DEFAULT: Prefs = { theme: "light", lang: "en", font: "sans", size: 20, leading: "comfortable", diacritics: true, speed: 1, reduceMotion: false, zoom: 100, autoHide: false };
+const DEFAULT: Prefs = { theme: "light", lang: "en", font: "sans", size: 17, leading: "comfortable", diacritics: true, speed: 1, reduceMotion: false, zoom: 100, autoHide: false };
 
 type Ctx = {
   prefs: Prefs; set: <K extends keyof Prefs>(k: K, v: Prefs[K]) => void; reset: () => void;

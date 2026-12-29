@@ -41,25 +41,25 @@ export function ThreeThings({ intro, kicker = "Śrīla Gurudeva’s mission", bg
       <div className="mx-auto max-w-[1120px] px-5 sm:px-8">
         <div className="text-center">
           <span aria-label="ISKCON" role="img" className="gi-in gi-lotus mx-auto block h-16 w-[76px] sm:h-20 sm:w-[95px]" style={{ ...mask("/iskcon-mask.png"), color: accent }} />
-          <p className="gi-in mt-5 flex items-center justify-center gap-3 text-[14px] font-semibold uppercase tracking-[0.22em] sm:text-[15px]" style={{ color: accent, ["--d" as any]: ".15s" }}><span className="h-px w-8 sm:w-14" style={{ background: `linear-gradient(90deg, transparent, ${accent})` }} />{kicker}<span className="h-px w-8 sm:w-14" style={{ background: `linear-gradient(90deg, ${accent}, transparent)` }} /></p>
-          <h2 style={{ ["--d" as any]: ".25s" }} className="gi-in gi-shine mx-auto mt-3 max-w-[760px] font-display text-[27px] font-bold leading-tight tracking-[-0.01em] sm:text-[40px]" >There are three things that are very important to me</h2>
-          {intro && <p style={{ ["--d" as any]: ".35s" }} className="gi-in mx-auto mt-4 max-w-[640px] text-[18px] leading-relaxed text-white/70 sm:text-[19px]">{intro}</p>}
+          <p className="gi-in mt-5 flex items-center justify-center gap-3 text-[11px] font-semibold uppercase tracking-[0.22em] sm:text-[12px]" style={{ color: accent, ["--d" as any]: ".15s" }}><span className="h-px w-8 sm:w-14" style={{ background: `linear-gradient(90deg, transparent, ${accent})` }} />{kicker}<span className="h-px w-8 sm:w-14" style={{ background: `linear-gradient(90deg, ${accent}, transparent)` }} /></p>
+          <h2 style={{ ["--d" as any]: ".25s" }} className="gi-in gi-shine mx-auto mt-3 max-w-[760px] font-display text-[24px] font-bold leading-tight tracking-[-0.02em] sm:text-[38px]" >There are three things that are very important to me</h2>
+          {intro && <p style={{ ["--d" as any]: ".35s" }} className="gi-in mx-auto mt-4 max-w-[640px] text-[14px] leading-relaxed text-white/70 sm:text-[15px]">{intro}</p>}
         </div>
         <ol className="mt-10 grid gap-4 md:grid-cols-3">
           {THREE.map((t, k) => (
             <li key={t.n} style={{ ["--d" as any]: `${0.45 + k * 0.15}s` }} className="gi-in group relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-b from-white/[0.08] to-white/[0.02] p-6 shadow-[0_30px_60px_-30px_rgba(0,0,0,.6)] backdrop-blur-sm transition duration-500 hover:-translate-y-1.5 hover:border-white/20 sm:p-7">
               <span aria-hidden className="absolute inset-x-6 top-0 h-px opacity-70" style={{ background: `linear-gradient(90deg, transparent, ${accent}, transparent)` }} />
               <span aria-hidden className="absolute -right-3 -top-6 text-[120px] font-black leading-none opacity-[0.07] transition group-hover:opacity-[0.12]" style={{ color: accent }}>{t.n}</span>
-              <span className="gi-num relative flex size-10 items-center justify-center rounded-full text-[19px] font-bold" style={{ background: accent, color: bg, ["--ring" as any]: accent }}>{t.n}</span>
-              <p className="relative mt-5 text-[16.5px] text-white/60">{t.lead}</p>
-              <p className="relative mt-1 font-display text-[21px] font-bold leading-snug sm:text-[23.5px]" style={{ color: accent }}>{t.bold}</p>
-              <p className="relative mt-3 text-[18px] leading-relaxed text-white/80">{t.rest}</p>
+              <span className="gi-num relative flex size-10 items-center justify-center rounded-full text-[15px] font-bold" style={{ background: accent, color: bg, ["--ring" as any]: accent }}>{t.n}</span>
+              <p className="relative mt-5 text-[13px] text-white/60">{t.lead}</p>
+              <p className="relative mt-1 font-display text-[17px] font-bold leading-snug sm:text-[19.5px]" style={{ color: accent }}>{t.bold}</p>
+              <p className="relative mt-3 text-[14px] leading-relaxed text-white/80">{t.rest}</p>
             </li>
           ))}
         </ol>
         <div style={{ ["--d" as any]: "1s" }} className="gi-in mt-10 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-7 sm:flex-row">
           <Sign className="w-[200px] sm:w-[240px]" draw={on} />
-          <p className="text-[16.5px] text-white/60">Śrī Śrīmad Gour Govinda Swāmī Gurudeva · New York, July 1994</p>
+          <p className="text-[13px] text-white/60">Śrī Śrīmad Gour Govinda Swāmī Gurudeva · New York, July 1994</p>
         </div>
       </div>
     </section>
@@ -88,8 +88,8 @@ export function OnPrabhupada({ kicker = "Śrīla Gurudeva on Śrīla Prabhupāda
     <section ref={ref} data-in={on ? "on" : "off"} aria-label={kicker} className="gi-band relative isolate overflow-hidden bg-[linear-gradient(180deg,#fffdf9_0%,#fdf5e7_100%)] pb-12 pt-14 sm:pb-16 sm:pt-20" onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
       <div className="mx-auto grid max-w-[1180px] grid-cols-1 px-5 sm:px-8 lg:grid-cols-[minmax(0,480px)_minmax(0,1fr)] lg:gap-x-16">
         <header className="gi-in text-center lg:col-start-2 lg:text-left">
-          <p className="text-[14px] font-semibold uppercase tracking-[0.18em] text-saffron">{kicker}</p>
-          <h2 className="mt-3 text-balance text-[28px] font-semibold leading-tight tracking-[-0.01em] text-ink sm:text-[37px]">{title}</h2>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-saffron">{kicker}</p>
+          <h2 className="mt-3 text-balance text-[25px] font-semibold leading-tight tracking-[-0.025em] text-ink sm:text-[34px]">{title}</h2>
         </header>
 
         {/* Śrīla Prabhupāda, seated on the golden line */}
@@ -105,22 +105,22 @@ export function OnPrabhupada({ kicker = "Śrīla Gurudeva on Śrīla Prabhupāda
         <div style={{ ["--d" as any]: ".2s" }} className="gi-in order-last mt-7 grid lg:order-none lg:col-start-2 lg:mt-8 lg:pb-10">
           {ON_PRABHUPADA.map((q, k) => (
             <figure key={q.title} id={`op-panel-${k}`} role="tabpanel" aria-labelledby={`op-tab-${k}`} className={`flex-col lg:col-start-1 lg:row-start-1 ${k === i ? "gi-rise flex" : "hidden lg:invisible lg:flex"}`}>
-              <blockquote className="font-[family-name:var(--font-reading-serif)] text-[22px] leading-[1.65] text-ink sm:text-[25px] sm:leading-[1.62]">{q.text}</blockquote>
+              <blockquote className="font-[family-name:var(--font-reading-serif)] text-[18px] leading-[1.65] text-ink sm:text-[21px] sm:leading-[1.62]">{q.text}</blockquote>
               <figcaption className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2">
                 <Sign className="w-[140px] text-saffron-ink sm:w-[160px]" draw={k === i ? on : undefined} />
-                <span className="text-[16px] leading-relaxed text-ink-3">Śrī Śrīmad Gour Govinda Swāmī Gurudeva<br />{q.place}</span>
+                <span className="text-[12.5px] leading-relaxed text-ink-3">Śrī Śrīmad Gour Govinda Swāmī Gurudeva<br />{q.place}</span>
               </figcaption>
             </figure>
           ))}
         </div>
 
-        <p className="relative border-t border-[#d9a95c] pt-3 text-center text-[16px] text-ink-2 lg:col-start-1 lg:pt-4">Śrī Śrīmad A.C. Bhaktivedanta Swami Prabhupāda</p>
+        <p className="relative border-t border-[#d9a95c] pt-3 text-center text-[12.5px] text-ink-2 lg:col-start-1 lg:pt-4">Śrī Śrīmad A.C. Bhaktivedanta Swami Prabhupāda</p>
         <div role="tablist" aria-label={kicker} onKeyDown={keys} className="mt-6 grid grid-cols-2 gap-x-4 lg:col-start-2 lg:mt-0 lg:grid-cols-4 lg:gap-x-5">
           {ON_PRABHUPADA.map((x, k) => (
             <button key={x.title} id={`op-tab-${k}`} role="tab" aria-selected={k === i} aria-controls={`op-panel-${k}`} tabIndex={k === i ? 0 : -1} onClick={() => go(k)} className="group relative flex flex-col items-start justify-start border-t border-[#ecd9b6] pb-4 pt-3 text-left lg:pb-0 lg:pt-4">
               {k === i && <span key={running ? "run" : "still"} aria-hidden className="absolute left-0 top-[-1.5px] h-[2px] w-full bg-saffron" style={running ? { animation: `gi-progress ${MS}ms linear forwards` } : undefined} />}
-              <span className={`block text-[17px] font-semibold leading-snug transition-colors ${k === i ? "text-saffron" : "text-ink-2 group-hover:text-ink"}`}>{x.title.replace(/-/g, "\u2011")}</span>
-              <span className="mt-1 block text-[14.5px] tabular-nums text-ink-3">{x.place.split(", ")[1]}</span>
+              <span className={`block text-[13.5px] font-semibold leading-snug transition-colors ${k === i ? "text-saffron" : "text-ink-2 group-hover:text-ink"}`}>{x.title.replace(/-/g, "\u2011")}</span>
+              <span className="mt-1 block text-[11.5px] tabular-nums text-ink-3">{x.place.split(", ")[1]}</span>
             </button>
           ))}
         </div>

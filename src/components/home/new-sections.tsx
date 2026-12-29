@@ -10,14 +10,14 @@ const W = "mx-auto w-full max-w-[1200px] px-5 sm:px-8";
 const fmt = (s: number | null) => (s ? `${Math.floor(s / 60)} min` : "");
 
 const Kicker = ({ children, light, center }: { children: React.ReactNode; light?: boolean; center?: boolean }) => (
-  <p className={`flex items-center gap-3 text-[13.5px] font-semibold uppercase tracking-[0.22em] sm:text-[14px] ${center ? "justify-center" : ""} ${light ? "text-[#f3c77a]" : "text-saffron"}`}>
+  <p className={`flex items-center gap-3 text-[10.5px] font-semibold uppercase tracking-[0.22em] sm:text-[11px] ${center ? "justify-center" : ""} ${light ? "text-[#f3c77a]" : "text-saffron"}`}>
     <Padma className={`size-4 ${light ? "text-[#f3c77a]" : "text-saffron"}`} layers={2} />{children}
   </p>
 );
 const H2 = ({ children, light, className = "" }: { children: React.ReactNode; light?: boolean; className?: string }) =>
-  <h2 className={`mt-3 text-[26px] font-semibold leading-[1.15] tracking-[-0.01em] sm:mt-4 sm:text-[33px] lg:text-[38px] ${light ? "text-[#fff1da]" : "text-ink"} ${className}`}>{children}</h2>;
+  <h2 className={`mt-3 text-[22px] font-semibold leading-[1.15] tracking-[-0.025em] sm:mt-4 sm:text-[30px] lg:text-[36px] ${light ? "text-[#fff1da]" : "text-ink"} ${className}`}>{children}</h2>;
 const Btn = ({ href, children, ghost, light }: { href: string; children: React.ReactNode; ghost?: boolean; light?: boolean }) => (
-  <Link href={href} className={`group inline-flex h-10 items-center gap-2 rounded-full px-5 text-[16.5px] font-semibold transition duration-300 hover:-translate-y-0.5 sm:h-11 ${ghost ? (light ? "border border-[#f3c77a]/40 text-[#fff1da] hover:border-[#f3c77a] hover:bg-white/5" : "border border-saffron/30 bg-white text-saffron-ink hover:border-saffron") : light ? "tv-flow text-[#2a0d03] shadow-[0_14px_30px_-14px_rgba(243,179,99,.8)]" : "bg-[linear-gradient(120deg,#a8430a,#853500_55%,#5e2200)] text-white shadow-[0_14px_30px_-14px_rgba(133,53,0,.8)]"}`}>
+  <Link href={href} className={`group inline-flex h-10 items-center gap-2 rounded-full px-5 text-[13px] font-semibold transition duration-300 hover:-translate-y-0.5 sm:h-11 ${ghost ? (light ? "border border-[#f3c77a]/40 text-[#fff1da] hover:border-[#f3c77a] hover:bg-white/5" : "border border-saffron/30 bg-white text-saffron-ink hover:border-saffron") : light ? "tv-flow text-[#2a0d03] shadow-[0_14px_30px_-14px_rgba(243,179,99,.8)]" : "bg-[linear-gradient(120deg,#a8430a,#853500_55%,#5e2200)] text-white shadow-[0_14px_30px_-14px_rgba(133,53,0,.8)]"}`}>
     {children}{!ghost && <ArrowRight size={15} className="transition group-hover:translate-x-0.5" />}
   </Link>
 );
@@ -39,8 +39,8 @@ export function ListenNew({ latest, lectures, kirtans, videos, transcripts }: { 
           <div className="reveal">
             <Kicker light>Hari-kathā in his own voice</Kicker>
             <H2 light>Listen, watch, and read along</H2>
-            <p className="mt-4 max-w-[520px] text-[17px] leading-relaxed text-[#ffe9cc]/75 sm:text-[19px]">Lectures, darśanas and kīrtanas from 1985 to 1996, sorted by year, place, scripture and type.</p>
-            <ul className="mt-6 grid max-w-[520px] grid-cols-2 gap-x-4 gap-y-3 text-[16px] sm:text-[17px]">
+            <p className="mt-4 max-w-[520px] text-[13.5px] leading-relaxed text-[#ffe9cc]/75 sm:text-[15px]">Lectures, darśanas and kīrtanas from 1985 to 1996, sorted by year, place, scripture and type — many with a full transcription you can follow as he speaks.</p>
+            <ul className="mt-6 grid max-w-[520px] grid-cols-2 gap-x-4 gap-y-3 text-[12.5px] sm:text-[13.5px]">
               {([[MapPin, "By year and place"], [BookOpen, "By scripture"], [Captions, "Read along"], [Headphones, "Keep listening"]] as const).map(([I, t]) => <li key={t} className="flex items-center gap-2.5 text-[#ffe9cc]/90"><span className="flex size-7 items-center justify-center rounded-full bg-[#f3c77a]/15 text-[#f3c77a]"><I size={14} /></span>{t}</li>)}
             </ul>
             <div className="mt-8 flex flex-wrap gap-2.5"><Btn href="/teachings/audio" light>Audio lectures</Btn><Btn href="/teachings/kirtans" ghost light>Kīrtanas</Btn><Btn href="/teachings/videos" ghost light>Videos</Btn></div>
@@ -49,17 +49,17 @@ export function ListenNew({ latest, lectures, kirtans, videos, transcripts }: { 
             <div className="flex items-end gap-[3px] sm:gap-1" aria-hidden>
               {Array.from({ length: 44 }, (_, i) => <span key={i} className="tv-wave w-full rounded-full bg-gradient-to-t from-[#c2621d] to-[#ffd48a]" style={{ animationDelay: `${-((i * 37) % 23) / 10}s`, height: `${18 + ((i * 53) % 41)}px` }} />)}
             </div>
-            <div className="mt-6 grid auto-cols-fr grid-flow-col gap-2 border-b border-[#f3b363]/15 pb-5 text-center">
-              {([["Lectures", lectures], ["Kīrtanas", kirtans], ["Videos", videos], ["Texts", transcripts]] as const).filter(([l, n]) => l !== "Texts" || n > 0).map(([l, n]) => <div key={l}><p className="text-[22px] font-semibold tabular-nums text-white sm:text-[26px]"><CountUp to={n} /></p><p className="text-[12.5px] uppercase tracking-[0.14em] text-[#f3c77a]/80 sm:text-[13.5px]">{l}</p></div>)}
+            <div className="mt-6 grid grid-cols-4 gap-2 border-b border-[#f3b363]/15 pb-5 text-center">
+              {([["Lectures", lectures], ["Kīrtanas", kirtans], ["Videos", videos], ["Texts", transcripts]] as const).map(([l, n]) => <div key={l}><p className="text-[18px] font-semibold tabular-nums text-white sm:text-[22px]"><CountUp to={n} /></p><p className="text-[9.5px] uppercase tracking-[0.14em] text-[#f3c77a]/80 sm:text-[10.5px]">{l}</p></div>)}
             </div>
-            <p className="mt-5 text-[13.5px] font-semibold uppercase tracking-[0.18em] text-[#f3c77a]">Recently added</p>
+            <p className="mt-5 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#f3c77a]">Recently added</p>
             {latest.length ? (
               <ul className="mt-2 divide-y divide-[#f3b363]/10">{latest.map((l) => (
                 <li key={l.slug}><Link href={`/teachings/audio/${l.slug}`} className="group flex items-center gap-3 py-2.5">
                   <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#f3c77a] text-[#2a0d03] transition group-hover:scale-105"><Headphones size={14} /></span>
-                  <span className="min-w-0 flex-1"><span className="block truncate text-[16.5px] font-medium text-white">{l.title}</span><span className="block truncate text-[14.5px] text-[#ffe9cc]/55">{[l.date, l.place, fmt(l.duration_sec)].filter(Boolean).join(" · ")}</span></span>
+                  <span className="min-w-0 flex-1"><span className="block truncate text-[13px] font-medium text-white">{l.title}</span><span className="block truncate text-[11.5px] text-[#ffe9cc]/55">{[l.date, l.place, fmt(l.duration_sec)].filter(Boolean).join(" · ")}</span></span>
                 </Link></li>))}</ul>
-            ) : <p className="mt-3 rounded-2xl border border-dashed border-[#f3b363]/25 px-4 py-6 text-center text-[16px] text-[#ffe9cc]/60">Lectures appear here as they are added.</p>}
+            ) : <p className="mt-3 rounded-2xl border border-dashed border-[#f3b363]/25 px-4 py-6 text-center text-[12.5px] text-[#ffe9cc]/60">Lectures appear here as they are added.</p>}
           </div>
         </div>
       </section>
@@ -84,7 +84,7 @@ export function BooksNew({ shelf }: { shelf: HomeBook[] }) {
                     <span className="relative block aspect-[2/3] overflow-hidden rounded-[6px_12px_12px_6px] shadow-[0_30px_50px_-20px_rgba(0,0,0,.8)] ring-1 ring-black/20">
                       {b?.cover_url ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={b.cover_url} alt={b.title} className="h-full w-full object-cover" loading="lazy" />
                         : <span className="flex h-full w-full flex-col items-center justify-between p-3 text-center" style={{ background: ["linear-gradient(160deg,#c2621d,#7a2a08)", "linear-gradient(160deg,#e8913c,#a8430a)", "linear-gradient(160deg,#f3c77a,#c2621d)", "linear-gradient(160deg,#a8430a,#5e2200)", "linear-gradient(160deg,#d9782a,#7a2a08)"][i % 5] }}>
-                          <Padma className="mt-2 size-6 text-[#fff1da]/80" /><span className="text-[12px] font-semibold uppercase leading-tight tracking-[0.16em] text-[#fff1da]/85 sm:text-[13px]">Śrīla Gurudeva</span><span className="h-px w-8 bg-[#fff1da]/40" />
+                          <Padma className="mt-2 size-6 text-[#fff1da]/80" /><span className="text-[9px] font-semibold uppercase leading-tight tracking-[0.16em] text-[#fff1da]/85 sm:text-[10px]">Śrīla Gurudeva</span><span className="h-px w-8 bg-[#fff1da]/40" />
                         </span>}
                       <span className="absolute inset-y-0 left-0 w-2 bg-gradient-to-r from-black/30 to-transparent" />
                     </span>
@@ -96,10 +96,10 @@ export function BooksNew({ shelf }: { shelf: HomeBook[] }) {
           <div className="reveal order-1 lg:order-2">
             <Kicker light>Books</Kicker>
             <H2 light>Read his books, the way you like to read</H2>
-            <p className="mt-4 text-[17px] leading-relaxed text-[#ffe9cc]/75 sm:text-[19px]">Books to read right here, chapter by chapter — and the same book in other languages as translations are added.</p>
-            <ul className="mt-6 grid grid-cols-2 gap-3 text-[16px] sm:text-[17px]">
+            <p className="mt-4 text-[13.5px] leading-relaxed text-[#ffe9cc]/75 sm:text-[15px]">Books to read right here, chapter by chapter — and the same book in other languages as translations are added.</p>
+            <ul className="mt-6 grid grid-cols-2 gap-3 text-[12.5px] sm:text-[13.5px]">
               {([[BookOpen, "Four readers", "Classic, Focus, Pages, Side by side"], [Languages, "Every translation", "Switch language mid-chapter"], [SearchIcon, "Find in a book", "Any word, in any chapter"], [Type, "Made for reading", "Night colours, font size, bookmarks"]] as const).map(([I, t, d]) => (
-                <li key={t} className="rounded-2xl bg-white/5 p-3 ring-1 ring-[#f3b363]/15 sm:p-4"><I size={16} className="text-[#f3c77a]" /><p className="mt-2 font-semibold text-white">{t}</p><p className="mt-0.5 text-[14.5px] leading-snug text-[#ffe9cc]/60 sm:text-[16px]">{d}</p></li>))}
+                <li key={t} className="rounded-2xl bg-white/5 p-3 ring-1 ring-[#f3b363]/15 sm:p-4"><I size={16} className="text-[#f3c77a]" /><p className="mt-2 font-semibold text-white">{t}</p><p className="mt-0.5 text-[11.5px] leading-snug text-[#ffe9cc]/60 sm:text-[12.5px]">{d}</p></li>))}
             </ul>
             <div className="mt-8 flex flex-wrap gap-2.5"><Btn href="/teachings/books" light>Open the library</Btn><Btn href="/gurudeva/who-is-srila-gurudeva" ghost light>Books about him</Btn></div>
           </div>
@@ -118,15 +118,15 @@ export function ThanksNew() {
           <div className="reveal">
             <Kicker>With gratitude</Kicker>
             <H2>Our Thank List</H2>
-            <p className="mt-4 max-w-md text-[17px] leading-relaxed text-ink-2 sm:text-[19px]">This archive is built by the efforts of the disciples, grand-disciples, followers and admirers of Śrī Śrīmad Gour Govinda Swāmī Gurudeva, in many countries.</p>
+            <p className="mt-4 max-w-md text-[13.5px] leading-relaxed text-ink-2 sm:text-[15px]">This archive is built by the efforts of the disciples, grand-disciples, followers and admirers of Śrī Śrīmad Gour Govinda Swāmī Gurudeva, in many countries.</p>
             <div className="mt-8 flex flex-wrap gap-2.5"><Btn href="/thank-list">Read the Thank List</Btn><Btn href="/about/contact" ghost>Offer your service</Btn></div>
           </div>
           <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
             {THANKS.map(([I, t, d], i) => (
               <div key={t} className="reveal group rounded-[20px] bg-white p-4 ring-1 ring-[#efe2cb] transition duration-300 hover:-translate-y-1 hover:shadow-[0_20px_36px_-24px_rgba(120,60,10,.55)] sm:p-5" style={{ transitionDelay: `${i * 40}ms` }}>
                 <span className="flex size-9 items-center justify-center rounded-xl bg-[linear-gradient(140deg,#fde6c4,#f8d7a4)] text-saffron-ink transition group-hover:scale-105 sm:size-10"><I size={17} /></span>
-                <p className="mt-3 text-[16.5px] font-semibold text-ink sm:text-[19px]">{t}</p>
-                <p className="mt-0.5 text-[14px] leading-snug text-ink-3 sm:text-[16.5px]">{d}</p>
+                <p className="mt-3 text-[13px] font-semibold text-ink sm:text-[15px]">{t}</p>
+                <p className="mt-0.5 text-[11px] leading-snug text-ink-3 sm:text-[13px]">{d}</p>
               </div>))}
           </div>
         </div>

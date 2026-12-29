@@ -14,13 +14,12 @@ export function generateStaticParams() {
 }
 export const dynamicParams = true;
 
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) { const { slug } = await params; const m = await cmsMetadata(["gurudeva", slug]); if (m.title) return m; if (slug === "who-is-srila-gurudeva") return { title: "Who is Śrīla Gurudeva?", description: "The life of Śrī Śrīmad Gour Govinda Swāmī Gurudeva, a dear disciple of Śrīla Prabhupāda, and the books about him." }; if (slug === "smriti-bhavan") return { title: "Smṛti Bhavan, ISKCON Bhubaneswar", description: "The house of remembrance of Śrīla Gurudeva at ISKCON Bhubaneswar." }; const c = COLLECTIONS[ARCHIVE_SLUGS[slug]]; if (c) return { title: c.label, description: c.intro }; if (PROJECT_PAGES[slug]) return { title: PROJECT_PAGES[slug][1], description: PROJECT_PAGES[slug][2] }; return m; }
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) { const { slug } = await params; const m = await cmsMetadata(["gurudeva", slug]); if (m.title) return m; if (slug === "who-is-srila-gurudeva") return { title: "Who is Śrīla Gurudeva?", description: "The life of Śrī Śrīmad Gour Govinda Swāmī Gurudeva, a dear disciple of Śrīla Prabhupāda, and the books about him." }; const c = COLLECTIONS[ARCHIVE_SLUGS[slug]]; if (c) return { title: c.label, description: c.intro }; if (PROJECT_PAGES[slug]) return { title: PROJECT_PAGES[slug][1], description: PROJECT_PAGES[slug][2] }; return m; }
 
 export default async function Page({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ section?: string; q?: string }> }) {
   const { slug } = await params; const sp = await searchParams;
   if (await hasCms(["gurudeva", slug])) return <CmsPage segments={["gurudeva", slug]} />;
   if (slug === "who-is-srila-gurudeva") return <WhoIsGurudeva />;
-  if (slug === "smriti-bhavan") return <ArchiveItem coll="centres" slug="smriti-bhavan" />;
   if (ARCHIVE_SLUGS[slug]) return <ArchiveIndex coll={ARCHIVE_SLUGS[slug]} section={sp.section} q={sp.q} />;
   if (PROJECT_PAGES[slug]) {
     const [sec, title, intro] = PROJECT_PAGES[slug]; const xs = await listItems("projects", { section: sec });

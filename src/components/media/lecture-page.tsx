@@ -44,28 +44,28 @@ export async function RealLecture({ a }: { a: any }) {
       <div className="mx-auto max-w-[1180px] px-4 pb-16 pt-5 sm:px-6">
         <LectureLayout label={song ? "Words" : "Transcription"} title={l.title} heads={heads.map((h: any) => ({ id: h.id, text: h.text, level: h.level }))}
           head={<>
-            <p className="text-[15px] font-medium uppercase tracking-[0.08em] text-saffron">{[l.type, l.scripture].filter(Boolean).join(" · ")}</p>
-            <h1 className="mt-1.5 text-[29px] leading-tight text-ink sm:text-[33px]">{l.title}</h1>
-            {a.file_title && <p className="mt-1 break-all text-[15px] text-ink-3" title="The name of the file when you download it">{a.file_title}.mp3</p>}
-            <p className="mt-2 text-[16.5px] text-ink-3">{[l.date ? fmtDate(l.date) : a.date_note, [l.place, l.country].filter(Boolean).join(", "), l.duration ? fmtDur(l.duration) : null].filter(Boolean).join(" · ")}</p>
-            {a.summary && <p className="mt-4 max-w-2xl text-[19px] leading-relaxed text-ink-2">{a.summary}</p>}
+            <p className="text-[12px] font-medium uppercase tracking-[0.08em] text-saffron">{[l.type, l.scripture].filter(Boolean).join(" · ")}</p>
+            <h1 className="mt-1.5 text-[26px] leading-tight text-ink sm:text-[30px]">{l.title}</h1>
+            {a.file_title && <p className="mt-1 break-all text-[12px] text-ink-3" title="The name of the file when you download it">{a.file_title}.mp3</p>}
+            <p className="mt-2 text-[13px] text-ink-3">{[l.date ? fmtDate(l.date) : a.date_note, [l.place, l.country].filter(Boolean).join(", "), l.duration ? fmtDur(l.duration) : null].filter(Boolean).join(" · ")}</p>
+            {a.summary && <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-ink-2">{a.summary}</p>}
           </>}
           player={<LecturePlayer l={l} />}
           transcript={<>
-            {heads.length > 2 && <nav className="mb-6 rounded-xl border border-line p-4 lg:hidden"><p className="mb-2 text-[14.5px] font-semibold uppercase tracking-[0.08em] text-ink-3">Contents</p><ol className="columns-1 gap-6 text-[16.5px] sm:columns-2">{heads.map((h) => <li key={h.id} className="mb-1" style={{ paddingLeft: (h.level - 1) * 12 }}><a href={`#${h.id}`} className="text-ink-2 hover:text-saffron">{h.text}</a></li>)}</ol></nav>}
-            {doc.length ? <SelectToSuggest><TranscriptSwitch first={show === "both" ? "a" : "d"} source={a.machine_source} devotee={own.length ? <div className="book-body"><Render doc={own} /></div> : null} auto={mach.length ? <div className="book-body"><Render doc={mach} /></div> : null} /></SelectToSuggest> : <p className="mt-6 rounded-xl border border-dashed border-line p-8 text-center text-[17px] text-ink-3">The {song ? "words of this song are" : "transcription of this lecture is"} being prepared.</p>}
+            {heads.length > 2 && <nav className="mb-6 rounded-xl border border-line p-4 lg:hidden"><p className="mb-2 text-[11.5px] font-semibold uppercase tracking-[0.08em] text-ink-3">Contents</p><ol className="columns-1 gap-6 text-[13px] sm:columns-2">{heads.map((h) => <li key={h.id} className="mb-1" style={{ paddingLeft: (h.level - 1) * 12 }}><a href={`#${h.id}`} className="text-ink-2 hover:text-saffron">{h.text}</a></li>)}</ol></nav>}
+            {doc.length ? <SelectToSuggest><TranscriptSwitch first={show === "both" ? "a" : "d"} source={a.machine_source} devotee={own.length ? <div className="book-body"><Render doc={own} /></div> : null} auto={mach.length ? <div className="book-body"><Render doc={mach} /></div> : null} /></SelectToSuggest> : <p className="mt-6 rounded-xl border border-dashed border-line p-8 text-center text-[13.5px] text-ink-3">The {song ? "words of this song are" : "transcription of this lecture is"} being prepared.</p>}
             <div className="mt-8 flex flex-wrap items-center gap-2 border-t border-line pt-4"><SuggestButton slug={a.slug} label="Suggest an improvement to this transcription" /></div>
           </>}
           aside={<>
 
-            <dl className="divide-y divide-line rounded-xl border border-line text-[16.5px]">{facts.filter(([, v]) => v).map(([k, v, h]) => <div key={k} className="flex justify-between gap-4 px-4 py-2"><dt className="text-ink-3">{k}</dt><dd className="text-right text-ink">{h ? <Link href={h} className="hover:text-saffron">{v}</Link> : v}</dd></div>)}</dl>
-            {l.topics.length > 0 && <div><p className="mb-2 text-[14.5px] font-semibold uppercase tracking-[0.08em] text-ink-3">Topics</p><div className="flex flex-wrap gap-1.5">{l.topics.map((t) => <Link key={t} href={`${base}?topic=${encodeURIComponent(t)}`} className="rounded-full border border-line px-2.5 py-0.5 text-[15px] text-ink-2 hover:border-saffron hover:text-saffron">{t}</Link>)}</div></div>}
-            {quotes.length > 0 && <div><p className="mb-2 text-[14.5px] font-semibold uppercase tracking-[0.08em] text-ink-3">Quotes from this lecture</p><ul className="space-y-2.5">{quotes.slice(0, 5).map((q: any) => <li key={q.slug}><Link href={`/teachings/quotes#${q.slug}`} className="block text-[16.5px]  leading-snug text-ink-2 hover:text-saffron">“{String(q.text).slice(0, 150)}{String(q.text).length > 150 ? "…" : ""}”</Link></li>)}</ul></div>}
-            <div><p className="mb-2 text-[14.5px] font-semibold uppercase tracking-[0.08em] text-ink-3">Cite</p><p className="text-[16px] leading-relaxed text-ink-2">Śrī Śrīmad Gour Govinda Swāmī Gurudeva, “{l.title}”, {l.type.toLowerCase()}, {[l.place, l.date ? fmtDate(l.date) : a.date_note].filter(Boolean).join(", ")}. Taptajīvanam archive.</p></div>
+            <dl className="divide-y divide-line rounded-xl border border-line text-[13px]">{facts.filter(([, v]) => v).map(([k, v, h]) => <div key={k} className="flex justify-between gap-4 px-4 py-2"><dt className="text-ink-3">{k}</dt><dd className="text-right text-ink">{h ? <Link href={h} className="hover:text-saffron">{v}</Link> : v}</dd></div>)}</dl>
+            {l.topics.length > 0 && <div><p className="mb-2 text-[11.5px] font-semibold uppercase tracking-[0.08em] text-ink-3">Topics</p><div className="flex flex-wrap gap-1.5">{l.topics.map((t) => <Link key={t} href={`${base}?topic=${encodeURIComponent(t)}`} className="rounded-full border border-line px-2.5 py-0.5 text-[12px] text-ink-2 hover:border-saffron hover:text-saffron">{t}</Link>)}</div></div>}
+            {quotes.length > 0 && <div><p className="mb-2 text-[11.5px] font-semibold uppercase tracking-[0.08em] text-ink-3">Quotes from this lecture</p><ul className="space-y-2.5">{quotes.slice(0, 5).map((q: any) => <li key={q.slug}><Link href={`/teachings/quotes#${q.slug}`} className="block text-[13px]  leading-snug text-ink-2 hover:text-saffron">“{String(q.text).slice(0, 150)}{String(q.text).length > 150 ? "…" : ""}”</Link></li>)}</ul></div>}
+            <div><p className="mb-2 text-[11.5px] font-semibold uppercase tracking-[0.08em] text-ink-3">Cite</p><p className="text-[12.5px] leading-relaxed text-ink-2">Śrī Śrīmad Gour Govinda Swāmī Gurudeva, “{l.title}”, {l.type.toLowerCase()}, {[l.place, l.date ? fmtDate(l.date) : a.date_note].filter(Boolean).join(", ")}. Taptajīvanam archive.</p></div>
             <div className="sm:col-span-2 lg:col-span-3"><SuggestButton slug={a.slug} about="info" label="Know more about this recording? Tell us" /></div>
           </>}
         />
-        {related.length > 0 && <section className="mt-14"><h2 className="mb-2 border-b border-line pb-2 text-[19px] font-semibold text-ink">Related {song ? "recordings" : "lectures"}</h2><div className="divide-y divide-line">{related.map((r: any) => <LectureRow key={r.slug} l={toLecture(r)} />)}</div></section>}
+        {related.length > 0 && <section className="mt-14"><h2 className="mb-2 border-b border-line pb-2 text-[15px] font-semibold text-ink">Related {song ? "recordings" : "lectures"}</h2><div className="divide-y divide-line">{related.map((r: any) => <LectureRow key={r.slug} l={toLecture(r)} />)}</div></section>}
       </div>
     </div>
   );

@@ -42,21 +42,6 @@ export function cleanEvent(b: any) {
 }
 export const eventSearch = (r: any) => fold([r.title, r.summary, r.body, r.place, r.country, ...(r.people || []), r.year, r.date_label].filter(Boolean).join(" "));
 
-/** The countries he visited, year by year: { "1994": ["USA", "Belgium"] }. */
-export type Countries = Record<string, string[]>;
-/** Only what the lectures and books already in this archive document; shown until the list is saved in the Studio. */
-export const SEED_COUNTRIES: Countries = { 1993: ["USA"], 1994: ["USA", "Belgium"], 1995: ["USA", "Australia"], 1996: ["Mauritius", "South Africa"] };
-export function cleanCountries(v: any): Countries {
-  const o: Countries = {};
-  for (const [y, xs] of Object.entries(v && typeof v === "object" ? v : {})) {
-    if (!/^(19|20)\d\d$/.test(y)) continue;
-    const l = (Array.isArray(xs) ? xs : String(xs || "").split(/[;,\n]/)).map((x) => String(x).trim().slice(0, 60)).filter(Boolean);
-    const seen = new Set<string>(); const u = l.filter((x) => { const k = fold(x); if (seen.has(k)) return false; seen.add(k); return true; });
-    if (u.length) o[y] = u.slice(0, 40);
-  }
-  return o;
-}
-
 /* Shown until the first eras and events are saved in the Studio (and when the database is not reachable). */
 export const SEED_ERAS: Era[] = [
   { id: "e1", title: "Early years", subtitle: "Odisha", year_from: 1929, year_to: 1973, summary: "Childhood and family life in a home devoted to Śrī Gopāl Jiu for generations.", image: "/photos/gurudeva-seated-1.webp", position: 1 },
