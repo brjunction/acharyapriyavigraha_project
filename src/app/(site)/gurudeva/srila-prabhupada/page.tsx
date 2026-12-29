@@ -28,7 +28,7 @@ export default function Page() {
             <h1 className="text-[28px] leading-[1.15] text-ink sm:text-[38px]">Śrī Śrīmad A.C. Bhaktivedanta Swami Prabhupāda</h1>
             <p className="mt-4 max-w-xl text-[14px] leading-relaxed text-ink-2 sm:text-[15px]">The founder-ācārya of ISKCON, who carried Śrī Caitanya Mahāprabhu’s message to every part of the world. Śrīla Gurudeva gave him his whole life, and Śrīla Prabhupāda said of him, “Kṛṣṇa sent him.”</p>
           </div>
-          <CutOut src="/photos/prabhupada-drawing.webp" alt="Śrī Śrīmad A.C. Bhaktivedanta Swami Prabhupāda" fade={0} className="mx-auto w-[240px] sm:w-[300px]" />
+          <CutOut src="/legacy/prabhupada.webp" alt="Śrī Śrīmad A.C. Bhaktivedanta Swami Prabhupāda" fade={0} className="mx-auto w-[240px] sm:w-[300px]" />
         </div>
       </section>
       <div className="mx-auto grid max-w-[1100px] gap-12 px-4 py-12 sm:px-6 lg:grid-cols-[320px_minmax(0,1fr)]">
