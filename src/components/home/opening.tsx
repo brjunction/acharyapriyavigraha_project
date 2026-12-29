@@ -82,17 +82,16 @@ const VERSE = ["yair īdṛśī bhagavato gatir ātma-vāda", "ekāntato nigamib
 const VERSE_TR = "How can such persons, who have rendered unlimited service by explaining the path of self-realization in relation to the Supreme Personality of Godhead, and whose explanations are given for our enlightenment with complete conviction and Vedic evidence, be repaid except by folded palms containing water for their satisfaction? Such great personalities can be satisfied only by their own activities, which are distributed amongst human society out of their unlimited mercy.";
 
 /** A small second hero: Śrīmad-Bhāgavatam 4.22.47 — calm. A whole mandala turns very slowly round a seal with the verse
-    number; beside it, the verse and its translation side by side on one quiet card. Only a gentle fade-in. */
+    number; beside it, the verse and its translation side by side on one quiet card. It is simply there: nothing slides or fades in. */
 export function VerseBand() {
-  const [ref, on] = useInView<HTMLElement>("-8%");
   return (
-    <section ref={ref} data-on={on ? "1" : "0"} aria-label="Śrīmad-Bhāgavatam 4.22.47" className="op bg-white px-3 py-8 sm:px-6 sm:py-12">
+    <section aria-label="Śrīmad-Bhāgavatam 4.22.47" className="bg-white px-3 py-8 sm:px-6 sm:py-12">
       {/* a card in the hero's own colours and flower print, set in white space so the hero ends cleanly before it */}
       <div className="hero-saffron relative isolate mx-auto max-w-[1360px] overflow-hidden rounded-[26px] shadow-[0_30px_70px_-40px_rgba(70,25,0,.7)] sm:rounded-[32px]">
       <svg aria-hidden className="hero-buti2 pointer-events-none absolute inset-0 -z-10 h-full w-full"><defs><pattern id="vb-buti" width="64" height="64" patternUnits="userSpaceOnUse"><g fill="#fff3dc">{[0, 45, 90, 135, 180, 225, 270, 315].map((a) => <ellipse key={a} cx="32" cy="24.5" rx="2.6" ry="6" transform={`rotate(${a} 32 32)`} />)}</g><circle cx="32" cy="32" r="2.6" fill="#ffd27a" /></pattern></defs><rect width="100%" height="100%" fill="url(#vb-buti)" /></svg>
       <div className="grid items-center gap-7 px-4 py-8 sm:px-8 sm:py-10 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-10 xl:px-10">
         {/* the seal: a whole mandala turning slowly, ŚB 4.22.47 at its heart */}
-        <div className="op-up relative mx-auto aspect-square w-[min(190px,52vw)] lg:w-[220px]" aria-hidden>
+        <div className="relative mx-auto aspect-square w-[min(190px,52vw)] lg:w-[220px]" aria-hidden>
           <span className="absolute inset-0 rounded-full bg-[radial-gradient(closest-side,rgba(255,200,130,.22),transparent)]" />
           <VMask name="mandala-saffron" className="vb-mandala absolute inset-[2%] text-[#e8b872] opacity-[0.55]" />
           <span className="absolute inset-[24%] flex flex-col items-center justify-center rounded-full bg-[radial-gradient(circle_at_35%_30%,#ffe7b8,#e8a95a_75%)] text-center shadow-[0_16px_34px_-14px_rgba(0,0,0,.6),inset_0_1px_0_rgba(255,255,255,.6)] ring-2 ring-[#fff1d6]/60">
@@ -101,7 +100,7 @@ export function VerseBand() {
           </span>
         </div>
         {/* the verse and its translation, side by side */}
-        <div className="op-up overflow-hidden rounded-[24px] border border-white/15 bg-white/[0.06] shadow-[0_24px_60px_-36px_rgba(0,0,0,.6)] backdrop-blur-sm" style={{ transitionDelay: ".12s" }}>
+        <div className="overflow-hidden rounded-[24px] border border-white/15 bg-white/[0.06] shadow-[0_24px_60px_-36px_rgba(0,0,0,.6)] backdrop-blur-sm">
           <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-white/[0.05] px-5 py-2.5 sm:px-7">
             <p className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#f3c77a]">ŚB 4.22.47</p>
             <p className="text-[10.5px] font-medium tracking-[0.06em] text-[#f6e6d6]">Canto 4 · Chapter 22 · Verse 47</p>
