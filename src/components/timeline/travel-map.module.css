@@ -1,0 +1,33 @@
+.map { margin: 28px 0 20px; padding: 26px 0 26px; color: #fff; background: radial-gradient(90% 120% at 62% 30%, #7a3209, #54200a 45%, #351204); }
+.head h2 { font-size: 24px; font-weight: 600; line-height: 1.2; color: #fff; }
+.head p { margin-top: 4px; font-size: 14px; color: #efcfa8; }
+.world { position: relative; aspect-ratio: 840 / 384; margin: 4px -14px 0; }
+.world > img, .world > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.world > img { opacity: .34; }
+.trip { opacity: 0; transition: opacity .5s; }
+.trip path { stroke-width: 1.6px; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 0s .5s; }
+.trip circle { fill: #ffdf9e; transform-box: fill-box; transform-origin: center; transform: scale(0); transition: transform 0s .5s; }
+.map[data-seen] .trip[data-on] { opacity: 1; transition: opacity .2s var(--d); }
+.map[data-seen] .trip[data-on] path { stroke-dashoffset: 0; transition: stroke-dashoffset 1.3s cubic-bezier(.4, 0, .2, 1) var(--d); }
+.map[data-seen] .trip[data-on] circle { transform: none; transition: transform .5s cubic-bezier(.2, 1.4, .4, 1) calc(var(--d) + 1.05s); }
+.home { fill: #fff; }
+.pulse { fill: none; stroke: #ffdf9e; stroke-width: 1.2; transform-box: fill-box; transform-origin: center; animation: pulse 3.2s ease-out infinite; }
+@keyframes pulse { from { transform: scale(1); opacity: .9; } 70%, to { transform: scale(4.2); opacity: 0; } }
+.names { display: none; font-size: 13px; fill: #fbe6cf; paint-order: stroke; stroke: rgba(74, 28, 6, .75); stroke-width: 3.5px; stroke-linejoin: round; animation: show .8s .8s both; }
+.homeName { font-weight: 600; fill: #fff; }
+@keyframes show { from { opacity: 0; } }
+.years { display: flex; gap: 4px; margin: 2px -16px 0; padding: 4px 16px; overflow-x: auto; scrollbar-width: none; }
+.years button { flex: none; min-width: 52px; height: 34px; padding: 0 10px; border-radius: 99px; font-size: 13.5px; font-variant-numeric: tabular-nums; color: #f3d5b0; transition: background .25s, color .25s; }
+.years button[data-empty] { opacity: .62; }
+.years button:hover { background: rgba(255, 215, 160, .13); color: #fff; }
+.years button[aria-checked="true"] { background: #ffd58f; color: #4a1a02; font-weight: 600; }
+.list { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 18px; min-height: 48px; margin-top: 12px; font-size: 14.5px; line-height: 24px; color: #fff; animation: show .5s both; }
+@media (min-width: 768px) {
+  .head { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; }
+  .world { width: min(100%, 1040px, calc((100vh - 292px) * 2.1875)); min-width: 700px; margin: 0 auto; }
+  .names { display: block; }
+  .years { justify-content: center; }
+  .list { min-height: 24px; }
+}
+@media (max-width: 767px) { .world { margin: 10px -16px 6px; } .trip path { stroke-width: 2.6px; } .trip circle { r: 6px; } .home { r: 7px; } .list { justify-content: flex-start; } }
+@media (prefers-reduced-motion: reduce) { .pulse, .names, .list { animation: none; } .map .trip path, .map .trip circle, .map .trip { transition: none !important; } }

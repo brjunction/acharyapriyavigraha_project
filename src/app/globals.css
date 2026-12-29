@@ -809,23 +809,7 @@ html[data-motion="reduce"] .bless-word, html[data-motion="reduce"] .bless-rise, 
 html.tj-immersive .site-header, html.tj-immersive footer, html.tj-immersive .home-foot { display: none !important; }
 html.tj-immersive body { overflow: hidden; }
 
-/* Life timeline (chapters view): moments fade in gently once, as they come into view. */
-.tlc-in { opacity: 0; transform: translateY(10px); transition: opacity .6s cubic-bezier(.22,.8,.24,1), transform .6s cubic-bezier(.22,.8,.24,1); }
-.tlc-in.tlc-seen { opacity: 1; transform: none; }
-.tlc-panel { animation: tlc-panel .22s cubic-bezier(.22,.8,.24,1); }
-@keyframes tlc-panel { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .tlc-in { opacity: 1; transform: none; transition: none; } .tlc-panel { animation: none; } }
 .no-scrollbar { scrollbar-width: none; } .no-scrollbar::-webkit-scrollbar { display: none; }
-.tlm-in { animation: tlm-in .32s cubic-bezier(.22,.8,.24,1); }
-@keyframes tlm-in { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .tlm-in { animation: none; } }
-.tl-rise { animation: tl-rise .7s cubic-bezier(.22,.8,.24,1) both; }
-@keyframes tl-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-.tl-pulse { box-shadow: 0 0 0 0 rgba(181,101,29,.45); animation: tl-pulse 2.4s ease-out infinite; }
-@keyframes tl-pulse { 0% { box-shadow: 0 0 0 0 rgba(181,101,29,.4); } 70% { box-shadow: 0 0 0 9px rgba(181,101,29,0); } 100% { box-shadow: 0 0 0 0 rgba(181,101,29,0); } }
-@media (prefers-reduced-motion: reduce) { .tl-rise, .tl-pulse { animation: none; } }
-/* Life timeline, Advanced: the side panel stays in view only when the whole panel fits on the screen. */
-@media (min-width: 1024px) and (min-height: 760px) { .tl-side { position: sticky; top: 170px; } }
 /* ---- Pāṭha, the book reader */
 .pr-root { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
 .pr-ib { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 999px; opacity: .82; transition: background .15s, opacity .15s; }

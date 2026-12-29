@@ -26,7 +26,11 @@ export async function getTimeline(): Promise<{ eras: Era[]; events: LifeEvent[];
     const [eras, events, rec, countries] = await Promise.all([
       sql`select id, title, subtitle, year_from, year_to, summary, image, position from life_eras order by year_from, position`,
       sql`select id, slug, year, month, day, year_to, circa, date_label, title, summary, body, kind, place, country, people, image, image_caption, links, source, importance, status, position from life_events where status = 'published'`,
-      sql`select extract(year from date)::int as y, count(*)::int as n from audios where date is not null and status = 'published' group by 1`.catch(() => []),
+      // his recordings, sound and film, made before his disappearance
+      sql`select y, count(*)::int as n from (
+        select extract(year from date)::int as y from audios where date <= '1996-02-09' and status = 'published'
+        union all select coalesce(extract(year from date)::int, year) from videos where status = 'published' and coalesce(date <= '1996-02-09', year < 1996)) r
+        where y between 1974 and 1996 group by 1`.catch(() => []),
       getCountries(),
     ]);
     const recordings = Object.fromEntries((rec as any[]).map((r) => [r.y, r.n]));
