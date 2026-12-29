@@ -20,6 +20,7 @@ type P = { data: Bhavan; hung: Hung[]; room: RoomId | null; open: string | null;
 export function WalkView({ data, hung, room, open, onRoom, onOpen, onLeave }: P) {
   const box = useRef<HTMLDivElement>(null); const stage = useRef<HTMLDivElement>(null); const walk = useRef<Walk | null>(null); const dot = useRef<HTMLSpanElement>(null); const tip = useRef<HTMLDivElement>(null);
   const [progress, setProgress] = useState(0); const [ready, setReady] = useState(false); const [failed, setFailed] = useState(false); const [hint, setHint] = useState(true); const [tour, setTour] = useState(false); const [over, setOver] = useState<string | null>(null); const [full, setFull] = useState(false);
+  useEffect(() => { if (!ready || !hint) return; const t = setTimeout(() => setHint(false), 11000); return () => clearTimeout(t); }, [ready, hint]);
   const [plan, setPlan] = useState(false); const [locked, setLocked] = useState(false); const here = useRef<RoomId | null>(room); const cb = useRef({ onRoom, onOpen }); useEffect(() => { cb.current = { onRoom, onOpen }; });
   useEffect(() => {
     if (!stage.current) return; let w: Walk | null = null;
