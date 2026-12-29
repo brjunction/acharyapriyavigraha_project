@@ -30,5 +30,5 @@ export function way(from: P, to: P): P[] {
 }
 /** Where one stands on entering a room, and what one looks at: x, y, then the point x, y, z. */
 export const STAND: Record<RoomId | "gate", [number, number, number, number, number]> = {
-  gate: [5.6, -80, -0.4, -45, 6.4], portraits: [0, -43, 0, -19, 3], places: [-7.1, -13.6, 2.4, 6, 2.5], belongings: [-20.2, -9, -34.5, -9, 1.6], writing: [-20.2, 8.6, -34.5, 9.4, 2], listening: [20.4, 9, 34.5, 8.9, 2.1], remembrance: [20.2, -9, 34.5, -8.9, 2.1], samadhi: [0, 22.4, 0, 38, 3.3],
+  gate: [5.6, -80, -0.4, -45, 6.4], portraits: [0, -43, 0, -19, 3], places: [3.6, -11.6, -3.4, 8, 3], belongings: [-20.2, -9, -34.5, -9, 1.6], writing: [-20.2, 8.6, -34.5, 9.4, 2], listening: [20.4, 9, 34.5, 8.9, 2.1], remembrance: [20.2, -9, 34.5, -8.9, 2.1], samadhi: [0, 22.4, 0, 38, 3.3],
 };

@@ -22,7 +22,7 @@ function Ask({ t, locked, onYes, onNo }: { t: Thing; locked: boolean; onYes: () 
   const verb = t.kind === "film" ? "Watch this film?" : t.kind === "talks" ? "Hear these classes?" : t.kind === "book" ? "Open this book?" : t.kind === "letter" ? "Read this letter?" : t.id === "diary" ? "Open the diary?" : "Open this?";
   return <div className="bh-ask" role="group" aria-label={t.title}>
     {t.img && <span className="bh-ask-pic">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={t.img} alt="" /></span>}
-    <span className="min-w-0 flex-1"><span className="block text-[12px] text-[#e2b681]">{verb}</span><span className="block truncate text-[15px] font-medium text-[#fff1dc]">{t.title}</span>{t.sub && <span className="block truncate text-[12.5px] text-[#d9b48c]">{t.sub}</span>}</span>
+    <span className="min-w-0 flex-1"><span className="block text-[12px] text-[#e2b681]">{verb}</span><span className="line-clamp-2 text-[15px] font-medium leading-snug text-[#fff1dc]">{t.title}</span>{t.sub && <span className="block truncate text-[12.5px] text-[#d9b48c]">{t.sub}</span>}</span>
     {locked ? <span className="shrink-0 pr-1 text-[13px] text-[#ffeeda]">Click or <kbd>E</kbd></span> : <><button onClick={onYes} className="bh-ask-yes">Open</button><button onClick={onNo} aria-label="Not now" className="flex size-11 shrink-0 items-center justify-center rounded-full text-[#e2bd93] transition hover:bg-[rgba(255,238,218,.12)]"><X size={18} /></button></>}
   </div>;
 }
@@ -73,7 +73,7 @@ export function WalkView({ data, hung, room, open, onRoom, onOpen, onLeave, chil
           <svg viewBox="-37 -41 74 89" className="absolute inset-0 h-full w-full" aria-hidden>{data.rooms.map((r) => { const [x0, y0, x1, y1] = HOUSE[r.id]; return <rect key={r.id} x={x0} y={-y1} width={x1 - x0} height={y1 - y0} rx={0.5} fill={room === r.id ? "#f3d3a4" : "#f8ecd9"} stroke="#a8663a" strokeWidth={0.45} />; })}<rect x={-13.2} y={-13.2} width={26.4} height={26.4} fill="#dfe6c6" stroke="#a8663a" strokeWidth={0.25} /><rect x={-6.3} y={-6.3} width={12.6} height={12.6} fill="#bcd6d6" /><path d="M-1.5-6.3h3v12.6h-3zM-6.3-1.5h12.6v3h-12.6zM-3.7-3.7h7.4v7.4h-7.4z" fill="#f8ecd9" /><circle cy={-28.5} r={6.4} fill="none" stroke="#a8663a" strokeWidth={0.25} />{[-1, 1].map((s) => [0, 1, 2, 3].map((i) => <circle key={`${s}${i}`} cx={s * 5.6} cy={39.3 - i * 5.2} r={0.6} fill="#a8663a" />))}</svg>
           {data.rooms.map((r, i) => { const [x0, y0, x1, y1] = HOUSE[r.id]; return <button key={r.id} tabIndex={plan ? 0 : -1} onClick={() => go(r.id)} aria-label={r.title} title={r.title} className={room === r.id ? "is-here" : ""} style={{ left: `${PX((x0 + x1) / 2)}%`, top: `${PY(r.id === "places" ? 10 : (y0 + y1) / 2)}%` }}>{i + 1}</button>; })}
           <span ref={dot} className="bh-dot" aria-hidden><i /></span></div></div>
-        <div className={`transition-opacity duration-300 ${open ? "pointer-events-none opacity-0" : ""}`} inert={!!open}>{room ? <RoomBar dark rooms={data.rooms} room={room} onRoom={go} /> : <button onClick={() => go("portraits")} className="bh-goin"><ArrowUp size={17} />Go inside</button>}</div>
+        <div className={`transition-opacity duration-300 ${open ? "pointer-events-none opacity-0" : asked && !plan ? "bh-aside" : ""}`} inert={!!open}>{room ? <RoomBar dark rooms={data.rooms} room={room} onRoom={go} /> : <button onClick={() => go("portraits")} className="bh-goin"><ArrowUp size={17} />Go inside</button>}</div>
       </>}
       {children}
     </div>

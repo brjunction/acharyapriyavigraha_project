@@ -2,15 +2,15 @@ import { ArrowRight } from "lucide-react";
 import { VIEWS, type Bhavan, type View } from "./model";
 
 const TEXT: Record<View, [string, string]> = {
-  "3d": ["Walk through the house", "Real rooms, with his photographs and belongings around you."],
-  "2d": ["See the plan, room by room", "The same house laid flat. Quick and easy on any phone."],
+  "3d": ["Walk through the house", "A house to roam in, with his photographs and films around you."],
+  "2d": ["See the plan, room by room", "The rooms laid flat. Quick and easy on any phone."],
   simple: ["Everything on one page", "No building. Lists and search, to find anything quickly."],
 };
 /** The first sight of the house, and the three ways in. */
 export function Entrance({ onChoose }: { data: Bhavan; onChoose: (v: View) => void }) {
   return (
     <div className="bh-enter">
-      <picture><source media="(max-width: 639px)" srcSet="/smriti/front-phone.webp" />{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/smriti/front.webp" alt="Smṛti Bhavan: a house of stone with a tower, in the manner of the temples of Odisha" fetchPriority="high" className="bh-front" /></picture>
+      <picture><source media="(max-width: 639px)" srcSet="/smriti/front-phone.webp" />{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/smriti/front.webp" alt="Smṛti Bhavan: a house of white and golden stone with a tower, a long pool before it" fetchPriority="high" className="bh-front" /></picture>
       <div className="relative mx-auto flex h-full max-w-[1240px] flex-col justify-between px-4 sm:px-8">
         <div className="pt-9 sm:pt-[min(9vh,84px)]"><h1 className="text-[38px] font-semibold leading-[1.05] tracking-[-0.02em] !text-[#3b1505] sm:text-[56px]">Smṛti Bhavan</h1><p className="mt-3 max-w-[19rem] text-[16px] leading-relaxed text-[#54290f] sm:max-w-none sm:text-[18px]">The house of remembrance of Śrīla Gurudeva</p></div>
         <div className="pb-6 sm:pb-9"><h2 className="sr-only">Choose how to see it</h2><ul className="grid gap-2.5 sm:grid-cols-3 sm:gap-4">{VIEWS.map((v) => (

@@ -1016,4 +1016,6 @@ html.tj-immersive body { overflow: hidden; }
 .bh-ask-yes { min-height: 44px; flex: none; border-radius: 999px; background: #ffe9cb; padding: 0 20px; font-size: 14.5px; font-weight: 600; color: #451b08; transition: background .2s; }
 .bh-ask-yes:hover { background: #fff; }
 .bh-ask kbd { display: inline-flex; min-width: 22px; height: 22px; align-items: center; justify-content: center; border-radius: 5px; background: rgba(255,238,218,.16); box-shadow: inset 0 0 0 1px rgba(255,238,218,.34); font: 600 12px/1 Inter, sans-serif; }
+/* on a laptop the question takes the place of the room bar, so that it never covers what it asks about */
+@media (hover: hover) and (pointer: fine) { .bh-ask { bottom: 20px; } .bh-aside { opacity: 0; pointer-events: none; } }
 @media (hover: none), (pointer: coarse) { .bh-ask { bottom: 214px; } }

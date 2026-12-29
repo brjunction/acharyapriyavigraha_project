@@ -26,12 +26,14 @@ const TILE: Record<string, [string, number, number]> = { // texture, metres it c
   teakfloor: ["teak", 3, 0.45], wood: ["wood", 1.6, 0.5], beam: ["wood", 1.6, 0.6], clay: ["clay", 4, 0.95], deep: ["deep", 4, 0.95], niche: ["clay", 2, 0.95], cloth: ["cloth", 0.5, 1], white: ["white", 4, 0.4], wine: ["wine", 4, 0.85], peacock: ["wine", 4, 0.85], carpet: ["cloth", 0.5, 1], cushion: ["cloth", 0.5, 1], lawn: ["lawn", 5, 1], leaves: ["leaves", 0.8, 0.9], mari: ["mari", 0.5, 0.9],
 };
 const TINT: Record<string, [number, number, number]> = {
-  peacock: [0.13, 1.9, 2.9], carpet: [0.38, 0.28, 0.82], petal: [0.78, 0.3, 0.42], pad: [0.05, 0.14, 0.04], black: [0.012, 0.011, 0.011], steel: [0.55, 0.55, 0.56], teal: [0, 0.17, 0.21], glass: [0.75, 0.8, 0.8], paper: [0.8, 0.72, 0.56], ink: [0.1, 0.075, 0.06], bamboo: [0.4, 0.2, 0.075], leather: [0.13, 0.055, 0.035], peach: [0.8, 0.4, 0.22], beads: [0.42, 0.22, 0.1], red: [0.42, 0.03, 0.025], pen: [0.02, 0.06, 0.22], bulb: [0.95, 0.9, 0.8],
+  peacock: [0.13, 1.9, 2.9], carpet: [0.38, 0.28, 0.82], petal: [0.78, 0.3, 0.42], pad: [0.05, 0.14, 0.04], black: [0.012, 0.011, 0.011], steel: [0.55, 0.55, 0.56], teal: [0, 0.17, 0.21], glass: [0.75, 0.8, 0.8], paper: [0.8, 0.72, 0.56], ink: [0.1, 0.075, 0.06], bamboo: [0.3, 0.125, 0.04], leather: [0.13, 0.055, 0.035], peach: [0.8, 0.4, 0.22], beads: [0.42, 0.22, 0.1], red: [0.42, 0.03, 0.025], pen: [0.02, 0.06, 0.22], bulb: [0.95, 0.9, 0.8],
   bk1: [0.17, 0.03, 0.02], bk2: [0.02, 0.036, 0.058], bk3: [0.27, 0.12, 0.035], bk4: [0.026, 0.052, 0.034], bk5: [0.36, 0.27, 0.17],
-  lawn: [1.45, 1.4, 1.15], ceil: [0.95, 0.92, 0.86], roof: [0.7, 0.72, 0.8], cushion: [1.75, 3.2, 2.2], niche: [1.45, 2.4, 2.8], inlay: [0.1, 0.045, 0.025], rose: [0.4, 0.15, 0.085], brass: [0.75, 0.46, 0.16], brassdull: [0.42, 0.26, 0.1], gold: [0.95, 0.62, 0.2], soil: [0.05, 0.03, 0.02], stem: [0.1, 0.06, 0.03], flag: [0.55, 0.03, 0.02] };
+  lawn: [7.5, 7.6, 4.2], leaves: [5, 5.2, 3.2], ceil: [0.95, 0.92, 0.86], roof: [0.7, 0.72, 0.8], cushion: [1.75, 3.2, 2.2], niche: [1.45, 2.4, 2.8], inlay: [0.1, 0.045, 0.025], rose: [0.4, 0.15, 0.085], brass: [0.75, 0.46, 0.16], clip: [0.75, 0.46, 0.16], silk: [0.86, 0.47, 0.24], brassdull: [0.42, 0.26, 0.1], gold: [0.95, 0.62, 0.2], soil: [0.05, 0.03, 0.02], stem: [0.1, 0.06, 0.03], flag: [0.55, 0.03, 0.02] };
+/** The small things on the plinths: lit by the room as it is reflected, not by the baked light. */
+const SMALL = new Set(["black", "steel", "bamboo", "beads", "pen", "leather", "glass", "clip", "bulb", "silk"]);
 const POLISHED = new Set(["marble", "darkstone", "teakfloor", "inlay", "rose", "brassdull"]);
 /** How wide the eye opens in each room. */
-const EYES: Record<string, number> = { out: 1.3, places: 1.35, portraits: 2.5, belongings: 2.7, writing: 2.3, listening: 2.7, remembrance: 2.5, samadhi: 2 };
+const EYES: Record<string, number> = { out: 1.3, places: 1.35, portraits: 3, belongings: 2.7, writing: 2.3, listening: 2.7, remembrance: 2.5, samadhi: 2 };
 const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2); const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 
 const ORDER: RoomId[] = ["portraits", "places", "belongings", "writing", "listening", "remembrance", "samadhi"];
@@ -79,8 +81,8 @@ export class Walk {
     if (name === "glow") return new T.MeshBasicMaterial({ color: new T.Color(1.9, 1.75, 1.5) });
     if (name === "water") return this.water();
     if (name === "leaf") return new T.MeshStandardMaterial({ color: new T.Color(0.09, 0.17, 0.045), side: T.DoubleSide, roughness: 0.8, envMapIntensity: 1.6 });
-    const metal = name === "brass" || name === "gold" || name === "brassdull"; const tile = TILE[name]; const c = TINT[name] || [1, 1, 1]; const bare = name === "lawn" || name === "leaves" || name === "mari" || name === "stem" || name === "flag";
-    const m = new T.MeshStandardMaterial({ color: new T.Color(...c), roughness: tile?.[2] ?? (metal ? 0.3 : POLISHED.has(name) ? 0.3 : 0.8), metalness: metal ? 0.85 : 0, envMapIntensity: metal ? 1.3 : bare ? 1.2 : 0, side: name === "flag" ? T.DoubleSide : T.FrontSide });
+    const metal = name === "clip" || name === "steel" || name === "brass" || name === "gold" || name === "brassdull"; const tile = TILE[name]; const c = TINT[name] || [1, 1, 1]; const bare = name === "lawn" || name === "leaves" || name === "mari" || name === "stem" || name === "flag" || SMALL.has(name);
+    const m = new T.MeshStandardMaterial({ color: new T.Color(...c), roughness: tile?.[2] ?? (metal ? 0.3 : POLISHED.has(name) ? 0.3 : 0.8), metalness: metal ? 0.85 : 0, envMapIntensity: name === "steel" || name === "clip" ? 2.4 : name === "bamboo" ? 1.8 : metal ? 1.3 : bare ? 1.2 : 0, side: name === "flag" ? T.DoubleSide : T.FrontSide });
     if (!bare) { m.lightMap = lightMap; m.lightMapIntensity = Math.PI * k * (metal ? 3 : 1); }
     const shiny = POLISHED.has(name);
     if (tile || shiny) { m.customProgramCacheKey = () => `${tile ? 1 : 0}${shiny ? 1 : 0}`; m.onBeforeCompile = (s) => {
@@ -111,7 +113,7 @@ export class Walk {
   private blob() { const c = document.createElement("canvas"); c.width = c.height = 128; const g = c.getContext("2d")!; g.shadowColor = "rgba(30,10,0,1)"; g.shadowBlur = 22; g.shadowOffsetX = 200; g.fillRect(-200 + 26, 26, 76, 76); return new T.CanvasTexture(c); }
   private sky() {
     const g = new T.SphereGeometry(600, 32, 20); this.scene.add(new T.Mesh(g, new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, vertexShader: "varying vec3 d; void main(){ d = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }", fragmentShader: "varying vec3 d; void main(){ float h = max(0., normalize(d).y); vec3 c = mix(vec3(.957, .894, .784), vec3(.918, .894, .842), smoothstep(0., .16, h)); c = mix(c, vec3(.60, .725, .85), smoothstep(.10, .8, h)); gl_FragColor = vec4(c, 1.); }" })));
-    this.scene.fog = new T.Fog("#f1e3ca", 60, 210);
+    this.scene.fog = new T.Fog("#f1e3ca", 55, 175);
   }
   private hedges() {
     const add = (m: T.Material, w: number, h: number, l: number, x: number, y: number) => { const o = new T.Mesh(new T.BoxGeometry(w, h, l), m); o.position.copy(V(x, y, -0.75 + h / 2)); this.scene.add(o); }; const green = this.material("leaves", null, 0), gold = this.material("mari", null, 0);
