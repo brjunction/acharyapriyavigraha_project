@@ -86,7 +86,7 @@ export function Hero() {
           <span className="hero-pill hx-sweep relative inline-flex items-center gap-2.5 overflow-hidden rounded-full bg-[linear-gradient(135deg,rgba(232,145,60,.35),rgba(194,98,29,.25))] py-1 pl-2 pr-4 text-[11px] font-semibold leading-snug text-[#fff3d6] shadow-[0_12px_30px_-16px_rgba(40,5,2,.6),inset_0_1px_0_rgba(255,255,255,.22)] ring-1 ring-[#f3c77a]/55 backdrop-blur-md sm:gap-3 sm:py-1.5 sm:pr-5 sm:text-[12px]">
             <span role="img" aria-label="ISKCON" className="block h-6 w-[30px] shrink-0 text-[#ffd98a] sm:h-7 sm:w-[34px]" style={{ WebkitMaskImage: "url(/iskcon-mask.png)", maskImage: "url(/iskcon-mask.png)", WebkitMaskSize: "contain", maskSize: "contain", WebkitMaskRepeat: "no-repeat", maskRepeat: "no-repeat", WebkitMaskPosition: "center", maskPosition: "center", background: "currentColor" }} />
             <span className="h-4 w-px shrink-0 bg-[#f3c77a]/60" />
-            The Complete Life &amp; Teachings of Śrīla Gurudeva
+            The Authorized Archive of Sri Srimad Gour Govinda Swami
           </span>
           {/* His name, set between two fine gold rules */}
           <p className="hx-in mt-4 flex items-center justify-center gap-3 lg:justify-start" style={{ animationDelay: ".1s" }}>
