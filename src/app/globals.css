@@ -589,17 +589,25 @@ html[data-motion="reduce"] .bless-word, html[data-motion="reduce"] .bless-rise, 
 @keyframes op-fade { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .op .op-up, .op .op-step, .op .op-node, .op .op-vline { opacity: 1 !important; transform: none !important; scale: 1 !important; transition: none !important; } .op .op-draw { stroke-dashoffset: 0; transition: none; } .op-pulse { animation: none; } }
 
-/* The verse arrives when it is scrolled to: the card opens, the seal turns in, each line of the verse follows, then its meaning. */
-.vs .vs-card { opacity: 0; transform: translateY(56px) scale(.955); transition: opacity .9s ease, transform 1.1s cubic-bezier(.2,.75,.2,1); }
-.vs .vs-seal { opacity: 0; transform: translateX(-40px) rotate(-70deg) scale(.7); transition: opacity .9s ease .3s, transform 1.4s cubic-bezier(.2,.75,.2,1) .3s; }
-.vs .vs-panel { opacity: 0; transform: translateX(48px); transition: opacity .9s ease .45s, transform 1.1s cubic-bezier(.2,.75,.2,1) .45s; }
-.vs .vs-line { opacity: 0; transform: translateY(12px); transition: opacity .8s ease, transform .8s cubic-bezier(.2,.75,.2,1); transition-delay: var(--d, 0s); }
-.vs[data-on="1"] :is(.vs-card, .vs-seal, .vs-panel, .vs-line) { opacity: 1; transform: none; }
+/* The verse card is never empty. Closed, it is a cover with the seal in its middle; when it is scrolled to, the seal
+   rolls to its place and the verse unrolls beside it, line by line. */
+.vs .vs-card { container-type: inline-size; transform: scale(.965); transition: transform 1.3s cubic-bezier(.3,.7,.2,1); }
+.vs .vs-seal { transform: rotate(-60deg) scale(.94); transition: transform 1.5s cubic-bezier(.45,.05,.15,1); }
+.vs .vs-line { opacity: 0; transform: translateY(10px); filter: blur(5px); transition: opacity .9s ease, transform .9s cubic-bezier(.2,.75,.2,1), filter .9s ease; transition-delay: var(--d, 0s); }
+.vs .vs-cover { display: none; }
+@media (min-width: 1024px) {
+  .vs .vs-seal { transform: translateX(calc(50cqw - 142px)) rotate(360deg) scale(1.06); }
+  .vs .vs-panel { clip-path: inset(0 100% 0 0 round 24px); opacity: 0; transition: clip-path 1.4s cubic-bezier(.45,.05,.15,1) .12s, opacity .5s ease .12s; }
+  .vs .vs-cover { display: grid; transition: opacity .45s ease; }
+}
+@media (min-width: 1280px) { .vs .vs-seal { transform: translateX(calc(50cqw - 150px)) rotate(360deg) scale(1.06); } }
+.vs[data-on="1"] :is(.vs-card, .vs-seal, .vs-line) { opacity: 1; transform: none; filter: none; }
+.vs[data-on="1"] .vs-panel { clip-path: inset(0 0 0 0 round 24px); opacity: 1; } .vs[data-on="1"] .vs-cover { opacity: 0; }
 .op .op-right { opacity: 0; transform: translateX(44px); transition: opacity 1.1s ease, transform 1.2s cubic-bezier(.2,.75,.2,1); }
 .op[data-on="1"] .op-right { opacity: 1; transform: none; }
-@media (max-width: 1023px) { .vs .vs-panel, .op .op-right { transform: translateY(28px); } .vs .vs-seal { transform: rotate(-70deg) scale(.7); } }
-@media (prefers-reduced-motion: reduce) { .vs :is(.vs-card, .vs-seal, .vs-panel, .vs-line), .op .op-right { opacity: 1 !important; transform: none !important; transition: none !important; } }
-@media (scripting: none) { .vs :is(.vs-card, .vs-seal, .vs-panel, .vs-line), .op :is(.op-up, .op-step, .op-node, .op-right) { opacity: 1; transform: none; scale: 1; } }
+@media (max-width: 1023px) { .op .op-right { transform: translateY(28px); } }
+@media (prefers-reduced-motion: reduce) { .vs :is(.vs-card, .vs-seal, .vs-panel, .vs-line), .op .op-right { opacity: 1 !important; transform: none !important; filter: none !important; clip-path: none !important; transition: none !important; } .vs .vs-cover { display: none !important; } }
+@media (scripting: none) { .vs .vs-cover { display: none !important; } .vs .vs-panel { clip-path: none !important; } .vs :is(.vs-card, .vs-seal, .vs-panel, .vs-line), .op :is(.op-up, .op-step, .op-node, .op-right) { opacity: 1 !important; transform: none !important; filter: none !important; scale: 1; } }
 
 /* Light hero (home): words lift softly; the gold phrase in saffron */
 .hero-light .hero-word:hover { color: inherit; text-shadow: 0 8px 24px rgba(194,90,28,.22); }
@@ -863,7 +871,9 @@ html.tj-immersive body { overflow: hidden; }
 
 /* The home page's first screen: a plain ground; once, the words rise and the photograph settles into its circle. */
 .hm-ground { background: #fff; }
-.hm-ground::after { content: ""; position: absolute; inset: auto 0 0; height: 34px; background: linear-gradient(transparent, #fff); pointer-events: none; }
+.hm-gl { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; display: none; }
+[data-sky="live"] .hm-gl { display: block; } [data-sky="live"] :is(.hm-sky, .hm-light, .hm-cloud) { display: none; }
+.hm-ground::after { content: ""; position: absolute; inset: auto 0 0; z-index: 2; height: clamp(34px, 9%, 72px); background: linear-gradient(transparent, #fff); pointer-events: none; }
 /* the sky and the clouds around him; sizes follow his picture */
 .hm-sky { position: absolute; inset: -30% -72% 0 -62%; z-index: -2; background: radial-gradient(50% 56% at 52% 50%, #cfe2f1 0%, #dfebf5 38%, rgba(240,246,250,.75) 68%, rgba(255,255,255,0) 100%); }
 .hm-cloud { position: absolute; background: center bottom / 100% 100% no-repeat; pointer-events: none; }
@@ -881,14 +891,25 @@ html.tj-immersive body { overflow: hidden; }
 @keyframes hm-mist { from { transform: translate3d(5%, 4%, 0) scaleX(-1); opacity: .15; } to { transform: translate3d(-3%, 0, 0) scaleX(-1); opacity: .85; } }
 @keyframes hm-puff { from { transform: translate3d(-3%, 1%, 0) scale(1); } to { transform: translate3d(3%, -3%, 0) scale(1.05); } }
 @keyframes hm-light { from { opacity: .25; transform: scale(.94); } to { opacity: .9; transform: scale(1.05); } }
-/* the words on white: the same passing light as before, in ink and saffron */
-.hm-shine { background: linear-gradient(100deg, #1a1a1a 0%, #1a1a1a 42%, #e08a35 50%, #1a1a1a 58%, #1a1a1a 100%) 100% 0 / 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent !important; animation: hero-word .9s cubic-bezier(.2,.7,.2,1) forwards, hx-shine 7s ease-in-out infinite; }
-.hm-gold { background: linear-gradient(100deg, #b4500f 0%, #ea9a3e 45%, #b4500f 70%) 0 0 / 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: hero-cream 7s ease-in-out 1.5s infinite; }
-.hm-name { background: linear-gradient(100deg, #853500 0%, #d97b26 45%, #853500 70%) 0 0 / 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: hero-cream 9s ease-in-out 2s infinite; }
-.hm-border::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1.5px; background: conic-gradient(from var(--hx-a, 0deg), transparent 0deg, #e8913c 60deg, transparent 140deg); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: hx-border 4.5s linear infinite; pointer-events: none; }
-.hm-him { animation: hm-settle 1.4s cubic-bezier(.2,.7,.2,1) both; }
-@keyframes hm-settle { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .hm-him, .hm-cloud, .hm-light, .hm-gold, .hm-name, .hm-border::before { animation: none; } .hm-mist { display: none; } .hm-shine { color: inherit !important; background: none; animation: none; opacity: 1; } }
+/* the words come out of the cloud: soft and wide at first, then clear */
+.hm-word { display: inline-block; opacity: 0; animation: hm-clear 1.5s cubic-bezier(.2,.65,.2,1) forwards; }
+.hm-clear { opacity: 0; animation: hm-clear 1.5s cubic-bezier(.2,.65,.2,1) forwards; }
+@keyframes hm-clear { from { opacity: 0; transform: translateY(12px) scale(1.035); filter: blur(14px); } 60% { filter: blur(1.5px); } to { opacity: 1; transform: none; filter: none; } }
+.hm-rule { animation: hm-rule 1.6s cubic-bezier(.5,.1,.2,1) .9s both; } @keyframes hm-rule { from { transform: scaleX(0); } }
+/* like the low sun on a cloud: the colour warms and cools, very slowly */
+.hm-sun { background: linear-gradient(100deg, #9c420a 0%, #c9651b 30%, #e08b3a 50%, #c9651b 70%, #9c420a 100%) 0 0 / 260% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: hm-sun 11s ease-in-out infinite alternate; }
+@keyframes hm-sun { to { background-position: 100% 0; } }
+/* sunlight walking along the rim of the archive line */
+.hm-rim::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1.5px; background: conic-gradient(from var(--hx-a, 0deg), transparent 0deg, rgba(240,162,60,.25) 40deg, #f0a23c 75deg, transparent 100deg); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: hx-border 9s linear infinite; pointer-events: none; }
+.hm-dock { animation: hm-dock .9s cubic-bezier(.2,.7,.2,1) var(--d, 0s) backwards; } @keyframes hm-dock { from { opacity: 0; transform: translateY(12px); } }
+/* the first button is warm like the sun: its light breathes under it */
+.hm-warm::before { content: ""; position: absolute; inset: 6px 10px -7px; z-index: -1; border-radius: 999px; background: linear-gradient(100deg, #ffd76a, #f09a3c); filter: blur(13px); opacity: .45; animation: hm-warm 5s ease-in-out infinite alternate; transition: inset .4s ease; }
+.hm-warm:hover::before { inset: 4px 2px -12px; } @keyframes hm-warm { to { opacity: .95; transform: scale(1.03, 1.12); } }
+.hm-lift { transition: transform .4s cubic-bezier(.2,.7,.2,1), box-shadow .4s ease, border-color .4s ease; } .hm-lift:hover { box-shadow: 0 16px 30px -16px rgba(107,37,0,.4); }
+/* he is simply there, quite still; it is the cloud before him that opens */
+.hm-him { animation: hm-him .8s ease .3s both; }
+@keyframes hm-him { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .hm-him, .hm-cloud, .hm-light, .hm-sun, .hm-rim::before, .hm-warm::before, .hm-rule, .hm-dock { animation: none; } .hm-mist { display: none; } .hm-word, .hm-clear { animation: none; opacity: 1; } }
 
 /* Photo viewer */
 .pv { animation: pv-in .22s ease both; }

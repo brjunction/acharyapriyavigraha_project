@@ -8,17 +8,17 @@ import { VMask } from "@/components/motifs";
 import { Portal } from "@/components/ui/portal";
 
 /** True once the element has been reached. With `slide`, also only after the page has really been scrolled, so that on a tall screen nothing plays by itself. */
-function useInView<T extends HTMLElement>(margin = "-12%", slide = false) {
+function useInView<T extends HTMLElement>(margin = "-5%", slide = false, wide = margin) {
   const ref = useRef<T>(null); const [on, setOn] = useState(false);
   useEffect(() => {
     const el = ref.current; if (!el) return;
     let seen = false;
     const go = () => { if (seen && (!slide || window.scrollY > 8)) { setOn(true); stop(); } };
-    const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; go(); }, { rootMargin: `0px 0px ${margin} 0px` });
+    const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; go(); }, { rootMargin: `0px 0px ${window.innerWidth < 1024 ? margin : wide} 0px` });
     const stop = () => { io.disconnect(); window.removeEventListener("scroll", go); };
     io.observe(el); if (slide) window.addEventListener("scroll", go, { passive: true });
     return stop;
-  }, [margin, slide]);
+  }, [margin, slide, wide]);
   return [ref, on] as const;
 }
 const mark = (t: string) => t.split(/«|»/).map((p, i) => (i % 2 ? <mark key={i} className="rounded bg-[#fbecc8] px-0.5 font-medium text-ink">{p}</mark> : p));
@@ -89,13 +89,18 @@ const VERSE_TR = "How can such persons, who have rendered unlimited service by e
 /** A small second hero: Śrīmad-Bhāgavatam 4.22.47 — calm. A whole mandala turns very slowly round a seal with the verse
     number; beside it, the verse and its translation side by side on one quiet card. It arrives only when it is scrolled to, once. */
 export function VerseBand() {
-  const [ref, on] = useInView<HTMLElement>("-22%", true);
+  const [ref, on] = useInView<HTMLElement>("-30%", true, "-42%");
   return (
     <section ref={ref} data-on={on ? "1" : "0"} aria-label="Śrīmad-Bhāgavatam 4.22.47" className="vs overflow-x-clip bg-white px-3 py-8 sm:px-6 sm:py-12">
       {/* a card in the hero's own colours and flower print, set in white space so the hero ends cleanly before it */}
       <div className="vs-card hero-saffron relative isolate mx-auto max-w-[1360px] overflow-hidden rounded-[26px] shadow-[0_30px_70px_-40px_rgba(70,25,0,.7)] sm:rounded-[32px]">
       <svg aria-hidden className="hero-buti2 pointer-events-none absolute inset-0 -z-10 h-full w-full"><defs><pattern id="vb-buti" width="64" height="64" patternUnits="userSpaceOnUse"><g fill="#fff3dc">{[0, 45, 90, 135, 180, 225, 270, 315].map((a) => <ellipse key={a} cx="32" cy="24.5" rx="2.6" ry="6" transform={`rotate(${a} 32 32)`} />)}</g><circle cx="32" cy="32" r="2.6" fill="#ffd27a" /></pattern></defs><rect width="100%" height="100%" fill="url(#vb-buti)" /></svg>
       <div className="grid items-center gap-7 px-4 py-8 sm:px-8 sm:py-10 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-10 xl:px-10">
+        {/* the closed cover, on wide screens: the book on one side of the seal, the place on the other */}
+        <div aria-hidden className="vs-cover pointer-events-none absolute inset-0 grid-cols-[1fr_260px_1fr] items-center text-[#ffe3b4]">
+          <p className="flex items-center justify-end gap-5 text-[19px] font-semibold tracking-[-0.01em] xl:text-[22px]">Śrīmad-Bhāgavatam<span className="h-px w-16 bg-gradient-to-r from-transparent to-[#e8b872] xl:w-28" /></p>
+          <p className="col-start-3 flex items-center gap-5 text-[13px] font-medium tracking-[0.06em] text-[#f6e6d6] xl:text-[14px]"><span className="h-px w-16 bg-gradient-to-l from-transparent to-[#e8b872] xl:w-28" />Canto 4 · Chapter 22 · Verse 47</p>
+        </div>
         {/* the seal: a whole mandala turning slowly, ŚB 4.22.47 at its heart */}
         <div className="vs-seal relative mx-auto aspect-square w-[min(190px,52vw)] lg:w-[220px]" aria-hidden>
           <span className="absolute inset-0 rounded-full bg-[radial-gradient(closest-side,rgba(255,200,130,.22),transparent)]" />
