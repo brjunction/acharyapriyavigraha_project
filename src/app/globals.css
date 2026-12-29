@@ -592,7 +592,7 @@ html[data-motion="reduce"] .bless-word, html[data-motion="reduce"] .bless-rise, 
 /* The verse card is never empty. Closed, it is a cover with the seal in its middle; when it is scrolled to, the seal
    rolls to its place and the verse unrolls beside it, line by line. */
 .vs .vs-card { container-type: inline-size; transform: scale(.965); transition: transform 1.3s cubic-bezier(.3,.7,.2,1); }
-.vs .vs-seal { transform: rotate(-60deg) scale(.94); transition: transform 1.5s cubic-bezier(.45,.05,.15,1); }
+.vs .vs-seal { z-index: 1; transform: rotate(-60deg) scale(.94); transition: transform 1.5s cubic-bezier(.45,.05,.15,1); }
 .vs .vs-line { opacity: 0; transform: translateY(10px); filter: blur(5px); transition: opacity .9s ease, transform .9s cubic-bezier(.2,.75,.2,1), filter .9s ease; transition-delay: var(--d, 0s); }
 .vs .vs-cover { display: none; }
 @media (min-width: 1024px) {
