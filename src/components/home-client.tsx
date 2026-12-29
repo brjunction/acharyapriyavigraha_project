@@ -67,7 +67,7 @@ export function Hero() {
         <figure className="order-1 mx-auto w-full max-w-[min(340px,78vw,44svh)] sm:max-w-[min(480px,54svh)] lg:order-2 lg:mr-0 lg:max-w-[min(540px,74svh)]">
           <div className="hm-photo aspect-square overflow-hidden rounded-full border-[7px] border-white bg-[#4a2a1c] sm:border-[10px]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/photos/gurudeva-home.webp" alt="Śrī Śrīmad Gour Govinda Swāmī Gurudeva" width={1274} height={1274} fetchPriority="high" className="h-full w-full object-cover" />
+            <img src="/photos/gurudeva-home.webp" alt="Śrī Śrīmad Gour Govinda Swāmī Gurudeva" width={1160} height={1160} fetchPriority="high" className="h-full w-full object-cover" />
           </div>
           <figcaption className="mt-4 text-center text-[13px] font-medium text-white sm:text-[15px]">Śrī Śrīmad Gour Govinda Swāmī Gurudeva</figcaption>
         </figure>
