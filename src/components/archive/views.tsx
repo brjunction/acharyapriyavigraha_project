@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronRight, Search, Images, MapPin, Calendar, User, ExternalLink, ChevronDown, ArrowRight, Mail, Star, Play } from "lucide-react";
-import { COLLECTIONS, whenOf, coverOf, youtube, youtubeThumb, type Collection, type Item, type Section } from "@/lib/archive/config";
+import { COLLECTIONS, whenOf, coverOf, thumb, youtube, youtubeThumb, type Collection, type Item, type Section } from "@/lib/archive/config";
 import { listItems, getItem, sectionsOf, itemsByIds } from "@/lib/archive/server";
 import { Render } from "@/components/cms/doc";
 import { Relic } from "@/components/smriti/relic";
@@ -42,7 +42,7 @@ export function Card({ c, i }: { c: Collection; i: Item }) {
       </Link>);
     case "albums": return (
       <Link href={href} className="group block">
-        <div className="relative overflow-hidden rounded-xl bg-band"><Img src={coverOf(i)} alt={i.title} className="aspect-[4/3] w-full object-cover transition duration-300 group-hover:scale-[1.02]" />
+        <div className="relative overflow-hidden rounded-xl bg-band"><Img src={thumb(coverOf(i))} alt={i.title} className="aspect-[4/3] w-full object-cover object-[50%_22%] transition duration-300 group-hover:scale-[1.02]" />
           {i.images?.length > 0 && <span className="absolute bottom-2 right-2 flex items-center gap-1 rounded-full bg-black/60 px-2 py-0.5 text-[11px] text-white backdrop-blur"><Images size={11} />{i.images.length}</span>}</div>
         <h3 className="mt-2 text-[14px] font-medium leading-snug text-ink group-hover:text-ink hover:underline">{i.title}</h3>
         <p className="text-[12px] text-ink-3">{[when, where].filter(Boolean).join(" · ")}</p>

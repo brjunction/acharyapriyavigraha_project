@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowDown, ArrowRight, BookOpen, Headphones, Images, MapPin, Music, Play, Quote } from "lucide-react";
 import { sql, hasDb } from "@/lib/db";
 import { listItems, sectionsOf } from "@/lib/archive/server";
-import { coverOf, whenOf, youtubeThumb, type Img } from "@/lib/archive/config";
+import { coverOf, thumb, whenOf, youtubeThumb, type Img } from "@/lib/archive/config";
 import { LETTER } from "@/lib/prabhupada";
 import { diaryIndex } from "@/lib/content/diary-public";
 import { filmsAbout } from "@/lib/content/films";
@@ -36,7 +36,10 @@ export async function SmritiBhavan() {
     listItems("belongings"), sectionsOf("belongings"), listItems("gallery"), listItems("memories"), listItems("glorifications"), listItems("centres"), listItems("places"), listItems("disciples"), listItems("letters"), diaryIndex(), numbers(), filmsAbout("pastimes", 1),
   ]);
   const photos: (Img & { href: string; album: string })[] = albums.flatMap((a) => a.images.map((i) => ({ ...i, href: `/gurudeva/gallery/${a.slug}`, album: a.title })));
-  const wall = photos.slice(0, 5); const said = memories.filter((m) => m.summary).slice(0, 3);
+  // five photographs from different albums, so the hall is not five of one kind; an album's cover comes first
+  const HALL = ["portraits", "early-years", "hari-katha", "serving-prabhupada", "vyasa-puja"];
+  const firsts = HALL.flatMap((s) => { const a = albums.find((x) => x.slug === s); const own = photos.filter((p) => p.href.endsWith(`/${s}`)); const one = own.find((p) => p.url === a?.cover) || own[0]; return one ? [one] : []; });
+  const wall = [...firsts, ...photos.filter((p) => !firsts.includes(p))].slice(0, 5); const said = memories.filter((m) => m.summary).slice(0, 3);
   const order = thingSecs.map((x) => x.key); const shelf = [...things].sort((a, b) => order.indexOf(a.section || "") - order.indexOf(b.section || "")).slice(0, 12);
   const letter = letters.find((l) => l.slug.includes("1976")) || letters[0];
   const otherPlaces = places.filter((p) => !centres.some((c) => c.slug === p.slug));
@@ -77,7 +80,7 @@ export async function SmritiBhavan() {
       {/* ------------------------------------------------------------ 1. portraits */}
       <Room id="portraits" tone="ivory" n={1} title="Portrait hall" text="Photographs of Śrīla Gurudeva, with place, year and occasion." action={<Door href="/gurudeva/gallery">All photographs</Door>}>
         {wall.length ? <div className="grid grid-cols-2 items-end gap-x-6 gap-y-14 pt-6 sm:grid-cols-3 sm:gap-x-10 lg:grid-cols-5 lg:gap-x-9">{wall.map((p, i) => (
-          <Link key={p.url} href={p.href} className={`sbf block transition duration-500 hover:-translate-y-1 ${i === 0 ? "max-lg:col-span-2 max-lg:mx-auto max-lg:w-[62%] sm:max-lg:col-span-1 sm:max-lg:w-full" : ""} ${i === 2 ? "lg:-mx-3" : ""} ${i > 3 ? "" : ""}`}><span>{/* eslint-disable-next-line @next/next/no-img-element */}<img src={p.url} alt={p.caption || `Śrīla Gurudeva, ${p.album}`} loading="lazy" className="aspect-[4/5] w-full object-cover object-top" /></span></Link>))}</div>
+          <Link key={p.url} href={p.href} className={`sbf block transition duration-500 hover:-translate-y-1 ${i === 0 ? "max-lg:col-span-2 max-lg:mx-auto max-lg:w-[62%] sm:max-lg:col-span-1 sm:max-lg:w-full" : ""} ${i === 2 ? "lg:-mx-3" : ""} ${i > 3 ? "" : ""}`}><span>{/* eslint-disable-next-line @next/next/no-img-element */}<img src={thumb(p.url)!} alt={p.caption || `Śrīla Gurudeva, ${p.album}`} loading="lazy" className="aspect-[4/5] w-full object-cover object-[50%_18%]" /></span></Link>))}</div>
           : <p className="flex items-center gap-3 text-[15px] text-ink-2"><Images size={18} />The photographs are being hung.</p>}
       </Room>
 
