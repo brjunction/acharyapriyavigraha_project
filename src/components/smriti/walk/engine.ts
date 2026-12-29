@@ -28,12 +28,12 @@ const TILE: Record<string, [string, number, number]> = { // texture, metres it c
 const TINT: Record<string, [number, number, number]> = {
   peacock: [0.13, 1.9, 2.9], carpet: [0.38, 0.28, 0.82], petal: [0.78, 0.3, 0.42], pad: [0.05, 0.14, 0.04], black: [0.012, 0.011, 0.011], steel: [0.55, 0.55, 0.56], teal: [0, 0.17, 0.21], glass: [0.75, 0.8, 0.8], paper: [0.8, 0.72, 0.56], ink: [0.1, 0.075, 0.06], bamboo: [0.3, 0.125, 0.04], leather: [0.13, 0.055, 0.035], peach: [0.8, 0.4, 0.22], beads: [0.42, 0.22, 0.1], red: [0.42, 0.03, 0.025], pen: [0.02, 0.06, 0.22], bulb: [0.95, 0.9, 0.8],
   bk1: [0.17, 0.03, 0.02], bk2: [0.02, 0.036, 0.058], bk3: [0.27, 0.12, 0.035], bk4: [0.026, 0.052, 0.034], bk5: [0.36, 0.27, 0.17],
-  lawn: [7.5, 7.6, 4.2], leaves: [5, 5.2, 3.2], ceil: [0.95, 0.92, 0.86], roof: [0.7, 0.72, 0.8], cushion: [1.75, 3.2, 2.2], niche: [1.45, 2.4, 2.8], inlay: [0.1, 0.045, 0.025], rose: [0.4, 0.15, 0.085], brass: [0.75, 0.46, 0.16], clip: [0.75, 0.46, 0.16], silk: [0.86, 0.47, 0.24], brassdull: [0.42, 0.26, 0.1], gold: [0.95, 0.62, 0.2], soil: [0.05, 0.03, 0.02], stem: [0.1, 0.06, 0.03], flag: [0.55, 0.03, 0.02] };
+  lawn: [7.5, 7.6, 4.2], leaves: [5, 5.2, 3.2], mari: [3, 2.4, 1.6], ceil: [0.95, 0.92, 0.86], roof: [0.7, 0.72, 0.8], cushion: [1.75, 3.2, 2.2], niche: [1.45, 2.4, 2.8], inlay: [0.1, 0.045, 0.025], rose: [0.4, 0.15, 0.085], brass: [0.75, 0.46, 0.16], clip: [0.75, 0.46, 0.16], silk: [0.86, 0.47, 0.24], brassdull: [0.42, 0.26, 0.1], gold: [0.95, 0.62, 0.2], soil: [0.05, 0.03, 0.02], stem: [0.1, 0.06, 0.03], flag: [0.55, 0.03, 0.02] };
 /** The small things on the plinths: lit by the room as it is reflected, not by the baked light. */
 const SMALL = new Set(["black", "steel", "bamboo", "beads", "pen", "leather", "glass", "clip", "bulb", "silk"]);
 const POLISHED = new Set(["marble", "darkstone", "teakfloor", "inlay", "rose", "brassdull"]);
 /** How wide the eye opens in each room. */
-const EYES: Record<string, number> = { out: 1.3, places: 1.35, portraits: 3, belongings: 2.7, writing: 2.3, listening: 2.7, remembrance: 2.5, samadhi: 2 };
+const EYES: Record<string, number> = { out: 1.3, places: 1.35, portraits: 3, belongings: 2.7, writing: 2.3, listening: 2.7, remembrance: 2.5, samadhi: 2.7 };
 const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2); const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 
 const ORDER: RoomId[] = ["portraits", "places", "belongings", "writing", "listening", "remembrance", "samadhi"];
@@ -80,11 +80,15 @@ export class Walk {
   private material(name: string, lightMap: T.Texture | null, k: number): T.Material {
     if (name === "glow") return new T.MeshBasicMaterial({ color: new T.Color(1.9, 1.75, 1.5) });
     if (name === "water") return this.water();
-    if (name === "leaf") return new T.MeshStandardMaterial({ color: new T.Color(0.09, 0.17, 0.045), side: T.DoubleSide, roughness: 0.8, envMapIntensity: 1.6 });
+    if (name === "glass") return new T.MeshBasicMaterial({ color: "#f3ead9", transparent: true, opacity: 0.2, depthWrite: false, side: T.DoubleSide });
+    if (name === "leaf") return new T.MeshStandardMaterial({ color: new T.Color(0.4, 0.68, 0.18), side: T.DoubleSide, roughness: 0.8, envMapIntensity: 1.6 });
     const metal = name === "clip" || name === "steel" || name === "brass" || name === "gold" || name === "brassdull"; const tile = TILE[name]; const c = TINT[name] || [1, 1, 1]; const bare = name === "lawn" || name === "leaves" || name === "mari" || name === "stem" || name === "flag" || SMALL.has(name);
     const m = new T.MeshStandardMaterial({ color: new T.Color(...c), roughness: tile?.[2] ?? (metal ? 0.3 : POLISHED.has(name) ? 0.3 : 0.8), metalness: metal ? 0.85 : 0, envMapIntensity: name === "steel" || name === "clip" ? 2.4 : name === "bamboo" ? 1.8 : metal ? 1.3 : bare ? 1.2 : 0, side: name === "flag" ? T.DoubleSide : T.FrontSide });
     if (!bare) { m.lightMap = lightMap; m.lightMapIntensity = Math.PI * k * (metal ? 3 : 1); }
     const shiny = POLISHED.has(name);
+    if (SMALL.has(name)) { m.customProgramCacheKey = () => "small"; m.onBeforeCompile = (s) => { // the lamp above the case
+      s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vWp; varying vec3 vWn;").replace("#include <project_vertex>", "#include <project_vertex>\nvWp = (modelMatrix * vec4(transformed, 1.)).xyz; vWn = normalize(mat3(modelMatrix) * objectNormal);");
+      s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vWp; varying vec3 vWn;").replace("#include <opaque_fragment>", `{ vec3 v = normalize(cameraPosition - vWp), l = normalize(vec3(0., 1., 0.) + v * .55), n = normalize(vWn); float d = max(0., dot(n, l)); outgoingLight += (diffuse * (.05 + .42 * d * d) + vec3(.16) * pow(max(0., dot(n, normalize(l + v))), 40.) * (1. - roughness)) * vec3(1., .9, .74); }\n#include <opaque_fragment>`); }; return m; }
     if (tile || shiny) { m.customProgramCacheKey = () => `${tile ? 1 : 0}${shiny ? 1 : 0}`; m.onBeforeCompile = (s) => {
       if (tile) { s.uniforms.tTile = { value: this.tiles[tile[0]] }; s.uniforms.uTile = { value: 1 / tile[1] }; } if (shiny) Object.assign(s.uniforms, this.uni);
       s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>\nvarying vec3 vWp; varying vec3 vWn; ${shiny ? "uniform mat4 uRefl; varying vec4 vRefl;" : ""}`).replace("#include <project_vertex>", `#include <project_vertex>\nvec4 wq = modelMatrix * vec4(transformed, 1.); vWp = wq.xyz; vWn = mat3(modelMatrix) * objectNormal; ${shiny ? "vRefl = uRefl * wq;" : ""}`);

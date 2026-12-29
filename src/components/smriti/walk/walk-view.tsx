@@ -41,7 +41,7 @@ export function WalkView({ data, hung, room, open, onRoom, onOpen, onLeave, chil
     if (!stage.current) return; let w: Walk | null = null;
     try {
       w = new Walk(stage.current, hung, {
-        onRoom: (r) => { here.current = r; cb.current.onRoom(r); }, onPick: (id) => cb.current.pick(id), onNear: setAsk, onProgress: setProgress, onReady: () => setReady(true), onFirstMove: () => setHint(false), onLost: () => setFailed(true), onTour: setTour, onLock: setLocked, onWalkOn: () => cb.current.onOpen(null),
+        onRoom: (r) => { here.current = r; cb.current.onRoom(r); }, onPick: (id) => cb.current.pick(id), onNear: setAsk, onProgress: setProgress, onReady: () => setReady(true), onFirstMove: () => setHint(false), onLost: () => setFailed(true), onTour: (on) => { setTour(on); if (on) setAsk(null); }, onLock: setLocked, onWalkOn: () => cb.current.onOpen(null),
         onHover: (id, x, y) => { setOver(id); if (tip.current) tip.current.style.transform = `translate(${x}px, ${y}px)`; },
         onMove: (x, y, yaw) => { if (!dot.current) return; dot.current.style.left = `${PX(x)}%`; dot.current.style.top = `${PY(Math.max(-46, y))}%`; dot.current.style.transform = `translate(-50%, -50%) rotate(${-yaw}rad)`; },
       }, here.current);
