@@ -425,13 +425,13 @@ export function Header() {
           <nav className="hidden items-center justify-center gap-1 lg:flex" aria-label="Main" onMouseLeave={hide}>
             {SIMPLE.map((m) => { const on = active === m.key; const current = m.featured.concat(m.all).some((a) => hit(path, a.href)); return (
               <button key={m.key} onMouseEnter={() => show(m.key)} onFocus={() => show(m.key)} onClick={() => setActive(on ? null : m.key)} aria-expanded={on} aria-haspopup="true"
-                className={`acc-${m.accent} relative flex items-center gap-1.5 whitespace-nowrap rounded-full bar-word px-3 py-1 text-[16px] text-ink transition ${on ? "bg-acc-soft" : "hover:bg-acc-tint"}`}>
-                <m.icon size={14} strokeWidth={1.9} className="text-[var(--acc)]" />{m.label}<ChevronDown size={13} className={`-ml-0.5 opacity-50 transition-transform ${on ? "rotate-180" : ""}`} />
+                className={`acc-${m.accent} relative flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[14px] font-medium text-ink transition xl:px-3 ${on ? "bg-acc-soft" : "hover:bg-acc-tint"}`}>
+                <m.icon size={16} strokeWidth={1.9} className="text-[var(--acc)]" />{m.label}<ChevronDown size={13} className={`-ml-0.5 opacity-50 transition-transform ${on ? "rotate-180" : ""}`} />
                 {current && <span className="absolute inset-x-4 -bottom-[5px] h-[2px] rounded-full bg-[var(--acc)]" />}
               </button>); })}
           </nav>
           ) : (
-          <nav className="hidden items-center justify-center gap-0.5 lg:flex" aria-label="Main" onMouseLeave={hide}>
+          <nav className="hidden items-center justify-center gap-0.5 lg:flex xl:gap-1" aria-label="Main" onMouseLeave={hide}>
             {MENUS.map((m) => {
               const I = m.icon;
               const on = active === m.key;
@@ -439,8 +439,8 @@ export function Header() {
               return (
                 <button key={m.key} onMouseEnter={() => show(m.key)} onFocus={() => show(m.key)} onClick={() => setActive(on ? null : m.key)}
                   aria-expanded={on} aria-haspopup="true"
-                  className={`acc-${ACCENT[m.key]} group relative flex items-center gap-1.5 whitespace-nowrap rounded-full bar-word px-2 py-1 text-[16px] text-ink transition ${on ? "bg-acc-soft" : "hover:bg-acc-tint"}`}>
-                  <I size={14} strokeWidth={1.9} className="hidden text-[var(--acc)] opacity-90 xl:block" />
+                  className={`acc-${ACCENT[m.key]} group relative flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[14px] font-medium text-ink transition xl:px-3 ${on ? "bg-acc-soft" : "hover:bg-acc-tint"}`}>
+                  <I size={16} strokeWidth={1.9} className="hidden text-[var(--acc)] xl:block" />
                   {m.label}
                   <ChevronDown size={12} className={`-ml-0.5 opacity-60 transition-transform ${on ? "rotate-180" : ""}`} />
                   {current && <span className="absolute inset-x-3 -bottom-[7px] h-[2px] rounded-full bg-[var(--acc)]" />}
