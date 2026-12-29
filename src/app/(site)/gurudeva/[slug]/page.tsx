@@ -10,6 +10,7 @@ import { permanentRedirect } from "next/navigation";
 import { COLLECTIONS } from "@/lib/archive/config";
 import { SmritiBhavan } from "@/components/smriti/house";
 import { CentrePage } from "@/components/gurudeva/centre-page";
+import { ProjectsPage } from "@/components/gurudeva/projects-page";
 import { Disciples } from "@/components/gurudeva/disciples";
 import { WhoIsGurudeva } from "@/components/gurudeva/who-is";
 export const revalidate = 300;
@@ -30,6 +31,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   if (slug === "disciples") { const xs = await listItems("disciples"); return <Disciples people={xs.map((x) => ({ slug: x.slug, name: x.title, line: x.summary || "", country: x.country || "", cover: x.cover, departed: x.section === "departed", left: x.status_label || "", pos: x.position, sannyasi: /\b(swami|swāmī|maharaja|mahārāja)\b/i.test(x.title) }))} />; }
   if (slug === "places-of-remembrance") { const [all, ps] = await Promise.all([listItems("centres"), listItems("places")]); const cs = all.filter((x) => !ps.some((y) => y.slug === x.slug)); const cov = (x: (typeof cs)[number]) => x.cover || x.images?.[0]?.url;
     return <ArchiveIndex coll="places" section={sp.section} q={sp.q} after={!sp.section && !sp.q && <section className="mt-16"><h2 className="text-[20px] text-ink">His temples and āśramas</h2><ul className="mt-5 grid gap-x-10 sm:grid-cols-2">{cs.map((x) => <li key={x.id} className="border-t border-line"><Link href={`/gurudeva/${x.slug}`} className="group flex h-full items-start gap-4 py-4">{cov(x) && /* eslint-disable-next-line @next/next/no-img-element */ <img src={cov(x)!} alt="" loading="lazy" className="h-16 w-24 shrink-0 rounded-lg object-cover" />}<span><span className="block text-[15.5px] font-medium text-ink group-hover:text-saffron">{x.title}</span><span className="mt-0.5 line-clamp-2 block text-[13.5px] leading-relaxed text-ink-2">{x.summary || "Its story and photographs are being gathered."}</span></span></Link></li>)}</ul></section>} />; }
+  if (slug === "projects" && !sp.section && !sp.q) return <ProjectsPage />;
   if (ARCHIVE_SLUGS[slug]) return <ArchiveIndex coll={ARCHIVE_SLUGS[slug]} section={sp.section} q={sp.q} />;
   if (await getItem("centres", slug)) return <CentrePage slug={slug} />;
   if (PROJECT_PAGES[slug]) {
