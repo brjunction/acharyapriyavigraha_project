@@ -1,9 +1,8 @@
 /* Home page sections in the newer design: deep saffron and gold, Indian ornament, soft gradients and slow motion. The words are as before. */
 import Link from "next/link";
-import { ArrowRight, Headphones, Music2, Video, BookOpen, FileText, Newspaper, Quote, Network, Columns2, HandHeart, History, NotebookPen, HeartHandshake, Gift, Mail, ImageIcon, MapPin, Captions, Languages, Search as SearchIcon, Type } from "lucide-react";
+import { ArrowRight, Headphones, BookOpen, MapPin, Captions, Languages, Search as SearchIcon, Type } from "lucide-react";
 import type { HomeLecture, HomeBook } from "@/components/home/sections";
 import { THANKS } from "@/components/home/home-data";
-import { TopicCloud } from "@/components/home/live";
 import { VMask, Padma } from "@/components/motifs";
 import { Lights, CountUp } from "./motion";
 
@@ -103,57 +102,6 @@ export function BooksNew({ shelf }: { shelf: HomeBook[] }) {
                 <li key={t} className="rounded-2xl bg-white/5 p-3 ring-1 ring-[#f3b363]/15 sm:p-4"><I size={16} className="text-[#f3c77a]" /><p className="mt-2 font-semibold text-white">{t}</p><p className="mt-0.5 text-[11.5px] leading-snug text-[#ffe9cc]/60 sm:text-[12.5px]">{d}</p></li>))}
             </ul>
             <div className="mt-8 flex flex-wrap gap-2.5"><Btn href="/teachings/books" light>Open the library</Btn><Btn href="/gurudeva/who-is-srila-gurudeva" ghost light>Books about him</Btn></div>
-          </div>
-        </div>
-      </section>
-    </>
-  );
-}
-
-export function TattvaNew({ topTopics }: { topTopics: { name: string; slug: string; total: number }[] }) {
-  return (
-    <>
-      {/* ───────── Tattva ───────── */}
-      <section className="relative isolate overflow-hidden bg-[linear-gradient(180deg,#fffaf2,#fbf0dd)] py-16 sm:py-24">
-        <VMask name="mandala-half-curve" className="pointer-events-none absolute -right-20 top-0 -z-10 h-[420px] w-[420px] text-[#853500] opacity-[0.05]" />
-        <div className={W}>
-          <div className="reveal mx-auto max-w-[680px] text-center">
-            <Kicker center>Tattva</Kicker>
-            <H2>Follow one subject through everything he said</H2>
-            <p className="mt-4 text-[13.5px] leading-relaxed text-ink-2 sm:text-[15px]">Open a topic — Guru-tattva, the Holy Name, separation — and find his quotes, lectures, videos and articles on it together, each with its exact source.</p>
-          </div>
-          <div className="reveal relative mx-auto mt-10 max-w-[900px] rounded-[28px] bg-[linear-gradient(140deg,#f3c77a,#e8913c_40%,rgba(232,145,60,.15)_70%,#f3c77a)] p-[1.5px] shadow-[0_34px_60px_-40px_rgba(120,60,10,.7)]">
-            <VMask name="mandala-saffron" className="tv-spin-a pointer-events-none absolute -left-16 -top-16 size-40 text-[#e8913c] opacity-25 sm:-left-20 sm:-top-20 sm:size-52" />
-            <div className="relative rounded-[27px] bg-white/95 p-5 backdrop-blur sm:p-8">
-              <p className="mb-4 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-3"><Network size={13} className="text-saffron" />Open a topic</p>
-              <TopicCloud topics={topTopics} />
-            </div>
-          </div>
-          <div className="mx-auto mt-6 grid max-w-[900px] grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
-            {([["/tattva", Network, "Topics A–Z"], ["/teachings/quotes", Quote, "Quotes"], ["/teachings/instructions", HandHeart, "Instructions & desires"], ["/search", SearchIcon, "Search everything"]] as const).map(([h, I, t]) => (
-              <Link key={t} href={h} className="reveal group flex items-center gap-2.5 rounded-2xl bg-white px-3.5 py-3 text-[12.5px] font-medium text-ink ring-1 ring-[#efe2cb] transition hover:-translate-y-0.5 hover:ring-saffron/40 sm:text-[13.5px]"><I size={16} className="shrink-0 text-saffron" />{t}<ArrowRight size={13} className="ml-auto text-saffron/60 transition group-hover:translate-x-0.5" /></Link>))}
-          </div>
-        </div>
-      </section>
-    </>
-  );
-}
-
-export function EverythingNew() {
-  return (
-    <>
-      {/* ───────── Everything, in one place ───────── */}
-      <section className="relative isolate overflow-hidden bg-[linear-gradient(135deg,#f8d7a4_0%,#f3b363_55%,#e8913c_100%)] py-16 sm:py-24">
-        <div aria-hidden className="tv-aurora-light absolute inset-0 -z-10" />
-        <VMask name="paisley-red" repeat="repeat" size="380px" className="pointer-events-none absolute inset-0 -z-10 text-[#853500] opacity-[0.05]" />
-        <div className={W}>
-          <div className="reveal text-center"><p className="flex items-center justify-center gap-3 text-[10.5px] font-semibold uppercase tracking-[0.22em] text-saffron-ink sm:text-[11px]"><Padma className="size-4 text-saffron-ink" layers={2} />On this website</p><H2>Everything, in one place</H2></div>
-          <div className="mt-10 grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-3">
-            {([["/teachings/audio", Headphones, "Audio lectures", "By year, place, scripture and type, with transcriptions."], ["/teachings/kirtans", Music2, "Kīrtanas & bhajanas", "Songs he sang, by song, author and place."], ["/teachings/videos", Video, "Videos", "Every video from the channels, sorted for you."], ["/teachings/books", BookOpen, "Books", "Four readers, translations, search inside."], ["/teachings/articles", FileText, "Articles", "Essays and compilations by many authors."], ["/teachings/magazines", Newspaper, "Magazines", "Issues of the magazines, to read online."], ["/teachings/quotes", Quote, "Compilations", "Quotes, instructions, desires, verses and stories."], ["/tattva", Network, "Tattva", "Every subject, with everything said on it."], ["/webfolio", Columns2, "WebFolio", "The whole archive as one document — offline too."]] as const).map(([h, I, t, d], k) => (
-              <Link key={h} href={h} className="reveal group relative flex flex-col gap-3 overflow-hidden rounded-[22px] bg-white/75 p-4 ring-1 ring-white/70 backdrop-blur transition duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-[0_24px_44px_-26px_rgba(90,30,0,.6)] sm:flex-row sm:gap-4 sm:p-5" style={{ transitionDelay: `${(k % 3) * 40}ms` }}>
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-[linear-gradient(140deg,#c2621d,#853500)] text-white shadow-[0_10px_20px_-10px_rgba(133,53,0,.8)] transition duration-500 group-hover:rotate-[-6deg] sm:size-12"><I size={19} strokeWidth={1.7} /></span>
-                <span><span className="block text-[13px] font-semibold text-ink sm:text-[15.5px]">{t}</span><span className="mt-0.5 line-clamp-2 block text-[11px] leading-snug text-ink-2 sm:text-[13px]">{d}</span></span>
-              </Link>))}
           </div>
         </div>
       </section>
