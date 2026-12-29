@@ -27,7 +27,7 @@ export function SubjectIndex({ topics }: { topics: Subject[] }) {
   return (
     <section className="relative isolate bg-[#fffaf2] py-16 sm:py-24">
       <div className={`${W} grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)] lg:gap-20`}>
-        <div className="reveal lg:sticky lg:top-28 lg:self-start">
+        <div data-from="left" className="reveal lg:sticky lg:top-28 lg:self-start">
           <Kicker>Tattva</Kicker>
           <H2>Follow one subject through everything he said</H2>
           <p className="mt-4 text-[14px] leading-relaxed text-[#525252] sm:text-[15px]">Open a topic — Guru-tattva, the Holy Name, separation — and find his quotes, lectures, videos and articles on it together, each with its exact source.</p>
@@ -35,7 +35,7 @@ export function SubjectIndex({ topics }: { topics: Subject[] }) {
             {ways.map(([h, I, t]) => <li key={h} className="border-b border-[#ead9bd]"><Link href={h} className={`group flex h-full min-h-12 items-center gap-3 py-2.5 text-[13.5px] font-medium leading-snug text-[#1a1a1a] transition hover:text-[#853500] sm:text-[14.5px] ${FOCUS}`}><I size={16} className="shrink-0 text-[#853500]" />{t}<ArrowRight size={15} className="ml-auto shrink-0 text-[#c2621d] transition group-hover:translate-x-1" /></Link></li>)}
           </ul>
         </div>
-        <nav aria-label="Topics" className="reveal columns-2 gap-x-5 [column-rule:1px_solid_#f0e3cc] sm:columns-3 sm:gap-x-8">
+        <nav aria-label="Topics" data-from="right" className="reveal columns-2 gap-x-5 [column-rule:1px_solid_#f0e3cc] sm:columns-3 sm:gap-x-8">
           {shown.length ? [...letters].map(([l, list]) => (
             <div key={l} className="mb-2.5 grid break-inside-avoid grid-cols-[20px_minmax(0,1fr)] sm:mb-4 sm:grid-cols-[30px_minmax(0,1fr)]">
               <p aria-hidden className="text-[19px] leading-[1.45] text-[#c2621d] sm:text-[24px] sm:leading-[1.25]" style={SERIF}>{l}</p>
