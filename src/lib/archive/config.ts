@@ -33,7 +33,7 @@ export const COLLECTIONS: Record<string, Collection> = {
     labels: { person: ["From"], recipient: ["To"], images: ["Scans of the letter", "Each page as a picture"], summary: ["Opening line or summary"] },
   },
   gallery: {
-    key: "gallery", label: "Gallery", singular: "album", base: "/gurudeva/gallery", layout: "albums", icon: "Image", sort: "date",
+    key: "gallery", label: "Gallery", singular: "album", base: "/gurudeva/gallery", layout: "albums", icon: "Image", sort: "position",
     intro: "Photographs of Śrīla Gurudeva, gathered in albums by occasion, place and year.",
     sections: [["portraits", "Portraits", ""], ["deities", "Deities", "Śrī Śrī Rādhā-Gopāl Jiu, Kṛṣṇa-Balarāma and others"], ["festivals", "Festivals", "Vyāsa-pūjā, Ratha-yātrā, Kārttika and more"], ["initiations", "Initiations & sannyāsa", ""], ["travels", "Travels & preaching", "Tours in India and abroad"], ["temples", "Temples & projects", ""], ["everyday", "Everyday moments", ""]],
     fields: ["date", "year", "date_label", "place", "country", "cover", "images", "summary", "body", "tags"],
