@@ -168,7 +168,7 @@ export function OgeeFrame({ children, className = "" }: { children: React.ReactN
 /** The Taptajīvanam logo: Śrīla Gurudeva in a round frame (also the favicon). */
 export function LogoMark({ className = "" }: { className?: string; flame?: string }) {
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src="/logo-emblem.svg" alt="" aria-hidden draggable={false} className={`select-none object-contain ${className}`} />;
+  return <img src="/logo.png" alt="" aria-hidden draggable={false} className={`select-none rounded-full object-contain ${className}`} />;
 }
 
 /** Slowly falling flower petals for hero backgrounds (pure CSS, hidden when motion is reduced). */
