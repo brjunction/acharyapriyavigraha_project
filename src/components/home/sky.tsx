@@ -86,7 +86,7 @@ export function Sky() {
     let k = 0.5, raf = 0, seen = true, last = 0, t = 40, open = 0, slow = 0, n = 0, dead = false;
     const fit = () => {
       const s = sec.getBoundingClientRect(), i = him.getBoundingClientRect(); if (!i.height) return;
-      const scale = Math.min(k, 900 / s.width), mid: [number, number] = [i.left - s.left + him.offsetWidth / 2, s.height - (i.top - s.top + him.offsetHeight)];
+      const scale = Math.min(k, 760 / s.width), mid: [number, number] = [i.left - s.left + him.offsetWidth / 2, s.height - (i.top - s.top + him.offsetHeight)];
            A.size(s.width, s.height, scale, mid, him.offsetHeight, 1.45); B.size(s.width, s.height, Math.min(scale * 1.35, 1), mid, him.offsetHeight, 1.45);
     };
     const paint = () => { const o = open * open * (3 - 2 * open); A.draw(t, o); B.draw(t, o); };
