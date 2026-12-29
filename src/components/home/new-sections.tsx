@@ -43,7 +43,7 @@ export function ListenNew({ latest, lectures, kirtans, videos, transcripts }: { 
             <ul className="mt-6 grid max-w-[520px] grid-cols-2 gap-x-4 gap-y-3 text-[12.5px] sm:text-[13.5px]">
               {([[MapPin, "By year and place"], [BookOpen, "By scripture"], [Captions, "Read along"], [Headphones, "Keep listening"]] as const).map(([I, t]) => <li key={t} className="flex items-center gap-2.5 text-[#ffe9cc]/90"><span className="flex size-7 items-center justify-center rounded-full bg-[#f3c77a]/15 text-[#f3c77a]"><I size={14} /></span>{t}</li>)}
             </ul>
-            <div className="mt-8 flex flex-wrap gap-2.5"><Btn href="/teachings/audio" light>Audio lectures</Btn><Btn href="/teachings/kirtans" ghost light>Kīrtanas</Btn><Btn href="/teachings/videos" ghost light>Videos</Btn></div>
+            <div className="mt-8 flex flex-wrap gap-2.5"><Btn href="/teachings/audio" light>Audio lectures</Btn><Btn href="/teachings/kirtans" ghost light>Kīrtanas</Btn><Btn href="/teachings/videos" ghost light>Videos</Btn><Btn href="/teachings/radio" ghost light>24-hour Radio</Btn></div>
           </div>
           <div data-from="right" className="reveal tv-glass relative overflow-hidden rounded-[28px] p-5 sm:p-7">
             <div className="flex items-end gap-[3px] sm:gap-1" aria-hidden>
