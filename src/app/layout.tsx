@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/inter";
+import "@fontsource/gentium-plus/400.css";
 import "@fontsource/gentium-book-plus/400.css";
 import "@fontsource/gentium-book-plus/400-italic.css";
 import "@fontsource/gentium-book-plus/700.css";
