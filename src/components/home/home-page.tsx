@@ -6,6 +6,7 @@ import { NumbersSection, WebFolioSection, type HomeLecture, type HomeBook } from
 import { KrishnaSentOpening, VerseBand } from "@/components/home/opening";
 import { FounderJourney } from "@/components/home/founder-journey";
 import { ListenNew, BooksNew, EverythingNew, ThanksNew } from "@/components/home/new-sections";
+import { AppSection } from "@/components/app/app-section";
 import { SubjectIndex } from "@/components/home/archive-sections";
 import { sql, hasDb } from "@/lib/db";
 import { STATS } from "@/lib/data";
@@ -45,6 +46,7 @@ export async function HomePage({ blessing }: { blessing?: string }) {
         { n: books, label: "Books", sub: "to read online" },
         { n: quotes || tps.length, label: quotes ? "Compilations" : "Topics", sub: quotes ? "quotes, verses, stories" : "in Tattva" },
       ]} />
+      <AppSection />
       <ListenNew latest={latest} lectures={lectures} kirtans={kirtans} videos={videos} transcripts={transcripts} />
       <OnPrabhupada />
       <BooksNew shelf={shelf} />

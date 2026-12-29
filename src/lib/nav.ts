@@ -115,7 +115,7 @@ export const MENUS: NavMenu[] = [
       ]),
       g("Downloads", [
         l("/resources/windows-app", "Windows app", "The WebFolio, installed on your computer", Download),
-        l("/resources/mobile-app", "Android / iOS app", "Coming soon — use the WebFolio meanwhile", Smartphone),
+        l("/resources/mobile-app", "Android / iOS app", "Download for Android; iPhone comes later", Smartphone),
       ]),
       g("News & Updates", [
         l("/resources/updates", "Taptajīvanam Updates", "What’s new on the site", Megaphone),
