@@ -1,4 +1,4 @@
-/** The Android app offered on the website. For a new version: replace the file in public/app and change this block. */
+/** The Android app offered on the website. For a new version: replace the file in public/app, raise public/app/version.json (the app itself reads it) and change this block. */
 export const APP = {
   version: "1.0.1",
   size: "20 MB",
