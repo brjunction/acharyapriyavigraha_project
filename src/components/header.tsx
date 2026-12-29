@@ -16,8 +16,8 @@ export function Logo({ compact = false }: { compact?: boolean }) {
   return (
     <Link href="/" className="logo-link group flex items-center" aria-label="Taptajīvanam home"
       onClick={(e) => { if (window.location.pathname === "/") { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); } }}>
-      <SwanMark className="h-[33px] w-auto shrink-0 sm:h-9" />
-      {!compact && <NameMark className="ml-2 h-[10.5px] w-auto max-[359px]:ml-1.5 max-[359px]:h-[9px] shrink-0 sm:ml-2.5 sm:h-[11px]" />}
+      <SwanMark className="h-8 w-auto shrink-0" />
+      {!compact && <NameMark className="ml-2 h-[10px] w-auto shrink-0 max-[359px]:ml-1.5 max-[359px]:h-[9px] sm:ml-[9px]" />}
     </Link>
   );
 }
