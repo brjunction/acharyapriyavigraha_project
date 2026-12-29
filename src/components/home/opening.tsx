@@ -109,9 +109,9 @@ export function VerseBand() {
             <p className="text-[13.5px] font-medium tracking-[0.06em] text-[#f6e6d6]">Canto 4 · Chapter 22 · Verse 47</p>
           </div>
           <div className="grid divide-y divide-white/10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:divide-x lg:divide-y-0">
-            <div className="px-5 py-5 text-center sm:px-7 lg:py-6 lg:text-left">
+            <div className="px-3 py-5 text-center sm:px-7 lg:py-6 lg:text-left">
               <p className="mb-2.5 flex items-center justify-center gap-2 text-[13.5px] font-semibold uppercase tracking-[0.2em] text-[#ffd98a] lg:justify-start"><span className="size-1.5 rotate-45 bg-[#ffd98a]" />Verse</p>
-              {VERSE.map((l) => <p key={l} className="text-[min(15.5px,3.75vw)] font-semibold leading-[1.8] text-[#ffe9c2] sm:text-[17px]">{l}</p>)}
+              {VERSE.map((l) => <p key={l} className="text-[min(15.5px,3.45vw)] font-semibold leading-[1.8] text-[#ffe9c2] sm:text-[17px]">{l}</p>)}
             </div>
             <div className="px-5 py-5 sm:px-7 lg:py-6">
               <p className="mb-2.5 flex items-center justify-center gap-2 text-[13.5px] font-semibold uppercase tracking-[0.2em] text-[#ffd98a] lg:justify-start"><span className="size-1.5 rotate-45 bg-[#ffd98a]" />Translation</p>
