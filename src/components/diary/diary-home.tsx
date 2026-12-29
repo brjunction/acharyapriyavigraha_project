@@ -38,7 +38,7 @@ export function DiaryHome({ entries, cover, openPage, langs = ["en"] }: { entrie
           <figure className="mx-auto w-full max-w-[250px] sm:max-w-[300px]">
             <div className="sb-book relative bg-[#5a1f0a] p-4 pl-8"><div className="border border-[#f0c88a]/50 p-3 text-center">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={cover?.image || "/photos/gopal-jiu.webp"} alt={cover?.caption || "Śrī Gopāl Jiu, to whom Śrīla Gurudeva wrote his diary"} className="aspect-[4/5] w-full object-cover" />
+              <img src={cover?.image || "/photos/gallery/large/218.webp"} alt={cover?.caption || "Śrī Gopāl Jiu, to whom Śrīla Gurudeva wrote his diary"} className="aspect-[4/5] w-full object-cover" />
               <p className="pt-4 text-[20px] font-medium leading-tight text-[#ffe9c6]">Devotional Diary</p><p className="mt-1 pb-2 text-[12.5px] text-[#f0d3a4]/85">Śrī Śrīmad Gour Govinda Swāmī</p>
             </div></div>
             {cover?.caption && <figcaption className="mt-6 text-center text-[13px] text-ink-3">{cover.caption}</figcaption>}
@@ -52,7 +52,7 @@ export function DiaryHome({ entries, cover, openPage, langs = ["en"] }: { entrie
         </div>}
         {res ? <section className="mt-6"><p className="mb-2 text-[12.5px] text-ink-3">{res.length ? `${res.length} pages` : "Nothing found."}</p><div className="divide-y divide-line border-y border-line">{res.map((r) => <Link key={r.href} href={r.href} className="block py-4 hover:bg-band/40"><p className="text-[14px] font-medium text-ink">{r.title}</p><p className="mt-1 text-[13.5px] leading-relaxed text-ink-2">{r.snippet}</p></Link>)}</div></section> : <>
           {today.length > 0 && <section className="mt-8 rounded-xl border border-[#eadcc0] bg-[#fbf7ef] p-5"><p className="flex items-center gap-2 text-[13px] font-semibold text-ink"><CalendarHeart size={16} className="text-saffron" />On this day</p><div className="mt-3 flex flex-wrap gap-2">{today.map((e) => <Link key={e.slug} href={`/gurudeva/diaries/${e.slug}`} className="rounded-md border border-[#eadcc0] bg-white px-3 py-1.5 text-[13px] text-ink hover:border-saffron">{when(e)}</Link>)}</div></section>}
-          {openPage && <section className="mt-12" aria-label="A page of the diary"><OpenBook cover={cover?.image || "/photos/gopal-jiu.webp"}>
+          {openPage && <section className="mt-12" aria-label="A page of the diary"><OpenBook cover={cover?.image || "/photos/gallery/large/218.webp"}>
             <div className={`gap-[104px] md:columns-2 max-md:max-h-[330px] max-md:overflow-hidden max-md:[mask-image:linear-gradient(#000_70%,transparent)]`}>
               <header className="mb-5 break-inside-avoid"><p className="text-[21px] font-semibold leading-tight text-[#4a1706] sm:text-[24px]">{when(openPage)}</p>{openPage.place && <p className="mt-1 text-[13.5px] text-[#8a5a30]">{openPage.place}</p>}</header>
               {openPage.paras.map((p, i) => <p key={i} className="mb-4 whitespace-pre-line text-[15.5px] leading-[1.8] text-[#3b2413]">{p}</p>)}

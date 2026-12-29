@@ -97,7 +97,7 @@ export async function SmritiBhavan() {
       <Room id="writing" tone="ivory" n={3} title="Writing room" text="His diary to Śrī Gopāl Jiu, a letter from Śrīla Prabhupāda, and his books.">
         <div className="sbd grid gap-12 px-7 pb-12 pt-10 sm:px-12 lg:grid-cols-[220px_minmax(0,1fr)_250px] lg:gap-14">
           <Link href="/gurudeva/diaries" className="group mx-auto block w-[210px] outline-none lg:w-full">
-            <span className="sb-book relative block bg-[#5a1f0a] p-3.5 pl-7"><span className="block border border-[#f0c88a]/50 p-2.5 text-center">{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/photos/gopal-jiu.webp" alt="Śrī Gopāl Jiu" loading="lazy" className="aspect-[4/5] w-full object-cover" /><span className="block py-3 text-[16px] font-medium leading-tight text-[#ffe9c6]">Devotional Diary</span></span></span>
+            <span className="sb-book relative block bg-[#5a1f0a] p-3.5 pl-7"><span className="block border border-[#f0c88a]/50 p-2.5 text-center">{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/photos/gallery/large/218.webp" alt="Śrī Gopāl Jiu" loading="lazy" className="aspect-[4/5] w-full object-cover" /><span className="block py-3 text-[16px] font-medium leading-tight text-[#ffe9c6]">Devotional Diary</span></span></span>
             <span className="mt-7 block text-center text-[14px] text-[#ffe9c6] group-hover:underline">Open the diary{diary.length ? ` · ${n(diary.length, "page", "pages")}` : ""}</span>
           </Link>
           <Link href={letter ? `/gurudeva/letters/${letter.slug}` : "/gurudeva/letters"} className="group block self-center outline-none">
