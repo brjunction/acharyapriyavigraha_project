@@ -24,9 +24,9 @@ const DIR = "/smriti/house/", EYE = 1.6;
 const V = (x: number, y: number, z: number) => new T.Vector3(x, z, -y);
 const TILE: Record<string, [string, number, number]> = { // texture, metres it covers, roughness
   plaster: ["plaster", 4, 0.9], well: ["plaster", 4, 0.9], ceil: ["plaster", 4, 0.9], stone: ["stone", 2.5, 0.75], sand: ["sand", 4, 0.9], roof: ["sand", 4, 0.9], marble: ["marble", 4, 0.3], darkstone: ["darkstone", 4, 0.25], paving: ["paving", 4.8, 0.9],
-  teakfloor: ["teak", 3, 0.45], wood: ["wood", 1.6, 0.5], beam: ["wood", 1.6, 0.6], clay: ["clay", 4, 0.95], deep: ["deep", 4, 0.95], niche: ["clay", 2, 0.95], cloth: ["cloth", 0.5, 1], cushion: ["cloth", 0.5, 1],
+  teakfloor: ["teak", 3, 0.45], wood: ["wood", 1.6, 0.5], beam: ["wood", 1.6, 0.6], clay: ["clay", 4, 0.95], deep: ["deep", 4, 0.95], niche: ["clay", 2, 0.95], cloth: ["cloth", 0.5, 1], cushion: ["cloth", 0.5, 1], lawn: ["lawn", 5, 1], leaves: ["leaves", 0.8, 0.9], mari: ["mari", 0.5, 0.9],
 };
-const TINT: Record<string, [number, number, number]> = { ceil: [0.95, 0.92, 0.86], roof: [0.7, 0.72, 0.8], cushion: [1.75, 3.2, 2.2], niche: [1.45, 2.4, 2.8], inlay: [0.1, 0.045, 0.025], rose: [0.4, 0.15, 0.085], brass: [0.75, 0.46, 0.16], brassdull: [0.42, 0.26, 0.1], gold: [0.95, 0.62, 0.2], soil: [0.05, 0.03, 0.02], stem: [0.1, 0.06, 0.03], flag: [0.55, 0.03, 0.02], lawn: [0.105, 0.125, 0.03] };
+const TINT: Record<string, [number, number, number]> = { ceil: [0.95, 0.92, 0.86], roof: [0.7, 0.72, 0.8], cushion: [1.75, 3.2, 2.2], niche: [1.45, 2.4, 2.8], inlay: [0.1, 0.045, 0.025], rose: [0.4, 0.15, 0.085], brass: [0.75, 0.46, 0.16], brassdull: [0.42, 0.26, 0.1], gold: [0.95, 0.62, 0.2], soil: [0.05, 0.03, 0.02], stem: [0.1, 0.06, 0.03], flag: [0.55, 0.03, 0.02] };
 const POLISHED = new Set(["marble", "darkstone", "teakfloor", "inlay", "rose"]);
 const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2); const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 
@@ -55,7 +55,7 @@ export class Walk {
   private aim(x: number, y: number, tx: number, ty: number, tz: number) { return { yaw: Math.atan2(-(tx - x), ty - y), pitch: Math.atan2(tz - (floorAt(x, y) + EYE), Math.hypot(tx - x, ty - y)) }; }
 
   private async load() {
-    const zones = ["hall", "court", "samadhi", "west", "east", "ext"]; let done = 0; const total = zones.length * 2 + 11; const tick = () => { if (!this.dead) this.on.onProgress(++done / total); };
+    const zones = ["hall", "court", "samadhi", "west", "east", "ext"]; let done = 0; const total = zones.length * 2 + 14; const tick = () => { if (!this.dead) this.on.onProgress(++done / total); };
     const image = (u: string, srgb = true) => this.tex.loadAsync(u).then((t) => { t.colorSpace = srgb ? T.SRGBColorSpace : T.NoColorSpace; tick(); return t; });
     const names = [...new Set(Object.values(TILE).map((t) => t[0]))]; const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder); this.shadowTex = this.blob();
     const [, geo, lm] = await Promise.all([
@@ -64,16 +64,16 @@ export class Walk {
       Promise.all(zones.map((z) => image(`${DIR}light-${z}.webp`).then((t) => { t.flipY = false; t.anisotropy = 4; return t; }))),
     ]); if (this.dead) return;
     zones.forEach((z, i) => { geo[i].traverse((o) => { const m = o as T.Mesh; if (!m.isMesh) return; const name = (m.material as T.Material).name; m.material = this.material(name, lm[i], (LIGHT as Record<string, number>)[z]); m.updateMatrixWorld(); m.matrixAutoUpdate = false; m.userData.mat = name; if (name !== "leaf") this.solid.push(m); }); this.scene.add(geo[i]); });
-    this.sky(); this.trees(); this.lamps(); this.hangAll(); this.scene.updateMatrixWorld(true);
+    this.sky(); this.trees(); this.hedges(); this.lamps(); this.hangAll(); this.scene.updateMatrixWorld(true);
     // what metal and wood reflect: the hall itself, seen once from its middle
     const cube = new T.WebGLCubeRenderTarget(256, { type: T.HalfFloatType, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter }); const cc = new T.CubeCamera(0.1, 200, cube); cc.position.copy(V(0, -13, 2)); this.scene.add(cc); cc.update(this.r, this.scene); this.scene.remove(cc);
     const pm = new T.PMREMGenerator(this.r); this.scene.environment = pm.fromCubemap(cube.texture).texture; pm.dispose(); cube.dispose();
     this.enter(); this.clock.start(); this.loop(); this.on.onReady();
   }
-  private material(name: string, lightMap: T.Texture, k: number): T.Material {
+  private material(name: string, lightMap: T.Texture | null, k: number): T.Material {
     if (name === "glow") return new T.MeshBasicMaterial({ color: new T.Color(1.9, 1.75, 1.5) });
     if (name === "leaf") return new T.MeshStandardMaterial({ color: new T.Color(0.09, 0.17, 0.045), side: T.DoubleSide, roughness: 0.8, envMapIntensity: 1.6 });
-    const metal = name === "brass" || name === "gold" || name === "brassdull"; const tile = TILE[name]; const c = TINT[name] || [1, 1, 1]; const bare = name === "lawn" || name === "stem" || name === "flag";
+    const metal = name === "brass" || name === "gold" || name === "brassdull"; const tile = TILE[name]; const c = TINT[name] || [1, 1, 1]; const bare = name === "lawn" || name === "leaves" || name === "mari" || name === "stem" || name === "flag";
     const m = new T.MeshStandardMaterial({ color: new T.Color(...c), roughness: tile?.[2] ?? (metal ? 0.3 : POLISHED.has(name) ? 0.3 : 0.8), metalness: metal ? 0.85 : 0, envMapIntensity: metal ? 1.3 : bare ? 1.2 : 0, side: name === "flag" ? T.DoubleSide : T.FrontSide });
     if (!bare) { m.lightMap = lightMap; m.lightMapIntensity = Math.PI * k * (metal ? 3 : 1); }
     const shiny = POLISHED.has(name);
@@ -88,12 +88,17 @@ export class Walk {
   }
   private blob() { const c = document.createElement("canvas"); c.width = c.height = 128; const g = c.getContext("2d")!; g.shadowColor = "rgba(30,10,0,1)"; g.shadowBlur = 22; g.shadowOffsetX = 200; g.fillRect(-200 + 26, 26, 76, 76); return new T.CanvasTexture(c); }
   private sky() {
-    const g = new T.SphereGeometry(600, 32, 20); this.scene.add(new T.Mesh(g, new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, vertexShader: "varying vec3 d; void main(){ d = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }", fragmentShader: "varying vec3 d; void main(){ float h = max(0., normalize(d).y); vec3 c = mix(vec3(1., .82, .6), vec3(.93, .86, .76), smoothstep(0., .12, h)); c = mix(c, vec3(.42, .6, .84), smoothstep(.08, .7, h)); gl_FragColor = vec4(c * .95, 1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}" })));
-    this.scene.fog = new T.Fog(new T.Color(1, 0.86, 0.68), 70, 420);
+    const g = new T.SphereGeometry(600, 32, 20); this.scene.add(new T.Mesh(g, new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, vertexShader: "varying vec3 d; void main(){ d = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }", fragmentShader: "varying vec3 d; void main(){ float h = max(0., normalize(d).y); vec3 c = mix(vec3(.957, .894, .784), vec3(.918, .894, .842), smoothstep(0., .16, h)); c = mix(c, vec3(.60, .725, .85), smoothstep(.10, .8, h)); gl_FragColor = vec4(c, 1.); }" })));
+    this.scene.fog = new T.Fog("#f1e3ca", 60, 330);
+  }
+  private hedges() {
+    const add = (m: T.Material, w: number, h: number, l: number, x: number, y: number) => { const o = new T.Mesh(new T.BoxGeometry(w, h, l), m); o.position.copy(V(x, y, -0.75 + h / 2)); this.scene.add(o); }; const green = this.material("leaves", null, 0), gold = this.material("mari", null, 0);
+    for (const s of [-1, 1]) { for (let k = 0; k < 6; k++) add(green, 1.1, 0.62, 6.4, s * 8.6, -60.8 + k * 7.8); add(gold, 0.32, 0.26, 38, s * 7.55, -45); add(green, 10, 0.7, 0.9, s * 15.6, -11.75); }
   }
   private trees() {
+    const far: [number, number, number][] = Array.from({ length: 46 }, (_, i) => { const a = (i / 46) * 6.283 + (i % 3) * 0.04, r = 92 + ((i * 37) % 30); return [Math.sin(a) * r, Math.cos(a) * r - 10, 1.15 + ((i * 13) % 7) / 10]; });
     const put = (u: string, w: number, h: number, at: [number, number, number][]) => this.tex.load(u, (t) => { if (this.dead) return; t.colorSpace = T.SRGBColorSpace; const m = new T.SpriteMaterial({ map: t, alphaTest: 0.35, fog: true, color: new T.Color(0.95, 0.9, 0.8) }); at.forEach(([x, y, s]) => { const o = new T.Sprite(m); o.center.set(0.5, 0.02); o.scale.set(w * s, h * s, 1); o.position.copy(V(x, y, -0.8)); this.scene.add(o); }); });
-    put(`${DIR}tree.webp`, 11, 11, [[-27, -24, 0.95], [-36, -13, 1.2], [-45, -4, 1.4], [-56, 3, 1.6], [-31, 16, 1.4], [27, -23, 0.9], [35, -12, 1.2], [46, -5, 1.5], [57, 2, 1.7], [31, 17, 1.4], [-68, 12, 2], [70, 14, 2], [-22, 30, 1.7], [24, 31, 1.7]]); put(`${DIR}palm.webp`, 9, 15, [[-29, -16, 0.95], [-40, -22, 1.05], [30, -15, 0.95], [41, -20, 1.05], [-25, 6, 1.05], [26, 8, 1.05], [-17, 27, 1.15], [18, 29, 1.15]]);
+    put(`${DIR}tree.webp`, 11, 11, [[-27, -24, 0.95], [-36, -13, 1.2], [-45, -4, 1.4], [-56, 3, 1.6], [-31, 16, 1.4], [27, -23, 0.9], [35, -12, 1.2], [46, -5, 1.5], [57, 2, 1.7], [31, 17, 1.4], [-68, 12, 2], [70, 14, 2], [-22, 30, 1.7], [24, 31, 1.7], [-22, -44, 1], [23, -47, 1.05], [-34, -58, 1.2], [35, -60, 1.2], ...far]); put(`${DIR}palm.webp`, 9, 15, [[-29, -16, 0.95], [-40, -22, 1.05], [30, -15, 0.95], [41, -20, 1.05], [-25, 6, 1.05], [26, 8, 1.05], [-17, 27, 1.15], [18, 29, 1.15]]);
   }
   private lamps() {
     const c = document.createElement("canvas"); c.width = 64; c.height = 96; const g = c.getContext("2d")!; const halo = g.createRadialGradient(32, 58, 0, 32, 58, 32); halo.addColorStop(0, "rgba(255,190,90,.75)"); halo.addColorStop(1, "rgba(255,150,40,0)"); g.fillStyle = halo; g.fillRect(0, 0, 64, 96); g.fillStyle = "#fff6d8"; g.beginPath(); g.moveTo(32, 28); g.bezierCurveTo(42, 48, 42, 60, 32, 66); g.bezierCurveTo(22, 60, 22, 48, 32, 28); g.fill();
@@ -196,7 +201,7 @@ export class Walk {
     const tm = this.r.toneMapping; this.uni.uMirror.value = 0; this.r.toneMapping = T.NoToneMapping; const ring = this.ring.visible; this.ring.visible = false; this.r.setRenderTarget(m.rt); this.r.clear(); this.r.render(this.scene, v); this.r.setRenderTarget(null); this.r.toneMapping = tm; this.ring.visible = ring; this.uni.uMirror.value = 1;
   }
   private loop = () => {
-    if (this.dead) return; this.raf = requestAnimationFrame(this.loop); const raw = this.clock.getDelta(), dt = Math.min(0.05, raw); this.step(dt); const now = this.clock.elapsedTime;
+    if (this.dead) return; this.raf = requestAnimationFrame(this.loop); const raw = this.clock.getDelta(), dt = Math.min(0.12, raw); this.step(dt); const now = this.clock.elapsedTime;
     this.cam.position.copy(V(this.x, this.y, this.h + EYE)); this.cam.rotation.set(this.pitch, this.yaw, 0, "YXZ"); const w = this.el.clientWidth, h = this.el.clientHeight; if (Math.abs(this.shift) > 0.5) this.shift > 0 ? this.cam.setViewOffset(w, h, this.shift / 2, 0, w, h) : this.cam.setViewOffset(w, h, 0, -this.shift / 2, w, h); else if (this.cam.view) this.cam.clearViewOffset(); this.cam.updateMatrixWorld();
     for (const s of this.flames) { const k = s.userData.k; const f = this.still ? 1 : 0.92 + 0.09 * Math.sin(now * 7 + k) + 0.05 * Math.sin(now * 17.3 + k * 3); s.scale.set(0.1 * (2 - f), 0.15 * f, 1); }
     this.reflect(); this.r.render(this.scene, this.cam);

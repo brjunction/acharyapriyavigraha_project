@@ -35,7 +35,7 @@ export function WalkView({ data, hung, room, open, onRoom, onOpen, onLeave }: P)
       <div className={`bh-load ${ready ? "is-done" : ""}`} aria-hidden={ready}><p className="text-[16px] font-medium text-[#ffeeda]">Opening the house</p><div className="mt-4 h-[3px] w-[200px] overflow-hidden rounded-full bg-[rgba(255,238,218,.2)]"><div className="h-full rounded-full bg-[#f0c88a] transition-[width] duration-300" style={{ width: `${Math.round(progress * 100)}%` }} /></div></div>
       {ready && <>
         <div ref={tip} className={`pointer-events-none absolute left-0 top-0 z-10 transition-opacity duration-150 ${name && !open ? "opacity-100" : "opacity-0"}`}><span className="ml-4 mt-4 block max-w-[260px] truncate rounded-full bg-[rgba(38,17,7,.86)] px-3.5 py-1.5 text-[13px] text-[#ffeeda]">{name?.title}</span></div>
-        <div className="absolute right-3 top-3 z-10 flex gap-2 sm:right-5 sm:top-5">
+        <div className={`absolute right-3 top-3 z-10 flex gap-2 transition-opacity duration-300 sm:right-5 sm:top-5 ${open ? "pointer-events-none opacity-0" : ""}`}>
           <button onClick={() => { onOpen(null); setPlan(false); walk.current?.tour(!tour); }} aria-pressed={tour} className="flex min-h-11 items-center gap-2 rounded-full bg-[rgba(38,17,7,.72)] px-4 text-[13.5px] font-medium text-[#ffeeda] backdrop-blur-md transition hover:bg-[rgba(38,17,7,.92)]">{tour ? <Pause size={16} /> : <Footprints size={16} />}{tour ? "Stop here" : "Show me around"}</button>
           <button onClick={() => (document.fullscreenElement ? document.exitFullscreen() : box.current?.requestFullscreen?.())} className={`${btn} hidden sm:flex`} aria-label={full ? "Leave full screen" : "Full screen"} title={full ? "Leave full screen" : "Full screen"}>{full ? <Minimize2 size={17} /> : <Maximize2 size={17} />}</button>
         </div>
@@ -43,7 +43,7 @@ export function WalkView({ data, hung, room, open, onRoom, onOpen, onLeave }: P)
         <div className={`bh-mini ${plan ? "is-open" : ""}`} aria-hidden={!plan}><div className="relative" style={{ aspectRatio: `${PLAN.w} / ${PLAN.h}` }}>{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/smriti/plan-sm.webp" alt="" className="absolute inset-0 h-full w-full" />
           {data.rooms.map((r, i) => { const C: Record<RoomId, [number, number]> = { portraits: [0, -14.5], places: [0, 3.6], belongings: [-14.5, -5], writing: [-14.5, 4.3], listening: [14.5, 4.3], remembrance: [14.5, -4.4], samadhi: [0, 13.6] }; const [x, y] = onPlan(...C[r.id]); return <button key={r.id} tabIndex={plan ? 0 : -1} onClick={() => go(r.id)} aria-label={r.title} title={r.title} className={room === r.id ? "is-here" : ""} style={{ left: `${x}%`, top: `${y}%` }}>{i + 1}</button>; })}
           <span ref={dot} className="bh-dot" aria-hidden><i /></span></div></div>
-        {room ? <RoomBar dark rooms={data.rooms} room={room} onRoom={go} /> : <button onClick={() => go("portraits")} className="bh-goin"><ArrowUp size={17} />Go inside</button>}
+        <div className={`transition-opacity duration-300 ${open ? "pointer-events-none opacity-0" : ""}`} inert={!!open}>{room ? <RoomBar dark rooms={data.rooms} room={room} onRoom={go} /> : <button onClick={() => go("portraits")} className="bh-goin"><ArrowUp size={17} />Go inside</button>}</div>
       </>}
     </div>
   );

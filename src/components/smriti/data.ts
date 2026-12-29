@@ -35,7 +35,9 @@ export async function bhavan(): Promise<Bhavan> {
   ]);
   const order = secs.map((x) => x.key); const relics = [...things].sort((a, b) => order.indexOf(a.section || "") - order.indexOf(b.section || ""));
   const otherPlaces = places.filter((p) => !centres.some((c) => c.slug === p.slug));
-  const lectures = lib.audio.filter((a) => a.kind === "lecture"), kirtans = lib.audio.filter((a) => a.kind !== "lecture");
+  // recordings made after 9 February 1996 are homages by others, so they come after his own
+  const his = (a: { d?: string | null }) => (a.d && a.d > "1996-02-09" ? 1 : 0);
+  const lectures = lib.audio.filter((a) => a.kind === "lecture").sort((a, b) => his(a) - his(b)), kirtans = lib.audio.filter((a) => a.kind !== "lecture");
   const photos = albums.reduce((s, a) => s + a.images.length, 0); const letter = letters.find((l) => l.slug.includes("1976")) || letters[0];
   const T: Thing[] = []; const add = (t: Thing) => T.push(t);
 

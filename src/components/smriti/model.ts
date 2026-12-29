@@ -22,10 +22,10 @@ export type Slot = { room: string; wall: Side; x: number; y: number; z: number; 
 export type Hung = { slot: Slot; thing: Thing; /** size of the picture itself, whole, never cropped */ w: number; h: number };
 
 /** The walls as they are drawn in the 2D view: centre of the foot, length, height. Seen from inside, left to right. */
-export type Wall = { id: string; side: Side; x: number; y: number; len: number; h: number; doors: { at: number; w: number; h: number; to: RoomId }[] };
+export type Wall = { id: string; side: Side; x: number; y: number; len: number; h: number; doors: { at: number; w: number; h: number; /** null: the front door */ to: RoomId | null }[] };
 const wall = (id: string, side: Side, x: number, y: number, len: number, h: number, doors: Wall["doors"] = []): Wall => ({ id, side, x, y, len, h, doors });
 export const WALLS: Record<RoomId, Wall[]> = {
-  portraits: [wall("hall-w", "w", -9, -14.5, 10, 5.38), wall("hall-n", "n", 0, -9.5, 18, 5.38, [{ at: 4.2, w: 1.9, h: 3.1, to: "places" }, { at: 9, w: 2.9, h: 3.95, to: "places" }, { at: 13.8, w: 1.9, h: 3.1, to: "places" }]), wall("hall-e", "e", 9, -14.5, 10, 5.38), wall("hall-s", "s", 0, -19.5, 18, 5.38)],
+  portraits: [wall("hall-w", "w", -9, -14.5, 10, 5.38), wall("hall-n", "n", 0, -9.5, 18, 5.38, [{ at: 4.2, w: 1.9, h: 3.1, to: "places" }, { at: 9, w: 2.9, h: 3.95, to: "places" }, { at: 13.8, w: 1.9, h: 3.1, to: "places" }]), wall("hall-e", "e", 9, -14.5, 10, 5.38), wall("hall-s", "s", 0, -19.5, 18, 5.38, [{ at: 9, w: 2.4, h: 3.5, to: null }])],
   places: [wall("places-w", "w", -9, 0, 18, 4.38, [{ at: 4.2, w: 1.9, h: 3.1, to: "belongings" }, { at: 13.8, w: 1.9, h: 3.1, to: "writing" }]), wall("places-n", "n", 0, 9, 18, 4.38, [{ at: 9, w: 2.6, h: 3.75, to: "samadhi" }]), wall("places-e", "e", 9, 0, 18, 4.38, [{ at: 4.2, w: 1.9, h: 3.1, to: "listening" }, { at: 13.8, w: 1.9, h: 3.1, to: "remembrance" }])],
   belongings: [wall("belongings-s", "s", -14.5, -9, 10, 4.88), wall("belongings-w", "w", -19.5, -4.625, 8.75, 4.88), wall("belongings-n", "n", -14.5, -0.25, 10, 4.88)],
   writing: [wall("writing-s", "s", -14.5, 0.25, 10, 4.88), wall("writing-w", "w", -19.5, 4.625, 8.75, 4.88), wall("writing-n", "n", -14.5, 9, 10, 4.88)],
