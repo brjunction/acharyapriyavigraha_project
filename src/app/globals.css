@@ -918,6 +918,7 @@ html.tj-immersive body { overflow: hidden; }
 @keyframes bh-in { from { opacity: 0; } to { opacity: 1; } }
 .bh-strip { container-type: size; position: absolute; inset: 0; display: flex; overflow-x: auto; overflow-y: hidden; background: #2b1409; cursor: grab; outline-offset: -3px; user-select: none; }
 @media (max-width: 639px) { .bh-strip { --see: 4; } }
+.bh-strip[data-room=samadhi] { --see: 5.5; } @media (max-width: 639px) { .bh-strip[data-room=samadhi] { --see: 4.9; } }
 .bh-strip:active { cursor: grabbing; }
 .bh-wall { --m: calc(100cqh / var(--see, 4.5)); position: relative; flex: none; height: 100%; background-size: 100% auto; background-position: 0 100%; background-repeat: no-repeat; background-color: #3a1d0e; }
 .bh-wall + .bh-wall { box-shadow: -22px 0 26px -18px rgba(30,10,0,.45), inset 22px 0 26px -18px rgba(30,10,0,.45); }

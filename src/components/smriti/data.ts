@@ -36,8 +36,8 @@ export async function bhavan(): Promise<Bhavan> {
   const order = secs.map((x) => x.key); const relics = [...things].sort((a, b) => order.indexOf(a.section || "") - order.indexOf(b.section || ""));
   const otherPlaces = places.filter((p) => !centres.some((c) => c.slug === p.slug));
   // recordings made after 9 February 1996 are homages by others, so they come after his own
-  const his = (a: { d?: string | null }) => (a.d && a.d > "1996-02-09" ? 1 : 0);
-  const lectures = lib.audio.filter((a) => a.kind === "lecture").sort((a, b) => his(a) - his(b)), kirtans = lib.audio.filter((a) => a.kind !== "lecture");
+  const at = (a: Audio) => (a.d ? Date.parse(`${a.d} UTC`) || 0 : 0), LAST = Date.UTC(1996, 1, 9), later = (a: Audio) => (at(a) > LAST ? 1 : 0);
+  const lectures = lib.audio.filter((a) => a.kind === "lecture").sort((a, b) => later(a) - later(b) || at(b) - at(a)), kirtans = lib.audio.filter((a) => a.kind !== "lecture");
   const photos = albums.reduce((s, a) => s + a.images.length, 0); const letter = letters.find((l) => l.slug.includes("1976")) || letters[0];
   const T: Thing[] = []; const add = (t: Thing) => T.push(t);
 
@@ -63,7 +63,7 @@ export async function bhavan(): Promise<Bhavan> {
 
   /* ---------------------------------------------------------------- listening hall */
   add({ id: "speaker", room: "listening", kind: "speaker", title: "Śrīla Gurudeva speaking hari-kathā", img: "/photos/gallery/large/115.webp", full: "/photos/gallery/large/115.webp", ratio: 1370 / 2000, href: "/gurudeva/gallery/hari-katha", cta: "See the album “Speaking hari-kathā”" });
-  const talks = lectures.filter((a) => a.d && a.url && readable(a.title) && !/homage/i.test(a.title)).slice(0, 5);
+  const talks = lectures.filter((a) => a.d && !later(a) && a.url && readable(a.title) && !/homage/i.test(a.title)).slice(0, 5);
   if (talks.length) add({ id: "talks", room: "listening", kind: "talks", title: "From his last recorded classes", sub: "1996", href: "/teachings/audio", cta: `All ${n(lectures.length, "lecture")}`, rows: talks.map((a) => ({ title: a.title, sub: dot(a.d, a.place), href: audioHref(a), track: track(a) })) });
   add({ id: "shelf-lectures", room: "listening", kind: "shelf", title: "Hari-kathā", sub: n(lectures.length, "lecture"), text: "His recorded classes and talks.", href: "/teachings/audio", cta: "Open the lectures" });
   add({ id: "shelf-kirtans", room: "listening", kind: "shelf", title: "Kīrtanas and bhajanas", sub: n(kirtans.length, "recording"), text: "The songs of the ācāryas in his voice.", href: "/teachings/kirtans", cta: "Open the kīrtanas" });
