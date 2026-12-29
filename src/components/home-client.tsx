@@ -9,6 +9,7 @@ import { Img } from "./img";
 import { CutOut, PortraitFrame, Orn, Padma, PaisleyField, Petals, Rosette, LogoMark, VMask, Toran } from "./motifs";
 import { usePrefs, usePlayer } from "./providers";
 import { Backdrop } from "./backdrop";
+import { GurudevaLotus } from "./home/gurudeva-lotus";
 
 /* ------------------------------------------------------------------ Hero */
 
@@ -85,7 +86,7 @@ export function Hero() {
           <span className="hero-pill hx-sweep relative inline-flex items-center gap-2.5 overflow-hidden rounded-full bg-[linear-gradient(135deg,rgba(232,145,60,.35),rgba(194,98,29,.25))] py-1 pl-2 pr-4 text-[11px] font-semibold leading-snug text-[#fff3d6] shadow-[0_12px_30px_-16px_rgba(40,5,2,.6),inset_0_1px_0_rgba(255,255,255,.22)] ring-1 ring-[#f3c77a]/55 backdrop-blur-md sm:gap-3 sm:py-1.5 sm:pr-5 sm:text-[12px]">
             <span role="img" aria-label="ISKCON" className="block h-6 w-[30px] shrink-0 text-[#ffd98a] sm:h-7 sm:w-[34px]" style={{ WebkitMaskImage: "url(/iskcon-mask.png)", maskImage: "url(/iskcon-mask.png)", WebkitMaskSize: "contain", maskSize: "contain", WebkitMaskRepeat: "no-repeat", maskRepeat: "no-repeat", WebkitMaskPosition: "center", maskPosition: "center", background: "currentColor" }} />
             <span className="h-4 w-px shrink-0 bg-[#f3c77a]/60" />
-            The Authorized Archive of Sri Srimad Gour Govinda Swami
+            The Complete Life &amp; Teachings of Śrīla Gurudeva
           </span>
           {/* His name, set between two fine gold rules */}
           <p className="hx-in mt-4 flex items-center justify-center gap-3 lg:justify-start" style={{ animationDelay: ".1s" }}>
@@ -115,10 +116,9 @@ export function Hero() {
           </div>
         </div>
 
-        {/* Śrīla Gurudeva’s photograph, large, with a plain fine outline */}
-        <div className="relative order-1 mx-auto w-full max-w-[min(340px,86vw,44svh)] sm:max-w-[min(440px,48svh)] lg:order-2 lg:max-w-[min(500px,62svh)]">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/photos/gurudeva-hero.webp" alt="Śrī Śrīmad Gour Govinda Swāmī Gurudeva" fetchPriority="high" className="aspect-[4/5] w-full border-[3px] border-[#fff3df] object-cover object-[center_30%] outline outline-1 outline-offset-4 outline-[#f3c77a]" />
+        {/* Portrait at the heart of a turning gold-and-ivory lotus; sized so the whole lotus always fits */}
+        <div className="relative order-1 mx-auto w-full max-w-[min(340px,86vw,44svh)] sm:max-w-[min(440px,48svh)] lg:order-2 lg:max-w-[min(540px,72svh)]">
+          <GurudevaLotus src="/photos/gurudeva-hero.webp" alt="Śrī Śrīmad Gour Govinda Swāmī Gurudeva" focus="center 30%" />
         </div>
       </div>
     </section>

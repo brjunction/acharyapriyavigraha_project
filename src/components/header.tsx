@@ -11,11 +11,12 @@ import { LogoMark, Rosette } from "./motifs";
 import { usePrefs } from "./providers";
 import { Img } from "./img";
 
-export function Logo() {
+export function Logo({ compact = false }: { compact?: boolean }) {
   return (
-    <Link href="/" className="logo-link flex shrink-0 items-center" aria-label="Taptajīvanam home"
+    <Link href="/" className="logo-link group flex items-center" aria-label="Taptajīvanam home"
       onClick={(e) => { if (window.location.pathname === "/") { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); } }}>
-      <span className="logo-box px-3 py-2 text-[18px] font-bold leading-none tracking-[-0.015em] sm:text-[20px]">Taptajīvanam</span>
+      <span className="logo-medal relative z-10 flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-full">{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/logo.png" alt="" className="h-full w-full rounded-full object-cover" /></span>
+      {!compact && <span className="logo-box -ml-3.5 py-[5px] pl-5 pr-3.5 text-[13.5px] font-bold leading-none tracking-[-0.02em] text-ink">Taptajīvanam</span>}
     </Link>
   );
 }

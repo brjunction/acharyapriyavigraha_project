@@ -29,6 +29,7 @@ function Original() {
           <h2 className="!mt-10 text-[18.5px] tracking-[-0.02em] text-ink">Founder of Taptajīvanam</h2>
           <p>In 2019, during his European tour at ISKCON New Māyāpura in France, Śrīla Haladhara Swāmī Guru Mahārāja expressed his cherished desire to create a platform where all the audio lectures of his spiritual master would be available to everyone. He wished to explain the mission of his spiritual master, emphasising that everything is present in Śrīla Prabhupāda’s books and that there is no need to seek teachings outside of ISKCON.</p>
           <p>In 2020, with the help of his disciples and followers, he began curating daily selections of quotes and lectures, which are turned into small audio clips that capture the essence of Gurudeva’s teachings.</p>
+          <p>More about Śrīla Haladhara Swāmī Guru Mahārāja will soon be found at <a className="text-saffron underline-offset-2 hover:underline" href="https://www.iskconpattamundai.in" target="_blank" rel="noreferrer">www.iskconpattamundai.in</a>.</p>
           <Link href="/gurudeva/diaries" className="!mt-8 inline-flex items-center gap-1.5 text-[13px] font-medium text-saffron">See his daily diary<ArrowRight size={15} /></Link>
         </div>
       </Container>
