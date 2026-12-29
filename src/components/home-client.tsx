@@ -9,7 +9,6 @@ import { Img } from "./img";
 import { CutOut, PortraitFrame, Orn, Padma, PaisleyField, Petals, Rosette, LogoMark, VMask, Toran } from "./motifs";
 import { usePrefs, usePlayer } from "./providers";
 import { Backdrop } from "./backdrop";
-import { GurudevaPortrait } from "./home/gurudeva-portrait";
 
 /* ------------------------------------------------------------------ Hero */
 
@@ -36,93 +35,44 @@ export function Stat({ n, label, suffix = "" }: { n: number; label: string; suff
   return <div ref={ref}><p className="text-[26px] font-bold leading-none tracking-[-0.03em] tabular text-ink">{v.toLocaleString()}{suffix}</p><p className="mt-1.5 text-[11.5px] text-ink-3">{label}</p></div>;
 }
 
-/** The printed flowers of the hero: each small flower turns slowly in place, the little corner flowers the other way,
-    and the print breathes softly. */
-function ButiTile({ id, light = false }: { id: string; light?: boolean }) {
-  const c = light ? "#fff6e0" : "#fff3dc";
-  return (
-    <pattern id={id} width="64" height="64" patternUnits="userSpaceOnUse">
-      <g fill={c}>
-        {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => <ellipse key={a} cx="32" cy="24.5" rx="2.6" ry="6" transform={`rotate(${a} 32 32)`} />)}
-        <animateTransform attributeName="transform" type="rotate" from="0 32 32" to="360 32 32" dur="48s" repeatCount="indefinite" />
-      </g>
-      <circle cx="32" cy="32" r="2.6" fill="#ffd27a" />
-      {[[0, 0], [64, 0], [0, 64], [64, 64]].map(([x, y]) => (
-        <g key={`${x}${y}`} fill={c}>
-          {[0, 60, 120, 180, 240, 300].map((a) => <ellipse key={a} cx={x} cy={y - 4} rx="1.5" ry="3.4" transform={`rotate(${a} ${x} ${y})`} />)}
-          <animateTransform attributeName="transform" type="rotate" from={`360 ${x} ${y}`} to={`0 ${x} ${y}`} dur="36s" repeatCount="indefinite" />
-        </g>))}
-      <g fill="#ffe2a8">{[[16, 16], [48, 16], [16, 48], [48, 48], [32, 4], [4, 32], [60, 32], [32, 60]].map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r=".9" />)}</g>
-    </pattern>
-  );
-}
-function HeroButi() {
-  return (
-    <>
-      <svg aria-hidden className="hero-buti2 pointer-events-none absolute inset-0 -z-10 h-full w-full"><defs><ButiTile id="hb-a" /></defs><rect width="100%" height="100%" fill="url(#hb-a)" /></svg>
-    </>
-  );
-}
+const QUICK = [["/teachings/audio", Headphones, "Audio"], ["/teachings/videos", PlayCircle, "Videos"], ["/teachings/books", BookOpen, "Books"], ["/teachings/quotes", QuoteIcon, "Quotes"], ["/gurudeva/diaries", NotebookPen, "Diary"], ["/gurudeva/gallery", ImageIcon, "Gallery"]] as const;
 
+/** The first screen: a plain deep saffron ground, the motto, the ways in, and Śrīla Gurudeva in a white circle.
+    One movement only, once: the words rise and the photograph settles into its circle. */
 export function Hero() {
-  const box = useRef<HTMLElement>(null);
-  // gentle pointer parallax on the portrait stage
-  const move = (e: React.PointerEvent) => {
-    const el = box.current; if (!el) return; const b = el.getBoundingClientRect();
-    el.style.setProperty("--px", String(((e.clientX - b.left) / b.width - 0.5).toFixed(3)));
-    el.style.setProperty("--py", String(((e.clientY - b.top) / b.height - 0.5).toFixed(3)));
-  };
+  const line = "inline-flex h-11 items-center justify-center gap-2 rounded-full border border-white/45 px-5 text-[13.5px] font-medium text-white transition-colors hover:border-white hover:bg-white/10";
   return (
-    <>
-    <section className="hero-red relative isolate overflow-hidden" onPointerMove={move}>
-      {/* a warm saffron ground printed with small Indic flowers, drifting very slowly; a soft light behind Śrīla Gurudeva */}
-      <div aria-hidden className="hero-saffron absolute inset-0 -z-10" />
-      <HeroButi />
-      <div aria-hidden className="hero-vig pointer-events-none absolute inset-0 -z-10" />
-      <div aria-hidden className="pointer-events-none absolute inset-0 z-0 overflow-hidden">{Array.from({ length: 14 }, (_, k) => <span key={k} className="hero-spark" style={{ left: `${(k * 37 + 7) % 100}%`, animationDuration: `${16 + (k % 6) * 2.5}s`, animationDelay: `${-((k * 13) % 21)}s`, width: k % 4 ? 2 : 3, height: k % 4 ? 2 : 3 }} />)}</div>
-      <VMask name="mandala-saffron" className="hero-spin-rev pointer-events-none absolute -bottom-24 -left-24 size-[240px] text-[#e8b872] opacity-[0.12] sm:-bottom-32 sm:-left-32 sm:size-[360px]" />
-            <div className="relative mx-auto grid max-w-[1240px] grid-cols-[minmax(0,1fr)] content-center items-center gap-5 px-5 py-8 min-h-[calc(100svh-52px)] sm:min-h-[calc(100svh-58px)] sm:gap-9 sm:px-10 sm:py-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:py-14">
-        <div className="relative order-2 text-center lg:order-1 lg:text-left">
-          <span className="hero-pill hx-sweep relative inline-flex items-center gap-2.5 overflow-hidden rounded-full bg-[linear-gradient(135deg,rgba(232,145,60,.35),rgba(194,98,29,.25))] py-1 pl-2 pr-4 text-[11px] font-semibold leading-snug text-[#fff3d6] shadow-[0_12px_30px_-16px_rgba(40,5,2,.6),inset_0_1px_0_rgba(255,255,255,.22)] ring-1 ring-[#f3c77a]/55 backdrop-blur-md sm:gap-3 sm:py-1.5 sm:pr-5 sm:text-[12px]">
-            <span role="img" aria-label="ISKCON" className="block h-6 w-[30px] shrink-0 text-[#ffd98a] sm:h-7 sm:w-[34px]" style={{ WebkitMaskImage: "url(/iskcon-mask.png)", maskImage: "url(/iskcon-mask.png)", WebkitMaskSize: "contain", maskSize: "contain", WebkitMaskRepeat: "no-repeat", maskRepeat: "no-repeat", WebkitMaskPosition: "center", maskPosition: "center", background: "currentColor" }} />
-            <span className="h-4 w-px shrink-0 bg-[#f3c77a]/60" />
+    <section className="hm-ground overflow-hidden">
+      <div className="mx-auto grid max-w-[1240px] grid-cols-[minmax(0,1fr)] content-center items-center gap-8 px-5 py-9 min-h-[calc(100svh-52px)] sm:min-h-[calc(100svh-58px)] sm:gap-10 sm:px-10 sm:py-12 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)] lg:gap-14">
+        <div className="order-2 text-center lg:order-1 lg:text-left">
+          <p className="hm-rise flex items-center justify-center gap-2.5 text-[11px] font-medium leading-snug text-white/90 sm:gap-3 sm:text-[13px] lg:justify-start">
+            <span role="img" aria-label="ISKCON" className="block h-6 w-[29px] shrink-0 bg-white sm:h-7 sm:w-[34px]" style={{ WebkitMask: "url(/iskcon-mask.png) center / contain no-repeat", mask: "url(/iskcon-mask.png) center / contain no-repeat" }} />
             The Authorized Archive of Sri Srimad Gour Govinda Swami
-          </span>
-          {/* His name, set between two fine gold rules */}
-          <p className="hx-in mt-4 flex items-center justify-center gap-3 lg:justify-start" style={{ animationDelay: ".1s" }}>
-            <span aria-hidden className="h-px w-4 shrink-0 bg-gradient-to-r from-transparent to-[#f3c77a] sm:w-10" />
-            <span className="hx-name text-[10.5px] font-semibold uppercase tracking-[0.1em] min-[400px]:text-[11px] sm:text-[13px] sm:tracking-[0.16em]">Śrī Śrīmad Gour Govinda Swāmī Gurudeva</span>
-            <span aria-hidden className="h-px w-4 shrink-0 bg-gradient-to-l from-transparent to-[#f3c77a] sm:w-10 lg:hidden" />
           </p>
-          <h1 className="hx-title mt-3 text-[25px] font-semibold leading-[1.15] tracking-[-0.03em] sm:mt-5 sm:text-[34px] lg:mt-5 lg:text-[42px]">
-            {/* the motto of Taptajīvanam: tapta-jīvanam, life for those who suffer */}
-            {["Life", "for", "Those", "Aggrieved"].map((w, i) => <span key={w} className="hero-word hx-shine mr-[0.24em]" style={{ animationDelay: `${0.15 + i * 0.12}s, ${2 + i * 0.12}s` }}>{w}</span>)}<br />
-            {["Within", "This"].map((w, i) => <span key={w} className="hero-word hx-shine mr-[0.24em]" style={{ animationDelay: `${0.63 + i * 0.12}s, ${2.5 + i * 0.12}s` }}>{w}</span>)}<span className="hero-word" style={{ animationDelay: "0.9s" }}><span className="hero-cream">Material World</span></span>
-          </h1>
-          <p className="mx-auto mt-3 max-w-[34rem] text-[13px] leading-relaxed text-white [text-shadow:0_1px_2px_rgba(30,8,0,.5)] sm:mt-4 sm:text-[14.5px] lg:mx-0 lg:mt-5 lg:max-w-xl">
+          {/* the motto of Taptajīvanam: tapta-jīvanam, life for those who suffer */}
+          <h1 className="hm-rise mt-5 text-[30px] font-semibold leading-[1.12] tracking-[-0.03em] text-white sm:text-[38px] lg:mt-6 lg:text-[clamp(38px,3.3vw,46px)]" style={{ animationDelay: ".08s" }}>Life for Those Aggrieved <br className="max-sm:hidden" />Within This Material World</h1>
+          <p className="hm-rise mx-auto mt-4 max-w-[34rem] text-[14px] leading-relaxed text-white/90 sm:text-[15.5px] lg:mx-0 lg:mt-5" style={{ animationDelay: ".16s" }}>
             One digital home for the whole legacy of Śrīla Gurudeva: his words, his writings, his life and the memories of those who loved him, preserved with care for every searching heart.
           </p>
-          {/* a dock of quick ways in: still by itself, an icon lifts only when pointed at, pressed or focused */}
-          <nav aria-label="Quick links" className="mx-auto mt-6 grid max-w-xl grid-cols-6 divide-x divide-[#ecd3ae] overflow-hidden rounded-2xl bg-[#fffaf2] shadow-[0_18px_40px_-18px_rgba(20,6,0,.7)] ring-1 ring-[#f3c77a]/50 lg:mx-0">
-            {([["/teachings/audio", Headphones, "Audio"], ["/teachings/videos", PlayCircle, "Videos"], ["/teachings/books", BookOpen, "Books"], ["/teachings/quotes", QuoteIcon, "Quotes"], ["/gurudeva/diaries", NotebookPen, "Diary"], ["/gurudeva/gallery", ImageIcon, "Gallery"]] as const).map(([h, I, l]) => (
-              <Link key={h} href={h} className="group/d flex flex-col items-center gap-1.5 px-1 py-3 text-[11px] font-semibold text-[#5c2401] transition hover:bg-[#fdebd0] hover:text-[#853500] sm:text-[11.5px]">
-                <I size={19} strokeWidth={1.8} className="text-[#c2621d] transition duration-300 group-hover/d:-translate-y-0.5 group-hover/d:scale-110 group-focus-visible/d:-translate-y-0.5 group-active/d:scale-95" />{l}
-              </Link>))}
+          <nav aria-label="Quick links" className="mx-auto mt-7 grid max-w-xl grid-cols-6 rounded-xl bg-white p-1 lg:mx-0">
+            {QUICK.map(([h, I, l]) => (
+              <Link key={h} href={h} className="flex flex-col items-center gap-1.5 rounded-lg px-1 py-2.5 text-[11.5px] font-medium text-ink transition-colors hover:bg-[#f7efe4] hover:text-[#853500] sm:text-[12.5px]"><I size={19} strokeWidth={1.7} className="text-[#853500]" />{l}</Link>))}
           </nav>
-          <div className="hx-in mx-auto mt-5 grid max-w-xl grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:justify-center lg:mx-0 lg:justify-start" style={{ animationDelay: ".7s" }}>
-            <Link href="/teachings/audio" className="hx-sweep relative inline-flex h-10 items-center justify-center overflow-hidden gap-2 sm:justify-start rounded-full bg-[linear-gradient(135deg,#ffd76a,#f0a23c)] pl-1.5 pr-5 text-[12.5px] font-semibold text-[#4a1a00] shadow-[0_14px_30px_-12px_rgba(240,162,60,.65)] ring-1 ring-[#ffe7a8]/60 transition hover:-translate-y-0.5"><span className="flex size-8 items-center justify-center rounded-full bg-[#4a1a00]/12"><Headphones size={15} /></span><span className="sm:hidden">Listen</span><span className="max-sm:hidden">Listen to His Lectures</span></Link>
-            <Link href="/teachings/books" className="hx-border relative inline-flex h-10 items-center justify-center sm:justify-start gap-2 rounded-full border border-white/60 bg-white/[0.14] pl-1.5 pr-5 text-[12.5px] font-semibold text-[#fff6ea] backdrop-blur transition hover:-translate-y-0.5 hover:border-[#f3c35e]/60"><span className="flex size-8 items-center justify-center rounded-full bg-white/15"><BookOpen size={15} /></span><span className="sm:hidden">Read</span><span className="max-sm:hidden">Read His Books</span></Link>
-            <Link href="/webfolio" className="group relative col-span-2 inline-flex h-10 items-center justify-center gap-2 rounded-full border border-[#f3c77a]/80 bg-[linear-gradient(135deg,rgba(243,199,122,.22),rgba(232,145,60,.12))] pl-1.5 pr-5 text-[12.5px] font-semibold text-[#ffe7b8] backdrop-blur transition hover:-translate-y-0.5 hover:border-[#ffd98a] sm:col-span-1 sm:justify-start"><span className="flex size-8 items-center justify-center rounded-full bg-[#f3c77a]/25"><ScrollText size={15} /></span>Digital WebFolio</Link>
+          <div className="mx-auto mt-5 grid max-w-xl grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:justify-center lg:mx-0 lg:justify-start">
+            <Link href="/teachings/audio" className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-white px-5 text-[13.5px] font-semibold text-[#6b2500] transition-colors hover:bg-[#fdeedb]"><Headphones size={16} /><span className="sm:hidden">Listen</span><span className="max-sm:hidden">Listen to His Lectures</span></Link>
+            <Link href="/teachings/books" className={line}><BookOpen size={16} /><span className="sm:hidden">Read</span><span className="max-sm:hidden">Read His Books</span></Link>
+            <Link href="/webfolio" className={`${line} col-span-2`}><ScrollText size={16} />Digital WebFolio</Link>
           </div>
         </div>
-
-        {/* Śrīla Gurudeva, large, in a golden circle; sized so that the whole circle is on the first screen */}
-        <div className="relative order-1 mx-auto w-full max-w-[min(400px,92vw,50svh)] sm:max-w-[min(520px,56svh)] lg:order-2 lg:-mr-2 lg:max-w-[min(620px,82svh)]">
-          <GurudevaPortrait src="/photos/gurudeva-hero-large.webp" alt="Śrī Śrīmad Gour Govinda Swāmī Gurudeva" />
-        </div>
+        <figure className="order-1 mx-auto w-full max-w-[min(340px,78vw,44svh)] sm:max-w-[min(480px,54svh)] lg:order-2 lg:mr-0 lg:max-w-[min(540px,74svh)]">
+          <div className="hm-photo aspect-square overflow-hidden rounded-full border-[7px] border-white bg-[#4a2a1c] sm:border-[10px]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/photos/gurudeva-home.webp" alt="Śrī Śrīmad Gour Govinda Swāmī Gurudeva" width={1274} height={1274} fetchPriority="high" className="h-full w-full object-cover" />
+          </div>
+          <figcaption className="mt-4 text-center text-[13px] font-medium text-white sm:text-[15px]">Śrī Śrīmad Gour Govinda Swāmī Gurudeva</figcaption>
+        </figure>
       </div>
     </section>
-    </>
   );
 }
 

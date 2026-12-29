@@ -851,18 +851,14 @@ html.tj-immersive body { overflow: hidden; }
 .textLayer .endOfContent { display: block; position: absolute; inset: 100% 0 0; z-index: 0; cursor: default; user-select: none; }
 .textLayer span.pdf-hit { background: rgba(255, 170, 0, .42); border-radius: 2px; }
 
-/* Home hero: Śrīla Gurudeva's portrait, large, in a golden circle. A fine beaded ring turns very slowly, a light
-   travels along the gold, a warm glow breathes behind. The photograph itself never moves. */
-.gp { animation: gp-in 1.4s cubic-bezier(.2,.7,.2,1) both; }
-.gp-aura { background: radial-gradient(closest-side, rgba(255,214,130,.62), rgba(255,170,70,.24) 62%, transparent); animation: gp-breathe 9s ease-in-out infinite; }
-.gp-turn { animation: gp-turn 180s linear infinite; transform-origin: 50% 50%; }
-.gp-back { animation: gp-turn 260s linear infinite reverse; transform-origin: 50% 50%; }
-.gp-rim { background: conic-gradient(from 210deg, #a8651c, #f7dc9a 12%, #c98a34 24%, #fff0c4 38%, #b8762a 52%, #f3cf85 66%, #9c5a17 80%, #f2cd84 92%, #a8651c); }
-.gp-light { background: conic-gradient(from 0deg, transparent 0 78%, rgba(255,250,228,.95) 90%, transparent 97%); -webkit-mask: radial-gradient(closest-side, transparent 97.2%, #000 97.6%); mask: radial-gradient(closest-side, transparent 97.2%, #000 97.6%); animation: gp-turn 11s linear infinite; }
-@keyframes gp-in { from { opacity: 0; transform: scale(.965); } to { opacity: 1; transform: none; } }
-@keyframes gp-turn { to { transform: rotate(360deg); } }
-@keyframes gp-breathe { 0%,100% { opacity: .75; transform: scale(.98); } 50% { opacity: 1; transform: scale(1.03); } }
-@media (prefers-reduced-motion: reduce) { .gp, .gp-aura, .gp-turn, .gp-back, .gp-light { animation: none; } .gp-light { display: none; } }
+/* The home page's first screen: a plain ground; once, the words rise and the photograph settles into its circle. */
+.hm-ground { background: radial-gradient(90% 120% at 78% 45%, #8a3a0a, #6b2706 55%, #531c04); }
+.hm-rise { animation: hm-rise .8s cubic-bezier(.2,.7,.2,1) both; }
+.hm-photo { box-shadow: 0 30px 60px -28px rgba(25,6,0,.75); }
+.hm-photo img { animation: hm-settle 1.8s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes hm-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes hm-settle { from { opacity: 0; transform: scale(1.06); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .hm-rise, .hm-photo img { animation: none; } }
 
 /* Photo viewer */
 .pv { animation: pv-in .22s ease both; }
