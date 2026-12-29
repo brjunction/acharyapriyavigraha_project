@@ -7,6 +7,7 @@ import { CalendarDays } from "lucide-react";
 import { sql, hasDb } from "@/lib/db";
 import { RESOURCES, SITE_UPDATES } from "@/lib/resources";
 import { ResourceView, PlainHeader } from "@/components/resources/view";
+import { AppPage } from "@/components/app/app-section";
 import Link from "next/link";
 export const revalidate = 300;
 
@@ -20,6 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   if (await hasCms(["resources", slug])) return <CmsPage segments={["resources", slug]} />;
+  if (slug === "mobile-app") return <AppPage />;
   if (RESOURCES[slug]) return <ResourceView p={RESOURCES[slug]} />;
   if (["updates", "announcements", "news", "programmes"].includes(slug)) {
     const rows = hasDb() ? ((await sql`select title, body, cta_label, cta_url, to_char(coalesce(starts_at, created_at), 'YYYY-MM-DD') as date, kind from announcements where active order by coalesce(starts_at, created_at) desc limit 100`.catch(() => [])) as any[]) : [];
