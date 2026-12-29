@@ -34,6 +34,7 @@ export const SIMPLE_DEFAULTS: { key: string; label: string; intro: string; icon:
   { key: "listen", label: "Listen & Watch", intro: "His lectures, videos and kīrtanas", icon: "Headphones", accent: "teal", featured: [
     { group: "Listen", href: "/teachings/audio", label: "Audio lectures", note: "Every recorded lecture, remastered", icon: "Headphones" },
     { group: "Listen", href: "/teachings/kirtans", label: "Kīrtanas & bhajanas", note: "Songs he sang and led", icon: "Music" },
+    { group: "Listen", href: "/teachings/radio", label: "24-hour Radio", note: "Lectures and bhajanas, day and night", icon: "Radio" },
     { group: "Watch", href: "/teachings/videos", label: "Videos", note: "His lectures and moments on video", icon: "Clapperboard" },
  ] },
   { key: "read", label: "Read", intro: "Books, quotes and tattva", icon: "BookOpen", accent: "indigo", featured: [

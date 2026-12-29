@@ -3,6 +3,7 @@ import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Box, LayoutGrid, List } from "lucide-react";
 import { hang, VIEWS, type Bhavan as Data, type RoomId, type View } from "./model";
+import { hangHouse } from "./walk/hang";
 import { Entrance } from "./entrance";
 import { PlanView } from "./plan-view";
 import { SimpleView } from "./simple-view";
@@ -17,6 +18,7 @@ const isView = (v: string | null): v is View => v === "3d" || v === "2d" || v ==
 export function Bhavan({ data }: { data: Data }) {
   const [view, setView] = useState<View | null>(null); const [room, setRoom] = useState<RoomId | null>(null); const [open, setOpen] = useState<string | null>(null);
   const hung = useMemo(() => hang(data.things), [data.things]);
+  const house = useMemo(() => hangHouse(data.house), [data.house]); const list = view === "3d" ? data.house : data.things, placed = view === "3d" ? house : hung;
   const read = useCallback(() => {
     const v = new URLSearchParams(location.search).get("view"); const h = location.hash.slice(1); const r = data.rooms.some((x) => x.id === h) ? (h as RoomId) : null;
     setView(isView(v) ? v : r ? "2d" : null); setRoom(r); setOpen(null);
@@ -27,8 +29,8 @@ export function Bhavan({ data }: { data: Data }) {
     const u = `${location.pathname}${v ? `?view=${v}` : ""}${r ? `#${r}` : ""}`; if (u !== location.pathname + location.search + location.hash) history[keep ? "replaceState" : "pushState"](history.state, "", u);
     setView(v); setRoom(r); setOpen(null); if (!keep) scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
   }, []);
-  const thing = open ? data.things.find((t) => t.id === open) || null : null;
-  const inRoom = thing ? hung.filter((h) => h.thing.room === thing.room).map((h) => h.thing) : [];
+  const thing = open ? list.find((t) => t.id === open) || null : null;
+  const inRoom = thing ? placed.filter((h) => h.thing.room === thing.room).map((h) => h.thing) : [];
   const enter = useCallback((r: RoomId | null) => { setRoom(r); history.replaceState(history.state, "", `${location.pathname}?view=3d${r ? `#${r}` : ""}`); }, []);
 
   if (!view) return <Entrance data={data} onChoose={(v) => go(v, null)} />;
@@ -44,10 +46,10 @@ export function Bhavan({ data }: { data: Data }) {
           <div role="group" aria-label="How to see Smṛti Bhavan" className="bh-seg">{VIEWS.map((v) => { const I = ICON[v.id]; return <button key={v.id} aria-pressed={view === v.id} title={v.line} onClick={() => view !== v.id && go(v.id, v.id === "simple" ? null : room)}><I size={15} strokeWidth={1.9} aria-hidden />{v.name}</button>; })}</div>
         </div>
       </div>
-      {view === "3d" && <WalkView data={data} hung={hung} room={room} open={open} onRoom={enter} onOpen={setOpen} onLeave={(v) => go(v, v === "2d" ? room : null)} />}
+      {view === "3d" && <WalkView data={data} hung={house} room={room} open={open} onRoom={enter} onOpen={setOpen} onLeave={(v) => go(v, v === "2d" ? room : null)}><Panel thing={thing} list={inRoom} onOpen={setOpen} /></WalkView>}
       {view === "2d" && <PlanView data={data} hung={hung} room={room} onRoom={(r) => go("2d", r)} onOpen={setOpen} />}
       {view === "simple" && <SimpleView data={data} />}
-      {view !== "simple" && <Panel thing={thing} list={inRoom} onOpen={setOpen} />}
+      {view === "2d" && <Panel thing={thing} list={inRoom} onOpen={setOpen} />}
     </div>
   );
 }

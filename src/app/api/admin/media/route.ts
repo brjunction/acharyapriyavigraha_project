@@ -3,7 +3,7 @@ import { guard, json, fail } from "@/lib/api";
 
 export async function GET() {
   const g = await guard("contributor"); if ("res" in g) return g.res;
-  return json(await sql`select id, filename, mime, size, alt, created_at from media order by created_at desc limit 300`);
+  return json(await sql`select id, filename, mime, size, alt, created_at from media where filename <> 'issue-page.webp' order by created_at desc limit 300`);
 }
 export async function POST(req: Request) {
   const g = await guard("contributor"); if ("res" in g) return g.res;

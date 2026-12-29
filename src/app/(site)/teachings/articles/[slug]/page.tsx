@@ -8,6 +8,7 @@ import { getArticle, related, allAuthors } from "@/lib/content/articles-public";
 import { ArticleBar } from "@/components/articles/article-bar";
 import { Avatar } from "@/components/articles/header";
 import { slugify } from "@/lib/content/text";
+import { topics } from "@/lib/content/topics";
 
 export const revalidate = 300;
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -18,7 +19,9 @@ const heads = (doc: any[]) => headings(doc).map((x) => ({ t: x.text, id: x.id })
 
 export default async function Article({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params; const a = await getArticle(slug); if (!a) notFound();
-  const [r, authors] = await Promise.all([related(a), allAuthors()]); const au = authors.find((x) => x.name === a.author);
+  const [r, authors, tree] = await Promise.all([related(a), allAuthors(), a.topics?.length ? topics().catch(() => []) : []]);
+  const known = new Set(tree.map((t) => t.slug)); // a topic without a page of its own stays plain text
+  const au = authors.find((x) => x.name === a.author);
   const k = r.series.findIndex((x: any) => x.slug === a.slug); const prev = k > 0 ? r.series[k - 1] : null; const next = k >= 0 && k < r.series.length - 1 ? r.series[k + 1] : null;
   const h = heads(Array.isArray(a.body) ? a.body : []);
   const date = a.day ? new Date(a.day).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : null;
@@ -40,8 +43,8 @@ export default async function Article({ params }: { params: Promise<{ slug: stri
             {a.mag && <Link href={`/teachings/magazines/${a.mag_slug}/${a.issue_slug}`} className="mt-4 flex items-center gap-3 rounded-lg border border-line p-3 hover:bg-band/50">{(a.issue_cover || a.mag_cover) ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={a.issue_cover || a.mag_cover} alt="" className="h-12 w-9 rounded-sm object-cover" /> : <Newspaper size={18} className="text-ink-3" />}<span className="text-[13px] text-ink-2">Published in <span className="font-medium text-ink">{a.mag}</span>{a.issue ? `, ${a.issue}` : ""}</span><ChevronRight size={14} className="ml-auto text-ink-3" /></Link>}
             {a.cover && /* eslint-disable-next-line @next/next/no-img-element */ <img src={a.cover} alt="" className="mt-8 w-full rounded-lg object-cover" />}
             <div id="article-text" className="book-body rd-article mt-8" style={{ fontSize: 18, lineHeight: 1.8 }}><Render doc={a.body || []} /></div>
-            {a.source && <p className="mt-10 border-t border-line pt-4 text-[12.5px] text-ink-3">First published in {a.source_url ? <a href={a.source_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-ink-2 underline underline-offset-2">{a.source}<ExternalLink size={12} /></a> : a.source}</p>}
-            {a.topics?.length > 0 && <div className="mt-6 flex flex-wrap gap-1.5">{a.topics.map((t: string) => <Link key={t} href={`/tattva/${slugify(t)}`} className="rounded-md bg-band px-2.5 py-1 text-[12px] text-ink-2 hover:bg-line">{t}</Link>)}</div>}
+            {a.source && <p className="mt-10 border-t border-line pt-4 text-[12.5px] text-ink-3">{a.source_label || "First published in"} {a.source_url ? <a href={a.source_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-ink-2 underline underline-offset-2">{a.source}<ExternalLink size={12} /></a> : a.source}</p>}
+            {a.topics?.length > 0 && <div className="mt-6 flex flex-wrap gap-1.5">{a.topics.map((t: string) => known.has(slugify(t)) ? <Link key={t} href={`/tattva/${slugify(t)}`} className="rounded-md bg-band px-2.5 py-1 text-[12px] text-ink-2 hover:bg-line">{t}</Link> : <span key={t} className="rounded-md bg-band px-2.5 py-1 text-[12px] text-ink-2">{t}</span>)}</div>}
             {(prev || next) && <nav className="mt-10 grid gap-3 sm:grid-cols-2">
               {prev ? <Link href={`/teachings/articles/${prev.slug}`} className="rounded-lg border border-line p-4 hover:border-line-strong"><span className="flex items-center gap-1 text-[11.5px] text-ink-3"><ChevronLeft size={13} />Previous part</span><span className="mt-1 block truncate text-[14px] font-medium text-ink">{prev.title}</span></Link> : <span />}
               {next && <Link href={`/teachings/articles/${next.slug}`} className="rounded-lg border border-line p-4 text-right hover:border-line-strong"><span className="flex items-center justify-end gap-1 text-[11.5px] text-ink-3">Next part<ChevronRight size={13} /></span><span className="mt-1 block truncate text-[14px] font-medium text-ink">{next.title}</span></Link>}

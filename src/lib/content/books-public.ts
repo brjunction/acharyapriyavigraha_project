@@ -13,6 +13,8 @@ export const getBook = cache(async (slug: string) => {
     return { book: b, nodes: visible, flat: order(visible) };
   } catch { return null; }
 });
+/** The addresses of all published books, so their pages are kept ready instead of made anew for every visitor. */
+export async function bookSlugs() { if (!hasDb()) return []; try { return (await sql`select slug from books where status = 'published'`) as { slug: string }[]; } catch { return []; } }
 export function findByPath(nodes: Node[], path: string[]) {
   let parent: string | null = null; let cur: Node | undefined;
   for (const seg of path) { cur = nodes.find((n) => n.parent_id === parent && n.slug === decodeURIComponent(seg)); if (!cur) return null; parent = cur.id; }

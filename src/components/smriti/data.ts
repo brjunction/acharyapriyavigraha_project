@@ -7,6 +7,7 @@ import { filmsAbout } from "@/lib/content/films";
 import { when } from "@/components/diary/dates";
 import type { Bhavan, Entry, Group, Room, Thing } from "./model";
 import { relicOf } from "./relics";
+import { houseThings, ownFilms } from "./house-things";
 
 const n = (x: number, one: string, many = one + "s") => `${x.toLocaleString("en")} ${x === 1 ? one : many}`;
 const dot = (...x: (string | null | undefined)[]) => x.filter(Boolean).join(" · ");
@@ -29,9 +30,9 @@ const audioHref = (a: Audio) => (a.kind !== "lecture" ? "/teachings/kirtans" : a
 const track = (a: Audio) => (a.url ? { slug: a.slug, title: a.title, subtitle: dot(a.d, a.place), duration: a.sec || 0, url: a.url, href: audioHref(a) } : undefined);
 
 export async function bhavan(): Promise<Bhavan> {
-  const [things, secs, albums, memories, offerings, centres, places, disciples, letters, diary, lib, past, mem, glo] = await Promise.all([
+  const [things, secs, albums, memories, offerings, centres, places, disciples, letters, diary, lib, past, mem, glo, own] = await Promise.all([
     listItems("belongings"), sectionsOf("belongings"), listItems("gallery"), listItems("memories"), listItems("glorifications"), listItems("centres"), listItems("places"), listItems("disciples"), listItems("letters"),
-    diaryIndex(), library(), filmsAbout("pastimes", 60), filmsAbout("memories", 60), filmsAbout("glorifications", 60),
+    diaryIndex(), library(), filmsAbout("pastimes", 60), filmsAbout("memories", 60), filmsAbout("glorifications", 60), ownFilms(),
   ]);
   const order = secs.map((x) => x.key); const relics = [...things].sort((a, b) => order.indexOf(a.section || "") - order.indexOf(b.section || ""));
   const otherPlaces = places.filter((p) => !centres.some((c) => c.slug === p.slug));
@@ -73,15 +74,15 @@ export async function bhavan(): Promise<Bhavan> {
   memories.filter((m) => m.summary).slice(0, 3).forEach((m) => add({ id: `memory-${m.slug}`, room: "remembrance", kind: "memory", title: m.person || m.title, sub: dot(m.person_role, m.place), text: m.summary!, href: `/gurudeva/memories/${m.slug}`, cta: "Open this memory" }));
   if (disciples.length) add({ id: "names", room: "remembrance", kind: "names", title: "His disciples", sub: n(disciples.length, "name"), names: disciples.map((d) => d.title), href: "/gurudeva/disciples", cta: "See all his disciples" });
   add({ id: "link-memories", room: "remembrance", kind: "link", title: "Memories", sub: n(memories.length, "entry", "entries"), text: "Those who knew him remember him.", href: "/gurudeva/memories", cta: "Read the memories" });
-  add({ id: "link-pastimes", room: "remembrance", kind: "link", title: "Pastimes on film", sub: n(past.total, "film"), text: "His pastimes, told by devotees.", href: "/gurudeva/pastimes-and-glorifications?films=pastimes", cta: "See the films" });
+  add({ id: "link-pastimes", room: "remembrance", kind: "link", title: "Pastimes on film", sub: n(past.total, "film"), text: "His pastimes, told by devotees.", href: "/gurudeva/pastimes", cta: "See the films" });
   add({ id: "link-glorifications", room: "remembrance", kind: "link", title: "Glorifications", sub: n(offerings.length + glo.total, "offering"), text: "Offerings and glorifications of Śrīla Gurudeva.", href: "/gurudeva/pastimes-and-glorifications", cta: "Open the glorifications" });
-  add({ id: "link-accounts", room: "remembrance", kind: "link", title: "Accounts of his life", sub: "Ananda Sambada", text: "Life stories and recollections kept by his disciples.", href: "/gurudeva/pastimes-and-glorifications#accounts", cta: "Open the accounts" });
+  add({ id: "link-accounts", room: "remembrance", kind: "link", title: "Accounts of his life", sub: "Ananda Sambada", text: "Life stories and recollections kept by his disciples.", href: "/gurudeva/pastimes?kind=written", cta: "Open the accounts" });
 
   /* ---------------------------------------------------------------- samādhi */
   add({ id: "altar", room: "samadhi", kind: "altar", title: "Śrī Śrīmad Gour Govinda Swāmī Gurudeva", sub: "2 September 1929 – 9 February 1996", text: "Śrīla Gurudeva left this world at Śrīdhāma Māyāpur on 9 February 1996. His samādhi is at ISKCON Bhubaneswar, where he lived and served.", img: "/photos/gurudeva-marigold.webp", full: "/photos/gurudeva-marigold.webp", ratio: 931 / 1400, href: "/gurudeva/who-is-srila-gurudeva", cta: "Who is Śrīla Gurudeva" });
   add({ id: "link-temple", room: "samadhi", kind: "link", title: "ISKCON Bhubaneswar", sub: "His temple", text: "The temple he built, and his samādhi.", href: "/gurudeva/iskcon-bhubaneswar", cta: "Open its page" });
   add({ id: "link-life", room: "samadhi", kind: "link", title: "His life, year by year", sub: "Timeline", text: "From his birth to his disappearance.", href: "/gurudeva/timeline", cta: "Open the timeline" });
-  add({ id: "link-disappearance", room: "samadhi", kind: "link", title: "His disappearance pastimes", sub: "Accounts", text: "Accounts by those who were there.", href: "/gurudeva/pastimes-and-glorifications#accounts", cta: "Read the accounts" });
+  add({ id: "link-disappearance", room: "samadhi", kind: "link", title: "His disappearance pastimes", sub: "Accounts", text: "Accounts by those who were there.", href: "/gurudeva/pastimes?kind=written", cta: "Read the accounts" });
   add({ id: "link-day", room: "samadhi", kind: "link", title: "9 February", sub: "In the archive", text: "What he did, said and wrote on this day.", href: "/gurudeva/on-this-day?d=02-09", cta: "Open this day" });
 
   const rooms: Room[] = [
@@ -115,5 +116,6 @@ export async function bhavan(): Promise<Bhavan> {
       { t: "Śrīla Prabhupāda", s: "His beloved spiritual master", h: "/gurudeva/srila-prabhupada" }, { t: "Śrī Śrī Rādhā-Gopāl Jiu", s: "His beloved Deity", h: "/gurudeva/radha-gopal-jiu" }, { t: "Projects in his relation", h: "/gurudeva/projects-in-his-relation" }, { t: "Taptajīvanam projects", h: "/gurudeva/taptajivanam-projects" },
     ]),
   ].filter((x) => x.items.length);
-  return { rooms, things: T, groups };
+  const good = lectures.filter((a) => a.d && !later(a) && a.url && readable(a.title) && !/homage/i.test(a.title)).slice(0, 10).map((a) => ({ title: a.title, sub: dot(a.d, a.place), href: audioHref(a), track: track(a) }));
+  return { rooms, things: T, house: houseThings({ albums, flat: T, lectures: good, own, memories: mem.films }), groups };
 }

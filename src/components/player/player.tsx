@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Play, Pause, RotateCcw, RotateCw, Volume2, Volume1, VolumeX, X, PictureInPicture2, Maximize2, Minimize2, FileText, Keyboard, Download, Link2, Check, Moon, ChevronDown, SkipBack, SkipForward, Search, PanelBottom, GripHorizontal, ExternalLink, Loader2 } from "lucide-react";
 import { usePlayer, type Track } from "@/components/providers";
+import { RadioBar } from "@/components/radio/bar";
 
 const clock = (s: number) => { s = Math.max(0, Math.floor(s || 0)); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60; return h ? `${h}:${String(m).padStart(2, "0")}:${String(x).padStart(2, "0")}` : `${m}:${String(x).padStart(2, "0")}`; };
 const SPEEDS = [0.75, 1, 1.1, 1.25, 1.5, 1.75, 2];
@@ -36,7 +37,7 @@ function Scrubber({ big }: { big?: boolean }) {
   );
 }
 
-function Btn({ onClick, title, children, on, className = "" }: { onClick: () => void; title: string; children: React.ReactNode; on?: boolean; className?: string }) {
+export function Btn({ onClick, title, children, on, className = "" }: { onClick: () => void; title: string; children: React.ReactNode; on?: boolean; className?: string }) {
   return <button onClick={onClick} title={title} aria-label={title} className={`flex size-8 shrink-0 items-center justify-center rounded-md transition ${on ? "bg-ink text-white" : "text-ink-2 hover:bg-black/[0.06] hover:text-ink"} ${className}`}>{children}</button>;
 }
 
@@ -45,7 +46,7 @@ function PlayPause({ size = 40 }: { size?: number }) {
   return <button onClick={toggle} aria-label={playing ? "Pause" : "Play"} title={playing ? "Pause (K)" : "Play (K)"} className="flex shrink-0 items-center justify-center rounded-full bg-ink text-white shadow-sm transition hover:scale-[1.04] active:scale-95" style={{ width: size, height: size }}>{playing ? <Pause size={size * 0.4} fill="currentColor" strokeWidth={0} /> : <Play size={size * 0.4} className="ml-[2px]" fill="currentColor" strokeWidth={0} />}</button>;
 }
 
-function Volume() {
+export function Volume() {
   const { volume, setVolume, muted, toggleMute } = usePlayer(); const v = muted ? 0 : volume; const I = v === 0 ? VolumeX : v < 0.5 ? Volume1 : Volume2;
   return (
     <div className="group/v flex items-center">
@@ -71,7 +72,7 @@ function SpeedMenu() {
   const { speed, setSpeed } = usePlayer();
   return <Menu title="Speed (< >)" label={<>{speed}×</>}>{(c) => <><p className="px-2.5 pb-1 pt-1.5 text-[11.5px] text-ink-3">Speed</p>{SPEEDS.map((s) => <Item key={s} on={speed === s} onClick={() => { setSpeed(s); c(); }}>{s === 1 ? "Normal" : `${s}×`}</Item>)}</>}</Menu>;
 }
-function SleepMenu() {
+export function SleepMenu() {
   const { sleep, setSleep } = usePlayer();
   return <Menu title="Sleep timer" label={<Moon size={15} className={sleep ? "fill-current" : ""} />}>{(c) => <><p className="px-2.5 pb-1 pt-1.5 text-[11.5px] text-ink-3">Stop playing after</p>{([[null, "Off"], [15, "15 minutes"], [30, "30 minutes"], [60, "1 hour"], [-1, "End of this lecture"]] as [number | null, string][]).map(([v, l]) => <Item key={l} on={sleep === v} onClick={() => { setSleep(v); c(); }}>{l}</Item>)}</>}</Menu>;
 }
@@ -85,7 +86,7 @@ function MoreMenu() {
 }
 
 /* -------------------------------------------------------------- transcription */
-function useInfo(slug?: string) {
+export function useInfo(slug?: string) {
   const [info, setInfo] = useState<Info | null>(null); const [busy, setBusy] = useState(false); const { track, time } = usePlayer();
   useEffect(() => { if (!slug) return; setInfo(null); setBusy(true); fetch(`/api/audio/${slug}`).then((r) => r.json()).then(setInfo).catch(() => setInfo({ text: [], prev: null, next: null })).finally(() => setBusy(false)); }, [slug]);
   // the next lecture: connect to its server now, and fetch its start in the last minute of this one, so Next starts at once
@@ -95,7 +96,7 @@ function useInfo(slug?: string) {
   useEffect(() => { if (nearEnd && nextUrl) warm(nextUrl); }, [nearEnd, nextUrl]);
   return { info, busy };
 }
-function Transcript({ info, busy, compact }: { info: Info | null; busy: boolean; compact?: boolean }) {
+export function Transcript({ info, busy, compact }: { info: Info | null; busy: boolean; compact?: boolean }) {
   const [q, setQ] = useState(""); const [size, setSize] = useState(15);
   const f = q.trim().toLowerCase();
   const hits = useMemo(() => (f && info ? info.text.filter((p) => p.t.toLowerCase().includes(f)).length : 0), [f, info]);
@@ -128,10 +129,11 @@ export function AudioPlayer() {
     if (!track) return;
     const h = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement; if (t.closest("input, textarea, select, [contenteditable=true], .rd") || document.querySelector(".rd") || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (p.radio && !["k", "K", " ", "m", "M", "t", "T"].includes(e.key) && !(e.shiftKey && /^Arrow(Up|Down)$/.test(e.key))) return; // live radio has no forward, back or speed
       const k = e.key; const map: Record<string, () => void> = {
         k: p.toggle, K: p.toggle, " ": p.toggle, j: () => p.skip(-10), l: () => p.skip(10), ArrowLeft: () => p.skip(-5), ArrowRight: () => p.skip(5),
         m: p.toggleMute, "<": () => p.setSpeed(p.speed - 0.25), ">": () => p.setSpeed(p.speed + 0.25), ",": () => p.setSpeed(p.speed - 0.25), ".": () => p.setSpeed(p.speed + 0.25),
-        t: () => setText(!text), p: () => setMode(mode === "float" ? "dock" : "float"), f: () => setMode(mode === "full" ? "dock" : "full"),
+        t: () => { if (!p.radio || track.transcript) setText(!text); }, p: () => setMode(mode === "float" ? "dock" : "float"), f: () => setMode(mode === "full" ? "dock" : "full"),
         n: () => go(info?.next || null), b: () => go(info?.prev || null), "?": () => setHelp((x) => !x), Escape: () => { if (help) setHelp(false); else if (mode === "full") setMode("dock"); },
       };
       if (e.shiftKey && k === "ArrowUp") { e.preventDefault(); p.setVolume(p.volume + 0.1); return; }
@@ -159,9 +161,10 @@ export function AudioPlayer() {
     window.addEventListener("pointermove", mv); window.addEventListener("pointerup", up, { once: true }); };
   // the side panel sits beside the page (the page makes room for it on wide screens) and can be tucked away
   const [tucked, setTucked] = useState(false);
-  useEffect(() => { const on = mode === "full" && !tucked; document.documentElement.classList.toggle("player-side", on); return () => document.documentElement.classList.remove("player-side"); }, [mode, tucked]);
+  useEffect(() => { const on = mode === "full" && !tucked && !p.radio; document.documentElement.classList.toggle("player-side", on); return () => document.documentElement.classList.remove("player-side"); }, [mode, tucked, p.radio]);
 
   if (!track) return null;
+  if (p.radio) return <RadioBar transcript={<Transcript info={info} busy={busy} />} />;
   const title = <Link href={track.href || `/teachings/audio/${track.slug}`} className="block truncate text-[13.5px] font-medium text-ink hover:underline">{track.title}</Link>;
   const sub = <p className="truncate text-[12px] text-ink-3">{track.subtitle || "Śrī Śrīmad Gour Govinda Swāmī Gurudeva"}</p>;
   const helpBox = help && <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/30 p-4" onClick={() => setHelp(false)}><div className="w-full max-w-[420px] rounded-xl border border-line bg-white p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}><div className="mb-3 flex items-center justify-between"><p className="text-[15px] font-semibold">Player shortcuts</p><Btn onClick={() => setHelp(false)} title="Close"><X size={15} /></Btn></div>{SHORTCUTS.map(([k, d]) => <div key={k} className="flex items-center justify-between py-1 text-[13px]"><span className="text-ink-2">{d}</span><kbd className="rounded border border-line bg-band px-1.5 py-0.5 font-sans text-[11.5px]">{k}</kbd></div>)}</div></div>;

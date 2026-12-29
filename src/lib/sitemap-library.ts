@@ -1,6 +1,8 @@
 import "server-only";
 import { sql, hasDb } from "@/lib/db";
 import { SITE } from "@/lib/cms/render";
+import { readyArticles } from "@/lib/content/articles-public";
+import { CARITA } from "@/lib/content/ananda-articles";
 
 export const PER_MAP = 40000;
 type U = { url: string; lastModified?: string; priority: number };
@@ -21,6 +23,8 @@ export async function libraryUrls(): Promise<U[]> {
       ...books.map((b: any) => ({ url: `${SITE}/books/${b.slug}`, lastModified: b.updated_at, priority: 0.8 })),
       ...nodes.filter((n: any) => bySlug.has(n.book_id)).map((n: any) => ({ url: `${SITE}/books/${bySlug.get(n.book_id)}/${path(n)}`, lastModified: n.updated_at, priority: 0.6 })),
       ...arts.map((a: any) => ({ url: `${SITE}/teachings/articles/${a.slug}`, lastModified: a.updated_at, priority: 0.6 })),
+      ...(await readyArticles()).map((a) => ({ url: `${SITE}/teachings/articles/${a.slug}`, priority: 0.6 })),
+      ...(books.some((b: any) => b.slug === CARITA.slug) ? [] : [{ url: `${SITE}/books/${CARITA.slug}`, priority: 0.8 }]),
       ...issues.map((i: any) => ({ url: `${SITE}/teachings/magazines/${i.mag}/${i.slug}`, lastModified: i.updated_at, priority: 0.5 })),
     ];
   } catch { return []; }

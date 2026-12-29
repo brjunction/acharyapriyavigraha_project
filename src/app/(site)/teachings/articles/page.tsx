@@ -12,7 +12,7 @@ export default async function Page() {
   const [items, authors] = await Promise.all([allArticles(), allAuthors()]);
   return (
     <>
-      <WritingsHeader at="/teachings/articles" title="Articles" intro="Essays, compilations and write-ups — by Śrīla Gurudeva, Śrīla Guru Mahārāja and many others." stats={[`${items.length.toLocaleString()} articles`, `${authors.length} authors`]} />
+      <WritingsHeader at="/teachings/articles" title="Articles" intro="Essays, compilations and write-ups — by Śrīla Gurudeva, Śrīla Guru Mahārāja and many others." stats={[`${items.length.toLocaleString()} articles`, `${authors.length} ${authors.length === 1 ? "author" : "authors"}`]} />
       <Suspense><ArticleLibrary items={items} authors={authors} /></Suspense>
     </>
   );

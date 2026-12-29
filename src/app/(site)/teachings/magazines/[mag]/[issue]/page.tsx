@@ -4,9 +4,12 @@ import { ChevronLeft, ChevronRight, FileDown, ExternalLink, Clock, BookOpen } fr
 import { getIssue, readerShelf } from "@/lib/content/articles-public";
 import { WritingsHeader } from "@/components/articles/header";
 import { MagCover } from "@/components/articles/mag-cover";
+import { issuePages } from "@/lib/content/issue-pages";
 import { PdfReader } from "@/components/pdf/pdf-reader";
 
 export const revalidate = 300;
+/** Kept ready after the first visit (and renewed when the Studio changes something), instead of made anew for every visitor. */
+export const generateStaticParams = async () => (await readerShelf()).flatMap((m) => m.issues.map((i) => ({ mag: m.slug, issue: i.slug })));
 export async function generateMetadata({ params }: { params: Promise<{ mag: string; issue: string }> }) { const { mag, issue } = await params; const r = await getIssue(mag, issue); return r ? { title: `${r.issue.title || r.issue.number} — ${r.magazine.title}`, description: r.issue.description || `Contents of ${r.magazine.title}, ${r.issue.title || r.issue.number}.` } : {}; }
 
 /** One issue: its cover, the whole issue to open, and the articles inside it in order. */
@@ -15,7 +18,7 @@ export default async function Page({ params }: { params: Promise<{ mag: string; 
   const { magazine: m, issue: i, articles, newer, older } = r; const label = i.number && i.title ? `${i.number} · ${i.title}` : i.title || i.number;
   // an issue with its PDF opens straight in the PDF reader
   if (i.pdf_url) { const shelf = await readerShelf(); const own = String(i.pdf_url).startsWith("/api/files/");
-    return <PdfReader src={own ? i.pdf_url : `/api/magazines/pdf/${i.id}`} title={label || "Issue"} sub={m.title} back={{ href: `/teachings/magazines/${m.slug}`, label: m.title }} download={i.pdf_url} storeKey={`issue-${i.id}`} poster={i.cover} toc={i.toc} shelf={shelf} here={{ mag: m.slug, issue: i.slug }} />; }
+    return <PdfReader key={i.id} src={own ? i.pdf_url : `/api/magazines/pdf/${i.id}`} title={label || "Issue"} sub={m.title} back={{ href: `/teachings/magazines/${m.slug}`, label: m.title }} download={i.pdf_url} storeKey={`issue-${i.id}`} poster={i.cover} toc={i.toc} pics={issuePages(i.pdf_url, i.pages)} shelf={shelf} here={{ mag: m.slug, issue: i.slug }} />; }
   return (
     <>
       <WritingsHeader at="/teachings/magazines" title={label} intro={m.title} stats={[i.date ? new Date(i.date).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : "", `${articles.length} articles`].filter(Boolean)} crumbs={[["/teachings/magazines", "Magazines"], [`/teachings/magazines/${m.slug}`, m.title]]} />

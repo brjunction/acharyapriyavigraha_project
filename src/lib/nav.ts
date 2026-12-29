@@ -7,7 +7,7 @@ import {
   Music, BookOpen, FileText, Newspaper, Languages, Quote, Droplet, Lightbulb, BookHeart, MessageCircleQuestion, ListChecks, HandHeart,
   Library, Network, BookA, MapPin, CalendarRange, Users2, ArrowDownAZ, Info, HeartHandshake, MessageCircle, Phone, Globe, Archive, Megaphone,
   Map, Compass, Sunrise, Search, ShieldCheck, Accessibility, ListTree, Type, Download, Smartphone, GraduationCap, ExternalLink, Youtube, Image as ImageDl,
-  CalendarHeart,
+  CalendarHeart, Radio,
 } from "lucide-react";
 import { WEBFOLIO } from "./webfolio-on";
 import { ALL_LANGUAGES, REGIONS, STATUS_LABEL } from "./languages";
@@ -67,6 +67,7 @@ export const MENUS: NavMenu[] = [
         l("/teachings/audio", "Audio lectures", "Filter by year, place, verse and topic", Headphones),
         l("/teachings/videos", "Videos", "Lectures on video and excerpts", Clapperboard),
         l("/teachings/kirtans", "Kīrtanas & bhajanas", "Songs he sang and led", Music, true),
+        l("/teachings/radio", "24-hour Radio", "His lectures and bhajanas, day and night", Radio),
       ]),
       g("Read", [
         l("/teachings/books", "Books", "Publications on his teachings and pastimes", BookOpen),

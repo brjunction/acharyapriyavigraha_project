@@ -15,7 +15,8 @@ export async function POST(req: Request) {
   let b: any = {}; try { b = await req.json(); } catch {}
   if (b.website) return ok();                                  // the hidden field
   if (typeof b.t === "number" && b.t < 2500) return ok();      // sent faster than a person could read and write
-  const text = String(b.text || "").trim().slice(0, 5000);
+  const whole = b.about === "offering" || b.about === "memory"; // a devotee's offering or memory, sent from Pastimes & Glorifications
+  const text = String(b.text || "").trim().slice(0, whole ? 20000 : 5000);
   const proposed = String(b.proposed || "").trim().slice(0, 8000); const original = String(b.original || "").trim().slice(0, 8000);
   const isEdit = !!(proposed && original);
   if (isEdit && proposed.replace(/[*_]/g, "").replace(/\s+/g, " ") === original.replace(/\s+/g, " ") && proposed === original) return no("Nothing was changed in the passage yet.");
@@ -29,8 +30,8 @@ export async function POST(req: Request) {
   if (st.hour >= 12 || st.day >= 40) return no("Thank you — we have your suggestions. Please wait a while before sending more.", 429);
   const [all] = (await sql`select count(*)::int as n from suggestions where created_at > now() - interval '1 hour'`) as any[];
   if (all.n > 400) return no("Many suggestions are arriving just now. Please try again later.", 429);
-  const about = isEdit ? "transcript" : ["transcript", "info", "other"].includes(b.about) ? b.about : "other";
+  const about = isEdit ? "transcript" : ["transcript", "info", "other", "offering", "memory"].includes(b.about) ? b.about : "other";
   const a = b.slug ? ((await sql`select id, slug, title from audios where slug = ${String(b.slug)}`.catch(() => []))[0] as any) : null;
-  await sql`insert into suggestions (item_kind, item_id, item_slug, item_title, about, quote, text, original, proposed, name, email, fp) values ('audio', ${a?.id || null}, ${a?.slug || b.slug || null}, ${a?.title || null}, ${about}, ${String(b.quote || "").trim().slice(0, 2000) || null}, ${text || (isEdit ? "(an edit of the passage)" : "")}, ${original || null}, ${proposed || null}, ${String(b.name || "").trim().slice(0, 120) || null}, ${String(b.email || "").trim().slice(0, 200) || null}, ${fp})`;
+  await sql`insert into suggestions (item_kind, item_id, item_slug, item_title, about, quote, text, original, proposed, name, email, fp) values (${whole ? about : "audio"}, ${a?.id || null}, ${a?.slug || b.slug || null}, ${a?.title || (whole ? (about === "offering" ? "Offering for Śrīla Gurudeva" : "Memory of Śrīla Gurudeva") : null)}, ${about}, ${String(b.quote || "").trim().slice(0, 2000) || null}, ${text || (isEdit ? "(an edit of the passage)" : "")}, ${original || null}, ${proposed || null}, ${String(b.name || "").trim().slice(0, 120) || null}, ${String(b.email || "").trim().slice(0, 200) || null}, ${fp})`;
   return ok();
 }
