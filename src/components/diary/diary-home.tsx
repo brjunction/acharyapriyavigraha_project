@@ -1,71 +1,98 @@
 "use client";
+/* Devotional Diary, the front page. Śrī Gopāl Jiu, to whom it is written, and beneath Him the calendar.
+   No page lies open here: a day opens when it is clicked. */
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { Search, X, BookOpen, ArrowRight, CalendarHeart, Loader2 } from "lucide-react";
+import { ArrowRight, Bookmark, CalendarDays, CalendarHeart, ChevronLeft, ChevronRight, List, Loader2, Search, X } from "lucide-react";
+import { langName, langNative } from "@/lib/content/book-langs";
+import { DatePicker, YearView } from "./calendar";
+import { GOPAL, GOPAL_ALT, MON, pad, plural, store, weekday, when } from "./dates";
 import type { Entry } from "./diary-reader";
 
-const MON = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-const when = (e: { date: string | null; date_note: string | null }) => (e.date ? (([y, m, d]) => `${d} ${MON[m - 1]} ${y}`)(e.date.split("-").map(Number)) : e.date_note || "Undated");
+type Hit = { title: string; href: string; snippet: string };
+const to = (e: Entry) => `/gurudeva/diaries/${e.slug}`;
 
-/** His Diary: volumes by year, months inside each, “on this day”, continue reading and search. */
-export function DiaryHome({ entries }: { entries: Entry[] }) {
-  const years = useMemo(() => { const m: Record<string, Entry[]> = {}; entries.forEach((e) => (m[e.date?.slice(0, 4) || "Undated"] ||= []).push(e)); return Object.entries(m).sort((a, b) => a[0].localeCompare(b[0])); }, [entries]);
-  const [open, setOpen] = useState<string | null>(null); const [last, setLast] = useState<{ href: string; title: string } | null>(null);
-  const [q, setQ] = useState(""); const [res, setRes] = useState<{ title: string; href: string; snippet: string }[] | null>(null); const [busy, setBusy] = useState(false);
-  const [today, setToday] = useState<Entry[]>([]);
-  useEffect(() => { try { setLast(JSON.parse(localStorage.getItem("tj_last_diary") || "null")); } catch {} const d = new Date(); const md = `-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; setToday(entries.filter((e) => e.date?.endsWith(md))); setOpen((o) => o || years[years.length - 1]?.[0] || null); }, [entries, years]);
-  useEffect(() => { if (q.trim().length < 2) { setRes(null); return; } setBusy(true); const h = setTimeout(() => fetch(`/api/diary?reader=1&q=${encodeURIComponent(q.trim())}`).then((r) => r.json()).then(setRes).catch(() => setRes([])).finally(() => setBusy(false)), 300); return () => clearTimeout(h); }, [q]);
-  const sel = years.find(([y]) => y === open);
+export function DiaryHome({ entries, cover, langs = ["en"] }: { entries: Entry[]; langs?: string[]; cover?: { image: string; caption: string | null } | null }) {
+  const years = useMemo(() => Array.from(new Set(entries.map((e) => e.date?.slice(0, 4)).filter(Boolean) as string[])).sort(), [entries]);
+  const undated = useMemo(() => entries.filter((e) => !e.date), [entries]);
+  const [year, setYear] = useState(years[0] || ""); const [mode, setMode] = useState<"calendar" | "list">("calendar");
+  const [last, setLast] = useState<Entry | null>(null); const [saved, setSaved] = useState<Entry[]>([]); const [today, setToday] = useState<Entry[]>([]);
+  const [lang, setLang] = useState("en");
+  const [q, setQ] = useState(""); const [res, setRes] = useState<Hit[] | null>(null); const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    const l = entries.find((e) => e.slug === store.get<string>("tj_diary_last")) || null; setLast(l); if (l?.date) setYear(l.date.slice(0, 4));
+    const s = store.get<string[]>("tj_diary_saved") || []; setSaved(entries.filter((e) => s.includes(e.slug)));
+    const d = new Date(); setToday(entries.filter((e) => e.date?.endsWith(`-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`)));
+    try { const g = localStorage.getItem("tj_diary_lang"); if (g && langs.includes(g)) setLang(g); } catch {}
+  }, [entries, langs]);
+  useEffect(() => {
+    const w = q.trim(); if (w.length < 2) { setRes(null); setBusy(false); return; } let live = true; setBusy(true);
+    const h = setTimeout(() => fetch(`/api/diary?reader=1&q=${encodeURIComponent(w)}`).then((r) => r.json()).then((r) => live && setRes(r)).catch(() => live && setRes([])).finally(() => live && setBusy(false)), 300);
+    return () => { live = false; clearTimeout(h); };
+  }, [q]);
+  const image = cover?.image || GOPAL; const k = years.indexOf(year); const inYear = entries.filter((e) => e.date?.startsWith(year));
+  const first = last || entries[0];
+  const seg = (on: boolean) => `flex h-8 items-center gap-1.5 rounded-md px-3 text-[13px] transition ${on ? "bg-page font-medium text-ink shadow-sm" : "text-ink-2 hover:text-ink"}`;
+  const step = "flex size-9 items-center justify-center rounded-full border border-line text-ink-2 transition enabled:hover:border-ink enabled:hover:text-ink disabled:opacity-30";
+
   return (
-    <div className="bg-white">
-      <section className="relative overflow-hidden border-b border-[#efe4cf] bg-[#fbf7ef]">
-        <div className="mx-auto grid max-w-[1240px] items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1.2fr_1fr]">
-          <div>
-            
-            <p className="mb-3 mt-6 text-[11.5px] font-medium uppercase tracking-[0.3em] text-saffron">His Diary</p>
-            <h1 className="text-[30px] leading-[1.15] text-ink sm:text-[40px]">Prayers to Śrī Gopāl Jiu</h1>
-            <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-ink-2">Throughout his life Śrīla Gurudeva wrote to his beloved Deity, Śrī Gopāl Jiu, day after day. Read them in order, by year and month, with the original beside the translation.</p>
-            <div className="mt-7 flex flex-wrap gap-2">
-              {last ? <Link href={last.href} className="inline-flex h-10 items-center gap-2 rounded-md bg-ink px-4 text-[13.5px] font-medium text-white hover:bg-ink/90"><BookOpen size={15} />Continue: {last.title}</Link> : entries[0] && <Link href={`/gurudeva/diaries/${entries[0].slug}`} className="inline-flex h-10 items-center gap-2 rounded-md bg-ink px-4 text-[13.5px] font-medium text-white hover:bg-ink/90"><BookOpen size={15} />Begin reading</Link>}
-              {entries.length > 0 && <Link href={`/gurudeva/diaries/${entries[entries.length - 1].slug}`} className="inline-flex h-10 items-center rounded-md border border-line-strong bg-white px-4 text-[13.5px] text-ink hover:bg-band">The last page</Link>}
-            </div>
-            <p className="mt-4 text-[12.5px] text-ink-3">{entries.length.toLocaleString()} pages · {years.length} {years.length === 1 ? "year" : "years"}{years.length ? ` · ${years[0][0]}–${years[years.length - 1][0]}` : ""}</p>
-          </div>
-          <div className="relative mx-auto w-full max-w-[380px]">
-            <div className="rotate-[-2deg] rounded-[6px_14px_14px_6px] bg-gradient-to-br from-[#5b2a12] to-[#2d1206] p-7 text-[#f1dfbd] shadow-[0_30px_60px_-25px_rgba(60,20,0,0.6)]">
-              <div className="rounded-[4px] border border-[#f1dfbd]/30 px-6 py-10 text-center"><p className="text-[11px] uppercase tracking-[0.3em] text-[#e8c766]">Śrī Gopāl Jiu</p><p className="mt-4 text-[26px] leading-tight">Dear Gopāl,</p><p className="mt-3 text-[13px]  text-[#f1dfbd]/70">— from his diary</p></div>
-            </div>
-            <span className="absolute inset-y-6 left-1 w-2 rotate-[-2deg] rounded-l bg-black/25" />
+    <div className="bg-page">
+      <section className="dh">
+        <span aria-hidden className="dh-air" style={{ backgroundImage: `url("${image}")` }} />
+        <div className="dh-in">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={image} alt={cover?.caption || GOPAL_ALT} width={987} height={1172} fetchPriority="high" className="dh-img" />
+          <div className="dh-text">
+            <h1 className="text-[36px] font-semibold leading-[1.08] tracking-[-0.025em] text-white sm:text-[46px] xl:text-[56px]">Devotional Diary</h1>
+            <p className="mt-5 max-w-[460px] text-[16px] leading-[1.7] text-[#f3e6d6] xl:text-[17px]">Throughout his life Śrīla Gurudeva wrote to his beloved Deity, Śrī Gopāl Jiu, day after day.</p>
+            {first && <div className="mt-8 flex flex-wrap gap-3">
+              <Link href={to(first)} className="inline-flex h-12 items-center gap-2.5 whitespace-nowrap rounded-full bg-white px-6 text-[14.5px] font-semibold text-[#3a1c0c] transition hover:bg-[#ffeedd]">{last ? `Continue, ${when(last)}` : "Open the diary"}<ArrowRight size={16} /></Link>
+              <a href="#days" className="inline-flex h-12 items-center gap-2.5 whitespace-nowrap rounded-full border border-white/40 px-6 text-[14.5px] font-medium text-white transition hover:border-white hover:bg-white/10"><CalendarDays size={16} />Choose a date</a>
+            </div>}
           </div>
         </div>
       </section>
 
-      <div className="mx-auto max-w-[1240px] px-4 pb-20 sm:px-6">
-        <div className="sticky top-[52px] z-20 -mx-4 border-b border-line bg-white/95 px-4 py-3 backdrop-blur sm:top-[58px] sm:-mx-6 sm:px-6">
-          <label className="relative block"><Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-3" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search every page of the diary" className="h-10 w-full rounded-md border border-line bg-white pl-9 pr-9 text-[14px] outline-none focus:border-ink/40" />{busy ? <Loader2 size={15} className="absolute right-3 top-1/2 -translate-y-1/2 animate-spin text-ink-3" /> : q && <button onClick={() => setQ("")} className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-3"><X size={15} /></button>}</label>
+      {entries.length > 0 && <section id="days" className="mx-auto max-w-[1240px] scroll-mt-[34px] px-5 pb-16 pt-10 sm:px-8 sm:pt-12" aria-label="Find a day">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
+          {!res && <div><h2 className="text-[24px] font-semibold tracking-[-0.018em] text-ink sm:text-[28px]">Choose a day</h2><p className="mt-1 text-[14px] text-ink-3">Every coloured day has a page. Open any one.</p></div>}
+          {!res && <span className="flex-1" />}
+          {!res && <div role="group" aria-label="Show as" className="flex rounded-lg bg-band p-1">
+            <button aria-pressed={mode === "calendar"} onClick={() => setMode("calendar")} className={seg(mode === "calendar")}><CalendarDays size={14} />Calendar</button>
+            <button aria-pressed={mode === "list"} onClick={() => setMode("list")} className={seg(mode === "list")}><List size={14} />List</button>
+          </div>}
+          <label className={`relative block w-full ${res ? "mx-auto max-w-[760px]" : "sm:w-[260px]"}`}><Search size={15} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-3" /><input value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === "Escape" && setQ("")} aria-label="Search the diary" placeholder="Search the diary" className="h-10 w-full rounded-lg border border-line-strong bg-page pl-10 pr-10 text-[14px] text-ink outline-none transition focus:border-saffron" />
+            {busy ? <Loader2 size={15} className="absolute right-3.5 top-1/2 -translate-y-1/2 animate-spin text-ink-3" /> : q && <button onClick={() => setQ("")} aria-label="Clear the search" className="absolute right-1 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center text-ink-3 hover:text-ink"><X size={15} /></button>}</label>
         </div>
-        {res ? <section className="mt-6"><p className="mb-2 text-[12.5px] text-ink-3">{res.length ? `${res.length} pages` : "Nothing found."}</p><div className="divide-y divide-line border-y border-line">{res.map((r) => <Link key={r.href} href={r.href} className="block py-4 hover:bg-band/40"><p className="text-[14px] font-medium text-ink">{r.title}</p><p className="mt-1 text-[13.5px] leading-relaxed text-ink-2">{r.snippet}</p></Link>)}</div></section> : <>
-          {today.length > 0 && <section className="mt-8 rounded-xl border border-[#eadcc0] bg-[#fbf7ef] p-5"><p className="flex items-center gap-2 text-[13px] font-semibold text-ink"><CalendarHeart size={16} className="text-saffron" />On this day</p><div className="mt-3 flex flex-wrap gap-2">{today.map((e) => <Link key={e.slug} href={`/gurudeva/diaries/${e.slug}`} className="rounded-md border border-[#eadcc0] bg-white px-3 py-1.5 text-[13px] text-ink hover:border-saffron">{when(e)}</Link>)}</div></section>}
-          <section className="mt-10">
-            <h2 className="mb-4 text-[15px] font-semibold text-ink">Volumes, by year</h2>
-            <div className="grid grid-cols-3 gap-4 sm:grid-cols-5 lg:grid-cols-8">{years.map(([y, xs]) => (
-              <button key={y} onClick={() => setOpen(y)} className="group text-left">
-                <span className={`relative flex aspect-[3/4] flex-col items-center justify-center rounded-[2px_6px_6px_2px] bg-gradient-to-br text-center shadow-[0_10px_22px_-14px_rgba(0,0,0,0.5)] transition group-hover:-translate-y-0.5 ${open === y ? "from-[#7a3a10] to-[#3a1405] ring-2 ring-ink ring-offset-2" : "from-[#6b3313] to-[#2d1206]"}`}>
-                  <span className="text-[22px] text-[#f1dfbd]">{y}</span><span className="mt-1 text-[11px] text-[#f1dfbd]/70">{xs.length} pages</span>
-                  <span className="absolute inset-y-0 left-0 w-1.5 bg-black/25" />
-                </span>
-              </button>))}</div>
-          </section>
-          {sel && <section className="mt-10">
-            <div className="mb-4 flex items-baseline justify-between border-b border-line pb-2"><h2 className="text-[18px] text-ink">{sel[0]}</h2><span className="text-[12.5px] text-ink-3">{sel[1].length} pages</span></div>
-            <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">{Array.from(new Set(sel[1].map((e) => e.date?.slice(5, 7) || "00"))).map((m) => { const xs = sel[1].filter((e) => (e.date?.slice(5, 7) || "00") === m); return (
-              <div key={m}><p className="mb-2 flex items-baseline justify-between text-[13px] font-semibold text-ink">{m === "00" ? "Undated" : MON[Number(m) - 1]}<span className="text-[11.5px] font-normal text-ink-3">{xs.length}</span></p>
-                <div className="flex flex-wrap gap-1.5">{xs.map((e) => <Link key={e.slug} href={`/gurudeva/diaries/${e.slug}`} title={when(e)} className="flex h-8 min-w-8 items-center justify-center rounded-md border border-line px-2 text-[12.5px] tabular-nums text-ink-2 hover:border-ink hover:text-ink">{e.date ? Number(e.date.slice(8, 10)) : "•"}</Link>)}</div></div>); })}</div>
-            <Link href={`/gurudeva/diaries/${sel[1][0].slug}`} className="mt-6 inline-flex items-center gap-1 text-[13px] font-medium text-ink">Read {sel[0]} from the beginning<ArrowRight size={14} /></Link>
-          </section>}
-          {!entries.length && <p className="py-16 text-center text-[13.5px] text-ink-3">The diary pages are being added.</p>}
+
+        {res ? <div className="mx-auto mt-6 max-w-[760px]"><p className="mb-2 text-[13px] text-ink-3" role="status">{res.length ? plural(res.length) : `No page has “${q.trim()}”.`}</p>
+          <div className="divide-y divide-line">{res.map((r) => <Link key={r.href} href={r.href} className="group block py-5"><p className="text-[16px] font-semibold text-ink transition group-hover:text-saffron">{r.title}</p><p className="mt-1.5 text-[14.5px] leading-[1.7] text-ink-2">{r.snippet}</p></Link>)}</div></div> : <>
+          {years.length > 1 && <div role="group" aria-label="Year" className="mt-5 flex border-b border-line max-sm:hidden">{years.map((y) => <button key={y} aria-pressed={y === year} onClick={() => setYear(y)} className={`-mb-px min-w-0 max-w-[92px] flex-1 border-b-2 pb-2.5 pt-1 text-center text-[15px] tabular-nums transition ${y === year ? "border-saffron font-semibold text-ink" : "border-transparent text-ink-3 hover:text-ink"}`}>{y}</button>)}</div>}
+          {mode === "calendar" ? <>
+            <div key={year} className="dh-in-soft mt-6 max-sm:hidden"><YearView list={entries} year={year} /></div>
+            <div className="mt-5 rounded-2xl border border-line p-3 text-ink sm:hidden"><DatePicker list={entries} at={last?.date} big /></div>
+          </> : <>
+            <div className="mt-5 flex items-center gap-2 sm:hidden"><button className={step} disabled={k <= 0} onClick={() => setYear(years[k - 1])} aria-label="Earlier year"><ChevronLeft size={17} /></button><span className="flex-1 text-center text-[18px] font-semibold tabular-nums text-ink">{year}</span><button className={step} disabled={k >= years.length - 1} onClick={() => setYear(years[k + 1])} aria-label="Later year"><ChevronRight size={17} /></button></div>
+            <div key={year} className="dh-in-soft mt-5 divide-y divide-line sm:mt-3">{inYear.map((e) => <Link key={e.slug} href={to(e)} className="group flex items-center gap-5 py-4">
+              <span className="w-10 text-right text-[26px] font-semibold leading-none tabular-nums text-ink transition group-hover:text-saffron">{Number(e.date!.slice(8))}</span>
+              <span className="min-w-0 flex-1"><span className="block text-[15px] font-medium text-ink">{MON[Number(e.date!.slice(5, 7)) - 1]} {year}</span><span className="block truncate text-[13px] text-ink-3">{[weekday(e), e.place].filter(Boolean).join(", ")}</span></span>
+              <ArrowRight size={17} className="text-ink-3 transition group-hover:translate-x-1 group-hover:text-saffron" /></Link>)}</div></>}
+          <Shelf icon={<CalendarHeart size={16} />} title="On this day" list={today} />
+          <Shelf icon={<Bookmark size={16} />} title="Your saved pages" list={saved} />
+          <Shelf title="Undated pages" list={undated} />
         </>}
-      </div>
-    </div>
-  );
+      </section>}
+
+      <section className="border-t border-line bg-band">
+        <div className="mx-auto grid max-w-[1240px] gap-10 px-5 py-11 sm:px-8 lg:grid-cols-[1.2fr_1fr] lg:gap-20">
+          <div className={langs.length > 1 ? "" : "lg:col-span-2 lg:grid lg:grid-cols-[260px_1fr]"}><h2 className="text-[17px] font-semibold text-ink">The translation</h2><p className={`max-w-[680px] text-[15px] leading-[1.75] text-ink-2 ${langs.length > 1 ? "mt-3" : "mt-3 lg:mt-0"}`}>Haladhara Swami Maharaja, disciples and followers are currently systematically translating the diaries from Oriya to English. Updates regarding new publications will be found here on this page.</p></div>
+          {langs.length > 1 && <div><h2 className="text-[17px] font-semibold text-ink">Read in your language</h2><div role="group" aria-label="Language of the diary" className="mt-4 flex flex-wrap gap-2">{langs.map((l) => <button key={l} lang={l} title={langName(l)} aria-pressed={lang === l} onClick={() => { setLang(l); try { localStorage.setItem("tj_diary_lang", l); } catch {} }} className={`h-10 rounded-full border px-5 text-[14px] transition ${lang === l ? "border-saffron bg-saffron text-white" : "border-line-strong bg-page text-ink-2 hover:border-saffron hover:text-ink"}`}>{langNative(l)}</button>)}</div></div>}
+        </div>
+      </section>
+    </div>);
+}
+
+function Shelf({ icon, title, list }: { icon?: React.ReactNode; title: string; list: Entry[] }) {
+  if (!list.length) return null;
+  return <div className="mt-10 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-line pt-6"><h3 className="flex items-center gap-2 text-[14px] font-semibold text-ink">{icon && <span className="text-saffron">{icon}</span>}{title}</h3><div className="flex flex-wrap gap-2">{list.map((e) => <Link key={e.slug} href={to(e)} className="flex h-9 items-center rounded-full border border-line-strong px-4 text-[13.5px] text-ink transition hover:border-saffron hover:text-saffron">{when(e)}</Link>)}</div></div>;
 }

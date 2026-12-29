@@ -898,10 +898,6 @@ a:hover > .sbn, a:focus-visible > .sbn { box-shadow: inset 0 20px 34px rgba(20,4
 .sbf::before { content: ""; position: absolute; left: 50%; top: -72px; width: 130%; height: 170px; transform: translateX(-50%); background: radial-gradient(48% 48% at 50% 50%, rgba(255,240,195,.95), transparent); z-index: -1; pointer-events: none; }
 /* books and papers on the writing desk */
 .sbd { background: linear-gradient(180deg, #9a5a2a, #7c4319 12%, #683512); border-radius: 6px; box-shadow: inset 0 2px 0 rgba(255,220,170,.4), 0 14px 0 -2px #4d240a, 0 40px 44px -22px rgba(50,18,3,.7); }
-/* the diary lying open: two pages of paper, their edges, and the fold between them */
-.db { position: relative; border-radius: 6px; padding: 10px 12px 14px; background: linear-gradient(180deg, #6b260d, #4a1706); box-shadow: 0 40px 50px -30px rgba(50,18,3,.75), inset 0 1px 0 rgba(255,220,170,.35); }
-.db-in { position: relative; overflow: hidden; border-radius: 3px; background: linear-gradient(180deg, #fffdf6, #fbf1dd); box-shadow: 0 0 0 1px rgba(120,70,25,.25), 0 3px 0 -1px #f0e2c6, 0 4px 0 -1px rgba(120,70,25,.35), 0 7px 0 -2px #e9d8b7, 0 8px 0 -2px rgba(120,70,25,.35); }
-@media (min-width: 768px) { .db-in::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, transparent 40%, rgba(110,60,15,.07) 46%, rgba(80,40,8,.26) 49.9%, rgba(80,40,8,.3) 50.1%, rgba(110,60,15,.08) 53%, transparent 60%); } }
 .sb-book { transform: perspective(1100px) rotateY(18deg); transform-style: preserve-3d; transition: transform .7s cubic-bezier(.2,.7,.2,1); box-shadow: 18px 24px 34px -14px rgba(30,8,0,.75); }
 a:hover > .sb-book, a:focus-visible > .sb-book { transform: perspective(1100px) rotateY(6deg); }
 .sb-book::after { content: ""; position: absolute; right: 100%; top: 0; bottom: 0; width: 26px; transform-origin: 100% 50%; transform: rotateY(-90deg); background: linear-gradient(90deg, #2d0d03, #6d2a0d 60%, #40150a); }
@@ -924,29 +920,22 @@ a:hover > .sb-book, a:focus-visible > .sb-book { transform: perspective(1100px) 
 .sbr[data-lamps="on"] a:nth-child(5) > .sbn, .sbr[data-lamps="on"] .sbf:nth-child(5), .sbr[data-lamps="on"] .sbf:nth-child(5)::before { transition-delay: .56s; }
 .sbr[data-lamps="on"] a:nth-child(n+6) > .sbn { transition-delay: .7s; }
 
-/* The diary opens: the cover turns on its spine, and the closed book moves to its place as it does */
-.dbw { position: relative; }
-.db-stage { position: absolute; inset: 0; z-index: 5; perspective: 2400px; pointer-events: none; }
-.db-cover { position: absolute; inset: 0 0 0 50%; transform-origin: 0 50%; transform-style: preserve-3d; }
-.db-front, .db-back { position: absolute; inset: 0; border-radius: 0 6px 6px 0; backface-visibility: hidden; background: linear-gradient(90deg, #3a1005, #6b260d 5%, #5a1f0a 9%, #6b260d); box-shadow: 0 30px 40px -24px rgba(50,18,3,.7); }
-.db-front { padding: 20px 20px 20px 30px; }
-.db-back { transform: rotateY(180deg); border-radius: 6px 0 0 6px; }
-.db-back::after { content: ""; position: absolute; inset: 10px 0 14px 12px; background: linear-gradient(180deg, #fffdf6, #fbf1dd); }
-[data-book="closed"] .db { clip-path: inset(-60px -60px -90px 50%); }
-@media (min-width: 768px) {
-  .dbw[data-book="closed"] { transform: translateX(-25%); }
-  .dbw[data-book="turning"] { animation: db-place 1.7s cubic-bezier(.45,.05,.25,1) both; }
-  [data-book="turning"] .db { animation: db-left 1.7s linear both; }
-  [data-book="turning"] .db-cover { animation: db-turn 1.7s cubic-bezier(.45,.05,.25,1) both; }
-  [data-book="turning"] .db-stage { animation: db-gone .35s 1.7s ease both; }
-}
+/* Devotional Diary, front page: the photograph passes without an edge into air made from its own colours */
+.dh { position: relative; overflow: hidden; background: #23130b; }
+.dh-air { position: absolute; inset: -120px; background-size: cover; background-position: 50% 12%; filter: blur(90px) saturate(1.25) brightness(.62); }
+.dh::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, rgba(35,17,8,.35), rgba(35,17,8,.72) 55%, rgba(35,17,8,.6)); }
+.dh-in { position: relative; z-index: 2; display: flex; align-items: center; justify-content: center; margin: 0 auto; height: clamp(520px, calc(100svh - 100px), 780px); }
+.dh-img { height: 100%; width: auto; flex: none; -webkit-mask-image: linear-gradient(90deg, transparent 1%, rgba(0,0,0,.35) 9%, #000 24%, #000 64%, rgba(0,0,0,.4) 86%, transparent 99%); mask-image: linear-gradient(90deg, transparent 1%, rgba(0,0,0,.35) 9%, #000 24%, #000 64%, rgba(0,0,0,.4) 86%, transparent 99%); animation: dh-img 1.4s cubic-bezier(.2,.7,.2,1) both; }
+.dh-text { width: 520px; padding: 0 24px 0 clamp(16px, 3vw, 56px); }
+.dh-text > * { animation: dh-up .8s .15s cubic-bezier(.2,.7,.2,1) both; }
+.dh-text > :nth-child(2) { animation-delay: .25s; } .dh-text > :nth-child(3) { animation-delay: .35s; }
+.dh-in-soft { animation: dh-up .4s cubic-bezier(.2,.7,.2,1) both; }
+@media (max-width: 1023px) { .dh-in { height: clamp(400px, 56vw, 560px); } .dh-text { padding-left: 16px; } }
 @media (max-width: 767px) {
-  .db-cover { left: 0; } .db-front { border-radius: 6px; }
-  [data-book="closed"] .db { clip-path: none; }
-  [data-book="turning"] .db-cover { animation: db-turn-s 1.3s cubic-bezier(.45,.05,.3,1) both; }
+  .dh-in { display: block; height: auto; }
+  .dh-img { width: 100%; height: auto; -webkit-mask-image: linear-gradient(#000 94%, transparent); mask-image: linear-gradient(#000 94%, transparent); }
+  .dh-text { width: auto; padding: 8px 20px 40px; }
 }
-@keyframes db-place { from { transform: translateX(-25%); } to { transform: none; } }
-@keyframes db-turn { from { transform: none; } to { transform: rotateY(-180deg); } }
-@keyframes db-left { 0%, 99% { clip-path: inset(-60px -60px -90px 50%); } 100% { clip-path: inset(-60px -60px -90px -60px); } }
-@keyframes db-gone { from { opacity: 1; } to { opacity: 0; } }
-@keyframes db-turn-s { 70% { opacity: 1; } to { transform: rotateY(-98deg); opacity: 0; } }
+@keyframes dh-img { from { opacity: 0; } }
+@keyframes dh-up { from { opacity: 0; transform: translateY(12px); } }
+@media (prefers-reduced-motion: reduce) { .dh-img, .dh-text > *, .dh-in-soft { animation: none; } }
