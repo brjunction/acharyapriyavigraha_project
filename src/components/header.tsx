@@ -439,8 +439,8 @@ export function Header() {
               return (
                 <button key={m.key} onMouseEnter={() => show(m.key)} onFocus={() => show(m.key)} onClick={() => setActive(on ? null : m.key)}
                   aria-expanded={on} aria-haspopup="true"
-                  className={`acc-${ACCENT[m.key]} group relative flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[14px] font-medium text-ink transition xl:px-3 ${on ? "bg-acc-soft" : "hover:bg-acc-tint"}`}>
-                  <I size={16} strokeWidth={1.9} className="hidden text-[var(--acc)] xl:block" />
+                  className={`acc-${ACCENT[m.key]} group relative flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[13px] font-medium text-ink transition xl:px-3 ${on ? "bg-acc-soft" : "hover:bg-acc-tint"}`}>
+                  <I size={15} strokeWidth={1.9} className="hidden text-[var(--acc)] xl:block" />
                   {m.label}
                   <ChevronDown size={12} className={`-ml-0.5 opacity-60 transition-transform ${on ? "rotate-180" : ""}`} />
                   {current && <span className="absolute inset-x-3 -bottom-[7px] h-[2px] rounded-full bg-[var(--acc)]" />}
