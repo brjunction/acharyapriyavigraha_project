@@ -7,7 +7,8 @@ import { ChevronDown, ChevronRight, ChevronLeft, Search, Menu, X, ArrowRight } f
 import { ACCENT, type NavMenu } from "@/lib/nav";
 import { simpleMenus, ADV_KEY, type SimpleMenu, type SimpleTab } from "@/lib/simple-nav";
 import { useMenus, useSimpleCfg } from "./menus-context";
-import { LogoMark, Rosette } from "./motifs";
+import { Rosette } from "./motifs";
+import { NameMark, SwanMark } from "./logo";
 import { usePrefs } from "./providers";
 import { Img } from "./img";
 
@@ -15,8 +16,8 @@ export function Logo({ compact = false }: { compact?: boolean }) {
   return (
     <Link href="/" className="logo-link group flex items-center" aria-label="Taptajīvanam home"
       onClick={(e) => { if (window.location.pathname === "/") { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); } }}>
-      <span className="logo-medal relative z-10 flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-full">{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/logo.png" alt="" className="h-full w-full rounded-full object-cover" /></span>
-      {!compact && <span className="logo-box -ml-3.5 py-[5px] pl-5 pr-3.5 text-[13.5px] font-bold leading-none tracking-[-0.02em] text-ink">Taptajīvanam</span>}
+      <SwanMark className="h-[33px] w-auto shrink-0 sm:h-9" />
+      {!compact && <NameMark className="ml-2 h-[10.5px] w-auto max-[359px]:ml-1.5 max-[359px]:h-[9px] shrink-0 sm:ml-2.5 sm:h-[11px]" />}
     </Link>
   );
 }

@@ -6,6 +6,7 @@
 //  toran  - the row of cusped (ogee) arches hung over a doorway
 // Colour always comes from currentColor or the theme tokens, so everything follows light, sepia and dark.
 
+import { SwanMark } from "./logo";
 import { useId } from "react";
 
 /** One ogee petal pointing up from the origin, length L, half-width w. */
@@ -165,10 +166,9 @@ export function OgeeFrame({ children, className = "" }: { children: React.ReactN
   );
 }
 
-/** The Taptajīvanam logo: Śrīla Gurudeva in a round frame (also the favicon). */
+/** The Taptajīvanam logo mark in the text colour. */
 export function LogoMark({ className = "" }: { className?: string; flame?: string }) {
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img src="/logo.png" alt="" aria-hidden draggable={false} className={`select-none rounded-full object-contain ${className}`} />;
+  return <SwanMark className={className} />;
 }
 
 /** Slowly falling flower petals for hero backgrounds (pure CSS, hidden when motion is reduced). */

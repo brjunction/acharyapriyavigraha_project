@@ -14,7 +14,7 @@ export function LoginForm({ first }: { first: boolean }) {
     <main className="grid min-h-screen place-items-center bg-page p-5">
       <form onSubmit={go} className="w-full max-w-sm rounded-3xl border border-line bg-surface p-7 shadow-[var(--shadow-md)]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logo.png" alt="" className="mx-auto mb-4 h-16 w-16" />
+        <img src="/brand/icon-512.png" alt="" className="mx-auto mb-4 h-16 w-16" />
         <h1 className="text-center text-[20px] font-bold tracking-[-0.02em]">{first ? "Create the owner account" : "Taptajivanam Studio"}</h1>
         <p className="mb-5 mt-1 text-center text-[13px] text-ink-3">{first ? "This is the first visit. The account you make now owns the site." : "Sign in with your email and password."}</p>
         <div className="space-y-3.5">
