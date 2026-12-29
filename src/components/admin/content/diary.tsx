@@ -1,18 +1,20 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { NotebookPen, Plus, Search, Trash2, Upload, ExternalLink, Download, ChevronLeft, ChevronRight, Eye, EyeOff, BookCopy, AlertTriangle } from "lucide-react";
+import { NotebookPen, Plus, Search, Trash2, Upload, ExternalLink, Download, ChevronLeft, ChevronRight, Eye, EyeOff, BookCopy, AlertTriangle, Image as ImageIcon, Languages, Save } from "lucide-react";
 import { Btn, Badge, Card, Field, Input, Select, Textarea, PageHeader, Sheet, Empty, Modal, api, toast } from "../ui";
+import { MediaPicker } from "../media-picker";
+import { BOOK_LANGS, langName, langNative } from "@/lib/content/book-langs";
 
 type R = { id: string; slug: string; date: string | null; date_note: string | null; volume: string | null; page: string | null; status: string; preview: string; has_translation: boolean };
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const fold = (s: string) => s.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const yearOf = (r: R) => (r.date ? r.date.slice(0, 4) : "Undated");
 
-/** His Diary in the Studio: years and months on the left, pages in order, bulk tools, Excel import. */
+/** Devotional Diary in the Studio: years and months on the left, pages in order, bulk tools, Excel import. */
 export function DiaryPanel() {
   const [rows, setRows] = useState<R[] | null>(null); const [q, setQ] = useState(""); const [year, setYear] = useState<string>(""); const [month, setMonth] = useState<number>(0);
   const [vol, setVol] = useState(""); const [need, setNeed] = useState(""); const [sel, setSel] = useState<string[]>([]);
-  const [edit, setEdit] = useState<string | null>(null); const [imp, setImp] = useState(false);
+  const [edit, setEdit] = useState<string | null>(null); const [imp, setImp] = useState(false); const [cover, setCover] = useState(false);
   const load = useCallback(() => api<R[]>("/api/admin/diary").then(setRows).catch((e) => toast(e.message, true)), []);
   useEffect(() => { load(); }, [load]);
   const all = rows || [];
@@ -28,8 +30,8 @@ export function DiaryPanel() {
 
   return (
     <div>
-      <PageHeader icon={NotebookPen} title="His Diary" description="The diary Śrīla Gurudeva wrote as prayers to Śrī Gopāl Jiu. Each entry is one page: its date (or the date as written), the notebook it is in, and its English translation.">
-        <a href="/gurudeva/diaries" target="_blank"><Btn><ExternalLink />Open the diary</Btn></a><Btn onClick={() => setImp(true)}><Upload />Import</Btn><Btn kind="primary" onClick={() => setEdit("new")}><Plus />Add a page</Btn>
+      <PageHeader icon={NotebookPen} title="Devotional Diary" description="The diary Śrīla Gurudeva wrote as prayers to Śrī Gopāl Jiu. Each entry is one page: its date (or the date as written), the notebook it is in, and its English translation.">
+        <a href="/gurudeva/diaries" target="_blank"><Btn><ExternalLink />Open the diary</Btn></a><Btn onClick={() => setCover(true)}><ImageIcon />Cover photo</Btn><Btn onClick={() => setImp(true)}><Upload />Import</Btn><Btn kind="primary" onClick={() => setEdit("new")}><Plus />Add a page</Btn>
       </PageHeader>
       <div className="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
         {([["", "All pages", stats.total], ["empty", "Without translation", stats.empty], ["undated", "Without a date", stats.undated], ["hidden", "Hidden", stats.hidden]] as const).map(([k, l, n]) => (
@@ -74,13 +76,14 @@ export function DiaryPanel() {
         </div>
       </div>}
       {edit && <EntryEditor id={edit} order={order} onGo={setEdit} onClose={() => setEdit(null)} onSaved={load} />}
+      {cover && <Cover onClose={() => setCover(false)} />}
       {imp && <DiaryImport onClose={() => setImp(false)} onDone={() => { setImp(false); load(); }} />}
     </div>
   );
 }
 
 function EntryEditor({ id, order, onGo, onClose, onSaved }: { id: string; order: string[]; onGo: (id: string) => void; onClose: () => void; onSaved: () => void }) {
-  const [e, setE] = useState<any>(null); const [busy, setBusy] = useState(false); const [dirty, setDirty] = useState(false);
+  const [e, setE] = useState<any>(null); const [busy, setBusy] = useState(false); const [dirty, setDirty] = useState(false); const [pick, setPick] = useState(false);
   useEffect(() => { setDirty(false); if (id === "new") setE({ status: "published" }); else { setE(null); api(`/api/admin/diary/${id}`).then((r) => setE({ ...r, date: r.date ? String(r.date).slice(0, 10) : "" })).catch((x) => toast(x.message, true)); } }, [id]);
   if (!e) return <Sheet title="Opening…" onClose={onClose}><div /></Sheet>;
   const set = (k: string, v: any) => { setDirty(true); setE((p: any) => ({ ...p, [k]: v })); };
@@ -106,11 +109,70 @@ function EntryEditor({ id, order, onGo, onClose, onSaved }: { id: string; order:
         </div>
         {!e.date && !e.date_note && <p className="flex items-center gap-1.5 text-[12px] text-amber-700"><AlertTriangle className="size-3.5" />Without a date the page goes to “Undated” at the end of the diary.</p>}
         <Field label="English translation"><Textarea rows={20} value={e.translation || ""} onChange={(x) => set("translation", x.target.value)} className="text-[14px] leading-[1.8]" placeholder="The English translation of this diary page" /></Field>
+        <div className="rounded-lg border border-zinc-200 p-3">
+          <p className="mb-2 flex items-center gap-1.5 text-[12.5px] font-medium text-zinc-800"><Languages className="size-3.5" />Other languages</p>
+          {id === "new" ? <p className="text-[12.5px] text-zinc-500">Save this page first. Then open it again to add Hindi, Russian or any other language.</p> : <Translations key={id} id={id} />}
+        </div>
+        <details className="rounded-lg border border-zinc-200 p-3" open={!!(e.original || e.scan_url)}>
+          <summary className="cursor-pointer text-[12.5px] font-medium text-zinc-800">The original page (Odia text and photograph)</summary>
+          <div className="mt-3 space-y-4">
+            <Field label="Original text" hint="Shown beside the translation when the reader asks for it."><Textarea rows={8} value={e.original || ""} onChange={(x) => set("original", x.target.value)} className="text-[14px] leading-[1.8]" /></Field>
+            <Field label="Photograph of the page in his own hand"><div className="flex items-center gap-3">{e.scan_url && /* eslint-disable-next-line @next/next/no-img-element */ <img src={e.scan_url} alt="" className="h-20 w-16 rounded-md object-cover" />}<Btn size="sm" onClick={() => setPick(true)}><ImageIcon />Choose or upload</Btn>{e.scan_url && <Btn size="sm" onClick={() => set("scan_url", null)}>Remove</Btn>}</div></Field>
+          </div>
+        </details>
         <div className="grid gap-4 sm:grid-cols-2"><Field label="Notes for the team" hint="Not shown on the website"><Input value={e.notes || ""} onChange={(x) => set("notes", x.target.value)} /></Field><Field label="Shown on the website"><Select value={e.status} onChange={(x) => set("status", x.target.value)}><option value="published">Yes</option><option value="draft">No, hidden</option></Select></Field></div>
         {id !== "new" && <div className="flex items-center justify-between border-t border-zinc-200 pt-4"><a href={`/gurudeva/diaries/${e.slug}`} target="_blank" className="text-[12.5px] text-zinc-600 hover:text-zinc-900">See it in the diary →</a><Btn size="sm" kind="danger" onClick={async () => { if (!confirm("Delete this page?")) return; await api(`/api/admin/diary/${id}`, "DELETE"); onSaved(); onClose(); }}><Trash2 />Delete</Btn></div>}
       </div>
+      {pick && <MediaPicker onClose={() => setPick(false)} onPick={(xs) => { if (xs[0]) set("scan_url", xs[0].url); setPick(false); }} />}
     </Sheet>
   );
+}
+
+type Tr = { lang: string; title: string | null; text: string; translator: string | null; status: string };
+/** The same diary page in other languages. Each is saved on its own; drafts are not shown on the website. */
+function Translations({ id }: { id: string }) {
+  const [list, setList] = useState<Tr[] | null>(null); const [t, setT] = useState<Tr | null>(null); const [isNew, setIsNew] = useState(false); const [busy, setBusy] = useState(false);
+  const at = `/api/admin/diary/${id}/translations`;
+  useEffect(() => { api<Tr[]>(at).then(setList).catch((e) => toast(e.message, true)); }, [at]);
+  const have = new Set((list || []).map((x) => x.lang)); const free = BOOK_LANGS.filter(([c]) => c !== "en" && !have.has(c));
+  const save = async () => { if (!t) return; setBusy(true); try { setList(await api<Tr[]>(at, "PUT", t)); toast(`${langName(t.lang)} saved.`); setT(null); } catch (e: any) { toast(e.message, true); } finally { setBusy(false); } };
+  const remove = async () => { if (!t || !confirm(`Delete the ${langName(t.lang)} translation of this page?`)) return; try { setList(await api<Tr[]>(at, "DELETE", { lang: t.lang })); setT(null); } catch (e: any) { toast(e.message, true); } };
+  if (!list) return <p className="text-[12.5px] text-zinc-500">Opening…</p>;
+  if (!t) return (
+    <div className="flex flex-wrap items-center gap-2">
+      {list.map((x) => <button key={x.lang} onClick={() => { setT(x); setIsNew(false); }} className="inline-flex h-8 items-center gap-2 rounded-md border border-zinc-200 px-2.5 text-[13px] hover:border-zinc-400">{langNative(x.lang)}{x.status !== "published" && <Badge>Draft</Badge>}</button>)}
+      {free.length > 0 && <Btn size="sm" onClick={() => { setT({ lang: "", title: "", text: "", translator: "", status: "draft" }); setIsNew(true); }}><Plus />Add a language</Btn>}
+      {!list.length && <span className="text-[12.5px] text-zinc-500">Readers can then choose their language at the top of the page.</span>}
+    </div>);
+  const put = (k: keyof Tr, v: string) => setT((p) => (p ? { ...p, [k]: v } : p));
+  return (
+    <div className="space-y-3">
+      <div className="grid gap-3 sm:grid-cols-3">
+        <Field label="Language">{isNew ? <Select value={t.lang} onChange={(e) => put("lang", e.target.value)}><option value="">Choose…</option>{free.map(([c, n, own]) => <option key={c} value={c}>{n === own ? n : `${n} · ${own}`}</option>)}</Select> : <p className="flex h-9 items-center text-[13px]">{langName(t.lang)}</p>}</Field>
+        <Field label="Translated by"><Input value={t.translator || ""} onChange={(e) => put("translator", e.target.value)} /></Field>
+        <Field label="Shown on the website"><Select value={t.status} onChange={(e) => put("status", e.target.value)}><option value="draft">No, draft</option><option value="published">Yes</option></Select></Field>
+      </div>
+      <Field label="Title in this language" hint="Optional"><Input value={t.title || ""} onChange={(e) => put("title", e.target.value)} /></Field>
+      <Field label="Translation"><Textarea rows={12} lang={t.lang || undefined} value={t.text} onChange={(e) => put("text", e.target.value)} className="text-[14px] leading-[1.8]" placeholder="Leave an empty line between paragraphs" /></Field>
+      <div className="flex items-center gap-2"><Btn size="sm" kind="primary" busy={busy} disabled={!t.lang || !t.text.trim()} onClick={save}><Save />Save this language</Btn><Btn size="sm" onClick={() => setT(null)}>Back</Btn>{!isNew && <Btn size="sm" kind="danger" className="ml-auto" onClick={remove}><Trash2 />Delete</Btn>}</div>
+    </div>);
+}
+
+/** The photograph on the cover of the public Devotional Diary page. */
+function Cover({ onClose }: { onClose: () => void }) {
+  const [c, setC] = useState<{ image: string | null; caption: string | null } | null>(null); const [pick, setPick] = useState(false); const [busy, setBusy] = useState(false);
+  useEffect(() => { api("/api/admin/diary/cover").then(setC).catch((e) => toast(e.message, true)); }, []);
+  const save = async () => { setBusy(true); try { await api("/api/admin/diary/cover", "PUT", c); toast("Cover saved."); onClose(); } catch (e: any) { toast(e.message, true); setBusy(false); } };
+  return (<>
+    <Modal title="Cover photo of the diary" description="Shown large at the top of the Devotional Diary page. Without a photo, the drawn cover “Dear Gopāl” stays." onClose={onClose}>
+      {!c ? <p className="text-[13px] text-zinc-500">Opening…</p> : <div className="space-y-4">
+        <button onClick={() => setPick(true)} className="flex h-56 w-full items-center justify-center overflow-hidden rounded-lg border border-dashed border-zinc-300 bg-zinc-50 text-[13px] text-zinc-500 hover:border-zinc-400">{c.image ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={c.image} alt="" className="h-full object-contain" /> : <span className="flex flex-col items-center gap-2"><ImageIcon className="size-6" />Choose or upload a photo</span>}</button>
+        <Field label="Words under the photo" hint="Optional"><Input value={c.caption || ""} onChange={(e) => setC({ ...c, caption: e.target.value })} /></Field>
+        <div className="flex justify-end gap-2">{c.image && <Btn onClick={() => setC({ ...c, image: null })}>Remove the photo</Btn>}<Btn kind="primary" busy={busy} onClick={save}><Save />Save</Btn></div>
+      </div>}
+    </Modal>
+    {pick && <MediaPicker onClose={() => setPick(false)} onPick={(xs) => { if (xs[0]) setC((p) => ({ image: xs[0].url, caption: p?.caption || null })); setPick(false); }} />}
+  </>);
 }
 
 function DiaryImport({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
