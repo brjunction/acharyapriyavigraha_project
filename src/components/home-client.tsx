@@ -82,7 +82,7 @@ export function Hero() {
       <div aria-hidden className="pointer-events-none absolute inset-0 z-0 overflow-hidden">{Array.from({ length: 14 }, (_, k) => <span key={k} className="hero-spark" style={{ left: `${(k * 37 + 7) % 100}%`, animationDuration: `${16 + (k % 6) * 2.5}s`, animationDelay: `${-((k * 13) % 21)}s`, width: k % 4 ? 2 : 3, height: k % 4 ? 2 : 3 }} />)}</div>
       <VMask name="mandala-saffron" className="hero-spin-rev pointer-events-none absolute -bottom-24 -left-24 size-[240px] text-[#e8b872] opacity-[0.12] sm:-bottom-32 sm:-left-32 sm:size-[360px]" />
             <div className="relative mx-auto grid max-w-[1240px] grid-cols-[minmax(0,1fr)] content-center items-center gap-5 px-5 py-8 min-h-[calc(100svh-52px)] sm:min-h-[calc(100svh-58px)] sm:gap-9 sm:px-10 sm:py-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:py-28">
-        <div className="rise relative order-2 text-center lg:order-1 lg:text-left">
+        <div className="relative order-2 text-center lg:order-1 lg:text-left">
           <span className="hero-pill hx-sweep relative inline-flex items-center gap-2.5 overflow-hidden rounded-full bg-[linear-gradient(135deg,rgba(232,145,60,.35),rgba(194,98,29,.25))] py-1 pl-2 pr-4 text-[11px] font-semibold leading-snug text-[#fff3d6] shadow-[0_12px_30px_-16px_rgba(40,5,2,.6),inset_0_1px_0_rgba(255,255,255,.22)] ring-1 ring-[#f3c77a]/55 backdrop-blur-md sm:gap-3 sm:py-1.5 sm:pr-5 sm:text-[12px]">
             <span role="img" aria-label="ISKCON" className="block h-6 w-[30px] shrink-0 text-[#ffd98a] sm:h-7 sm:w-[34px]" style={{ WebkitMaskImage: "url(/iskcon-mask.png)", maskImage: "url(/iskcon-mask.png)", WebkitMaskSize: "contain", maskSize: "contain", WebkitMaskRepeat: "no-repeat", maskRepeat: "no-repeat", WebkitMaskPosition: "center", maskPosition: "center", background: "currentColor" }} />
             <span className="h-4 w-px shrink-0 bg-[#f3c77a]/60" />
@@ -94,6 +94,13 @@ export function Hero() {
             <span className="hx-name text-[10.5px] font-semibold uppercase tracking-[0.1em] min-[400px]:text-[11px] sm:text-[13px] sm:tracking-[0.16em]">Śrī Śrīmad Gour Govinda Swāmī Gurudeva</span>
             <span aria-hidden className="h-px w-4 shrink-0 bg-gradient-to-l from-transparent to-[#f3c77a] sm:w-10 lg:hidden" />
           </p>
+          {/* a dock of quick ways in, above the headline: still by itself, an icon lifts only when pointed at, pressed or focused */}
+          <nav aria-label="Quick links" className="mx-auto mt-5 grid max-w-xl grid-cols-6 divide-x divide-[#ecd3ae] overflow-hidden rounded-2xl bg-[#fffaf2] shadow-[0_18px_40px_-18px_rgba(20,6,0,.7)] ring-1 ring-[#f3c77a]/50 lg:mx-0">
+            {([["/teachings/audio", Headphones, "Audio"], ["/teachings/videos", PlayCircle, "Videos"], ["/teachings/books", BookOpen, "Books"], ["/teachings/quotes", QuoteIcon, "Quotes"], ["/gurudeva/diaries", NotebookPen, "Diary"], ["/gurudeva/gallery", ImageIcon, "Gallery"]] as const).map(([h, I, l]) => (
+              <Link key={h} href={h} className="group/d flex flex-col items-center gap-1.5 px-1 py-3 text-[11px] font-semibold text-[#5c2401] transition hover:bg-[#fdebd0] hover:text-[#853500] sm:text-[11.5px]">
+                <I size={19} strokeWidth={1.8} className="text-[#c2621d] transition duration-300 group-hover/d:-translate-y-0.5 group-hover/d:scale-110 group-focus-visible/d:-translate-y-0.5 group-active/d:scale-95" />{l}
+              </Link>))}
+          </nav>
           <h1 className="hx-title mt-3 text-[25px] font-semibold leading-[1.15] tracking-[-0.03em] sm:mt-5 sm:text-[34px] lg:mt-5 lg:text-[42px]">
             {/* the motto of Taptajīvanam: tapta-jīvanam, life for those who suffer */}
             {["Life", "for", "Those", "Aggrieved"].map((w, i) => <span key={w} className="hero-word hx-shine mr-[0.24em]" style={{ animationDelay: `${0.15 + i * 0.12}s, ${2 + i * 0.12}s` }}>{w}</span>)}<br />
@@ -102,13 +109,6 @@ export function Hero() {
           <p className="mx-auto mt-3 max-w-[34rem] text-[13px] leading-relaxed text-white [text-shadow:0_1px_2px_rgba(30,8,0,.5)] sm:mt-4 sm:text-[14.5px] lg:mx-0 lg:mt-5 lg:max-w-xl">
             One digital home for the whole legacy of Śrīla Gurudeva: his words, his writings, his life and the memories of those who loved him, preserved with care for every searching heart.
           </p>
-          {/* a dock of quick ways in */}
-          <nav aria-label="Quick links" className="hx-in mx-auto mt-6 grid max-w-xl grid-cols-6 divide-x divide-[#ecd3ae] overflow-hidden rounded-2xl bg-[#fffaf2] shadow-[0_18px_40px_-18px_rgba(20,6,0,.7)] ring-1 ring-[#f3c77a]/50 lg:mx-0" style={{ animationDelay: ".5s" }}>
-            {([["/teachings/audio", Headphones, "Audio"], ["/teachings/videos", PlayCircle, "Videos"], ["/teachings/books", BookOpen, "Books"], ["/teachings/quotes", QuoteIcon, "Quotes"], ["/gurudeva/diaries", NotebookPen, "Diary"], ["/gurudeva/gallery", ImageIcon, "Gallery"]] as const).map(([h, I, l]) => (
-              <Link key={h} href={h} className="group/d flex flex-col items-center gap-1.5 px-1 py-3 text-[11px] font-semibold text-[#5c2401] transition hover:bg-[#fdebd0] hover:text-[#853500] sm:text-[11.5px]">
-                <span className="hx-float" style={{ animationDelay: `${-["/teachings/audio", "/teachings/videos", "/teachings/books", "/teachings/quotes", "/gurudeva/diaries", "/gurudeva/gallery"].indexOf(h) * 0.5}s` }}><I size={19} strokeWidth={1.8} className="text-[#c2621d] transition duration-300 group-hover/d:-translate-y-0.5 group-hover/d:scale-110" /></span>{l}
-              </Link>))}
-          </nav>
           <div className="hx-in mx-auto mt-5 grid max-w-xl grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:justify-center lg:mx-0 lg:justify-start" style={{ animationDelay: ".7s" }}>
             <Link href="/teachings/audio" className="hx-sweep relative inline-flex h-10 items-center justify-center overflow-hidden gap-2 sm:justify-start rounded-full bg-[linear-gradient(135deg,#ffd76a,#f0a23c)] pl-1.5 pr-5 text-[12.5px] font-semibold text-[#4a1a00] shadow-[0_14px_30px_-12px_rgba(240,162,60,.65)] ring-1 ring-[#ffe7a8]/60 transition hover:-translate-y-0.5"><span className="flex size-8 items-center justify-center rounded-full bg-[#4a1a00]/12"><Headphones size={15} /></span><span className="sm:hidden">Listen</span><span className="max-sm:hidden">Listen to His Lectures</span></Link>
             <Link href="/teachings/books" className="hx-border relative inline-flex h-10 items-center justify-center sm:justify-start gap-2 rounded-full border border-white/60 bg-white/[0.14] pl-1.5 pr-5 text-[12.5px] font-semibold text-[#fff6ea] backdrop-blur transition hover:-translate-y-0.5 hover:border-[#f3c35e]/60"><span className="flex size-8 items-center justify-center rounded-full bg-white/15"><BookOpen size={15} /></span><span className="sm:hidden">Read</span><span className="max-sm:hidden">Read His Books</span></Link>
