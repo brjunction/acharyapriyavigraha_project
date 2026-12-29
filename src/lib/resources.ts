@@ -17,10 +17,7 @@ export const PUBLICATIONS: RLink[] = [
 ];
 
 export const RESOURCES: Record<string, RPage> = {
-  "mobile-app": { title: "Android & iOS app", intro: "Taptajīvanam on your phone is being prepared. Meanwhile, the WebFolio installs on any phone and works offline.", groups: [{ links: [
-    { title: "Android app", url: "#", desc: "Coming soon", soon: true }, { title: "iPhone & iPad app", url: "#", desc: "Coming soon", soon: true },
-    { title: "Install the WebFolio on your phone", url: "/webfolio/download", desc: "Open it, then “Add to Home screen” — it works without internet" },
-  ] }] },
+  "mobile-app": { title: "Android app", intro: "The Taptajīvanam app for Android: lectures, books, the diary and photographs of Śrīla Gurudeva on your phone. Download and install it in three steps.", groups: [] },
   "windows-app": { title: "Windows app", intro: "The Windows app is the WebFolio: the whole archive in one window, searchable and readable without internet.", groups: [{ links: [
     { title: "Download the WebFolio for Windows", url: "/webfolio/download", desc: "Install it from your browser in one click, and keep it offline" },
     { title: "Open the WebFolio in the browser", url: "/webfolio", desc: "Read and search without installing anything" },
@@ -37,6 +34,7 @@ export const RESOURCES: Record<string, RPage> = {
 
 /** What has changed on the website. New updates are added from Studio › Announcements. */
 export const SITE_UPDATES: { date: string; title: string; text: string; href?: string }[] = [
+  { date: "2026-12-29", title: "The Taptajīvanam app for Android", text: "Lectures and bhajans with your own playlists, books, the diary, the gallery and Smṛti Bhavan, on your phone.", href: "/resources/mobile-app" },
   { date: "2026-10-31", title: "Articles and magazines", text: "Articles by author, section and series, and magazines with every issue, its cover, the whole issue and its contents.", href: "/teachings/articles" },
   { date: "2026-10-31", title: "His Diary, newly arranged", text: "Volumes by year, months and days, “On this day”, search, and the original beside the translation.", href: "/gurudeva/diaries" },
   { date: "2026-10-31", title: "A new audio player", text: "Pop it out, read the transcription while you listen, change speed and volume, and use keyboard shortcuts.", href: "/teachings/audio" },
