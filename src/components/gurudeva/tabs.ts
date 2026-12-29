@@ -1,9 +1,16 @@
-import { LayoutGrid, UserRound, Sparkles, Clock, NotebookPen, HandHeart, Gift, Mail, Image as ImageIcon, MapPin, Package, Crown, GitBranch, IdCard, Landmark } from "lucide-react";
+import { LayoutGrid, UserRound, Sparkles, Clock, NotebookPen, HandHeart, Mail, Image as ImageIcon, Crown, GitBranch, IdCard, Landmark, Building2, CalendarHeart } from "lucide-react";
 
-/** Every part of Śrīla Gurudeva’s section, in order. */
+/** Every part of Śrīla Gurudeva’s section, in the order of the menu. His belongings and places are inside Smṛti Bhavan. */
 export const GURUDEVA_TABS = [
-  ["/gurudeva", "Overview", LayoutGrid], ["/gurudeva/who-is-srila-gurudeva", "Who is Śrīla Gurudeva", UserRound], ["/gurudeva/radha-gopal-jiu", "His beloved Deity", Sparkles],
-  ["/gurudeva/timeline", "Life timeline", Clock], ["/gurudeva/diaries", "His diary", NotebookPen], ["/gurudeva/memories", "Memories", HandHeart], ["/gurudeva/glorifications", "Glorifications", Gift],
-  ["/gurudeva/letters", "Letters", Mail], ["/gurudeva/gallery", "Gallery", ImageIcon], ["/gurudeva/places-of-remembrance", "Smṛti Bhavan", MapPin], ["/gurudeva/personal-belongings", "Belongings", Package],
-  ["/gurudeva/srila-prabhupada", "Śrīla Prabhupāda", Crown], ["/gurudeva/disciples", "Disciples", IdCard], ["/gurudeva/projects", "Projects", Landmark],
+  ["/gurudeva", "Overview", LayoutGrid], ["/gurudeva/who-is-srila-gurudeva", "Who is Śrīla Gurudeva", UserRound], ["/gurudeva/radha-gopal-jiu", "His Beloved Deity", Sparkles],
+  ["/gurudeva/diaries", "His Diary", NotebookPen], ["/gurudeva/timeline", "Life Timeline", Clock], ["/gurudeva/pastimes-and-glorifications", "Pastimes & Glorifications", HandHeart], ["/gurudeva/on-this-day", "On this day", CalendarHeart],
+  ["/gurudeva/gallery", "Gallery", ImageIcon], ["/gurudeva/places-of-remembrance", "Smṛti Bhavan", Building2],
+  ["/gurudeva/guru-parampara", "Guru Paramparā", GitBranch], ["/gurudeva/srila-prabhupada", "Śrīla Prabhupāda", Crown], ["/gurudeva/disciples", "Disciples", IdCard], ["/gurudeva/letters", "Letters", Mail],
+  ["/gurudeva/projects", "Projects", Landmark],
 ] as const;
+/** Pages reached from inside another part: which part they belong to. */
+export const PART_OF: Record<string, string> = {
+  "/gurudeva/memories": "/gurudeva/pastimes-and-glorifications", "/gurudeva/glorifications": "/gurudeva/pastimes-and-glorifications",
+  "/gurudeva/personal-belongings": "/gurudeva/places-of-remembrance", "/gurudeva/projects-in-his-relation": "/gurudeva/places-of-remembrance", "/gurudeva/taptajivanam-projects": "/gurudeva/places-of-remembrance",
+  "/gurudeva/temples": "/gurudeva/projects", ...Object.fromEntries(["iskcon-bhubaneswar", "iskcon-gadei-giri", "iskcon-pattamundai", "iskcon-vrajapali", "iskcon-jantaribol", "iskcon-jagannath-singpur", "atala-goshala"].map((x) => [`/gurudeva/${x}`, "/gurudeva/projects"])),
+};
