@@ -1,3 +1,4 @@
+import { WEBFOLIO } from "@/lib/webfolio-on";
 import Link from "next/link";
 import { sql } from "@/lib/db";
 import { ADMIN_GROUPS } from "@/lib/admin-nav";
@@ -18,11 +19,11 @@ async function counts(): Promise<Record<string, number>> {
 export default async function Overview() {
   const n = await counts();
   const big: [string, string, number, string][] = [["Audio lectures", "/admin/audio", n["/admin/audio"] || 0, "#1a73e8"], ["Books", "/admin/books", n["/admin/books"] || 0, "#137333"], ["Videos", "/admin/videos", n["/admin/videos"] || 0, "#b3261e"], ["Diary pages", "/admin/diary", n["/admin/diary"] || 0, "#b06000"]];
-  const quick: [string, string, any][] = [["Open the website", "/", Globe], ["Open the WebFolio", "/webfolio", BookMarked], ["Write a WebFolio page", "/admin/pages", PenLine], ["Home page design", "/admin/settings", LayoutTemplate]];
+  const quick: [string, string, any][] = [["Open the website", "/", Globe], ...(WEBFOLIO ? ([["Open the WebFolio", "/webfolio", BookMarked], ["Write a WebFolio page", "/admin/pages", PenLine]] as [string, string, any][]) : []), ["Home page design", "/admin/settings", LayoutTemplate]];
   return (
     <div>
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <div><h1 className="text-[26px] font-semibold tracking-[-0.025em] text-zinc-950">Studio</h1><p className="mt-1 text-[13.5px] text-zinc-500">Everything on the website and the WebFolio, organised the same way as the website’s menus.</p></div>
+        <div><h1 className="text-[26px] font-semibold tracking-[-0.025em] text-zinc-950">Studio</h1><p className="mt-1 text-[13.5px] text-zinc-500">Everything on the website, organised the same way as the website’s menus.</p></div>
         <div className="flex flex-wrap gap-2">{quick.map(([l, h, I]) => <Link key={h} href={h} target={h.startsWith("/admin") ? undefined : "_blank"} className="inline-flex h-9 items-center gap-2 rounded-full border border-zinc-200 bg-white px-3.5 text-[13px] font-medium text-zinc-800 shadow-xs transition hover:border-zinc-300 hover:bg-zinc-50"><I className="size-4 text-zinc-500" />{l}</Link>)}</div>
       </div>
       <div className="mt-7 grid grid-cols-2 gap-3 lg:grid-cols-4">{big.map(([l, h, v, c]) => <Link key={h} href={h} className="group rounded-2xl border border-zinc-200 bg-white p-4 transition hover:border-zinc-300 hover:shadow-[0_10px_28px_-16px_rgba(0,0,0,.3)]"><span className="block h-1 w-8 rounded-full" style={{ background: c }} /><p className="mt-3 text-[28px] font-semibold tabular-nums tracking-tight text-zinc-950">{v.toLocaleString()}</p><p className="flex items-center justify-between text-[13px] text-zinc-500">{l}<ArrowRight className="size-3.5 opacity-0 transition group-hover:opacity-100" /></p></Link>)}</div>

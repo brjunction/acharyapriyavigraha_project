@@ -1,10 +1,11 @@
+import { WEBFOLIO } from "@/lib/webfolio-on";
 import { Library, BookUser, Headphones, Music, Clapperboard, Quote, BookOpen, FileText, Newspaper, Languages, BookMarked, CalendarDays, NotebookPen, History, HandHeart, Gift, Image, MapPin, Package, Mail, IdCard, Landmark, GitBranch, Crown, ToggleRight, PanelsTopLeft, Megaphone, Images, Users, Settings, Lotus, Network, MessageCircle, type LucideIcon } from "./admin-icons";
 
 export type AdminLink = { href: string; label: string; icon: LucideIcon; desc: string };
 export type AdminGroup = { key: string; label: string; desc: string; color: string; icon: LucideIcon; links: AdminLink[] };
 
 /** The Studio, organised like the website. Used by the sidebar and the dashboard home. */
-export const ADMIN_GROUPS: AdminGroup[] = [
+const GROUPS: AdminGroup[] = [
   { key: "gurudeva", icon: Lotus, label: "Śrīla Gurudeva", desc: "His life, remembrance, lineage and projects", color: "#b3261e", links: [
     { href: "/admin/timeline", label: "Life timeline", icon: History, desc: "Chapters and moments of his life" },
     { href: "/admin/diary", label: "Devotional Diary", icon: NotebookPen, desc: "Prayers to Śrī Gopāl Jiu, page by page" },
@@ -49,5 +50,7 @@ export const ADMIN_GROUPS: AdminGroup[] = [
     { href: "/admin/settings", label: "Site settings", icon: Settings, desc: "Name, contact, footer" },
   ] },
 ];
+/** WebFolio’s own group is hidden together with the WebFolio. */
+export const ADMIN_GROUPS = GROUPS.filter((g) => WEBFOLIO || g.key !== "webfolio");
 export const groupOf = (path: string) => ADMIN_GROUPS.find((g) => g.links.some((l) => path === l.href || path.startsWith(l.href + "/")))?.key;
 export { Lotus };

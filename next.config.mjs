@@ -8,6 +8,11 @@ export default {
   },
   async redirects() {
     return [
+      // WebFolio is hidden for now: see src/lib/webfolio-on.ts. Temporary, so its addresses can come back.
+      { source: "/webfolio", destination: "/teachings", permanent: false },
+      { source: "/webfolio/:path((?!sw\\.js|manifest\\.webmanifest|icon-).+)", destination: "/teachings", permanent: false },
+      // The Windows app page offered only the WebFolio.
+      { source: "/resources/windows-app", destination: "/resources", permanent: false },
       { source: "/gaudiya", destination: "/teachings/books", permanent: true },
       { source: "/gaudiya/:path*", destination: "/teachings/books", permanent: true },
       { source: "/gurudeva/guru-parampara/:path+", destination: "/gurudeva/guru-parampara", permanent: false },

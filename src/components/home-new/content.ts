@@ -9,7 +9,7 @@ export const MENU: Menu[] = [
   ] },
   { label: "Listen & Watch", all: ["All his teachings", "/teachings"], groups: [{ links: [["Audio lectures", "/teachings/audio"], ["Videos", "/teachings/videos"], ["Kīrtanas and bhajanas", "/teachings/kirtans"], ["Transcriptions", "/teachings/transcriptions"]] }] },
   { label: "Read", all: ["All his teachings", "/teachings"], groups: [{ links: [["Books", "/teachings/books"], ["Magazines", "/teachings/magazines"], ["Articles", "/teachings/articles"], ["Quotes", "/teachings/quotes"], ["Teachings by subject", "/tattva"]] }] },
-  { label: "About", all: ["About the archive", "/about"], groups: [{ links: [["Śrīla Guru Mahārāja", "/about/founder"], ["Our Thank List", "/thank-list"], ["Calendar", "/resources/vaishnava-calendar"], ["Digital WebFolio", "/webfolio"], ["Contact", "/about/contact"]] }] },
+  { label: "About", all: ["About the archive", "/about"], groups: [{ links: [["Śrīla Guru Mahārāja", "/about/founder"], ["Our Thank List", "/thank-list"], ["Calendar", "/resources/vaishnava-calendar"], ["Contact", "/about/contact"]] }] },
 ];
 
 export const THREE = [

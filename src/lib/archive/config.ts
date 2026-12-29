@@ -71,7 +71,7 @@ export const COLLECTIONS: Record<string, Collection> = {
   projects: {
     key: "projects", label: "Projects", singular: "project", base: "/gurudeva/projects", layout: "projects", icon: "Landmark", sort: "position",
     intro: "The initiatives Śrīla Gurudeva began, and the work that continues in his relation.",
-    sections: [["bhubaneswar", "ISKCON Bhubaneswar", "From a mud hut to Śrī Śrī Kṛṣṇa-Balarāma"], ["temples", "Temples & initiatives", "Temples and āśramas he established"], ["relation", "Projects in his relation", "Anniversaries, libraries and other work connected with him"], ["taptajivanam", "Taptajīvanam projects", "Translations, publications, websites, apps and the WebFolio"]],
+    sections: [["bhubaneswar", "ISKCON Bhubaneswar", "From a mud hut to Śrī Śrī Kṛṣṇa-Balarāma"], ["temples", "Temples & initiatives", "Temples and āśramas he established"], ["relation", "Projects in his relation", "Anniversaries, libraries and other work connected with him"], ["taptajivanam", "Taptajīvanam projects", "Translations, publications, websites and apps"]],
     fields: ["subtitle", "place", "date_label", "cover", "images", "summary", "body", "chapters", "links"],
     labels: { subtitle: ["Line under the name"], date_label: ["When", "e.g. since 2020"], cover: ["Main picture", "If empty, the first photo is used"], images: ["Photos of this project", "Add many at once; each can carry its place, year and occasion"], summary: ["About it", "A few lines"], body: ["The article"], chapters: ["Drop-down sections (optional)", "e.g. How it started — only if needed"], links: ["Website and YouTube", "Label | link, e.g. Website | https://…"] },
   },

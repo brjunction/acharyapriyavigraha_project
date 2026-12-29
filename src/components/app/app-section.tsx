@@ -82,8 +82,8 @@ export function AppPage() {
 
       <section className="border-t border-line">
         <div className="mx-auto flex max-w-6xl flex-col gap-5 px-5 py-10 sm:flex-row sm:items-center sm:justify-between sm:py-12">
-          <div className="max-w-xl"><h2 className="text-[17px] font-semibold text-ink sm:text-[19px]">iPhone, iPad or computer</h2><p className="mt-1 text-[13.5px] leading-relaxed text-ink-2">The iPhone version comes later. Until then, the WebFolio opens in any browser, can be installed from there, and keeps its text on your device.</p></div>
-          <Link href="/webfolio/download" className="inline-flex h-11 shrink-0 items-center gap-2 self-start rounded-full border border-line-strong px-5 text-[14px] font-medium text-ink transition hover:border-[#853500] hover:text-[#853500] sm:self-auto">Install the WebFolio <ArrowRight size={15} /></Link>
+          <div className="max-w-xl"><h2 className="text-[17px] font-semibold text-ink sm:text-[19px]">iPhone, iPad or computer</h2><p className="mt-1 text-[13.5px] leading-relaxed text-ink-2">The iPhone version comes later. Until then, you can listen and read on this website, in any browser.</p></div>
+          <Link href="/teachings/audio" className="inline-flex h-11 shrink-0 items-center gap-2 self-start rounded-full border border-line-strong px-5 text-[14px] font-medium text-ink transition hover:border-[#853500] hover:text-[#853500] sm:self-auto">Listen on the website <ArrowRight size={15} /></Link>
         </div>
       </section>
     </div>

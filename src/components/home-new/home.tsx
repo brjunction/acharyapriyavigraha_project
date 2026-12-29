@@ -109,8 +109,6 @@ export function NewHome({ data }: { data: HomeData }) {
             <div className={s.archiveHead}>
               <h2>Explore the archive</h2>
               <SearchField />
-              <p className={s.intro}>Or carry all of it with you. The Digital WebFolio is the whole archive as one book, and it can be read without internet.</p>
-              <More href="/webfolio">Open the WebFolio</More>
             </div>
             <ul>{shelves.map(([l, h, n]) => <li key={h}><Link href={h}><span>{l}</span><span>{n.toLocaleString("en-US")}</span></Link></li>)}</ul>
           </div>
