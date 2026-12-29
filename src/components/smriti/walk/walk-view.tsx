@@ -21,6 +21,7 @@ export function WalkView({ data, hung, room, open, onRoom, onOpen, onLeave }: P)
         onMove: (x, y, yaw) => { if (!dot.current) return; const [a, b] = onPlan(x, y); dot.current.style.left = `${a}%`; dot.current.style.top = `${b}%`; dot.current.style.transform = `translate(-50%, -50%) rotate(${-yaw}rad)`; },
       }, here.current);
     } catch { queueMicrotask(() => setFailed(true)); }
+    (window as any).__walk = w; // TEMP
     walk.current = w; return () => { walk.current = null; w?.destroy(); };
   }, [hung]);
   useEffect(() => { const w = walk.current; if (!w || !ready) return; const wide = innerWidth >= 768; w.setPanel(open ? (wide ? Math.min(440, innerWidth * 0.4) : -innerHeight * 0.5) : 0); if (open) { w.tour(false); w.goThing(open); } }, [open, ready]);
