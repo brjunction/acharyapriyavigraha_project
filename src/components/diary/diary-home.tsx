@@ -45,6 +45,7 @@ export function DiaryHome({ entries, cover, langs = ["en"] }: { entries: Entry[]
           <div className="dh-text">
             <h1 className="text-[36px] font-semibold leading-[1.08] tracking-[-0.025em] text-white sm:text-[46px] xl:text-[56px]">Devotional Diary</h1>
             <p className="mt-5 max-w-[460px] text-[16px] leading-[1.7] text-[#f3e6d6] xl:text-[17px]">Throughout his life Śrīla Gurudeva wrote to his beloved Deity, Śrī Gopāl Jiu, day after day.</p>
+            <p className="mt-4 max-w-[460px] text-balance text-[14.5px] leading-[1.7] text-[#e3d0bb]">HH Haladhara Swami Guru Maharaja, disciples and followers are currently systematically translating the diaries from Oriya to English. Updates regarding new publications will be found here on this page.</p>
             {first && <div className="mt-8 flex flex-wrap gap-3">
               <Link href={to(first)} className="inline-flex h-12 items-center gap-2.5 whitespace-nowrap rounded-full bg-white px-6 text-[14.5px] font-semibold text-[#3a1c0c] transition hover:bg-[#ffeedd]">{last ? `Continue, ${when(last)}` : "Open the diary"}<ArrowRight size={16} /></Link>
               <a href="#days" className="inline-flex h-12 items-center gap-2.5 whitespace-nowrap rounded-full border border-white/40 px-6 text-[14.5px] font-medium text-white transition hover:border-white hover:bg-white/10"><CalendarDays size={16} />Choose a date</a>
@@ -80,15 +81,9 @@ export function DiaryHome({ entries, cover, langs = ["en"] }: { entries: Entry[]
           <Shelf icon={<CalendarHeart size={16} />} title="On this day" list={today} />
           <Shelf icon={<Bookmark size={16} />} title="Your saved pages" list={saved} />
           <Shelf title="Undated pages" list={undated} />
+          {langs.length > 1 && <div className="mt-10 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-line pt-6"><h3 className="text-[14px] font-semibold text-ink">Read in your language</h3><div role="group" aria-label="Language of the diary" className="flex flex-wrap gap-2">{langs.map((l) => <button key={l} lang={l} title={langName(l)} aria-pressed={lang === l} onClick={() => { setLang(l); try { localStorage.setItem("tj_diary_lang", l); } catch {} }} className={`h-9 rounded-full border px-4 text-[13.5px] transition ${lang === l ? "border-saffron bg-saffron text-white" : "border-line-strong text-ink-2 hover:border-saffron hover:text-ink"}`}>{langNative(l)}</button>)}</div></div>}
         </>}
       </section>}
-
-      <section className="border-t border-line bg-band">
-        <div className="mx-auto grid max-w-[1240px] gap-10 px-5 py-11 sm:px-8 lg:grid-cols-[1.2fr_1fr] lg:gap-20">
-          <div className={langs.length > 1 ? "" : "lg:col-span-2 lg:grid lg:grid-cols-[260px_1fr]"}><h2 className="text-[17px] font-semibold text-ink">The translation</h2><p className={`max-w-[680px] text-[15px] leading-[1.75] text-ink-2 ${langs.length > 1 ? "mt-3" : "mt-3 lg:mt-0"}`}>Haladhara Swami Maharaja, disciples and followers are currently systematically translating the diaries from Oriya to English. Updates regarding new publications will be found here on this page.</p></div>
-          {langs.length > 1 && <div><h2 className="text-[17px] font-semibold text-ink">Read in your language</h2><div role="group" aria-label="Language of the diary" className="mt-4 flex flex-wrap gap-2">{langs.map((l) => <button key={l} lang={l} title={langName(l)} aria-pressed={lang === l} onClick={() => { setLang(l); try { localStorage.setItem("tj_diary_lang", l); } catch {} }} className={`h-10 rounded-full border px-5 text-[14px] transition ${lang === l ? "border-saffron bg-saffron text-white" : "border-line-strong bg-page text-ink-2 hover:border-saffron hover:text-ink"}`}>{langNative(l)}</button>)}</div></div>}
-        </div>
-      </section>
     </div>);
 }
 
