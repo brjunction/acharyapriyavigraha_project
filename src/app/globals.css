@@ -852,12 +852,19 @@ html.tj-immersive body { overflow: hidden; }
 .textLayer span.pdf-hit { background: rgba(255, 170, 0, .42); border-radius: 2px; }
 
 /* The home page's first screen: a plain ground; once, the words rise and the photograph settles into its circle. */
-.hm-ground { background: radial-gradient(52% 78% at 74% 46%, #a34a12 0%, rgba(138,58,10,.7) 48%, transparent 100%), linear-gradient(100deg, #531c04, #6b2706 55%, #5e2105); }
+.hm-ground { background: #fff; }
+.hm-ground::after { content: ""; position: absolute; inset: auto 0 0; height: 34px; background: linear-gradient(transparent, #fff); pointer-events: none; }
+/* the sky and the clouds around him; sizes follow his picture */
+.hm-sky { position: absolute; inset: -30% -72% 0 -62%; z-index: -2; background: radial-gradient(50% 56% at 52% 50%, #cfe2f1 0%, #dfebf5 38%, rgba(240,246,250,.75) 68%, rgba(255,255,255,0) 100%); }
+.hm-cloud { position: absolute; background: center bottom / 100% 100% no-repeat; pointer-events: none; }
+.hm-back { z-index: -1; left: -56%; width: 212%; aspect-ratio: 1840 / 517; bottom: 5%; background-image: url(/home/cloud-back.webp); animation: hm-drift 26s ease-in-out infinite alternate; }
+.hm-front { left: -61%; width: 222%; aspect-ratio: 1840 / 456; bottom: -21.5%; background-image: url(/home/cloud-front.webp); -webkit-mask: linear-gradient(90deg, transparent, #000 16% 88%, transparent); mask: linear-gradient(90deg, transparent, #000 16% 88%, transparent); animation: hm-drift 34s ease-in-out infinite alternate-reverse; }
+@keyframes hm-drift { from { transform: translateX(-1.2%); } to { transform: translateX(1.2%); } }
 .hm-rise { animation: hm-rise .8s cubic-bezier(.2,.7,.2,1) both; }
 .hm-him { animation: hm-settle 1.4s cubic-bezier(.2,.7,.2,1) both; }
 @keyframes hm-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 @keyframes hm-settle { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .hm-rise, .hm-him { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .hm-rise, .hm-him, .hm-cloud { animation: none; } }
 
 /* Photo viewer */
 .pv { animation: pv-in .22s ease both; }

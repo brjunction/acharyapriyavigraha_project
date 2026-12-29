@@ -37,39 +37,41 @@ export function Stat({ n, label, suffix = "" }: { n: number; label: string; suff
 
 const QUICK = [["/teachings/audio", Headphones, "Audio"], ["/teachings/videos", PlayCircle, "Videos"], ["/teachings/books", BookOpen, "Books"], ["/teachings/quotes", QuoteIcon, "Quotes"], ["/gurudeva/diaries", NotebookPen, "Diary"], ["/gurudeva/gallery", ImageIcon, "Gallery"]] as const;
 
-/** The first screen: a plain deep saffron ground, the motto, the ways in, and Śrīla Gurudeva complete on his āsana,
-    speaking hari-kathā with his finger raised. One movement only, once: the words and he himself rise softly. */
+/** The first screen: a white ground opening into a pale sky, the motto, the ways in, and Śrīla Gurudeva complete on his
+    āsana among soft clouds, speaking hari-kathā with his finger raised. The clouds drift very slowly; nothing else moves. */
 export function Hero() {
-  const line = "inline-flex h-11 items-center justify-center gap-2 rounded-full border border-white/45 px-5 text-[13.5px] font-medium text-white transition-colors hover:border-white hover:bg-white/10";
+  const line = "inline-flex h-11 items-center justify-center gap-2 rounded-full border border-[#853500]/30 bg-white/70 px-5 text-[13.5px] font-medium text-[#6b2500] transition-colors hover:border-[#853500] hover:bg-white";
   return (
-    <section className="hm-ground overflow-hidden">
+    <section className="hm-ground relative isolate overflow-hidden">
       <div className="mx-auto grid max-w-[1240px] grid-cols-[minmax(0,1fr)] content-center items-center gap-7 px-5 pb-9 pt-5 min-h-[calc(100svh-52px)] sm:min-h-[calc(100svh-58px)] sm:gap-10 sm:px-10 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)] lg:content-stretch lg:gap-10 lg:pb-0">
-        <div className="order-2 text-center lg:order-1 lg:pb-5 lg:text-left">
-          <p className="hm-rise flex items-center justify-center gap-2.5 text-[11px] font-medium leading-snug text-white/90 sm:gap-3 sm:text-[13px] lg:justify-start">
-            <span role="img" aria-label="ISKCON" className="block h-6 w-[29px] shrink-0 bg-white sm:h-7 sm:w-[34px]" style={{ WebkitMask: "url(/iskcon-mask.png) center / contain no-repeat", mask: "url(/iskcon-mask.png) center / contain no-repeat" }} />
+        <div className="relative z-10 order-2 text-center lg:order-1 lg:pb-5 lg:text-left">
+          <p className="hm-rise flex items-center justify-center gap-2.5 text-[11px] font-medium leading-snug text-ink-2 sm:gap-3 sm:text-[13px] lg:justify-start">
+            <span role="img" aria-label="ISKCON" className="block h-6 w-[29px] shrink-0 bg-[#853500] sm:h-7 sm:w-[34px]" style={{ WebkitMask: "url(/iskcon-mask.png) center / contain no-repeat", mask: "url(/iskcon-mask.png) center / contain no-repeat" }} />
             The Authorized Archive of Sri Srimad Gour Govinda Swami
           </p>
-          <p className="hm-rise mt-5 text-[14px] font-semibold text-[#ffdcae] sm:text-[16px] lg:mt-6" style={{ animationDelay: ".05s" }}>Śrī Śrīmad Gour Govinda Swāmī Gurudeva</p>
+          <p className="hm-rise mt-5 text-[14px] font-semibold text-[#853500] sm:text-[16px] lg:mt-6" style={{ animationDelay: ".05s" }}>Śrī Śrīmad Gour Govinda Swāmī Gurudeva</p>
           {/* the motto of Taptajīvanam: tapta-jīvanam, life for those who suffer */}
-          <h1 className="hm-rise mt-2 text-[30px] font-semibold leading-[1.12] tracking-[-0.03em] text-white sm:text-[38px] lg:text-[clamp(38px,3.3vw,46px)]" style={{ animationDelay: ".08s" }}>Life for Those Aggrieved <br className="max-sm:hidden" />Within This Material World</h1>
-          <p className="hm-rise mx-auto mt-4 max-w-[34rem] text-[14px] leading-relaxed text-white/90 sm:text-[15.5px] lg:mx-0 lg:mt-5" style={{ animationDelay: ".16s" }}>
+          <h1 className="hm-rise mt-2 text-[30px] font-semibold leading-[1.12] tracking-[-0.03em] text-ink sm:text-[38px] lg:text-[clamp(38px,3.3vw,46px)]" style={{ animationDelay: ".08s" }}>Life for Those Aggrieved <br className="max-sm:hidden" />Within This Material World</h1>
+          <p className="hm-rise mx-auto mt-4 max-w-[34rem] text-[14px] leading-relaxed text-ink-2 sm:text-[15.5px] lg:mx-0 lg:mt-5" style={{ animationDelay: ".16s" }}>
             One digital home for the whole legacy of Śrīla Gurudeva: his words, his writings, his life and the memories of those who loved him, preserved with care for every searching heart.
           </p>
-          <nav aria-label="Quick links" className="mx-auto mt-7 grid max-w-xl grid-cols-6 rounded-xl bg-white p-1 lg:mx-0">
+          <nav aria-label="Quick links" className="mx-auto mt-7 grid max-w-xl grid-cols-6 rounded-xl border border-[#853500]/12 bg-white p-1 shadow-[0_10px_30px_-18px_rgba(107,37,0,.35)] lg:mx-0">
             {QUICK.map(([h, I, l]) => (
               <Link key={h} href={h} className="flex flex-col items-center gap-1.5 rounded-lg px-1 py-2.5 text-[11.5px] font-medium text-ink transition-colors hover:bg-[#f7efe4] hover:text-[#853500] sm:text-[12.5px]"><I size={19} strokeWidth={1.7} className="text-[#853500]" />{l}</Link>))}
           </nav>
           <div className="mx-auto mt-5 grid max-w-xl grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:justify-center lg:mx-0 lg:justify-start">
-            <Link href="/teachings/audio" className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-white px-5 text-[13.5px] font-semibold text-[#6b2500] transition-colors hover:bg-[#fdeedb]"><Headphones size={16} /><span className="sm:hidden">Listen</span><span className="max-sm:hidden">Listen to His Lectures</span></Link>
+            <Link href="/teachings/audio" className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#853500] px-5 text-[13.5px] font-semibold text-white transition-colors hover:bg-[#6b2500]"><Headphones size={16} /><span className="sm:hidden">Listen</span><span className="max-sm:hidden">Listen to His Lectures</span></Link>
             <Link href="/teachings/books" className={line}><BookOpen size={16} /><span className="sm:hidden">Read</span><span className="max-sm:hidden">Read His Books</span></Link>
             <Link href="/webfolio" className={`${line} col-span-2`}><ScrollText size={16} />Digital WebFolio</Link>
           </div>
         </div>
-        {/* the whole photograph of his body, never cropped; his seat stands on the lower edge of the screen */}
-        <div className="order-1 flex justify-center self-end lg:order-2">
+        {/* the whole photograph of his body, never cropped; his seat rests in the clouds */}
+        <div className="order-1 flex justify-center self-end lg:order-2"><div className="relative w-fit">
+          <span aria-hidden className="hm-sky" /><span aria-hidden className="hm-cloud hm-back" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/photos/gurudeva-harikatha.webp" srcSet="/photos/gurudeva-harikatha-sm.webp 850w, /photos/gurudeva-harikatha.webp 1700w" sizes="(min-width: 1024px) 560px, 80vw" alt="Śrīla Gurudeva speaking hari-kathā, his finger raised, the open book before him" width={1700} height={2295} fetchPriority="high" className="hm-him h-auto w-auto max-lg:[mask-image:linear-gradient(#000_88%,transparent)] max-w-full max-h-[56svh] lg:max-h-[min(calc(100svh-78px),860px)]" />
-        </div>
+          <img src="/photos/gurudeva-harikatha.webp" srcSet="/photos/gurudeva-harikatha-sm.webp 850w, /photos/gurudeva-harikatha.webp 1700w" sizes="(min-width: 1024px) 560px, 80vw" alt="Śrīla Gurudeva speaking hari-kathā, his finger raised, the open book before him" width={1700} height={2295} fetchPriority="high" className="hm-him relative h-auto w-auto max-w-full max-h-[56svh] lg:max-h-[min(calc(100svh-78px),860px)]" />
+          <span aria-hidden className="hm-cloud hm-front" />
+        </div></div>
       </div>
     </section>
   );
