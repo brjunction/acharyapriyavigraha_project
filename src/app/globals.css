@@ -589,25 +589,13 @@ html[data-motion="reduce"] .bless-word, html[data-motion="reduce"] .bless-rise, 
 @keyframes op-fade { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .op .op-up, .op .op-step, .op .op-node, .op .op-vline { opacity: 1 !important; transform: none !important; scale: 1 !important; transition: none !important; } .op .op-draw { stroke-dashoffset: 0; transition: none; } .op-pulse { animation: none; } }
 
-/* The verse card is never empty. Closed, it is a cover with the seal in its middle; when it is scrolled to, the seal
-   rolls to its place and the verse unrolls beside it, line by line. */
-.vs .vs-card { container-type: inline-size; transform: scale(.965); transition: transform 1.3s cubic-bezier(.3,.7,.2,1); }
-.vs .vs-seal { z-index: 1; transform: rotate(-60deg) scale(.94); transition: transform 1.5s cubic-bezier(.45,.05,.15,1); }
-.vs .vs-line { opacity: 0; transform: translateY(10px); filter: blur(5px); transition: opacity .9s ease, transform .9s cubic-bezier(.2,.75,.2,1), filter .9s ease; transition-delay: var(--d, 0s); }
-.vs .vs-cover { display: none; }
-@media (min-width: 1024px) {
-  .vs .vs-seal { transform: translateX(calc(50cqw - 142px)) rotate(360deg) scale(1.06); }
-  .vs .vs-panel { clip-path: inset(0 100% 0 0 round 24px); opacity: 0; transition: clip-path 1.4s cubic-bezier(.45,.05,.15,1) .12s, opacity .5s ease .12s; }
-  .vs .vs-cover { display: grid; transition: opacity .45s ease; }
-}
-@media (min-width: 1280px) { .vs .vs-seal { transform: translateX(calc(50cqw - 150px)) rotate(360deg) scale(1.06); } }
-.vs[data-on="1"] :is(.vs-card, .vs-seal, .vs-line) { opacity: 1; transform: none; filter: none; }
-.vs[data-on="1"] .vs-panel { clip-path: inset(0 0 0 0 round 24px); opacity: 1; } .vs[data-on="1"] .vs-cover { opacity: 0; }
+/* The verse card is complete from the start; it only settles upward a little when it is reached. */
+.vs .vs-card { transform: translateY(16px); transition: transform .8s cubic-bezier(.2,.75,.2,1); } .vs[data-on="1"] .vs-card { transform: none; }
 .op .op-right { opacity: 0; transform: translateX(44px); transition: opacity 1.1s ease, transform 1.2s cubic-bezier(.2,.75,.2,1); }
 .op[data-on="1"] .op-right { opacity: 1; transform: none; }
 @media (max-width: 1023px) { .op .op-right { transform: translateY(28px); } }
-@media (prefers-reduced-motion: reduce) { .vs :is(.vs-card, .vs-seal, .vs-panel, .vs-line), .op .op-right { opacity: 1 !important; transform: none !important; filter: none !important; clip-path: none !important; transition: none !important; } .vs .vs-cover { display: none !important; } }
-@media (scripting: none) { .vs .vs-cover { display: none !important; } .vs .vs-panel { clip-path: none !important; } .vs :is(.vs-card, .vs-seal, .vs-panel, .vs-line), .op :is(.op-up, .op-step, .op-node, .op-right) { opacity: 1 !important; transform: none !important; filter: none !important; scale: 1; } }
+@media (prefers-reduced-motion: reduce) { .vs .vs-card, .op .op-right { opacity: 1 !important; transform: none !important; transition: none !important; } }
+@media (scripting: none) { .vs .vs-card, .op :is(.op-up, .op-step, .op-node, .op-right) { opacity: 1 !important; transform: none !important; filter: none !important; scale: 1; } }
 
 /* Light hero (home): words lift softly; the gold phrase in saffron */
 .hero-light .hero-word:hover { color: inherit; text-shadow: 0 8px 24px rgba(194,90,28,.22); }
