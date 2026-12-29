@@ -1,7 +1,7 @@
 "use client";
 /* The two sections after the hero.
    “Kṛṣṇa sent him.” — Śrīla Prabhupāda and Śrīla Gurudeva side by side, his words beside them; the conversation and the letter open in full.
-   How Taptajīvanam began — one golden line that draws itself through the years, each year a point on it. */
+   How Taptajīvanam began — the years in full, with 2019 standing open. */
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, X } from "lucide-react";
@@ -126,65 +126,39 @@ export function VerseBand() {
   );
 }
 
-/** How Taptajīvanam began — Śrīla Guru Mahārāja in a round frame beside the heading, then one golden line that draws itself
-    through the years on a translucent card. Kept short: the years sit above and below the curve. */
+/** How Taptajīvanam began — Śrīla Guru Mahārāja and the heading on one side, the years down the other. Every step is shown
+    in full on every screen; 2019, the wish this site was made to fulfil, stands open on its own saffron panel. */
+const FOUNDING_YEAR = "2019";
 export function FounderJourney() {
   const [ref, on] = useInView<HTMLElement>();
-  const n = FOUNDER_STEPS.length; const W = 1200; const xs = FOUNDER_STEPS.map((_, i) => ((i + 0.5) / n) * W); const ys = FOUNDER_STEPS.map((_, i) => (i % 2 ? 110 : 60));
-  const d = xs.reduce((p, x, i) => (i === 0 ? `M0,${ys[0] + 25} C${x / 2},${ys[0] + 25} ${x / 2},${ys[0]} ${x},${ys[0]}` : `${p} C${(xs[i - 1] + x) / 2},${ys[i - 1]} ${(xs[i - 1] + x) / 2},${ys[i]} ${x},${ys[i]}`), "") + ` C${(xs[n - 1] + W) / 2},${ys[n - 1]} ${(xs[n - 1] + W) / 2},${ys[n - 1] - 25} ${W},${ys[n - 1] - 25}`;
   return (
-    <section ref={ref} data-on={on ? "1" : "0"} className="op relative isolate overflow-hidden bg-[linear-gradient(180deg,#fdf1e2_0%,#fbe6cc_100%)] py-12 sm:py-16">
-      <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(60%_50%_at_15%_10%,rgba(255,255,255,.7),transparent_70%)]" />
-      <div className="mx-auto max-w-[1180px] px-5 sm:px-8">
-        {/* Śrīla Guru Mahārāja beside the heading */}
-        <div className="flex flex-col items-center gap-5 text-center sm:flex-row sm:items-center sm:gap-7 sm:text-left">
-          <Link href="/about/founder" className="op-up group shrink-0" style={{ transitionDelay: ".05s" }} aria-label="Śrīla Haladhara Swāmī Guru Mahārāja — read his biography">
-            <span className="block size-28 overflow-hidden rounded-full ring-4 ring-white shadow-[0_18px_36px_-18px_rgba(90,40,5,.6)] sm:size-32">
+    <section ref={ref} data-on={on ? "1" : "0"} className="op relative isolate bg-[linear-gradient(180deg,#fffaf4_0%,#fdf1e2_100%)] py-12 sm:py-16 lg:py-20">
+      <div className="mx-auto grid max-w-[1180px] gap-9 px-5 sm:px-8 lg:grid-cols-[320px_minmax(0,1fr)] lg:gap-16">
+        <div className="op-up self-start lg:sticky lg:top-24">
+          <div className="flex items-center gap-4 sm:gap-6 lg:block">
+            <Link href="/about/founder" className="block shrink-0 overflow-hidden rounded-2xl" aria-label="Śrīla Haladhara Swāmī Guru Mahārāja — read his biography">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/photos/haladhara.webp" alt="Śrīla Haladhara Swāmī Guru Mahārāja" className="h-full w-full object-cover object-[50%_20%] transition duration-700 group-hover:scale-[1.04]" loading="lazy" />
-            </span>
-          </Link>
-          <div className="min-w-0">
-            <h2 className="op-up font-display text-[26px] font-bold leading-[1.1] tracking-[-0.03em] text-[#2b1a10] sm:text-[34px]" style={{ transitionDelay: ".12s" }}>How Taptajīvanam began</h2>
-            <p className="op-up mt-2 max-w-[680px] text-[13px] leading-relaxed text-ink-2 sm:text-[14.5px]" style={{ transitionDelay: ".2s" }}>Śrīla Haladhara Swāmī Guru Mahārāja, ISKCON Guru and Sannyāsī, travels and preaches Kṛṣṇa consciousness all around the world, sharing the teachings of Śrīla Prabhupāda and Śrī Śrīmad Gour Govinda Swāmī Gurudeva.</p>
-            <Link href="/about/founder" className="op-up group mt-2 inline-flex items-center gap-1 text-[13px] font-medium text-saffron" style={{ transitionDelay: ".26s" }}>Read his biography<ArrowRight size={13} className="transition group-hover:translate-x-0.5" /></Link>
+              <img src="/photos/haladhara.webp" alt="Śrīla Haladhara Swāmī Guru Mahārāja" className="size-24 object-cover object-[50%_20%] sm:size-32 lg:h-auto lg:w-full lg:aspect-square" loading="lazy" />
+            </Link>
+            <h2 className="font-display text-[26px] font-bold leading-[1.1] tracking-[-0.03em] text-[#2b1a10] sm:text-[34px] lg:mt-6">How Taptajīvanam began</h2>
           </div>
+          <p className="mt-4 max-w-[640px] text-[14px] leading-relaxed text-[#525252] lg:mt-3">Śrīla Haladhara Swāmī Guru Mahārāja, ISKCON Guru and Sannyāsī, travels and preaches Kṛṣṇa consciousness all around the world, sharing the teachings of Śrīla Prabhupāda and Śrī Śrīmad Gour Govinda Swāmī Gurudeva.</p>
+          <Link href="/about/founder" className="group mt-3 inline-flex items-center gap-1 text-[14px] font-medium text-[#853500]">Read his biography<ArrowRight size={14} className="transition group-hover:translate-x-0.5" /></Link>
         </div>
 
-        {/* desktop: the golden curve across a translucent card, years above and below it */}
-        <div className="op-up relative mt-8 hidden h-[400px] rounded-[28px] border border-white/70 bg-white/35 shadow-[0_24px_60px_-36px_rgba(90,40,5,.5)] backdrop-blur-sm lg:block" style={{ transitionDelay: ".2s" }}>
-          <svg viewBox={`0 0 ${W} 170`} preserveAspectRatio="none" className="absolute inset-x-0 top-[115px] h-[170px] w-full" aria-hidden>
-            <path d={d} fill="none" stroke="#efd3ad" strokeWidth="1.5" />
-            <path d={d} fill="none" stroke="url(#fj-g)" strokeWidth="2.5" strokeLinecap="round" pathLength={100} className="op-draw op-draw-slow" />
-            <defs><linearGradient id="fj-g" x1="0" x2="1"><stop offset="0" stopColor="#f3c77a" /><stop offset=".55" stopColor="#c2621d" /><stop offset="1" stopColor="#853500" /></linearGradient></defs>
-          </svg>
+        {/* the line sits between the years and the words; it starts at the first year, passes behind 2019 and ends at the last */}
+        <ol className="op-up relative self-center [--gap:26px] [--year:44px] sm:[--gap:32px] sm:[--year:64px]" style={{ transitionDelay: ".12s" }}>
           {FOUNDER_STEPS.map(([y, t, desc], i) => {
-            const hi = i === 3; const up = i % 2 === 0; const top = 115 + ys[i];
+            const hi = y === FOUNDING_YEAR; const first = i === 0; const last = i === FOUNDER_STEPS.length - 1;
             return (
-              <div key={y} className="group absolute" style={{ left: `${(xs[i] / W) * 100}%`, top }}>
-                <span className={`op-node absolute left-0 top-0 block -translate-x-1/2 -translate-y-1/2 rounded-full transition-[scale,box-shadow] duration-300 group-hover:scale-150 ${hi ? "size-5 bg-[radial-gradient(circle_at_35%_30%,#f3c77a,#c2621d)] shadow-[0_0_0_6px_rgba(232,145,60,.18),0_0_26px_rgba(232,145,60,.7)]" : "size-3 border-[3px] border-white bg-[#c2621d] shadow-[0_0_0_4px_rgba(194,98,29,.12)]"}`} style={{ transitionDelay: `${0.6 + i * 0.32}s` }} />
-                {hi && <span aria-hidden className="op-pulse absolute left-0 top-0 block size-5 rounded-full border border-[#e8913c]" />}
-                <div className={`op-step absolute left-0 w-[180px] -translate-x-1/2 text-center ${up ? "bottom-4" : "top-4"}`} style={{ transitionDelay: `${0.7 + i * 0.32}s` }}>
-                  <div className="cursor-default rounded-2xl px-2.5 py-2 transition duration-300 ease-out group-hover:-translate-y-1 group-hover:bg-white/90 group-hover:shadow-[0_18px_36px_-22px_rgba(90,40,5,.55)]">
-                    <p className={`font-display text-[18px] font-bold tabular-nums leading-none transition-colors duration-300 group-hover:text-[#c2621d] ${hi ? "text-[#c2621d]" : "text-[#d9a46c]"}`}>{y}</p>
-                    <p className={`mt-1.5 text-[13px] font-semibold leading-snug ${hi ? "text-[#853500]" : "text-ink"}`}>{t}</p>
-                    <p className="mt-1 line-clamp-2 text-[11.5px] leading-relaxed text-ink-2 group-hover:line-clamp-none">{desc}</p>
-                  </div>
+              <li key={y} className={`relative grid grid-cols-[var(--year)_minmax(0,1fr)] gap-x-[var(--gap)] ${hi ? "z-10 -mx-3 my-3 rounded-2xl bg-[#853500] px-3 py-6 sm:-mx-6 sm:px-6 sm:py-8" : "py-4"}`}>
+                {!hi && <span aria-hidden className={`absolute left-[calc(var(--year)+var(--gap)/2)] w-px bg-[#dcb78c] ${first ? "top-7" : "-top-3"} ${last ? "h-10" : "-bottom-3"}`} />}
+                {!hi && <span aria-hidden className="absolute left-[calc(var(--year)+var(--gap)/2-4px)] top-[23px] size-[9px] rounded-full bg-[#c2621d] ring-4 ring-[#fef6ec]" />}
+                <p className={`text-right font-display font-bold tabular-nums ${hi ? "text-[17px] leading-[26px] text-[#ffd98a] sm:text-[24px] sm:leading-[32px]" : "text-[15px] leading-[24px] text-[#a8561c] sm:text-[17px]"}`}>{y}</p>
+                <div>
+                  <h3 className={hi ? "text-[20px] font-semibold leading-[26px] tracking-[-0.015em] text-white sm:text-[25px] sm:leading-[32px]" : "text-[15.5px] font-semibold leading-[24px] text-[#1a1a1a] sm:text-[16.5px]"}>{t}</h3>
+                  <p className={hi ? "mt-2.5 max-w-[60ch] text-[15px] leading-[1.65] text-[#fdeeda] sm:text-[16.5px]" : "mt-1 max-w-[64ch] text-[14px] leading-[1.6] text-[#525252] sm:text-[14.5px]"}>{desc}</p>
                 </div>
-              </div>);
-          })}
-        </div>
-
-        {/* phone and tablet: the line runs down, on a translucent card */}
-        <ol className="op-up relative mt-7 space-y-5 rounded-[24px] border border-white/70 bg-white/40 p-5 pl-11 backdrop-blur-sm lg:hidden" style={{ transitionDelay: ".2s" }}>
-          <span aria-hidden className="op-vline absolute bottom-7 left-[23px] top-7 w-[2px] origin-top rounded-full bg-gradient-to-b from-[#f3c77a] via-[#c2621d] to-[#853500]" />
-          {FOUNDER_STEPS.map(([y, t, desc], i) => {
-            const hi = i === 3;
-            return (
-              <li key={y} className="op-step relative" style={{ transitionDelay: `${0.3 + i * 0.15}s` }}>
-                <span className={`absolute top-0.5 rounded-full ${hi ? "-left-[27px] size-4 bg-[radial-gradient(circle_at_35%_30%,#f3c77a,#c2621d)] shadow-[0_0_16px_rgba(232,145,60,.7)]" : "-left-[25px] size-3 border-2 border-[#fdf1e2] bg-[#c2621d]"}`} />
-                <p className="flex items-baseline gap-2"><span className={`font-display text-[15px] font-bold tabular-nums leading-none ${hi ? "text-[#c2621d]" : "text-[#d9a46c]"}`}>{y}</span><span className={`text-[13.5px] font-semibold ${hi ? "text-[#853500]" : "text-ink"}`}>{t}</span></p>
-                <p className="mt-1 line-clamp-2 text-[12px] leading-relaxed text-ink-2">{desc}</p>
               </li>);
           })}
         </ol>
