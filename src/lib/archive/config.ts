@@ -57,8 +57,8 @@ export const COLLECTIONS: Record<string, Collection> = {
     key: "disciples", label: "His disciples", singular: "disciple", base: "/gurudeva/disciples", layout: "people", icon: "IdCard", sort: "title",
     intro: "Those whom Śrīla Gurudeva accepted as his disciples, with their stories and their memories of him.",
     sections: [["india", "In India", ""], ["abroad", "Outside India", ""], ["departed", "In loving memory", "Those who have left this world"]],
-    fields: ["subtitle", "date", "date_label", "place", "country", "cover", "summary", "body", "images", "links", "related"],
-    labels: { subtitle: ["Name before initiation (optional)"], date: ["Initiation date"], date_label: ["Or initiation year as written"], place: ["Place of initiation"], country: ["Country they serve in"], cover: ["Photo"], summary: ["Their service, in one line"], body: ["Biography"], related: ["Their memories of Śrīla Gurudeva", "Choose from Memories & pastimes"] },
+    fields: ["subtitle", "date", "date_label", "place", "country", "status_label", "cover", "summary", "body", "images", "links", "related"],
+    labels: { subtitle: ["Name before initiation (optional)"], status_label: ["Left this world (only for those departed)", "e.g. 8 April 2022, Vṛndāvana"], date: ["Initiation date"], date_label: ["Or initiation year as written"], place: ["Place of initiation"], country: ["Country they serve in"], cover: ["Photo"], summary: ["Their service, in one line"], body: ["Biography"], related: ["Their memories of Śrīla Gurudeva", "Choose from Memories & pastimes"] },
     related: "memories",
   },
   centres: {

@@ -141,8 +141,8 @@ export async function ArchiveItem({ coll, slug, crumbs }: { coll: string; slug: 
   const k = siblings.findIndex((x) => x.id === i.id); const prev = k > 0 ? siblings[k - 1] : null; const next = k >= 0 && k < siblings.length - 1 ? siblings[k + 1] : null;
   const yt = youtube(i.media); const mp3 = i.media && /\.(mp3|m4a|ogg|wav)(\?|$)/i.test(i.media) ? i.media : null;
   const facts: [any, string, string | null][] = [
-    [User, c.layout === "letters" ? "From" : c.layout === "quotes" ? "Remembered by" : "Person", i.person], [User, "To", i.recipient], [User, "Service", i.person_role],
-    [Calendar, c.layout === "people" ? "Initiated" : "Date", whenOf(i) || null], [MapPin, "Place", [i.place, i.region, i.country].filter(Boolean).join(", ") || null], [Star, "Status", i.status_label],
+    [User, c.layout === "letters" ? "From" : c.key === "glorifications" ? "By" : c.layout === "quotes" ? "Remembered by" : "Person", i.person], [User, "To", i.recipient], [User, "Service", i.person_role],
+    [Calendar, c.layout === "people" ? "Initiated" : "Date", whenOf(i) || null], [MapPin, c.layout === "people" ? "Country" : "Place", [i.place, i.region, i.country].filter(Boolean).join(", ") || null], [Star, c.layout === "people" ? "Left this world" : "Status", i.status_label],
   ];
   const isAlbum = c.layout === "albums"; const isObject = c.layout === "objects";
   return (
@@ -151,7 +151,7 @@ export async function ArchiveItem({ coll, slug, crumbs }: { coll: string; slug: 
         <Crumbs items={crumbs || [{ href: "/gurudeva", label: "Śrīla Gurudeva" }, { href: c.base, label: c.label }, ...(sec ? [{ href: `${c.base}?section=${sec.key}`, label: sec.title }] : [])]} />
         <div className={`mt-6 grid gap-10 ${isAlbum ? "" : "lg:grid-cols-[minmax(0,1fr)_280px]"}`}>
           <article className="min-w-0">
-            {sec && sec.title !== i.title && <p className="text-[12.5px] font-medium text-ink-3">{sec.title}</p>}
+            {sec && sec.title !== i.title && <p className="text-[12.5px] font-medium text-ink-3">{c.layout === "people" && sec.key !== "departed" ? "Disciple of Śrīla Gurudeva" : sec.title}</p>}
             <div className={c.layout === "people" ? "mt-2 flex items-center gap-4" : ""}>
               {c.layout === "people" && <Face src={i.cover} name={i.title} className="size-20 shrink-0 rounded-full text-[24px]" />}
               <div><h1 className="mt-1 text-[28px] leading-tight text-ink sm:text-[32px]" style={serif}>{i.title}</h1>{i.subtitle && <p className="mt-1 text-[15px] text-ink-2">{i.subtitle}</p>}</div>
@@ -171,11 +171,11 @@ export async function ArchiveItem({ coll, slug, crumbs }: { coll: string; slug: 
               {next && <Link href={`${c.base}/${next.slug}`} className="rounded-xl border border-line p-3 text-right text-[13px] hover:border-line-strong"><span className="text-[11.5px] text-ink-3">Next</span><span className="mt-0.5 block font-medium text-ink">{next.title}</span></Link>}
             </nav>}
           </article>
-          {!isAlbum && <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start">
+          {!isAlbum && <aside className="min-w-0 space-y-6 lg:sticky lg:top-24 lg:self-start">
             {c.layout !== "projects" && facts.some(([, , v]) => v) && <dl className="divide-y divide-line rounded-xl border border-line text-[13px]">{facts.filter(([, , v]) => v).map(([I, l, v]) => <div key={l} className="flex gap-3 px-4 py-2.5"><I size={14} className="mt-0.5 shrink-0 text-ink-3" /><div><dt className="text-[11.5px] text-ink-3">{l}</dt><dd className="text-ink">{v}</dd></div></div>)}</dl>}
             {i.links?.length > 0 && <div className="space-y-1.5">{i.links.map((l) => <a key={l.url} href={l.url} target={l.url.startsWith("http") ? "_blank" : undefined} rel="noreferrer" className="flex items-center justify-between gap-2 rounded-lg border border-line px-3 py-2 text-[13px] font-medium text-ink hover:border-line-strong hover:text-ink hover:underline">{l.label || l.url}<ExternalLink size={13} className="text-ink-3" /></a>)}</div>}
             {related.length > 0 && <div><p className="mb-2 text-[11.5px] font-semibold uppercase tracking-[0.08em] text-ink-3">{c.labels?.related?.[0] || "Related"}</p><div className="space-y-1">{related.map((r) => { const rc = COLLECTIONS[r.collection]; return <Link key={r.id} href={`${rc.base}/${r.slug}`} className="block rounded-lg px-2 py-1.5 text-[13px] text-ink-2 hover:bg-band hover:text-ink hover:underline">{r.title}</Link>; })}</div></div>}
-            {siblings.length > 1 && <div><p className="mb-2 text-[11.5px] font-semibold uppercase tracking-[0.08em] text-ink-3">More in {sec?.title || c.label}</p><div className="space-y-0.5">{siblings.filter((x) => x.id !== i.id).slice(0, 8).map((x) => <Link key={x.id} href={`${c.base}/${x.slug}`} className="block truncate rounded-lg px-2 py-1.5 text-[13px] text-ink-2 hover:bg-band hover:text-ink hover:underline">{x.title}</Link>)}</div></div>}
+            {siblings.length > 1 && <div><p className="mb-2 text-[11.5px] font-semibold uppercase tracking-[0.08em] text-ink-3">{c.layout === "people" ? (sec?.key === "departed" ? "Also remembered" : "More of his disciples") : `More in ${sec?.title || c.label}`}</p><div className="space-y-0.5">{siblings.filter((x) => x.id !== i.id).slice(0, 8).map((x) => <Link key={x.id} href={`${c.base}/${x.slug}`} className="block truncate rounded-lg px-2 py-1.5 text-[13px] text-ink-2 hover:bg-band hover:text-ink hover:underline">{x.title}</Link>)}</div></div>}
             {i.tags?.length > 0 && <div className="flex flex-wrap gap-1.5">{i.tags.map((t) => <Link key={t} href={`${c.base}?q=${encodeURIComponent(t)}`} className="rounded-full border border-line px-2.5 py-0.5 text-[12px] text-ink-2 hover:border-line-strong">{t}</Link>)}</div>}
           </aside>}
         </div>

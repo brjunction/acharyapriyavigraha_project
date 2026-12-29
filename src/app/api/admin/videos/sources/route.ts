@@ -9,7 +9,8 @@ export const maxDuration = 60;
 export async function GET() {
   const g = await guard("viewer"); if ("res" in g) return g.res;
   const rows = await sql`select s.*, (select count(*)::int from video_source_items i where i.source_id = s.id) as videos, (select count(*)::int from video_source_items i where i.source_id = s.id and not exists (select 1 from videos v where v.youtube_id = i.youtube_id)) as missing from video_sources s order by position, created_at`;
-  return json({ sources: rows, hasKey: !!(await apiKey()), envKey: !!process.env.YOUTUBE_API_KEY });
+  const last = (await sql`select value from settings where key = 'youtube_last_run'`)[0]?.value ?? null;
+  return json({ sources: rows, last, hasKey: !!(await apiKey()), envKey: !!process.env.YOUTUBE_API_KEY });
 }
 /** { url } adds a source · { sync: id | "all" } fetches · { key } saves the API key · { resort: true, ids? } re-sorts from titles. */
 export async function POST(req: Request) {
@@ -21,7 +22,7 @@ export async function POST(req: Request) {
     for (const raw of b.urls.map((x: string) => String(x).trim()).filter(Boolean).slice(0, 200)) {
       try {
         if (videoId(raw) && !/[?&]list=/.test(raw)) { const added = await addVideo(raw, b.kind); out.push({ url: raw, ok: true, note: added ? "Video added" : "Video already here" }); continue; }
-        const r = await resolve(raw); const m = await sourceMeta({ kind: r.kind, ref: r.ref }, await apiKey());
+        const r = await resolve(raw); const m = await sourceMeta({ kind: r.kind, ref: r.ref }, await apiKey()); r.name ||= m.name || null;
         const show = ["row", "playlist", "shorts", "channel"].includes(b.show_as) ? b.show_as : r.kind === "channel" ? "channel" : "row";
         const dup = (await sql`select id from video_sources where ref = ${r.ref}`)[0] as any;
         const row = dup || (await sql`insert into video_sources (url, name, kind, ref, default_kind, section, show_as, avatar, description, section_id, position) values (${raw}, ${r.name}, ${r.kind}, ${r.ref}, ${b.kind || null}, ${String(b.section || "").trim() || null}, ${show}, ${m.avatar}, ${m.description}, ${b.section_id || null}, (select coalesce(max(position), 0) + 1 from video_sources)) on conflict (url) do update set ref = excluded.ref, name = coalesce(video_sources.name, excluded.name), avatar = coalesce(video_sources.avatar, excluded.avatar) returning id`)[0];

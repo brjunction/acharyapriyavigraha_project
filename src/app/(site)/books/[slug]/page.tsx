@@ -8,16 +8,18 @@ import { BookActions } from "@/components/books/book-actions";
 import { SITE } from "@/lib/cms/render";
 import { langName, langNative } from "@/lib/content/book-langs";
 import type { Node } from "@/lib/content/books";
+import { CARITA } from "@/lib/content/ananda-articles";
+import { AnnouncedBook } from "@/components/books/announced";
 
 export const revalidate = 300;
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  const { slug } = await params; const r = await getBook(slug); if (!r) return {};
+  const { slug } = await params; const r = await getBook(slug); if (!r) return slug === CARITA.slug ? { title: CARITA.title, description: CARITA.description, alternates: { canonical: `/books/${slug}` } } : {};
   return { title: r.book.title, description: r.book.description || r.book.subtitle, openGraph: { images: r.book.cover_url ? [r.book.cover_url] : undefined }, alternates: { canonical: `/books/${slug}` } };
 }
 
 /** A book's first page: cover, about, languages, how to read, and the contents. No chapter text here. */
 export default async function BookHome({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params; const r = await getBook(slug); if (!r) notFound();
+  const { slug } = await params; const r = await getBook(slug); if (!r) { if (slug === CARITA.slug) return <AnnouncedBook />; notFound(); }
   const { book, nodes, flat } = r; const num = numbering(nodes); const trs = await getTranslations(book);
   const top = nodes.filter((n) => !n.parent_id).sort((a, b) => a.position - b.position);
   const kids = (id: string) => nodes.filter((n) => n.parent_id === id).sort((a, b) => a.position - b.position);

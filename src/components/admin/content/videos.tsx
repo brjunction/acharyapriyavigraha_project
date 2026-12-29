@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Clapperboard, Plus, Search, Youtube, Trash2, Eye, EyeOff, ExternalLink, Play, Check, ArrowUp, ArrowDown, RefreshCw } from "lucide-react";
+import { Clapperboard, Plus, Search, Youtube, Trash2, Eye, EyeOff, ExternalLink, Play, Check, ArrowUp, ArrowDown, RefreshCw, AlertTriangle } from "lucide-react";
 import { durText, parseDur } from "@/lib/content/text";
 import { fetchSources, FetchPanel } from "./fetch-runner";
 import { Btn, Badge, Card, Field, Input, Select, Textarea, PageHeader, Sheet, Empty, Modal, Tabs, api, toast, cn } from "../ui";
@@ -85,9 +85,23 @@ function VideoEditor({ id, onClose, onSaved }: { id: string; onClose: () => void
   );
 }
 
+type LastRun = { at: string; playlists: number; failed: string[]; added: number; hidden: number; back: number; error: string | null };
+const many = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
+/** What the last nightly update did, in one line. */
+function LastUpdate({ r }: { r: LastRun }) {
+  const did = [r.added ? `${many(r.added, "new video")} added` : "no new videos", r.hidden && `${many(r.hidden, "video")} no longer on YouTube hidden`, r.back && `${many(r.back, "video")} back on YouTube shown again`].filter(Boolean).join(", ");
+  const bad = r.failed.length > 0 || !!r.error;
+  return (
+    <div className="flex items-start gap-2 border-b border-zinc-100 px-4 py-2.5 text-[12.5px] leading-relaxed text-zinc-600">
+      {bad ? <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-600" /> : <Check className="mt-0.5 size-4 shrink-0 text-emerald-600" />}
+      <p>Last nightly update {new Date(r.at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}: {many(r.playlists, "playlist")} checked, {did}.{r.failed.length > 0 && ` Not updated, to be tried again tonight: ${r.failed.join(", ")}.`}{r.error && ` ${r.error}`}</p>
+    </div>
+  );
+}
+
 /** All the places videos come from: as many channels and playlists as needed, plus single links. */
 function Sources() {
-  const [d, setD] = useState<{ sources: any[]; hasKey: boolean; envKey: boolean } | null>(null); const [text, setText] = useState(""); const [kind, setKind] = useState(""); const [busy, setBusy] = useState(""); const [key, setKey] = useState("");
+  const [d, setD] = useState<{ sources: any[]; hasKey: boolean; envKey: boolean; last?: LastRun | null } | null>(null); const [text, setText] = useState(""); const [kind, setKind] = useState(""); const [busy, setBusy] = useState(""); const [key, setKey] = useState("");
   const [log, setLog] = useState<{ url?: string; ok: boolean; note: string }[]>([]);
   const [secs, setSecs] = useState<{ id: string; name: string }[]>([]);
   const load = () => { api("/api/admin/videos/sources").then(setD).catch((e) => toast(e.message, true)); api<{ sections: { id: string; name: string }[] }>("/api/admin/videos/sections").then((r) => setSecs(r.sections)).catch(() => {}); }; useEffect(() => { load(); }, []);
@@ -112,6 +126,7 @@ function Sources() {
         </Card>
         <Card>
           <div className="flex items-center justify-between border-b border-zinc-100 px-4 py-3"><p className="text-[13.5px] font-semibold">Channels & playlists <span className="font-normal text-zinc-400">{d?.sources.length || 0} · {total.toLocaleString()} videos</span></p>{d && d.sources.length > 0 && <Btn size="sm" onClick={() => sync("all")} title="Adds new videos and drops those removed from each playlist on YouTube">Update all playlists</Btn>}</div>
+          {d?.last && <LastUpdate r={d.last} />}
           {d?.sources.length ? <div className="divide-y divide-zinc-100">{d.sources.map((s, si) => { const up = (u: Record<string, any>) => api("/api/admin/videos/sources", "POST", { update: { id: s.id, ...u } }).then(load); const move = (dir: number) => { const ids = d.sources.map((x) => x.id); const j = si + dir; if (j < 0 || j >= ids.length) return; [ids[si], ids[j]] = [ids[j], ids[si]]; api("/api/admin/videos/sources", "POST", { order: ids }).then(load); }; return (
             <div key={s.id} className={cn("flex flex-wrap items-center gap-3 px-4 py-3", s.hidden && "opacity-50")}>
               {s.avatar ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={s.avatar} alt="" className={cn("size-10 shrink-0 object-cover", s.kind === "channel" ? "rounded-full" : "aspect-video w-16 rounded-md")} /> : <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-red-50"><Youtube className="size-4 text-red-600" /></span>}
@@ -120,7 +135,7 @@ function Sources() {
                 {s.sync_error && <p className="mt-1 flex items-start gap-1 px-1 text-[11.5px] text-red-600"><span>✕</span>{s.sync_error}</p>}
                 <div className="mt-1.5 flex flex-wrap gap-1.5">
                   <Select value={s.section_id || ""} onChange={(e) => api("/api/admin/videos/sections", "POST", e.target.value ? { attach: { id: e.target.value, source: s.id } } : { detach: { source: s.id } }).then(() => { load(); if (e.target.value && !s.last_synced_at) fetchSources([{ id: s.id, name: s.name }], load); })} className="!h-7 !w-48 text-[12px]" title="The page section this playlist or channel feeds"><option value="">Not in a section</option>{secs.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</Select>
-                  <Select value={s.default_kind || ""} onChange={(e) => up({ default_kind: e.target.value })} className="!h-7 !w-36 text-[12px]"><option value="">Kind from title</option>{VIDEO_KINDS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</Select>
+                  <Select value={s.default_kind || ""} onChange={(e) => up({ default_kind: e.target.value })} className="!h-7 !w-44 text-[12px]"><option value="">Kind from title</option>{VIDEO_KINDS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</Select>
                 </div></div>
               <span className="flex items-center"><button title="Move up" onClick={() => move(-1)} className="p-1 text-zinc-400 hover:text-zinc-900"><ArrowUp className="size-4" /></button><button title="Move down" onClick={() => move(1)} className="p-1 text-zinc-400 hover:text-zinc-900"><ArrowDown className="size-4" /></button></span>
               <button title={s.hidden ? "Show on the website" : "Hide from the website"} onClick={() => up({ hidden: !s.hidden })} className="p-1.5 text-zinc-400 hover:text-zinc-900">{s.hidden ? <EyeOff className="size-4" /> : <Eye className="size-4" />}</button>
@@ -132,7 +147,7 @@ function Sources() {
       </div>
       <aside className="space-y-4">
         <Card className="p-4 text-[12.5px] leading-relaxed text-zinc-600"><p className="text-[13px] font-semibold text-zinc-900">How it works</p>
-          <ul className="mt-2 list-disc space-y-1 pl-4"><li>Choose the <b>page section</b> each playlist or channel feeds (sections are made in <b>Page sections</b>). Channels are also listed on the Channels tab.</li><li><b>Update</b> brings in the new videos of a playlist and drops those removed from it on YouTube. Each video is kept once, even when it is in several playlists.</li><li><b>Channels</b> are only links for visitors to subscribe on YouTube; their videos are not brought in.</li><li>New videos are fetched by themselves every night.</li><li>A video in two playlists is kept once.</li><li>Your corrections to a video are never overwritten.</li><li>Choose a kind for a whole playlist (e.g. all Kīrtanas) with the menu beside it.</li></ul></Card>
+          <ul className="mt-2 list-disc space-y-1 pl-4"><li>Choose the <b>page section</b> each playlist or channel feeds (sections are made in <b>Page sections</b>). Channels are also listed on the Channels tab.</li><li><b>Update</b> brings in the new videos of a playlist and drops those removed from it on YouTube. Each video is kept once, even when it is in several playlists.</li><li><b>Channels</b> are only links for visitors to subscribe on YouTube; their videos are not brought in.</li><li><b>Every night</b> each playlist is matched with YouTube by itself: new videos come in, removed ones leave, and changed titles and order follow.</li><li>Videos made private or deleted on YouTube are hidden by themselves, and shown again if they return.</li><li>To keep a video of a playlist off the website, <b>hide</b> it. A deleted one comes back the next night.</li><li>A video in two playlists is kept once.</li><li>Your corrections to a video are never overwritten.</li><li>Choose a kind for a whole playlist (e.g. all Kīrtanas) with the menu beside it.</li></ul></Card>
         <Card className="p-4"><p className="flex items-center justify-between text-[13px] font-semibold">YouTube API key {d?.hasKey ? <Badge tone="green">Saved</Badge> : <Badge tone="outline">Optional</Badge>}</p>
           <p className="mt-1 text-[12px] leading-relaxed text-zinc-500">With a free key (Google Cloud → YouTube Data API v3), every video also gets its upload date, description and exact length, and very large channels fetch reliably.</p>
           {d?.envKey ? <p className="mt-2 text-[12px]">A key is set on the server.</p> : <div className="mt-2 flex gap-2"><Input type="password" value={key} onChange={(e) => setKey(e.target.value)} placeholder={d?.hasKey ? "•••••••• (saved)" : "Paste the key"} /><Btn size="sm" onClick={async () => { await api("/api/admin/videos/sources", "POST", { key }); setKey(""); toast(key ? "Key saved." : "Key removed."); load(); }}>{key ? "Save" : "Remove"}</Btn></div>}
