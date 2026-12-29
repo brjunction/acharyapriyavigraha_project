@@ -16,10 +16,9 @@ const H2 = ({ children, light }: { children: React.ReactNode; light?: boolean })
   <h2 className={`mt-3 text-balance text-[24px] font-semibold leading-[1.15] tracking-[-0.025em] sm:mt-4 sm:text-[30px] lg:text-[36px] ${light ? "text-[#fff1da]" : "text-[#1a1a1a]"}`}>{children}</h2>
 );
 
-/** How much a WebFolio chapter holds: books and subjects are counted themselves, the rest by what is inside them. */
+/** How much a WebFolio chapter holds: books are counted themselves, the rest by what is inside them. */
 export function chapterCount(s: FSec) {
   if (s.key === "books") return s.groups.length;
-  if (s.key === "tattva") return s.groups.filter((g) => g.key !== "verses").length;
   return s.groups.reduce((a, g) => a + (g.count || 0), 0);
 }
 
@@ -119,8 +118,8 @@ const Line = ({ href, name, n, strong }: { href: string; name: string; n?: numbe
   </Link></li>
 );
 
-export function WebFolioBook({ folio }: { folio: FSec[] }) {
-  const chapters = folio.filter((s) => s.key !== "website" && s.key !== "pages" && (s.key === "gurudeva" || chapterCount(s) > 0));
+export function WebFolioBook({ folio, subjects }: { folio: FSec[]; subjects: number }) {
+  const chapters = folio.filter((s) => s.key !== "website" && s.key !== "pages" && (s.key === "gurudeva" || (s.key === "tattva" ? subjects : chapterCount(s)) > 0));
   const first = folio.find((s) => s.key === "gurudeva");
   const pages = (first?.groups || []).filter((g) => g.count !== 0).slice(0, 7);
   return (
@@ -145,7 +144,7 @@ export function WebFolioBook({ folio }: { folio: FSec[] }) {
               <div className="px-6 py-7 sm:py-8 sm:pl-6 sm:pr-7 lg:pl-8 lg:pr-9">
                 <p className="text-center text-[21px] text-[#853500]">Contents</p>
                 <span aria-hidden className="mx-auto mb-4 mt-2 block h-px w-12 bg-[#c2621d]/60" />
-                <ul>{chapters.map((s) => <Line key={s.key} href={`/webfolio/${s.key}`} name={s.title} n={chapterCount(s)} strong />)}</ul>
+                <ul>{chapters.map((s) => <Line key={s.key} href={`/webfolio/${s.key}`} name={s.title} n={s.key === "tattva" ? subjects : chapterCount(s)} strong />)}</ul>
               </div>
               <div className="hidden px-6 py-8 sm:block sm:pl-7 sm:pr-6 lg:pl-9 lg:pr-8">
                 {/* eslint-disable-next-line @next/next/no-img-element */}

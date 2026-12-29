@@ -51,7 +51,7 @@ export async function HomePage({ blessing }: { blessing?: string }) {
       <BooksNew shelf={shelf} />
       <SubjectIndex topics={topics} />
       <Shelves folio={folio} subjects={tps.length} />
-      <WebFolioBook folio={folio} />
+      <WebFolioBook folio={folio} subjects={tps.length} />
       <ThanksNew />
     </>
   );
