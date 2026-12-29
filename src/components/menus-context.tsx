@@ -11,5 +11,5 @@ export function MenusProvider({ saved, simple = null, children }: { saved: MenuJ
   return <Ctx.Provider value={menus}><SimpleCtx.Provider value={simple}>{children}</SimpleCtx.Provider></Ctx.Provider>;
 }
 export const useMenus = () => useContext(Ctx);
-/** Editor choices for the Simple menu (icons, pictures, big buttons). */
+/** Editor choices for the website's menu (names, photos, pages). */
 export const useSimpleCfg = () => useContext(SimpleCtx);

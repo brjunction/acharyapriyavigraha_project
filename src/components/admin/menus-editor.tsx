@@ -27,14 +27,14 @@ export function MenusEditor({ initial, defaults }: { initial: MenuJ[]; defaults:
   const [open, setOpen] = useState<string>(initial[0]?.key); const [paths, setPaths] = useState<string[]>([]);
   useEffect(() => { api<{ path: string }[]>("/api/admin/pages").then((p) => setPaths(p.map((x) => x.path))).catch(() => {}); }, []);
   const set = (fn: (m: MenuJ[]) => MenuJ[]) => { setMenus((m) => fn(structuredClone(m))); setDirty(true); };
-  const save = async () => { setBusy(true); try { await api("/api/admin/settings", "PUT", { menus }); setDirty(false); toast("Menus saved. The website shows them now."); } catch (e: any) { toast(e.message, true); } finally { setBusy(false); } };
+  const save = async () => { setBusy(true); try { await api("/api/admin/settings", "PUT", { menus }); setDirty(false); toast("List saved. The website shows it now."); } catch (e: any) { toast(e.message, true); } finally { setBusy(false); } };
   const allHrefs = Array.from(new Set([...paths, ...defaults.flatMap((m) => [m.href, ...m.groups.flatMap((g) => g.links.map((l) => l.href))])])).sort();
 
   return (
     <div>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <div><h2 className="text-[20px] font-bold tracking-[-0.02em]">Advanced menu</h2><p className="text-ink-3">The full menu. Change names, descriptions, icons and links; add or hide items. The Simple menu is built from this one.</p></div>
-        <div className="flex gap-2"><Btn onClick={() => { if (confirm("Put every menu back to the original?")) { setMenus(defaults); setDirty(true); } }}><RotateCcw size={15} />Original</Btn><Btn kind="primary" busy={busy} disabled={!dirty} onClick={save}>Save menus</Btn></div>
+        <div><h2 className="text-[20px] font-bold tracking-[-0.02em]">All pages</h2><p className="text-ink-3">The full list, shown on each section’s own page and in the footer and search. Change names, descriptions, icons and links; add or hide items.</p></div>
+        <div className="flex gap-2"><Btn onClick={() => { if (confirm("Put the full list back to the original?")) { setMenus(defaults); setDirty(true); } }}><RotateCcw size={15} />Original</Btn><Btn kind="primary" busy={busy} disabled={!dirty} onClick={save}>Save list</Btn></div>
       </div>
       <datalist id="hrefs">{allHrefs.map((h) => <option key={h} value={h} />)}</datalist>
       <div className="space-y-3">
@@ -99,41 +99,40 @@ export function MenusEditor({ initial, defaults }: { initial: MenuJ[]; defaults:
   );
 }
 
-/** Simple menu (for elderly visitors): the icon or photo of each of the four sections and their four big buttons. */
+/** The menu at the top of the website: the name, photo and pages of each of the four sections. */
 export function SimpleMenuEditor({ initial }: { initial: SimpleCfg }) {
   const [cfg, setCfg] = useState<SimpleCfg>(initial); const [dirty, setDirty] = useState(false); const [busy, setBusy] = useState(false);
-  const sec = (k: string) => { const d = SIMPLE_DEFAULTS.find((x) => x.key === k)!; const c = cfg[k] || {}; return { label: c.label || d.label, intro: c.intro || d.intro, icon: c.icon || d.icon, featured: c.featured?.length ? c.featured : d.featured }; };
-  const up = (k: string, p: Partial<SimpleSectionJ>) => { setCfg((x) => ({ ...x, [k]: { ...sec(k), ...p } })); setDirty(true); };
-  const save = async () => { setBusy(true); try { await api("/api/admin/settings", "PUT", { simple_menu: cfg }); setDirty(false); toast("Simple menu saved. The website shows it now."); } catch (e: any) { toast(e.message, true); } finally { setBusy(false); } };
+  const [media, setMedia] = useState<string | null>(null);
+  const sec = (k: string) => { const d = SIMPLE_DEFAULTS.find((x) => x.key === k)!; const c = cfg[k] || {}; return { label: c.label || d.label, photo: c.photo || d.photo, featured: c.featured?.length ? c.featured : d.featured }; };
+  const up = (k: string, p: Partial<SimpleSectionJ>) => { setCfg((x) => ({ ...x, [k]: { ...sec(k), photo: x[k]?.photo, ...p } })); setDirty(true); };
+  const save = async () => { setBusy(true); try { await api("/api/admin/settings", "PUT", { simple_menu: cfg }); setDirty(false); toast("Menu saved. The website shows it now."); } catch (e: any) { toast(e.message, true); } finally { setBusy(false); } };
   return (
     <div className="mb-10">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div><h2 className="text-[20px] font-bold tracking-[-0.02em]">Simple menu</h2><p className="text-ink-3">What most visitors see first. Click an icon to choose another one, or upload a photo. Choose the main pages of each section; “See everything” opens the full menu.</p></div>
-        <div className="flex gap-2"><Btn onClick={() => { if (confirm("Put the Simple menu back to the original?")) { setCfg({}); setDirty(true); } }}><RotateCcw size={15} />Original</Btn><Btn kind="primary" busy={busy} disabled={!dirty} onClick={save}>Save Simple menu</Btn></div>
+        <div><h2 className="text-[20px] font-bold tracking-[-0.02em]">Top menu</h2><p className="text-ink-3">What every visitor sees. Click a photo to choose another one. Keep each section short; its other pages stay on the section’s own page.</p></div>
+        <div className="flex gap-2"><Btn onClick={() => { if (confirm("Put the top menu back to the original?")) { setCfg({}); setDirty(true); } }}><RotateCcw size={15} />Original</Btn><Btn kind="primary" busy={busy} disabled={!dirty} onClick={save}>Save top menu</Btn></div>
       </div>
       <div className="grid gap-3 lg:grid-cols-2">
         {SIMPLE_DEFAULTS.map((d) => { const s = sec(d.key); return (
           <div key={d.key} className="rounded-2xl border border-line bg-white p-3">
             <div className="flex items-center gap-2">
-              <IconPick value={s.icon} onChange={(v) => up(d.key, { icon: v })} />
+              <button onClick={() => setMedia(d.key)} title="Change photo" className="size-10 shrink-0 overflow-hidden rounded-lg border border-line hover:border-saffron">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={s.photo} alt="" className="h-full w-full object-cover" /></button>
               <input className={`${box} !h-9 text-[14.5px] font-bold`} value={s.label} onChange={(e) => up(d.key, { label: e.target.value })} />
             </div>
-            <input className={`${box} mt-1 text-ink-3`} value={s.intro} onChange={(e) => up(d.key, { intro: e.target.value })} placeholder="Short line under the name" />
-            <p className="mb-1 mt-3 px-2 text-[11.5px] font-semibold text-ink-3">Main pages shown in this menu (the rest is under “See everything”)</p>
+            <p className="mb-1 mt-3 px-2 text-[11.5px] font-semibold text-ink-3">Pages in this section</p>
             {s.featured.map((f, i) => { const setF = (p: Partial<SimpleFeaturedJ>) => up(d.key, { featured: s.featured.map((x, j) => (j === i ? { ...x, ...p } : x)) }); return (
               <div key={i} className="flex items-start gap-1.5 rounded-lg p-1 hover:bg-[#faf6f0]">
-                <IconPick value={f.icon || "FileText"} onChange={(v) => setF({ icon: v })} />
                 <div className="grid min-w-0 flex-1 gap-0.5 sm:grid-cols-2">
                   <input className={`${box} font-semibold`} value={f.label} onChange={(e) => setF({ label: e.target.value })} placeholder="Name" />
-                  <input className={`${box} text-[11.5px] uppercase tracking-[0.08em] text-saffron sm:col-span-2`} value={f.group || ""} onChange={(e) => setF({ group: e.target.value })} placeholder="Group (items with the same group sit together in one coloured row)" />
-                  <input className={`${box} text-ink-3`} value={f.note || ""} onChange={(e) => setF({ note: e.target.value })} placeholder="Second line (optional)" />
+                  <input className={`${box} text-[12px] text-saffron`} value={f.group || ""} onChange={(e) => setF({ group: e.target.value })} placeholder="Heading (pages with the same heading sit together)" />
                   <input list="hrefs" className={`${box} !h-7 text-[11.5px] text-[#2a4f9a] sm:col-span-2`} value={f.href} onChange={(e) => setF({ href: e.target.value })} placeholder="/page-address" />
                 </div>
                 <button title="Remove" onClick={() => up(d.key, { featured: s.featured.filter((_, j) => j !== i) })} className="mt-1 p-1 text-ink-3 hover:text-[#a3281e]"><Trash2 size={14} /></button>
               </div>); })}
-            <button onClick={() => up(d.key, { featured: [...s.featured, { href: "/", label: "New item", icon: "FileText" }] })} className="mt-1 flex items-center gap-1 rounded-lg px-2 py-1 text-[12px] font-medium text-ink-3 hover:text-saffron"><Plus size={13} />Add an item</button>
+            <button onClick={() => up(d.key, { featured: [...s.featured, { href: "/", label: "New item", group: s.featured.at(-1)?.group }] })} className="mt-1 flex items-center gap-1 rounded-lg px-2 py-1 text-[12px] font-medium text-ink-3 hover:text-saffron"><Plus size={13} />Add an item</button>
           </div>); })}
       </div>
+      {media && <MediaPicker onClose={() => setMedia(null)} onPick={(i) => { up(media, { photo: i[0].url }); setMedia(null); }} />}
     </div>
   );
 }
