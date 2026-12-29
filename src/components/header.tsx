@@ -147,7 +147,7 @@ function ModeSwitch({ mode, setMode, big = false, small = false }: { mode: Mode;
     <div role="radiogroup" aria-label="Menu style" className={`flex shrink-0 items-center rounded-full border border-line bg-band/60 p-0.5 ${big ? "w-full" : ""}`}>
       {(["simple", "advanced"] as Mode[]).map((m) => (
         <button key={m} role="radio" aria-checked={mode === m} onClick={() => setMode(m)}
-          className={`rounded-full font-medium transition ${big ? "flex-1 py-2 text-[13.5px]" : small ? "px-2.5 py-1 text-[11.5px]" : "px-3 py-1 text-[12px]"} ${mode === m ? "bg-white text-ink shadow-[0_1px_3px_rgba(0,0,0,.12)]" : "text-ink-3 hover:text-ink"}`}>
+          className={`rounded-full font-medium transition ${big ? "flex-1 py-2.5 text-[16px]" : small ? "px-3 py-1 text-[13px]" : "px-3 py-1 text-[12px]"} ${mode === m ? "bg-white text-ink shadow-[0_1px_3px_rgba(0,0,0,.12)]" : "text-ink-2 hover:text-ink"}`}>
           {m === "simple" ? "Simple" : "Advanced"}
         </button>
       ))}
@@ -171,11 +171,11 @@ function FeatureCard({ f, onClick, here, compact = false }: { f: SimpleMenu["fea
   const on = hit(here, f.href);
   return (
     <Link href={f.href} {...extOf(f.href)} onClick={onClick} aria-current={on ? "page" : undefined}
-      className={`group flex h-full items-center rounded-2xl border bg-white transition duration-200 ${compact ? "gap-2.5 p-2" : "gap-3.5 p-3"} hover:-translate-y-0.5 hover:border-[var(--acc)]/50 hover:shadow-[0_10px_24px_-14px_rgba(0,0,0,.3)] ${on ? "border-[var(--acc)]" : "border-line"}`}>
-      <SIc it={f} size={compact ? 22 : 26} box={`${compact ? "size-11" : "size-14"} transition duration-300 group-hover:scale-105`} />
+      className={`group flex h-full items-center rounded-2xl border bg-white transition duration-200 ${compact ? "gap-3.5 p-2.5" : "gap-3.5 p-3"} hover:-translate-y-0.5 hover:border-[var(--acc)]/50 hover:shadow-[0_10px_24px_-14px_rgba(0,0,0,.3)] ${on ? "border-[var(--acc)]" : "border-line"}`}>
+      <SIc it={f} size={26} box={`size-14 transition duration-300 group-hover:scale-105`} />
       <span className="min-w-0">
-        <span className={`block font-semibold leading-snug text-ink group-hover:text-[var(--acc)] ${compact ? "text-[13px]" : "text-[14px]"}`}>{f.label}</span>
-        {f.note && <span className={`mt-0.5 block text-[12px] leading-snug text-ink-3 ${compact ? "max-sm:hidden" : ""}`}>{f.note}</span>}
+        <span className={`block font-semibold leading-snug text-ink group-hover:text-[var(--acc)] ${compact ? "text-[17px]" : "text-[14px]"}`}>{f.label}</span>
+        {f.note && <span className={`mt-0.5 block leading-snug ${compact ? "text-[14.5px] text-ink-2" : "text-[12px] text-ink-3"}`}>{f.note}</span>}
       </span>
     </Link>
   );
@@ -187,6 +187,7 @@ const cardCols = (n: number) => (n <= 4 ? Math.max(n, 1) : n === 6 || n === 5 ||
 /** Simple panel: first only the groups (His life, Remembrance…) as a few tiles; a click opens that group's pages, with a way back. */
 function SimplePanel({ menu, onNavigate, onEverything }: { menu: SimpleMenu; onNavigate: () => void; onEverything: () => void }) {
   const here = usePathname(); const router = useRouter();
+  const few = menu.tabs.flatMap((x) => x.items); const direct = few.length <= 6;
   const [ti, setTi] = useState(-1);
   // Opening a group swaps the tiles for a shorter list; the panel keeps its height so it never shrinks out from under the mouse (which closed it).
   // The panel then shrinks to fit; a clear margin as tall as the difference stays below it until the mouse is back in.
@@ -196,22 +197,26 @@ function SimplePanel({ menu, onNavigate, onEverything }: { menu: SimpleMenu; onN
   const tabs = menu.tabs; const t = tabs[ti];
   return (
     <div><div ref={box} onMouseEnter={() => bridge && setBridge(0)} className={`acc-${menu.accent} mega-enter overflow-hidden rounded-3xl border border-line bg-surface shadow-[var(--shadow-lg)]`}>
-      {!t ? (!tabs.length ? null :
+      {direct ? (
+        <div className="grid gap-3 p-4" style={{ gridTemplateColumns: `repeat(${few.length <= 3 ? few.length : few.length === 4 ? 2 : 3}, minmax(0, 1fr))` }}>
+          {few.map((f, k) => <div key={f.href} className="sm-card" style={{ animationDelay: `${k * 35}ms` }}><FeatureCard f={f} onClick={onNavigate} here={here} compact /></div>)}
+        </div>
+      ) : !t ? (!tabs.length ? null :
         <div className="grid gap-3 p-4" style={{ gridTemplateColumns: `repeat(${tabs.length <= 5 ? tabs.length : 3}, minmax(0, 1fr))` }}>
           {tabs.map((x, k) => (
             <button key={x.title} onClick={() => { if (x.items.length === 1) { router.push(x.items[0].href); onNavigate(); } else openTab(k); }} className={`acc-${x.acc} sm-card group flex flex-col items-center gap-3 rounded-2xl bg-acc-tint px-3 pb-5 pt-6 text-center ring-1 ring-transparent transition duration-200 hover:-translate-y-1 hover:bg-white hover:shadow-[0_14px_30px_-16px_rgba(0,0,0,.35)] hover:ring-[var(--acc)]/35`} style={{ animationDelay: `${k * 50}ms` }}>
               <span className="flex size-[72px] items-center justify-center overflow-hidden rounded-full bg-white text-[var(--acc)] shadow-[0_4px_14px_-6px_rgba(0,0,0,.25)] ring-4 ring-white transition duration-300 group-hover:scale-105">
                 {x.img ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={x.img} alt="" className="h-full w-full object-cover" style={x.pos ? { objectPosition: x.pos } : undefined} /> : <x.icon size={30} strokeWidth={1.5} />}
               </span>
-              <span className="text-[15px] font-semibold leading-snug text-ink group-hover:text-[var(--acc)]">{x.title}</span>
-              <span className="-mt-2 flex items-center gap-1 text-[12px] text-ink-3">{x.items.length === 1 ? (x.items[0].note || "Open") : `${x.items.length} pages`}<ChevronRight size={13} className="transition group-hover:translate-x-0.5" /></span>
+              <span className="text-[18.5px] font-semibold leading-snug text-ink group-hover:text-[var(--acc)]">{x.title}</span>
+              <span className="-mt-2 flex items-center gap-1 text-[14.5px] text-ink-2">{x.items.length === 1 ? "Open" : `${x.items.length} pages`}<ChevronRight size={13} className="transition group-hover:translate-x-0.5" /></span>
             </button>))}
         </div>
       ) : (
         <div key={t.title} className={`acc-${t.acc}`}>
           <div className="flex items-center gap-3 border-b border-line bg-acc-tint px-4 py-2.5">
-            <button onClick={() => setTi(-1)} className="flex items-center gap-1 rounded-full bg-white px-3 py-1.5 text-[13px] font-medium text-ink-2 shadow-[0_1px_3px_rgba(0,0,0,.08)] hover:text-[var(--acc)]"><ChevronLeft size={16} />{menu.label}</button>
-            <span className="h-5 w-1 rounded-full bg-[var(--acc)]" /><span className="text-[15px] font-semibold text-[var(--acc)]">{t.title}</span>
+            <button onClick={() => setTi(-1)} className="flex items-center gap-1 rounded-full bg-white px-4 py-2 text-[15.5px] font-medium text-ink shadow-[0_1px_3px_rgba(0,0,0,.08)] hover:text-[var(--acc)]"><ChevronLeft size={19} />Back</button>
+            <span className="h-5 w-1 rounded-full bg-[var(--acc)]" /><span className="text-[18.5px] font-semibold text-[var(--acc)]">{t.title}</span>
           </div>
           <div className="grid gap-2.5 p-4" style={{ gridTemplateColumns: `repeat(${t.items.length <= 4 ? 2 : 3}, minmax(0, 1fr))` }}>
             {t.items.map((f, k) => <div key={f.href} className="sm-card" style={{ animationDelay: `${k * 35}ms` }}><FeatureCard f={f} onClick={onNavigate} here={here} compact /></div>)}
@@ -219,7 +224,7 @@ function SimplePanel({ menu, onNavigate, onEverything }: { menu: SimpleMenu; onN
         </div>
       )}
       <div className="flex items-center justify-center border-t border-line px-4 py-2">
-        <button onClick={onEverything} className="group flex items-center gap-1.5 rounded-full px-3 py-1 text-[12.5px] font-medium text-ink-3 hover:bg-band hover:text-ink">Use Advanced view for {menu.label}<ArrowRight size={14} className="transition group-hover:translate-x-0.5" /></button>
+        <button onClick={onEverything} className="group flex items-center gap-1.5 rounded-full px-3 py-1 text-[14px] font-medium text-ink-2 hover:bg-band hover:text-ink">Use Advanced view for {menu.label}<ArrowRight size={14} className="transition group-hover:translate-x-0.5" /></button>
       </div>
     </div>{bridge > 0 && <div aria-hidden style={{ height: bridge }} />}</div>
   );
@@ -229,18 +234,18 @@ function SimplePanel({ menu, onNavigate, onEverything }: { menu: SimpleMenu; onN
 function MobileTabs({ menu, onClose }: { menu: SimpleMenu; onClose: () => void }) {
   const here = usePathname(); const router = useRouter();
   const [o, setO] = useState(-1);
-  if (menu.tabs.length === 1) return <div className="grid grid-cols-2 gap-2">{menu.tabs[0].items.map((f, k) => <div key={f.href} className="sm-card" style={{ animationDelay: `${k * 35}ms` }}><FeatureCard f={f} onClick={onClose} here={here} compact /></div>)}</div>;
+  const few = menu.tabs.flatMap((t) => t.items);
+  if (few.length <= 6) return <div className="space-y-2.5">{few.map((f, k) => <div key={f.href} className="sm-card" style={{ animationDelay: `${k * 35}ms` }}><FeatureCard f={f} onClick={onClose} here={here} compact /></div>)}</div>;
   return (
     <div className="space-y-2">
       {menu.tabs.map((t, k) => (
         <div key={t.title} className={`acc-${t.acc} overflow-hidden rounded-2xl ${k === o ? "bg-acc-tint" : "border border-line bg-white"}`}>
-          <button onClick={() => { if (t.items.length === 1) { router.push(t.items[0].href); onClose(); } else setO(k === o ? -1 : k); }} aria-expanded={k === o} className="flex w-full items-center gap-3 px-3 py-2.5 text-left">
-            <span className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white text-[var(--acc)] ring-1 ring-line">{t.img ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={t.img} alt="" className="h-full w-full object-cover" style={t.pos ? { objectPosition: t.pos } : undefined} /> : <t.icon size={20} strokeWidth={1.6} />}</span>
-            <span className="flex-1 text-[15px] font-semibold text-ink">{t.title}</span>
-            <span className="text-[12px] tabular-nums text-ink-3">{t.items.length}</span>
-            <ChevronDown size={17} className={`text-ink-3 transition ${k === o ? "rotate-180" : ""}`} />
+          <button onClick={() => { if (t.items.length === 1) { router.push(t.items[0].href); onClose(); } else setO(k === o ? -1 : k); }} aria-expanded={k === o} className="flex w-full items-center gap-3 px-3 py-3 text-left">
+            <span className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white text-[var(--acc)] ring-1 ring-line">{t.img ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={t.img} alt="" className="h-full w-full object-cover" style={t.pos ? { objectPosition: t.pos } : undefined} /> : <t.icon size={20} strokeWidth={1.6} />}</span>
+            <span className="flex-1 text-[18.5px] font-semibold leading-snug text-ink">{t.title}</span>
+            <ChevronDown size={22} className={`text-ink-2 transition ${k === o ? "rotate-180" : ""}`} />
           </button>
-          {k === o && <div className="grid grid-cols-2 gap-2 px-2.5 pb-2.5">{t.items.map((f, n) => <div key={f.href} className="sm-card" style={{ animationDelay: `${n * 30}ms` }}><FeatureCard f={f} onClick={onClose} here={here} compact /></div>)}</div>}
+          {k === o && <div className="space-y-2 px-2.5 pb-2.5">{t.items.map((f, n) => <div key={f.href} className="sm-card" style={{ animationDelay: `${n * 30}ms` }}><FeatureCard f={f} onClick={onClose} here={here} compact /></div>)}</div>}
         </div>))}
     </div>
   );
@@ -253,16 +258,16 @@ function SimpleMobile({ menus, onClose, open, setOpen, onEverything }: { menus: 
     <div className="space-y-2.5">
       {menus.map((m, k) => (
         <button key={m.key} onClick={() => setOpen(m)} className={`acc-${m.accent} sm-card flex w-full items-center gap-3.5 rounded-2xl border border-line bg-white p-3 text-left transition active:scale-[.98]`} style={{ animationDelay: `${k * 50}ms` }}>
-          <SIc it={m} size={24} box="size-12" />
-          <span className="min-w-0 flex-1 text-[15px] font-semibold text-ink">{m.label}</span>
-          <ChevronRight size={18} className="shrink-0 text-ink-3" />
+          <SIc it={m} size={28} box="size-14" />
+          <span className="min-w-0 flex-1 text-[20px] font-semibold text-ink">{m.label}</span>
+          <ChevronRight size={22} className="shrink-0 text-ink-2" />
         </button>))}
     </div>
   );
   return (
     <div className={`acc-${open.accent}`}>
       <MobileTabs menu={open} onClose={onClose} />
-      <button onClick={() => onEverything(open)} className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-2xl border border-dashed border-[var(--acc)]/40 px-4 py-3 text-[13.5px] font-medium text-[var(--acc)] active:bg-acc-tint">Use Advanced view for {open.label}<ArrowRight size={15} /></button>
+      <button onClick={() => onEverything(open)} className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-2xl border border-dashed border-[var(--acc)]/40 px-4 py-3.5 text-[15.5px] font-medium text-[var(--acc)] active:bg-acc-tint">Use Advanced view for {open.label}<ArrowRight size={15} /></button>
     </div>
   );
 }
@@ -305,10 +310,10 @@ function MobileMenu({ onClose, mode, setMode }: { onClose: () => void; mode: Mod
         {mode === "simple" ? (
           <nav className="absolute inset-0 overflow-y-auto px-4 pb-8 pt-4">
             {peek ? <PeekList menu={peek} onBack={() => setPeek(null)} onClose={onClose} /> : <>
-            {sOpen ? <div className="mb-3 flex items-center gap-2"><button onClick={() => setSOpen(null)} className="flex items-center gap-1 rounded-full px-1 py-2 text-[13px] text-ink-2"><ChevronLeft size={17} />All menus</button><span className="ml-auto text-[14px] font-semibold text-ink">{sOpen.label}</span></div> : <>
+            {sOpen ? <div className="mb-3 flex items-center gap-2"><button onClick={() => setSOpen(null)} className="flex min-h-11 items-center gap-1 rounded-full px-1 py-2 text-[16px] font-medium text-ink"><ChevronLeft size={21} />Back</button><span className="ml-auto text-[18px] font-semibold text-ink">{sOpen.label}</span></div> : <>
               <ModeSwitch mode={mode} setMode={setMode} big />
-              <button onClick={() => { onClose(); setSearch(true); }} className="my-3 flex w-full items-center gap-3 rounded-xl border border-line bg-page px-4 py-3 text-left text-[13.5px] text-ink-3">
-                <Search size={17} /> Search lectures, quotes, verses…
+              <button onClick={() => { onClose(); setSearch(true); }} className="my-3 flex w-full items-center gap-3 rounded-xl border border-line bg-page px-4 py-3 text-left text-[16px] text-ink-2">
+                <Search size={20} /> Search
               </button></>}
             <SimpleMobile menus={simpleMenus(MENUS, simpleCfg)} onClose={onClose} open={sOpen} setOpen={setSOpen} onEverything={(m) => setPeek(MENUS.find((x) => x.key === ADV_KEY[m.key]) || null)} /></>}
           </nav>
@@ -425,8 +430,8 @@ export function Header() {
           <nav className="hidden items-center justify-center gap-1 lg:flex" aria-label="Main" onMouseLeave={hide}>
             {SIMPLE.map((m) => { const on = active === m.key; const current = m.featured.concat(m.all).some((a) => hit(path, a.href)); return (
               <button key={m.key} onMouseEnter={() => show(m.key)} onFocus={() => show(m.key)} onClick={() => setActive(on ? null : m.key)} aria-expanded={on} aria-haspopup="true"
-                className={`acc-${m.accent} relative flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[12px] font-medium text-ink transition ${on ? "bg-acc-soft" : "hover:bg-acc-tint"}`}>
-                <m.icon size={14} strokeWidth={1.9} className="text-[var(--acc)]" />{m.label}<ChevronDown size={13} className={`-ml-0.5 opacity-50 transition-transform ${on ? "rotate-180" : ""}`} />
+                className={`acc-${m.accent} relative flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-[15px] font-medium text-ink transition xl:px-3.5 ${on ? "bg-acc-soft" : "hover:bg-acc-tint"}`}>
+                <m.icon size={18} strokeWidth={1.9} className="text-[var(--acc)]" />{m.label}<ChevronDown size={13} className={`-ml-0.5 opacity-50 transition-transform ${on ? "rotate-180" : ""}`} />
                 {current && <span className="absolute inset-x-4 -bottom-[5px] h-[2px] rounded-full bg-[var(--acc)]" />}
               </button>); })}
           </nav>
@@ -466,7 +471,7 @@ export function Header() {
           <MegaPanel key={pmenu.key} menu={pmenu} onNavigate={() => { pinned.current = false; setActive(null); setPeek(null); }} onPin={(b) => { pinned.current = b; }} />
         </div>)}
       {mode === "simple" && smenu && !pmenu && (
-        <div className="absolute left-1/2 top-full hidden -translate-x-1/2 pt-1 lg:block" style={{ width: `min(${Math.min(5, smenu.tabs.length) * 190 + 40}px, calc(100vw - 2rem))`, minWidth: 560 }}
+        <div className="absolute left-1/2 top-full hidden -translate-x-1/2 pt-1 lg:block" style={{ width: `min(${Math.max(960, Math.min(5, smenu.tabs.length) * 230 + 40)}px, calc(100vw - 2rem))` }}
           onMouseEnter={() => show(smenu.key)} onMouseLeave={hide}>
           <SimplePanel key={smenu.key} menu={smenu} onNavigate={() => setActive(null)} onEverything={() => setPeek(ADV_KEY[smenu.key])} />
         </div>)}
