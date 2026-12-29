@@ -1009,3 +1009,21 @@ html.tj-immersive body { overflow: hidden; }
 .bh-stick svg:nth-of-type(1) { left: 47px; top: 6px; } .bh-stick svg:nth-of-type(2) { right: 6px; top: 47px; } .bh-stick svg:nth-of-type(3) { left: 47px; bottom: 6px; } .bh-stick svg:nth-of-type(4) { left: 6px; top: 47px; }
 .bh-stick span { position: absolute; left: 32px; top: 32px; width: 48px; height: 48px; border-radius: 50%; background: #fff5e6; box-shadow: 0 6px 16px -5px rgba(20,6,0,.75), inset 0 -3px 6px rgba(150,90,40,.22); transition: transform .16s ease-out; }
 .bh-stick.is-held span { transition: none; }
+
+/* Vyāsa-pūjā: the garland of years */
+.gl-string { stroke-dasharray: 1; animation: gl-draw 1.1s cubic-bezier(.4,0,.2,1) both; }
+.gl-bead { animation: gl-in .4s ease both; }
+.gl-bloom { transition: transform .35s cubic-bezier(.2,.9,.3,1.3); animation: gl-bloom .6s cubic-bezier(.2,.9,.3,1.25) both; }
+.gl-year { cursor: pointer; outline: none; transition: opacity .3s; }
+.gl-year:hover .gl-bloom { transform: scale(1.14) rotate(8deg); }
+.gl-year[data-on] .gl-bloom { transform: scale(1.32); }
+.gl-year[data-dim] { opacity: .42; }
+.gl-year[data-dim]:hover { opacity: 1; }
+.gl-year:focus-visible .gl-label { text-decoration: underline; }
+.gl-label { font-size: 13.5px; font-weight: 500; fill: var(--ink-2); font-variant-numeric: tabular-nums; transition: fill .2s; }
+.gl-year:hover .gl-label, .gl-year[data-on] .gl-label { fill: #853500; }
+.gl-year[data-on] .gl-label { font-weight: 700; }
+@keyframes gl-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes gl-in { from { opacity: 0; } }
+@keyframes gl-bloom { from { opacity: 0; transform: scale(.2) rotate(-40deg); } }
+@media (prefers-reduced-motion: reduce) { .gl-string, .gl-bead, .gl-bloom { animation: none; transition: none; } }

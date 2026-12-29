@@ -73,15 +73,15 @@ export async function bhavan(): Promise<Bhavan> {
   memories.filter((m) => m.summary).slice(0, 3).forEach((m) => add({ id: `memory-${m.slug}`, room: "remembrance", kind: "memory", title: m.person || m.title, sub: dot(m.person_role, m.place), text: m.summary!, href: `/gurudeva/memories/${m.slug}`, cta: "Open this memory" }));
   if (disciples.length) add({ id: "names", room: "remembrance", kind: "names", title: "His disciples", sub: n(disciples.length, "name"), names: disciples.map((d) => d.title), href: "/gurudeva/disciples", cta: "See all his disciples" });
   add({ id: "link-memories", room: "remembrance", kind: "link", title: "Memories", sub: n(memories.length, "entry", "entries"), text: "Those who knew him remember him.", href: "/gurudeva/memories", cta: "Read the memories" });
-  add({ id: "link-pastimes", room: "remembrance", kind: "link", title: "Pastimes on film", sub: n(past.total, "film"), text: "His pastimes, told by devotees.", href: "/gurudeva/pastimes-and-glorifications?films=pastimes", cta: "See the films" });
+  add({ id: "link-pastimes", room: "remembrance", kind: "link", title: "Pastimes on film", sub: n(past.total, "film"), text: "His pastimes, told by devotees.", href: "/gurudeva/pastimes", cta: "See the films" });
   add({ id: "link-glorifications", room: "remembrance", kind: "link", title: "Glorifications", sub: n(offerings.length + glo.total, "offering"), text: "Offerings and glorifications of Śrīla Gurudeva.", href: "/gurudeva/pastimes-and-glorifications", cta: "Open the glorifications" });
-  add({ id: "link-accounts", room: "remembrance", kind: "link", title: "Accounts of his life", sub: "Ananda Sambada", text: "Life stories and recollections kept by his disciples.", href: "/gurudeva/pastimes-and-glorifications#accounts", cta: "Open the accounts" });
+  add({ id: "link-accounts", room: "remembrance", kind: "link", title: "Accounts of his life", sub: "Ananda Sambada", text: "Life stories and recollections kept by his disciples.", href: "/gurudeva/pastimes?kind=written", cta: "Open the accounts" });
 
   /* ---------------------------------------------------------------- samādhi */
   add({ id: "altar", room: "samadhi", kind: "altar", title: "Śrī Śrīmad Gour Govinda Swāmī Gurudeva", sub: "2 September 1929 – 9 February 1996", text: "Śrīla Gurudeva left this world at Śrīdhāma Māyāpur on 9 February 1996. His samādhi is at ISKCON Bhubaneswar, where he lived and served.", img: "/photos/gurudeva-marigold.webp", full: "/photos/gurudeva-marigold.webp", ratio: 931 / 1400, href: "/gurudeva/who-is-srila-gurudeva", cta: "Who is Śrīla Gurudeva" });
   add({ id: "link-temple", room: "samadhi", kind: "link", title: "ISKCON Bhubaneswar", sub: "His temple", text: "The temple he built, and his samādhi.", href: "/gurudeva/iskcon-bhubaneswar", cta: "Open its page" });
   add({ id: "link-life", room: "samadhi", kind: "link", title: "His life, year by year", sub: "Timeline", text: "From his birth to his disappearance.", href: "/gurudeva/timeline", cta: "Open the timeline" });
-  add({ id: "link-disappearance", room: "samadhi", kind: "link", title: "His disappearance pastimes", sub: "Accounts", text: "Accounts by those who were there.", href: "/gurudeva/pastimes-and-glorifications#accounts", cta: "Read the accounts" });
+  add({ id: "link-disappearance", room: "samadhi", kind: "link", title: "His disappearance pastimes", sub: "Accounts", text: "Accounts by those who were there.", href: "/gurudeva/pastimes?kind=written", cta: "Read the accounts" });
   add({ id: "link-day", room: "samadhi", kind: "link", title: "9 February", sub: "In the archive", text: "What he did, said and wrote on this day.", href: "/gurudeva/on-this-day?d=02-09", cta: "Open this day" });
 
   const rooms: Room[] = [

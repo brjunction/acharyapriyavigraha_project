@@ -39,7 +39,35 @@ const AS_LINK = (path: string) => link("Source: ", "Ananda Sambada, gourgovindas
 const EXAMPLE = "Example entry";
 const thing = (n: number, section: string, title: string, subtitle: string) => item("belongings", n, { slug: slugify(title), title, section, subtitle, status_label: EXAMPLE, summary: "The photograph of this article and its story, told by those who served him, will be added here." });
 const film = (n: number, id: string, slug: string, title: string, person: string, role: string, section: string) => item("glorifications", n, { slug, title, person, person_role: role, section, media: `https://www.youtube.com/watch?v=${id}` });
+
+/** Vyāsa-pūjā: offerings published on gourgovindaswami.com, given here by name, year and link only. The texts belong to
+    their writers and are read there, until a writer allows the full text to stand in the archive. */
+const GGS = "https://gourgovindaswami.com", READ = "Read at gourgovindaswami.com";
+const offer = (n: number, year: number, person: string, path: string, o: Partial<Item> = {}) => item("vyasapuja", n, { slug: `${year}-${slugify(person)}`, title: `Offering by ${person}`, section: "offerings", person, year, links: [{ label: READ, url: `${GGS}/${path}/` }], ...o });
+const OFFERINGS: [number, string, string, Partial<Item>?][] = [
+  [2014, "Nimai Pandit Das", "offering-by-nimai-pandit-dasa"], [2014, "Swami BV Suddhadvaiti", "offering-by-bv-suddhadvaiti-swami"], [2014, "Janeswar Das", "vyasa-puja-offering-by-janeswar-das"], [2014, "Tarunkrsna Das", "reminiscence-by-tarunkrsna-das", { title: "A reminiscence by Tarunkrsna Das" }],
+  [2012, "Swami BV Bhagavat", "by-bhagavat-maharaja"], [2012, "Swami BV Suddhadvaiti", "by-bv-suddhadvaiti-swami"], [2012, "Nimai Pandit Das", "by-nimai-pandit-das-2"], [2012, "Raghava Pandit Das", "by-raghava-pandit-das"], [2012, "Mañjumedha Devi Dasi", "by-manju-medha-devi-dasi"], [2012, "Jayadeva Das", "by-jayadeva-dasa"], [2012, "Jagadish Pandit Das", "jagadish-pandit-das"], [2012, "Sachinandan Das", "by-sachinandan-dasa"],
+  [2012, "Janeswar Das", "by-janeswar-dasa"], [2012, "Rasamanjari Devi Dasi", "by-rasamanjari-devi-dasi"], [2012, "Mahashakti Dasi", "by-mahashakti-dasi"], [2012, "Bhakta Svarupa Das", "by-bhakta-svarupa-dasa"], [2012, "Ram Prasad Das", "by-ram-prasad-das"], [2012, "Tarunkrsna Das", "by-tarun-krsna-das"], [2012, "Sadhika Devi Dasi", "by-sadhika-devi-dasi"], [2012, "Gaura Bhakta Dasi", "by-gaura-bhakta-dasi"], [2012, "Soolaba Das", "by-soolaba-dasa"],
+  [2012, "Geeta Govinda Dasi and Rajeshwari Dasi", "by-geeta-govinda-rajeshwari-dasis"], [2012, "Ramachandra Das", "submitted-by-ramachandra-das-on-behalf-of-pl-singapore", { title: "Offering sent by Ramachandra Das", place: "Singapore" }], [2012, "The followers of Murali Krsna Swami", "from-the-followers-of-murali-krsna-swami-in-moscow", { place: "Moscow" }], [2012, "Amma", "by-amma"], [2012, "Gouripriya and Mother Anuradha", "by-baby-gouripriya-mother-anuradha"], [2012, "Balaji Santosh", "by-balaji-santosh"],
+];
+/** Written for his disappearance day in 2013 and 2014 (the site calls them “Offerings 2013” and “Offerings 2014”). Only those that say so themselves carry the day. */
+const DAY = ["Disappearance day"];
+const HOMAGES: [number, string, string, Partial<Item>?][] = [
+  [2014, "Swami BV Suddhadvaiti", "from-bv-suddhadvaiti-swami"], [2014, "Nimai Pandit Das", "from-nimai-pandit-dasa"], [2014, "Janeswar Das", "from-janeswar-dasa", { tags: DAY }], [2014, "Mañjumedha Devi Dasi", "from-manjumedha-devi-dasi"], [2014, "Yamuna Vihari Devi Dasi", "from-yamuna-vihari-devi-dasi"], [2014, "Jagat Pati Das", "from-jagat-pati-das", { tags: DAY }],
+  [2014, "Snigdha Dasi", "from-snigdha-dasi"], [2014, "Paramananda Puri Das", "from-paramananda-puri-dasa"], [2014, "Vraja Vilasa Das", "vraja-vilasa-dasa", { tags: DAY }], [2014, "Yamuna Jivana Das", "from-yamuna-jivana-das", { tags: ["Spanish"] }], [2014, "Rasa", "from-rasa"],
+  [2013, "Swami BV Suddhadvaiti", "by-swami-bv-suddhadvaiti", { tags: DAY }], [2013, "Rasamanjari Devi Dasi", "by-rasamanjari-devi-dasi-2", { tags: DAY }], [2013, "Tarunkrsna Das", "the-mood-of-a-sadhu", { title: "The Mood of a Sādhu", tags: DAY, section: "articles" }],
+];
+/** Articles, talks and booklets of others about him: name, year and link only. */
+const reading = (n: number, collection: string, section: string, year: number, title: string, person: string | null, summary: string, label: string, url: string, o: Partial<Item> = {}) => item(collection, n, { slug: `${year}-${slugify(title)}`, title, section, year, person, summary, links: [{ label, url }], ...o });
+const ISSUU = "https://issuu.com/tvpbooks/docs", TVP = "Tattva Vicara Publications";
 export const STARTERS: Record<string, Item[]> = {
+  vyasapuja: [
+    ...OFFERINGS.map(([y, who, path, o], n) => offer(n + 10, y, who, path, o)),
+    item("vyasapuja", 0, { slug: "1995-poem-g-s-senan", title: "Poem for Śrīla Gurudeva", section: "poems", person: "G. S. Senan", year: 1995, date: "1995-08-28", place: "Bhubaneswar", links: [{ label: READ, url: `${GGS}/poem-for-srila-gurudeva/` }] }),
+    item("vyasapuja", 1, { slug: "2013-vyasa-puja-raghava", title: "The 29th Vyāsa-pūjā festival, and the meaning of Vyāsa-pūjā", section: "reports", person: "Raghava Pandit Das", year: 2013, links: [{ label: READ, url: `${GGS}/the-meaning-of-vyasa-puja/` }] }),
+    reading(3, "vyasapuja", "books", 2018, "108 Transcendental Splendours of Śrīla Gour Govinda Swami", TVP, "A booklet for his 89th appearance day, from interviews with his family, disciples, godbrothers and other sādhus.", "Read the booklet", `${ISSUU}/srila_gour_govinda_swami_108_transc`),
+    item("vyasapuja", 2, { slug: "the-meaning-of-vyasa-puja", title: "The Meaning of Vyāsa-pūjā", section: "his-words", person: "Śrīla Gurudeva", year: 1995, date: "1995-03-10", place: "Bhubaneswar", summary: null, links: [{ label: "Read the booklet of Tattva Vicara Publications", url: "https://issuu.com/tvpbooks/docs/the_meaning_of_vyasa-puja_booklet_web" }] }),
+  ],
   letters: [item("letters", 0, {
     slug: "1976-02-12-srila-prabhupada", title: "“Krishna is with you”", section: "from-prabhupada", person: "Śrīla Prabhupāda", recipient: "Śrīla Gurudeva", date: "1976-02-12", year: 1976, place: "Māyāpur",
     summary: "It is very good that you have completed one cottage.",
@@ -61,6 +89,15 @@ export const STARTERS: Record<string, Item[]> = {
     ...DEPARTED.map((d, i) => life(200 + i, d, "departed")),
   ],
   glorifications: [
+    ...HOMAGES.map(([year, person, path, o], n) => item("glorifications", n + 40, { slug: `${year}-${slugify(person)}`, title: `Offering by ${person}`, person, year, links: [{ label: READ, url: `${GGS}/${path}/` }], ...o })),
+    reading(20, "glorifications", "books", 2025, "Golden Jubilee: Tridaṇḍa Sannyāsa", TVP, "For the fiftieth anniversary of his sannyāsa, with ISKCON Bhubaneswar.", "Read the booklet", `${ISSUU}/golden_jubilee_-_tridanda_sannyasa`, { tags: ["Sannyāsa anniversary"] }),
+    reading(21, "glorifications", "books", 2021, "He Who Brought the Treasure of Divine Love", TVP, "An issue of the magazine for twenty-five years of separation from him.", "Read the magazine", `${ISSUU}/tvp_mag_issue_2_web`, { tags: DAY }),
+    reading(22, "glorifications", "articles", 2020, "The Glories of Śrīla Gour Govinda Swami", "Nimai Pandit Das", "A series of talks on his life and character, begun after the Vyāsa-pūjā of 2020.", READ, `${GGS}/series-the-glories-of-srila-gour-govinda-swami/`),
+    reading(23, "glorifications", "articles", 2016, "The twentieth anniversary of his departure", "Nimai Pandit Das", "His life in brief, from Jagannāthpur to Māyāpur.", "Read at Dandavats", "https://www.dandavats.com/?p=24772", { tags: DAY }),
+    reading(24, "glorifications", "articles", 2016, "Class on his twentieth disappearance day", "HH Bhakti Charu Swami", "Given at Māyāpur on 29 February 2016, written down.", "Read at Dandavats", "https://www.dandavats.com/?p=25134", { tags: DAY, date: "2016-02-29", place: "Māyāpur" }),
+    reading(25, "glorifications", "articles", 2011, "Class on his disappearance day", "HH Radhanath Swami", "His life beside the story of Dhruva Mahārāja, written down.", "Read at Dandavats", "https://www.dandavats.com/?p=9325", { tags: DAY, date: "2011-02-23", place: "Māyāpur" }),
+    reading(26, "glorifications", "articles", 2008, "A talk on his disappearance day", "HH Giriraj Swami", "On his meeting with Śrīla Prabhupāda, his vow of translation and the temple at Bhubaneswar.", "Read at girirajswami.com", "https://girirajswami.com/blog/srila-bhaktisiddhanta-sarasvati-thakuras-appearance-day", { tags: DAY, date: "2008-02-26", place: "Carpinteria, California" }),
+    item("glorifications", 27, { slug: "what-sadhus-said-of-him", title: "What sādhus said of him", section: "articles", summary: "Akiñcana Kṛṣṇadāsa Bābājī Mahārāja, an ācārya of Śrī Raṅgam and others.", links: [{ label: READ, url: `${GGS}/about/glorification-of-srila-gour-govinda-swami/` }] }),
     item("glorifications", 10, {
       slug: "sri-gour-govinda-svamyastakam", title: "Śrī Gour Govinda Svāmyaṣṭakam", person: "Kalakantha Das", person_role: "Disciple of Śrīla Gurudeva", section: "poems",
       body: [

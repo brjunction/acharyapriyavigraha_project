@@ -141,9 +141,11 @@ export async function ArchiveItem({ coll, slug, crumbs }: { coll: string; slug: 
   const k = siblings.findIndex((x) => x.id === i.id); const prev = k > 0 ? siblings[k - 1] : null; const next = k >= 0 && k < siblings.length - 1 ? siblings[k + 1] : null;
   const yt = youtube(i.media); const mp3 = i.media && /\.(mp3|m4a|ogg|wav)(\?|$)/i.test(i.media) ? i.media : null;
   const facts: [any, string, string | null][] = [
-    [User, c.layout === "letters" ? "From" : c.key === "glorifications" ? "By" : c.layout === "quotes" ? "Remembered by" : "Person", i.person], [User, "To", i.recipient], [User, "Service", i.person_role],
+    [User, c.layout === "letters" ? "From" : c.key === "glorifications" || c.key === "vyasapuja" ? "By" : c.layout === "quotes" ? "Remembered by" : "Person", i.person], [User, "To", i.recipient], [User, "Service", i.person_role],
     [Calendar, c.layout === "people" ? "Initiated" : "Date", whenOf(i) || null], [MapPin, c.layout === "people" ? "Country" : "Place", [i.place, i.region, i.country].filter(Boolean).join(", ") || null], [Star, c.layout === "people" ? "Left this world" : "Status", i.status_label],
   ];
+  const told = ["articles", "books", "reports"].includes(i.section || ""); // here the line is ours, not the words of the writer
+  const bare = c.layout === "quotes" && !i.body?.length && !yt && !mp3 && !i.images?.length ? i.links?.[0] : null; // read elsewhere
   const isAlbum = c.layout === "albums"; const isObject = c.layout === "objects";
   return (
     <div className="bg-white">
@@ -159,7 +161,8 @@ export async function ArchiveItem({ coll, slug, crumbs }: { coll: string; slug: 
             {c.layout === "quotes" && i.person && <div className="mt-4 flex items-center gap-3"><Face src={i.cover} name={i.person} className="size-10 rounded-full text-[13px]" /><p className="text-[13px] leading-tight"><span className="block font-medium text-ink">{i.person}</span>{i.person_role && <span className="text-ink-3">{i.person_role}</span>}</p></div>}
             {isAlbum && <p className="mt-2 text-[13px] text-ink-3">{[whenOf(i), [i.place, i.country].filter(Boolean).join(", "), `${i.images.length} photos`].filter(Boolean).join(" · ")}</p>}
             {!isAlbum && c.layout !== "quotes" && c.layout !== "people" && coverOf(i) && !(i.images?.length > 1) && <Img src={coverOf(i)} alt={i.title} className={`mt-6 w-full rounded-xl ${isObject ? "max-h-[520px] bg-[#f7f7f7] object-contain p-6" : "max-h-[560px] object-cover"}`} />}
-            {i.summary && <p className={`mt-6 text-[17px] leading-relaxed text-ink-2 ${c.layout === "quotes" ? "border-l-2 border-line-strong pl-4 " : ""}`} style={serif}>{c.layout === "quotes" ? `“${i.summary}”` : i.summary}</p>}
+            {i.summary && <p className={`mt-6 text-[17px] leading-relaxed text-ink-2 ${c.layout === "quotes" && !told ? "border-l-2 border-line-strong pl-4 " : ""}`} style={serif}>{c.layout === "quotes" && !told ? `“${i.summary}”` : i.summary}</p>}
+            {bare && <p className="mt-7"><a href={bare.url} target="_blank" rel="noreferrer" className="inline-flex h-11 items-center rounded-full bg-[#853500] px-6 text-[14px] font-medium text-white transition hover:bg-[#6b2a00]">{bare.label}</a></p>}
             {yt && <div className="mt-6 aspect-video overflow-hidden rounded-xl bg-black"><iframe src={yt} title={i.title} className="h-full w-full" allow="accelerometer; encrypted-media; picture-in-picture" allowFullScreen /></div>}
             {mp3 && <audio controls src={mp3} className="mt-6 w-full" preload="none" />}
             {i.images?.length > (isAlbum ? 0 : 1) && <div className="mt-6"><Gallery images={i.images} masonry={isAlbum} about={{ title: i.title, place: [i.place, i.country && i.country !== "India" ? i.country : null].filter(Boolean).join(", "), year: i.year || i.date_label, occasion: null }} /></div>}

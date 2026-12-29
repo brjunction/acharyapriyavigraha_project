@@ -6,7 +6,7 @@ import { Check, X, Trash2, ExternalLink, MessageSquareText, ShieldAlert } from "
 import { Btn, Badge, Card, PageHeader, Tabs, Empty, api, toast } from "./ui";
 
 type Row = { id: string; item_slug: string | null; item_title: string | null; about: string; quote: string | null; text: string; original: string | null; proposed: string | null; name: string | null; email: string | null; status: string; created_at: string; reply: string | null; applied: boolean };
-const ABOUT: Record<string, string> = { transcript: "About the transcription", info: "Information about the recording", other: "Something else" };
+const ABOUT: Record<string, string> = { transcript: "About the transcription", info: "Information about the recording", other: "Something else", offering: "An offering for Vyāsa-pūjā", memory: "A memory of him" };
 
 export function Suggestions() {
   const [st, setSt] = useState("new"); const [d, setD] = useState<{ rows: Row[]; counts: { status: string; n: number }[] } | null>(null);
