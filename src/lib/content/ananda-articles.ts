@@ -2,15 +2,17 @@
    They stand among the articles of the Studio. An article saved in the Studio under the same address takes the place of the one here. */
 import type { ACard, Author } from "./articles-public";
 import { AS } from "./ananda-sambada";
+import { LIFE_SEEDS, LIFE_SERIES } from "./life-articles";
 
 export const SERIES = "From Ananda Sambada";
 const AUTHOR = "Taptajīvanam";
 const t = (text: string) => ({ type: "text", text, styles: {} });
 /** A paragraph; [label](address) becomes a link. */
-const p = (s: string) => ({ type: "paragraph", props: {}, children: [], content: s.split(/(\[[^\]]+\]\([^)]+\))/).filter(Boolean).map((x) => { const m = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(x); return m ? { type: "link", href: m[2], content: [t(m[1])] } : t(x); }) });
+const p = (s: string) => ({ type: "paragraph", props: {}, children: [], content: s.split(/(\[[^\]]+\]\((?:[^()]|\([^()]*\))+\))/).filter(Boolean).map((x) => { const m = /^\[([^\]]+)\]\((.+)\)$/.exec(x); return m ? { type: "link", href: m[2], content: [t(m[1])] } : t(x); }) });
 const h = (s: string) => ({ type: "heading", props: { level: 2 }, children: [], content: [t(s)] });
 const doc = (s: string) => s.trim().split(/\n\s*\n/).map((x) => (x.startsWith("## ") ? h(x.slice(3)) : p(x.replace(/\n/g, " "))));
-type Seed = { slug: string; title: string; summary: string; section: string; cover: string | null; path: string; topics?: string[]; text: string };
+/** Sources: `path` is a page of Ananda Sambada; `source` and `url` name any other. */
+export type Seed = { slug: string; title: string; summary: string; section: string; cover: string | null; path?: string; source?: string; url?: string; topics?: string[]; text: string };
 
 const SEEDS: Seed[] = [
   { slug: "his-early-life", title: "His early life", section: "His life", cover: "/photos/gallery/large/219.webp", path: "a-brief-life-story",
@@ -249,10 +251,13 @@ Before 1995 Nimai Pandit Das had already printed small booklets from his lecture
 The books that can be read in this archive stand on the page [Books](/teachings/books).` },
 ];
 
-type Full = ACard & { body: any[]; source: string; source_url: string; day: null };
-export const AS_ARTICLES: Full[] = SEEDS.map((s, i) => { const body = doc(s.text); return {
-  slug: s.slug, title: s.title, subtitle: null, author: AUTHOR, series: SERIES, series_part: i + 1, section: s.section, date: null, day: null, summary: s.summary, cover: s.cover, topics: s.topics || null,
-  minutes: Math.max(1, Math.round(s.text.length / 1100)), mag: null, mag_slug: null, issue: null, issue_slug: null, origin: "taptajivanam", body, source: "Ananda Sambada, retold here in our own words", source_url: `${AS}/${s.path}` }; });
+type Full = ACard & { body: any[]; source: string; source_url: string; source_label: string; day: null };
+const full = (seeds: Seed[], series: string): Full[] => seeds.map((s, i) => ({
+  slug: s.slug, title: s.title, subtitle: null, author: AUTHOR, series, series_part: i + 1, section: s.section, date: null, day: null, summary: s.summary, cover: s.cover, topics: s.topics || null,
+  minutes: Math.max(1, Math.round(s.text.replace(/\]\([^)]+\)/g, "]").length / 1100)), mag: null, mag_slug: null, issue: null, issue_slug: null, origin: "taptajivanam", body: doc(s.text),
+  source: s.source || "Ananda Sambada", source_url: s.url || `${AS}/${s.path}`, source_label: "Told in our own words. Main source:" }));
+/** Every article kept in the code, both series. */
+export const AS_ARTICLES: Full[] = [...full(SEEDS, SERIES), ...full(LIFE_SEEDS, LIFE_SERIES)];
 export const AS_AUTHOR: Omit<Author, "n"> = { name: AUTHOR, slug: "taptajivanam", photo: null, role: "Prepared for this archive", bio: null };
 
 /** The biography by Kalakantha Das: announced in Books, with what its printed chapters tell. Its text is not ours to publish yet. */

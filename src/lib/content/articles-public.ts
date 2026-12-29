@@ -8,13 +8,13 @@ export type ACard = { slug: string; title: string; subtitle: string | null; auth
 
 const q = async <T,>(p: Promise<any[]>) => { try { return (await p) as T[]; } catch { return [] as T[]; } };
 
-/** Articles kept in the code (from Ananda Sambada), except those the Studio has an article of its own for, published or not. */
+/** Articles kept in the code (ananda-articles.ts and life-articles.ts), except those the Studio has an article of its own for, published or not. */
 export const readyArticles = cache(async () => {
   if (!hasDb()) return AS_ARTICLES;
   const mine = new Set((await q<{ slug: string }>(sql`select slug from articles where slug = any(${AS_ARTICLES.map((a) => a.slug)})`)).map((r) => r.slug));
   return AS_ARTICLES.filter((a) => !mine.has(a.slug));
 });
-const card = ({ body: _b, source: _s, source_url: _u, day: _d, ...a }: (typeof AS_ARTICLES)[number]): ACard => a;
+const card = ({ body: _b, source: _s, source_url: _u, source_label: _l, day: _d, ...a }: (typeof AS_ARTICLES)[number]): ACard => a;
 /** Every published article, with its magazine issue if it has one. Filtering happens in the browser. */
 export const allArticles = cache(async () => {
   const ready = (await readyArticles()).map(card); if (!hasDb()) return ready;
