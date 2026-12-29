@@ -16,5 +16,5 @@ export const THANKS: [React.ComponentType<{ size?: number; className?: string }>
   [Languages, "Translation", "Into Russian, Spanish, Odia, Hindi, Bengali and more", "bg-[#e6f4ea] text-[#137333]"],
   [PenLine, "Editing", "Books, articles and the diaries prepared for reading", "bg-[#fef7e0] text-[#b06000]"],
   [Images, "Photos & films", "Gathered from archives and devotees’ albums", "bg-[#f3e8fd] text-[#7627bb]"],
-  [Code2, "Design & code", "This website, the WebFolio and the apps", "bg-[#e4f7fb] text-[#007b83]"],
+  [Code2, "Design & code", "This website and the apps", "bg-[#e4f7fb] text-[#007b83]"],
 ];

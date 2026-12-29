@@ -1,4 +1,5 @@
 "use client";
+import { WEBFOLIO } from "@/lib/webfolio-on";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -76,7 +77,7 @@ export function Hero() {
           <div className="hx-in mx-auto mt-5 grid max-w-xl grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:justify-center lg:mx-0 lg:justify-start" style={{ animationDelay: ".7s" }}>
             <Link href="/teachings/audio" className="hx-sweep relative inline-flex h-10 items-center justify-center gap-2 overflow-hidden rounded-full bg-[linear-gradient(135deg,#ffd76a,#f0a23c)] pl-1.5 pr-5 text-[12.5px] font-semibold text-[#4a1a00] shadow-[0_14px_30px_-12px_rgba(240,162,60,.65)] ring-1 ring-[#f0b85a]/60 transition hover:-translate-y-0.5 sm:justify-start"><span className="flex size-8 items-center justify-center rounded-full bg-[#4a1a00]/12"><Headphones size={15} /></span><span className="sm:hidden">Listen</span><span className="max-sm:hidden">Listen to His Lectures</span></Link>
             <Link href="/teachings/books" className={`hm-border ${line}`}><span className="flex size-8 items-center justify-center rounded-full bg-[#c2621d]/12"><BookOpen size={15} /></span><span className="sm:hidden">Read</span><span className="max-sm:hidden">Read His Books</span></Link>
-            <Link href="/webfolio" className={`${line} col-span-2`}><span className="flex size-8 items-center justify-center rounded-full bg-[#c2621d]/12"><ScrollText size={15} /></span>Digital WebFolio</Link>
+            {WEBFOLIO && <Link href="/webfolio" className={`${line} col-span-2`}><span className="flex size-8 items-center justify-center rounded-full bg-[#c2621d]/12"><ScrollText size={15} /></span>Digital WebFolio</Link>}
           </div>
         </div>
         {/* the whole photograph of his body, never cropped; his seat rests in the clouds */}

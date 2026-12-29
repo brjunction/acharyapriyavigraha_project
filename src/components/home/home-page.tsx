@@ -1,4 +1,5 @@
 /* The home page. Rendered by / and, with another design chosen, by /home-new?blessing=… */
+import { WEBFOLIO } from "@/lib/webfolio-on";
 import { Hero } from "@/components/home-client";
 import { Blessing } from "@/components/home/blessing";
 import { ThreeThings, OnPrabhupada } from "@/components/gurudeva-instructions";
@@ -52,7 +53,7 @@ export async function HomePage({ blessing }: { blessing?: string }) {
       <BooksNew shelf={shelf} />
       <SubjectIndex topics={topics} />
       <EverythingNew />
-      <WebFolioSection />
+      {WEBFOLIO && <WebFolioSection />}
       <ThanksNew />
     </>
   );

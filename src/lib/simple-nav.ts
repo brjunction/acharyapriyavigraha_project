@@ -44,13 +44,11 @@ export const SIMPLE_DEFAULTS: { key: string; label: string; intro: string; icon:
     { group: "His words", href: "/teachings/instructions", label: "Instructions", note: "Guidance for sādhana and life", icon: "ListChecks" },
     { group: "His words", href: "/teachings/stories", label: "Stories", note: "Stories he told", icon: "BookHeart" },
     { group: "Tattva", href: "/tattva", label: "Tattva", note: "Every subject of his teachings, topic by topic", icon: "Network" }] },
-  { key: "about", label: "About", intro: "The archive, tools, downloads, contact", icon: "Info", accent: "leaf", featured: [
+  { key: "about", label: "About", intro: "The archive, downloads, news, contact", icon: "Info", accent: "leaf", featured: [
     { group: "Taptajīvanam", href: "/about", label: "About this website", note: "Why and how this archive exists", icon: "Archive" },
     { group: "Taptajīvanam", href: "/about/founder", label: "Śrīla Guru Mahārāja", note: "Founder of Taptajīvanam", icon: "/photos/haladhara-sm.webp" },
     { group: "Taptajīvanam", href: "/thank-list", label: "Our Thank List", note: "Everyone who built this archive", icon: "HeartHandshake" },
-    { group: "Taptajīvanam", href: "/about/contact", label: "Contact", note: "Write to us or call", icon: "Phone" },
-    { group: "Tools & downloads", href: "/resources/vaishnava-calendar", label: "Gurudeva calendar", note: "Festivals and fasting days", icon: "CalendarDays" },
-    { group: "Tools & downloads", href: "/resources/windows-app", label: "Windows app", note: "The WebFolio on your computer", icon: "Download" }] },
+    { group: "Taptajīvanam", href: "/about/contact", label: "Contact", note: "Write to us or call", icon: "Phone" }] },
 ];
 /** Where to centre each photo, so no head is cut. */
 /** The picture or icon of each group in the Simple menu. */
@@ -83,9 +81,9 @@ export function simpleMenus(menus: NavMenu[], cfg?: SimpleCfg | null): SimpleMen
     listen: [T("Hear & watch", listenTeach)],
     // Tattva is one card only; its topics open on the Tattva page.
     read: [...teach.filter((g) => g.title !== "Hear & watch").map((g) => T(g.title, g.links.filter((l) => l.href !== "/teachings/transcriptions"))), T("Other languages", top("translations", "Translations"))],
-    // About: three groups — the archive itself; tools and downloads; news and updates.
+    // About: three groups — the archive itself; downloads; news and updates.
     about: (() => { const ab = [...G("about"), ...G("resources")]; const by = (...t: string[]) => ab.filter((g) => t.includes(g.title)).flatMap((g) => g.links);
-      return [T("Taptajīvanam", by("Taptajīvanam", "Connect")), T("Tools & downloads", by("Tools", "Downloads")), T("News & Updates", by("News & Updates"))]; })(),
+      return [T("Taptajīvanam", by("Taptajīvanam", "Connect")), T("Downloads", by("Tools", "Downloads")), T("News & Updates", by("News & Updates"))]; })(),
   };
   return SIMPLE_DEFAULTS.map((d) => {
     const c = cfg?.[d.key] || {};

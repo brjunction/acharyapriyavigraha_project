@@ -9,6 +9,7 @@ import {
   Map, Compass, Sunrise, Search, ShieldCheck, Accessibility, ListTree, Type, Download, Smartphone, GraduationCap, ExternalLink, Youtube, Image as ImageDl,
   CalendarHeart,
 } from "lucide-react";
+import { WEBFOLIO } from "./webfolio-on";
 import { ALL_LANGUAGES, REGIONS, STATUS_LABEL } from "./languages";
 
 export type NavLink = { href: string; label: string; desc: string; icon: LucideIcon; soon?: boolean; chips?: { href: string; label: string }[] };
@@ -71,6 +72,7 @@ export const MENUS: NavMenu[] = [
         l("/teachings/books", "Books", "Publications on his teachings and pastimes", BookOpen),
         l("/teachings/magazines", "Magazines", "Gopāl Jiu magazine and more", Newspaper),
         l("/teachings/articles", "Articles", "Essays by author and series", FileText),
+        ...(WEBFOLIO ? [l("/webfolio", "WebFolio", "The whole archive as one searchable document", BookOpen)] : []),
       ]),
       g("Compilations", [
         l("/teachings/desires", "Desires", "His heart’s wishes", Heart, true),
@@ -107,20 +109,17 @@ export const MENUS: NavMenu[] = [
   },
   {
     key: "resources", label: "Resources", href: "/resources", icon: Download, allLabel: "All resources",
-    intro: "Tools, downloads, news and updates.",
+    intro: "Downloads, news and updates.",
     groups: [
-      g("Tools", [
-        l("/resources/vaishnava-calendar", "Gurudeva calendar", "Festivals and fasting days", CalendarDays),
-        l("/webfolio", "WebFolio", "The whole archive as one searchable document", BookOpen),
-      ]),
       g("Downloads", [
-        l("/resources/windows-app", "Windows app", "The WebFolio, installed on your computer", Download),
+        ...(WEBFOLIO ? [l("/resources/windows-app", "Windows app", "The WebFolio, installed on your computer", Download)] : []),
         l("/resources/mobile-app", "Android / iOS app", "Download for Android; iPhone comes later", Smartphone),
       ]),
       g("News & Updates", [
         l("/resources/updates", "Taptajīvanam Updates", "What’s new on the site", Megaphone),
         l("/resources/announcements", "Announcements", "Notices for everyone", Megaphone),
         l("/resources/programmes", "Programmes & Schedules", "Festivals and events", CalendarRange),
+        l("/resources/vaishnava-calendar", "Gurudeva calendar", "Festivals and fasting days", CalendarDays),
       ]),
     ],
   },
