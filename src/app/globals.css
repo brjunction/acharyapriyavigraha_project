@@ -870,33 +870,12 @@ html.tj-immersive body { overflow: hidden; }
 .textLayer span.pdf-hit { background: rgba(255, 170, 0, .42); border-radius: 2px; }
 
 /* The home page's first screen: a plain ground; once, the words rise and the photograph settles into its circle. */
-/* The first screen on laptops and larger: always the full height of the window. --u is one step of size, taken from the
-   window's own width and height, so the words, the buttons and his picture grow together and no empty space is left; --t lets the words grow a little more on tall windows.
-   --bar keeps the top bar's ends over the first screen's ends on large screens, on this page only. Phones are not touched. */
-@media (min-width: 1024px) {
-  .hm-petals { --f: 1 !important; }
-  :root { --u: clamp(.8px, min(100vw / 1366, (100svh - 58px) / 592), 2.2px); --t: clamp(var(--u), (100svh - 58px) / 592, calc(var(--u) * 1.1)); --bar: max(1320px, calc(var(--u) * 1230 + 48px)); }
-  .bar-wide { transition: max-width .5s cubic-bezier(.2,.7,.2,1); } html:has(.hf-grid) .bar-wide, .hf-grid { max-width: var(--bar); }
-  .hf-grid { min-height: calc(100svh - 58px); padding-top: 20px; grid-template-columns: minmax(0, 1fr) auto; column-gap: calc(var(--u) * 14); align-content: stretch; }
-  .hf-him { max-height: min(calc(100svh - 78px), calc(var(--u) * 680)); }
-  .hf-text { padding-bottom: calc(var(--t) * 20); }
-  .hf-pill { font-size: calc(var(--t) * 13.5); padding: calc(var(--t) * 7) calc(var(--t) * 22) calc(var(--t) * 7) calc(var(--t) * 11); gap: calc(var(--t) * 13); }
-  .hf-pill > [role="img"] { width: calc(var(--t) * 37); height: calc(var(--t) * 30); }
-  .hf-name { margin-top: calc(var(--t) * 19); } .hf-name > :nth-child(2) { font-size: calc(var(--t) * 14); }
-  .hf-title { margin-top: calc(var(--t) * 20); font-size: calc(var(--t) * 50); line-height: 1.13; }
-  .hf-about { margin-top: calc(var(--t) * 20); font-size: calc(var(--t) * 16); max-width: calc(var(--t) * 620); }
-  .hf-dock { margin-top: calc(var(--t) * 26); max-width: calc(var(--t) * 630); border-radius: calc(var(--t) * 18); }
-  .hf-dock > a { font-size: calc(var(--t) * 12.5); padding-block: calc(var(--t) * 14); gap: calc(var(--t) * 7); } .hf-dock svg { width: calc(var(--t) * 21); height: calc(var(--t) * 21); }
-  .hf-ways { margin-top: calc(var(--t) * 21); max-width: none; gap: calc(var(--t) * 12); }
-  .hf-ways > a { height: calc(var(--t) * 46); font-size: calc(var(--t) * 14); padding: 0 calc(var(--t) * 24) 0 calc(var(--t) * 7); gap: calc(var(--t) * 10); }
-  .hf-ways > a > span:first-child { width: calc(var(--t) * 34); height: calc(var(--t) * 34); } .hf-ways svg { width: calc(var(--t) * 17); height: calc(var(--t) * 17); }
-}
 .hm-ground { background: #fff; }
 .hm-gl { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; display: none; }
 [data-sky="live"] .hm-gl { display: block; } [data-sky="live"] :is(.hm-sky, .hm-light, .hm-cloud) { display: none; }
 .hm-ground::after { content: ""; position: absolute; inset: auto 0 0; z-index: 2; height: clamp(34px, 9%, 72px); background: linear-gradient(transparent, #fff); pointer-events: none; }
 /* the sky and the clouds around him; sizes follow his picture */
-.hm-sky { position: absolute; inset: -30% -72% 0 -62%; z-index: -2; background: radial-gradient(50% 56% at 52% 50%, #a9cbe8 0%, #bcd7ee 38%, rgba(222,235,246,.8) 68%, rgba(255,255,255,0) 100%); }
+.hm-sky { position: absolute; inset: -30% -72% 0 -62%; z-index: -2; background: radial-gradient(50% 56% at 52% 50%, #cfe2f1 0%, #dfebf5 38%, rgba(240,246,250,.75) 68%, rgba(255,255,255,0) 100%); }
 .hm-cloud { position: absolute; background: center bottom / 100% 100% no-repeat; pointer-events: none; }
 .hm-back { z-index: -1; left: -56%; width: 212%; aspect-ratio: 1840 / 517; bottom: 5%; background-image: url(/home/cloud-back.webp); animation: hm-drift 24s ease-in-out infinite alternate; }
 .hm-far { z-index: -2; left: -80%; width: 260%; aspect-ratio: 1840 / 517; bottom: 17%; opacity: .55; background-image: url(/home/cloud-back.webp); animation: hm-far 60s ease-in-out infinite alternate; }
@@ -905,7 +884,7 @@ html.tj-immersive body { overflow: hidden; }
 .hm-puff { width: 40%; aspect-ratio: 660 / 360; bottom: 2%; background-image: url(/home/cloud-puff.webp); }
 .hm-puff-l { left: -23.5%; animation: hm-puff 15s ease-in-out infinite alternate; }
 .hm-puff-r { right: -29%; animation: hm-puff 18s ease-in-out infinite alternate-reverse; }
-.hm-light { position: absolute; inset: -12% -34% 12% -26%; z-index: -2; background: radial-gradient(38% 42% at 58% 44%, rgba(255,255,255,.35), rgba(255,255,255,.16) 45%, transparent 100%); animation: hm-light 9s ease-in-out infinite alternate; }
+.hm-light { position: absolute; inset: -12% -34% 12% -26%; z-index: -2; background: radial-gradient(38% 42% at 58% 44%, rgba(255,255,255,.95), rgba(255,255,255,.45) 45%, transparent 100%); animation: hm-light 9s ease-in-out infinite alternate; }
 @keyframes hm-drift { from { transform: translate3d(-4%, 0, 0); } to { transform: translate3d(4%, -1.5%, 0); } }
 @keyframes hm-far { from { transform: translate3d(9%, 0, 0) scaleX(-1); } to { transform: translate3d(-9%, 0, 0) scaleX(-1); } }
 @keyframes hm-near { from { transform: translate3d(-2%, 0, 0); } to { transform: translate3d(2%, -2.5%, 0); } }
@@ -928,14 +907,9 @@ html.tj-immersive body { overflow: hidden; }
 .hm-warm:hover::before { inset: 4px 2px -12px; } @keyframes hm-warm { to { opacity: .95; transform: scale(1.03, 1.12); } }
 .hm-lift { transition: transform .4s cubic-bezier(.2,.7,.2,1), box-shadow .4s ease, border-color .4s ease; } .hm-lift:hover { box-shadow: 0 16px 30px -16px rgba(107,37,0,.4); }
 /* he is simply there, quite still; it is the cloud before him that opens */
-.hm-petals { --f: .66; position: absolute; inset: -4% 0 6%; z-index: -1; pointer-events: none; }
-.hm-petals i { position: absolute; top: 0; opacity: 0; animation: hm-fall linear infinite; }
-.hm-petals b { position: absolute; inset: 0; border-radius: 88% 12% 72% 28% / 78% 22% 78% 22%; box-shadow: 0 1px 2px rgba(90,40,20,.12); animation: hm-turn ease-in-out infinite alternate; }
-@keyframes hm-fall { 0% { opacity: 0; translate: 0 0; } 8% { opacity: .95; } 25% { translate: var(--w) calc(18svh * var(--f)); } 50% { translate: 0 calc(37svh * var(--f)); } 75% { translate: calc(var(--w) * -1) calc(56svh * var(--f)); } 88% { opacity: .95; } 100% { opacity: 0; translate: 0 calc(75svh * var(--f)); } }
-@keyframes hm-turn { from { transform: rotate(-28deg) rotateX(18deg) rotateY(0); } to { transform: rotate(75deg) rotateX(52deg) rotateY(38deg); } }
 .hm-him { animation: hm-him .8s ease .3s both; }
 @keyframes hm-him { from { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .hm-petals { display: none; } .hm-him, .hm-cloud, .hm-light, .hm-sun, .hm-rim::before, .hm-warm::before, .hm-rule, .hm-dock { animation: none; } .hm-mist { display: none; } .hm-word, .hm-clear { animation: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .hm-him, .hm-cloud, .hm-light, .hm-sun, .hm-rim::before, .hm-warm::before, .hm-rule, .hm-dock { animation: none; } .hm-mist { display: none; } .hm-word, .hm-clear { animation: none; opacity: 1; } }
 
 /* Photo viewer */
 .pv { animation: pv-in .22s ease both; }

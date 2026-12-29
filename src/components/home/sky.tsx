@@ -24,28 +24,21 @@ vec2 heap(vec2 p,vec2 q,float s,float top,float amp,float soft){
 void main(){
   vec2 p=(gl_FragCoord.xy-uMid)/uSize;
   vec3 lit=vec3(1.),shade=vec3(.795,.850,.918);
-  float side=smoothstep(-uWide-.34,-uWide+.24,p.x); /* the sky melts into white where the words are */
+  float side=smoothstep(-uWide,-uWide*.40,p.x);
   if(uNear<.5){
-    /* a deep, clear blue behind him, so that he stands out; paler toward the ground */
-    vec3 c=mix(vec3(.735,.845,.935),vec3(.415,.620,.820),smoothstep(.10,1.10,p.y));
-    c=mix(c,vec3(.80,.89,.96),smoothstep(-.35,-1.25,p.x)*.55);
-    /* rays of the sun from above his right hand, turning very slowly */
-    vec2 r=p-vec2(-.50,1.75); float an=atan(r.x,-r.y),d=length(r);
-    float ray=vn(vec2(an*5.5+uT*.022,1.))*.6+vn(vec2(an*13.-uT*.031,5.))*.4;
-    ray=smoothstep(.34,.92,ray)*smoothstep(2.2,.5,d); float sun=exp(-2.6*d);
-    c=mix(c,vec3(1.,.985,.94),clamp(ray*.36+sun*.45,0.,.6));
+    vec3 c=mix(vec3(.945,.968,.986),vec3(.800,.888,.955),smoothstep(.15,1.05,p.y));
+    c=mix(c,vec3(1.),.40*exp(-6.*dot(p-vec2(.03,.64),p-vec2(.03,.64)))); /* a quiet light behind him */
     /* thin high cloud */
     vec2 z=p*vec2(1.1,2.6)+vec2(-uT*.012,0.); float v=vn(z*1.6+3.)*.5+vn(z*3.7+vec2(uT*.02,8.))*.3+vn(z*8.+5.)*.2;
-    c=mix(c,vec3(.93,.96,.99),smoothstep(.50,.90,v)*.42);
-    /* far heaps, then nearer ones, each drifting at its own pace; they stay low behind him */
-    float hold=.13*exp(-9.*p.x*p.x);
-    float g=p.x-uT*.011; float t1=.30-hold+.34*(vn(vec2(g*1.5+2.,uT*.010))-.38)+.16*vn(vec2(g*3.6,4.))+.72*uOpen;
+    c=mix(c,lit,smoothstep(.46,.86,v)*.62);
+    /* far heaps, then nearer ones, each drifting at its own pace */
+    float g=p.x-uT*.011; float t1=.40+.34*(vn(vec2(g*1.5+2.,uT*.010))-.38)+.16*vn(vec2(g*3.6,4.))+.62*uOpen;
     vec2 f=heap(p,vec2(g,p.y)*1.25+3.,3.,t1,.30,.10);
-    c=mix(c,mix(shade*vec3(.80,.86,.93),lit*.985,f.y),f.x*.90);
-    g=p.x-uT*.023; float t2=.12-hold*.7+.30*(vn(vec2(g*1.7+7.,uT*.013+3.))-.34)+.12*vn(vec2(g*4.2,1.))+.60*uOpen;
+    c=mix(c,mix(shade+.075,lit,f.y),f.x*.86);
+    g=p.x-uT*.023; float t2=.17+.32*(vn(vec2(g*1.7+7.,uT*.013+3.))-.34)+.12*vn(vec2(g*4.2,1.))+.55*uOpen;
     vec2 n=heap(p,vec2(g,p.y)*1.55+17.,11.,t2,.26,.055);
-    c=mix(c,mix(shade*vec3(.86,.90,.95),lit,n.y),n.x*.97);
-    c=mix(c,vec3(1.),smoothstep(.10,-.03,p.y)*.85);
+    c=mix(c,mix(shade,lit,n.y),n.x*.97);
+    c=mix(c,vec3(1.),smoothstep(.16,-.02,p.y)*.85);
     gl_FragColor=vec4(mix(vec3(1.),c,side),1.);
   } else {
     float x=abs(p.x),g=p.x-uT*.030;
@@ -88,15 +81,13 @@ export function Sky() {
   useEffect(() => {
     const a = far.current, b = near.current, sec = a?.parentElement; if (!a || !b || !sec) return;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const him = sec.querySelector<HTMLImageElement>(".hm-him"), dock = sec.querySelector<HTMLElement>(".hf-dock"); if (!him) return;
+    const him = sec.querySelector<HTMLImageElement>(".hm-him"); if (!him) return;
     const A = start(a, 0), B = A && start(b, 1); if (!A || !B) return;
     let k = 0.5, raf = 0, seen = true, last = 0, t = 40, open = 0, slow = 0, n = 0, dead = false;
     const fit = () => {
       const s = sec.getBoundingClientRect(), i = him.getBoundingClientRect(); if (!i.height) return;
       const scale = Math.min(k, 760 / s.width), mid: [number, number] = [i.left - s.left + him.offsetWidth / 2, s.height - (i.top - s.top + him.offsetHeight)];
-           /* how far left of him the words end, in heights of his picture; on phones the words are below him */
-      const w = dock && innerWidth >= 1024 ? (i.left + him.offsetWidth / 2 - dock.getBoundingClientRect().left - dock.offsetWidth) / him.offsetHeight : 2;
-      A.size(s.width, s.height, scale, mid, him.offsetHeight, w); B.size(s.width, s.height, Math.min(scale * 1.35, 1), mid, him.offsetHeight, w);
+           A.size(s.width, s.height, scale, mid, him.offsetHeight, 1.45); B.size(s.width, s.height, Math.min(scale * 1.35, 1), mid, him.offsetHeight, 1.45);
     };
     const paint = () => { const o = open * open * (3 - 2 * open); A.draw(t, o); B.draw(t, o); };
     const loop = (now: number) => {
