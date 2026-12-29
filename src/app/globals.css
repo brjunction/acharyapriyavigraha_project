@@ -852,13 +852,12 @@ html.tj-immersive body { overflow: hidden; }
 .textLayer span.pdf-hit { background: rgba(255, 170, 0, .42); border-radius: 2px; }
 
 /* The home page's first screen: a plain ground; once, the words rise and the photograph settles into its circle. */
-.hm-ground { background: radial-gradient(90% 120% at 78% 45%, #8a3a0a, #6b2706 55%, #531c04); }
+.hm-ground { background: radial-gradient(52% 78% at 74% 46%, #a34a12 0%, rgba(138,58,10,.7) 48%, transparent 100%), linear-gradient(100deg, #531c04, #6b2706 55%, #5e2105); }
 .hm-rise { animation: hm-rise .8s cubic-bezier(.2,.7,.2,1) both; }
-.hm-photo { box-shadow: 0 30px 60px -28px rgba(25,6,0,.75); }
-.hm-photo img { animation: hm-settle 1.8s cubic-bezier(.2,.7,.2,1) both; }
+.hm-him { animation: hm-settle 1.4s cubic-bezier(.2,.7,.2,1) both; }
 @keyframes hm-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-@keyframes hm-settle { from { opacity: 0; transform: scale(1.06); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .hm-rise, .hm-photo img { animation: none; } }
+@keyframes hm-settle { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .hm-rise, .hm-him { animation: none; } }
 
 /* Photo viewer */
 .pv { animation: pv-in .22s ease both; }
