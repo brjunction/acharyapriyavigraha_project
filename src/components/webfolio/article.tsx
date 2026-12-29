@@ -12,12 +12,12 @@ export function FolioArticle({ crumbs, title, sub, intro, children, prev, next, 
   return (
     <div className="flex justify-center gap-12 px-5 py-8 sm:px-10 lg:py-12">
       <article id="folio-article" className="min-w-0 flex-1" style={{ maxWidth: "var(--folio-width)" }}>
-        {(() => { const up = upLink; return up ? <Link href={up.href!} className="inline-flex h-7 items-center gap-1 rounded-full bg-zinc-100 pl-2 pr-3 text-[12px] font-medium text-zinc-600 transition hover:bg-zinc-200/70 hover:text-zinc-950"><ChevronLeft size={13} />{up.label}</Link> : null; })()}
-        <div className="mt-4 flex items-start justify-between gap-4"><h1 className="text-[28px] font-semibold leading-tight tracking-[-0.025em] text-zinc-950 sm:text-[36px]">{title}</h1><span className="mt-2 hidden sm:block"><CopyPage /></span></div>
-        {sub && <p className="mt-1.5 text-[13.5px] text-zinc-500">{sub}</p>}
-        {intro && <p className="mt-3 text-[15.5px] leading-relaxed text-zinc-600">{intro}</p>}
+        {(() => { const up = upLink; return up ? <Link href={up.href!} className="inline-flex h-7 items-center gap-1 rounded-full bg-zinc-100 pl-2 pr-3 text-[15px] font-medium text-zinc-600 transition hover:bg-zinc-200/70 hover:text-zinc-950"><ChevronLeft size={13} />{up.label}</Link> : null; })()}
+        <div className="mt-4 flex items-start justify-between gap-4"><h1 className="text-[31px] font-semibold leading-tight tracking-[-0.01em] text-zinc-950 sm:text-[38px]">{title}</h1><span className="mt-2 hidden sm:block"><CopyPage /></span></div>
+        {sub && <p className="mt-1.5 text-[17px] text-zinc-500">{sub}</p>}
+        {intro && <p className="mt-3 text-[19.5px] leading-relaxed text-zinc-600">{intro}</p>}
         <div className="folio-body mt-8">{children}</div>
-        {source && <p className="mt-10 text-[12.5px]"><a href={source} className="inline-flex items-center gap-1 text-zinc-500 hover:text-zinc-900">Open on the website<ExternalLink size={12} /></a></p>}
+        {source && <p className="mt-10 text-[16px]"><a href={source} className="inline-flex items-center gap-1 text-zinc-500 hover:text-zinc-900">Open on the website<ExternalLink size={12} /></a></p>}
         <UpNext prev={prev} next={next} up={upLink} />
         <PageTurn prev={prev} next={next} up={upLink} />
       </article>

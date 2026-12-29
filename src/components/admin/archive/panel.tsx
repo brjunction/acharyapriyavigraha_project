@@ -1,21 +1,21 @@
 "use client";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Plus, Search, Trash2, ExternalLink, ArrowLeft, Image as ImageIcon, ArrowUp, ArrowDown, Star, Eye, EyeOff, FolderInput, ListTree, X, Link2 } from "lucide-react";
+import { Plus, Search, Trash2, ExternalLink, ArrowLeft, Image as ImageIcon, ArrowUp, ArrowDown, Star, Eye, EyeOff, FolderInput, ListTree, X, Link2, ClipboardList } from "lucide-react";
 import { Btn, Badge, Card, Field, Input, Select, Textarea, Modal, api, toast, cn } from "../ui";
 import { MediaPicker } from "../media-picker";
 import { COLLECTIONS, has, labelOf, hintOf, whenOf, type Collection, type FieldKey, type Img, type Chapter } from "@/lib/archive/config";
 import { ArchiveIcon } from "@/components/archive/icon";
 
 const NotionEditor = dynamic(() => import("../notion/editor"), { ssr: false, loading: () => <p className="px-[54px] py-6 text-zinc-500">Opening the editor…</p> });
-type Row = { id: string; section: string | null; slug: string; title: string; subtitle: string | null; person: string | null; recipient: string | null; date: string | null; year: number | null; date_label: string | null; place: string | null; country: string | null; thumb: string | null; photos: number; summary: string | null; status_label: string | null; featured: boolean; position: number; status: string };
+type Row = { id: string; section: string | null; slug: string; title: string; subtitle: string | null; person: string | null; recipient: string | null; date: string | null; year: number | null; date_label: string | null; place: string | null; country: string | null; thumb: string | null; photos: number; summary: string | null; status_label: string | null; featured: boolean; position: number; status: string; ready?: boolean };
 type Sec = { key: string; title: string; description: string | null };
 const fold = (s: string) => s.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
 export function ArchivePanel({ coll }: { coll: string }) {
   const c = COLLECTIONS[coll];
   const [data, setData] = useState<{ items: Row[]; sections: Sec[] } | null>(null); const [sec, setSec] = useState(""); const [q, setQ] = useState(""); const [hidden, setHidden] = useState(false);
-  const [edit, setEdit] = useState<string | null>(null); const [secs, setSecs] = useState(false); const [sel, setSel] = useState<string[]>([]);
+  const [edit, setEdit] = useState<string | null>(null); const [secs, setSecs] = useState(false); const [names, setNames] = useState(false); const [sel, setSel] = useState<string[]>([]);
   const load = useCallback(() => api(`/api/admin/archive/${coll}`).then(setData).catch((e) => toast(e.message, true)), [coll]);
   useEffect(() => { load(); }, [load]);
   const items = data?.items || []; const sections = data?.sections || [];
@@ -30,7 +30,7 @@ export function ArchivePanel({ coll }: { coll: string }) {
       <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
         <div className="flex gap-3"><span className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-zinc-200 bg-white"><ArchiveIcon name={c.icon} className="size-5 text-zinc-700" /></span>
           <div><h1 className="text-[20px] font-semibold tracking-tight text-zinc-950">{c.label}</h1><p className="mt-0.5 max-w-2xl text-[13px] text-zinc-500">{c.intro}</p></div></div>
-        <div className="flex flex-wrap gap-2"><a href={c.base} target="_blank"><Btn><ExternalLink />View on website</Btn></a><Btn onClick={() => setSecs(true)}><ListTree />Sections</Btn><Btn kind="primary" onClick={() => setEdit("new")}><Plus />Add {c.singular}</Btn></div>
+        <div className="flex flex-wrap gap-2"><a href={c.base} target="_blank"><Btn><ExternalLink />View on website</Btn></a>{c.layout === "people" && <Btn onClick={() => setNames(true)}><ClipboardList />Paste a list of names</Btn>}<Btn onClick={() => setSecs(true)}><ListTree />Sections</Btn><Btn kind="primary" onClick={() => setEdit("new")}><Plus />Add {c.singular}</Btn></div>
       </div>
       <div className="mb-3 flex gap-1 overflow-x-auto border-b border-zinc-200 [scrollbar-width:none]">
         {[["", "All", items.length] as const, ...sections.map((s) => [s.key, s.title, items.filter((r) => r.section === s.key).length] as const), ...(loose ? [["_none", "No section", loose] as const] : [])].map(([k, l, n]) => (
@@ -59,14 +59,32 @@ export function ArchivePanel({ coll }: { coll: string }) {
                 <span className="min-w-0 flex-1"><span className="flex items-center gap-2"><span className="truncate text-[13.5px] font-medium text-zinc-900">{r.title}</span>{r.featured && <Star className="size-3.5 shrink-0 fill-amber-400 text-amber-400" />}</span>
                   <span className="block truncate text-[12px] text-zinc-500">{[c.layout === "letters" ? [r.person, r.recipient].filter(Boolean).join(" → ") : r.person, r.subtitle, whenOf(r as any, true), [r.place, r.country].filter(Boolean).join(", "), r.photos ? `${r.photos} photos` : "", r.status_label].filter(Boolean).join(" · ")}</span></span>
                 {!sec && <span className="hidden shrink-0 text-[11.5px] text-zinc-400 md:block">{sections.find((s) => s.key === r.section)?.title || "No section"}</span>}
+                {r.ready && <span title="Shown on the website until you edit it. Open it to change, hide or delete it."><Badge>Ready-made</Badge></span>}
                 {r.status !== "published" && <Badge>Hidden</Badge>}
               </button>
               {sec && <span className="flex shrink-0 opacity-0 transition group-hover:opacity-100"><button disabled={i === 0} onClick={() => move(r, -1)} className="rounded p-1 text-zinc-500 hover:bg-zinc-200 disabled:opacity-30" title="Move up"><ArrowUp className="size-3.5" /></button><button disabled={i === shown.length - 1} onClick={() => move(r, 1)} className="rounded p-1 text-zinc-500 hover:bg-zinc-200 disabled:opacity-30" title="Move down"><ArrowDown className="size-3.5" /></button></span>}
             </div>))}
           {data && items.length > 0 && !shown.length && <p className="p-8 text-center text-[13px] text-zinc-500">Nothing matches.</p>}
         </Card>)}
+      {names && <NamesImport c={c} sections={sections} known={items.map((r) => fold(r.title))} onClose={() => setNames(false)} onSaved={() => { setNames(false); load(); }} />}
       {secs && <SectionsEditor coll={coll} sections={sections} onClose={() => setSecs(false)} onSaved={() => { setSecs(false); load(); }} />}
     </div>
+  );
+}
+
+/** Many people at once: one per line, “Name | country | year of initiation”. Names already in the list are left out. */
+function NamesImport({ c, sections, known, onClose, onSaved }: { c: Collection; sections: Sec[]; known: string[]; onClose: () => void; onSaved: () => void }) {
+  const [text, setText] = useState(""); const [sec, setSec] = useState(sections[0]?.key || ""); const [live, setLive] = useState(true); const [busy, setBusy] = useState(false);
+  const seen = new Set(known); let doubles = 0;
+  const rows = text.split("\n").map((l) => l.replace(/^\s*(?:\d+[.)]|[-•*])\s*/, "").split(/\s*[|\t]\s*/).map((x) => x.trim())).filter((x) => x[0]).filter(([n]) => { const k = fold(n); if (seen.has(k)) { doubles++; return false; } seen.add(k); return true; })
+    .map(([title, country, year]) => ({ title, country: country || null, date_label: year || null, section: sec, status: live ? "published" : "draft" }));
+  return (
+    <Modal wide title="Paste a list of names" description="One person per line. After the name you may add the country and the year of initiation, separated with |" onClose={onClose}>
+      <Textarea rows={12} value={text} onChange={(e) => setText(e.target.value)} placeholder={"Name of the disciple | India | 1986\nName of the disciple | Indonesia\nName of the disciple"} className="font-mono text-[13px]" />
+      <div className="mt-3 flex flex-wrap items-center gap-3 text-[13px]"><span>Put them in</span><Select className="!w-auto" value={sec} onChange={(e) => setSec(e.target.value)}>{sections.map((s) => <option key={s.key} value={s.key}>{s.title}</option>)}</Select><label className="flex items-center gap-2"><input type="checkbox" checked={live} onChange={(e) => setLive(e.target.checked)} />Show on the website at once</label></div>
+      <p className="mt-3 text-[12.5px] text-zinc-500">{rows.length} new {rows.length === 1 ? "name" : "names"}{doubles ? `, ${doubles} already in the list` : ""}. A photo, biography and memories can be added to each one later.</p>
+      <div className="mt-5 flex justify-end gap-2"><Btn onClick={onClose}>Cancel</Btn><Btn kind="primary" busy={busy} disabled={!rows.length} onClick={async () => { setBusy(true); try { let added = 0; for (let i = 0; i < rows.length; i += 200) added += (await api<{ added: number }>(`/api/admin/archive/${c.key}`, "POST", { import: rows.slice(i, i + 200) })).added; toast(`${added} names added.`); onSaved(); } catch (e: any) { toast(e.message, true); setBusy(false); } }}>Add {rows.length || ""} names</Btn></div>
+    </Modal>
   );
 }
 
@@ -96,7 +114,7 @@ function ItemEditor({ c, id, sections, defSection, onClose }: { c: Collection; i
   const save = async () => {
     if (!a.title?.trim()) return toast("Please give a title.", true); setBusy(true);
     const payload = { ...a, body: body.current || a.body || [] };
-    try { if (cur === "new") { const r = await api<{ id: string; slug: string }>(`/api/admin/archive/${c.key}`, "POST", payload); setCur(r.id); setA((p: any) => ({ ...p, slug: r.slug })); } else { const r = await api<{ slug: string }>(`/api/admin/archive/${c.key}/${cur}`, "PATCH", payload); if (r.slug) setA((p: any) => ({ ...p, slug: r.slug })); } toast("Saved."); setDirty(false); }
+    try { if (cur === "new") { const r = await api<{ id: string; slug: string }>(`/api/admin/archive/${c.key}`, "POST", payload); setCur(r.id); setA((p: any) => ({ ...p, slug: r.slug })); } else { const r = await api<{ id?: string; slug: string }>(`/api/admin/archive/${c.key}/${cur}`, "PATCH", payload); if (r.id) setCur(r.id); if (r.slug) setA((p: any) => ({ ...p, slug: r.slug })); } toast("Saved."); setDirty(false); }
     catch (e: any) { toast(e.message, true); } finally { setBusy(false); }
   };
   useEffect(() => { const k = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); save(); } }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); });
@@ -110,7 +128,7 @@ function ItemEditor({ c, id, sections, defSection, onClose }: { c: Collection; i
         <Btn size="sm" kind="ghost" onClick={() => { if (!dirty || confirm("Leave without saving?")) onClose(); }}><ArrowLeft />{c.label}</Btn>
         <span className="flex-1 truncate text-[12.5px] text-zinc-500">{dirty ? "Unsaved changes" : cur === "new" ? `New ${c.singular}` : "Saved"}</span>
         <Select value={a.status} onChange={(e) => set("status", e.target.value)} className="!h-8 !w-auto"><option value="published">Live</option><option value="draft">Hidden</option></Select>
-        {a.slug && a.status === "published" && <a href={`${c.base}/${a.slug}`} target="_blank"><Btn size="sm"><ExternalLink />View</Btn></a>}
+        {a.slug && a.status === "published" && <a href={a.slug === "smriti-bhavan" ? "/gurudeva/smriti-bhavan" : `${c.base}/${a.slug}`} target="_blank"><Btn size="sm"><ExternalLink />View</Btn></a>}
         <Btn size="sm" kind="primary" busy={busy} onClick={save}>Save</Btn>
       </div>
       <div className="mx-auto grid max-w-[1180px] gap-8 px-4 py-8 sm:px-8 lg:grid-cols-[minmax(0,1fr)_320px]">
@@ -146,7 +164,7 @@ function ItemEditor({ c, id, sections, defSection, onClose }: { c: Collection; i
 }
 
 function ImagesEditor({ c, images, cover, onChange, onCover, onAdd }: { c: Collection; images: Img[]; cover: string | null; onChange: (v: Img[]) => void; onCover: (u: string) => void; onAdd: () => void }) {
-  const [paste, setPaste] = useState("");
+  const [paste, setPaste] = useState(""); const [all, setAll] = useState({ place: "", year: "", occasion: "" });
   const up = (i: number, k: keyof Img, v: string) => onChange(images.map((x, j) => (j === i ? { ...x, [k]: v } : x)));
   const mv = (i: number, d: number) => { const n = [...images]; const j = i + d; if (j < 0 || j >= n.length) return; [n[i], n[j]] = [n[j], n[i]]; onChange(n); };
   return (
@@ -159,7 +177,11 @@ function ImagesEditor({ c, images, cover, onChange, onCover, onAdd }: { c: Colle
             {has(c, "cover") && <button onClick={() => onCover(m.url)} className={cn("absolute bottom-1 left-1 rounded px-1.5 py-0.5 text-[10.5px]", cover === m.url ? "bg-zinc-900 text-white" : "bg-white/90 opacity-0 group-hover:opacity-100")}>{cover === m.url ? "Cover" : "Make cover"}</button>}
           </div>
           <input value={m.caption || ""} onChange={(e) => up(i, "caption", e.target.value)} placeholder="Caption" className="w-full border-t border-zinc-100 px-2 py-1.5 text-[12px] outline-none" />
+          {([["place", "Place"], ["year", "Year"], ["occasion", "Occasion"]] as const).map(([k, l]) => <label key={k} className="flex items-center border-t border-zinc-100 px-2 text-[12px]"><span className="w-[58px] shrink-0 text-zinc-400">{l}</span><input value={m[k] || ""} onChange={(e) => up(i, k, e.target.value)} className="min-w-0 flex-1 py-1.5 outline-none" /></label>)}
         </div>))}</div>}
+      {images.length > 1 && <div className="mt-3 flex flex-wrap items-center gap-2 rounded-lg bg-zinc-50 p-2 text-[12px] text-zinc-600"><span>Same for every photo that has none yet:</span>
+        {([["place", "Place"], ["year", "Year"], ["occasion", "Occasion"]] as const).map(([k, l]) => <Input key={k} value={all[k]} onChange={(e) => setAll({ ...all, [k]: e.target.value })} placeholder={l} className="!h-8 !w-32" />)}
+        <Btn size="sm" disabled={!all.place && !all.year && !all.occasion} onClick={() => { onChange(images.map((x) => ({ ...x, place: x.place || all.place, year: x.year || all.year, occasion: x.occasion || all.occasion }))); setAll({ place: "", year: "", occasion: "" }); }}>Fill in</Btn></div>}
       <div className="mt-2 flex gap-2"><Input value={paste} onChange={(e) => setPaste(e.target.value)} placeholder="…or paste picture links (one per line or separated by spaces)" /><Btn size="sm" disabled={!paste.trim()} onClick={() => { onChange([...images, ...paste.split(/\s+/).filter((u) => /^https?:\/\/|^\//.test(u)).map((url) => ({ url, caption: "" }))]); setPaste(""); }}><Link2 />Add</Btn></div>
     </div>
   );

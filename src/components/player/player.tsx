@@ -21,7 +21,7 @@ function Scrubber({ big }: { big?: boolean }) {
   useEffect(() => { if (drag === null) return; const mv = (e: PointerEvent) => setDrag(at(e.clientX)); const up = (e: PointerEvent) => { seek(at(e.clientX)); setDrag(null); }; window.addEventListener("pointermove", mv); window.addEventListener("pointerup", up, { once: true }); return () => { window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", up); }; }, [drag]); // eslint-disable-line react-hooks/exhaustive-deps
   const t = drag ?? time; const pct = d ? (t / d) * 100 : 0;
   return (
-    <div className="flex w-full items-center gap-2.5 text-[11.5px] tabular-nums text-ink-3">
+    <div className="flex w-full items-center gap-2.5 text-[14.5px] tabular-nums text-ink-3">
       <span className="w-12 text-right">{clock(t)}</span>
       <div ref={ref} className={`group relative flex-1 cursor-pointer touch-none ${big ? "py-2" : "py-1.5"}`} onPointerDown={(e) => { if (!d) return; setDrag(at(e.clientX)); }} onPointerMove={(e) => d && setHover(at(e.clientX))} onPointerLeave={() => setHover(null)} role="slider" aria-label="Position" aria-valuemin={0} aria-valuemax={d} aria-valuenow={Math.floor(t)}>
         <div className={`relative overflow-hidden rounded-full bg-black/[0.08] ${big ? "h-1.5" : "h-1"} transition-[height] group-hover:h-1.5`}>
@@ -29,7 +29,7 @@ function Scrubber({ big }: { big?: boolean }) {
           <div className="absolute inset-y-0 left-0 bg-ink" style={{ width: `${pct}%` }} />
         </div>
         <span className="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ink opacity-0 shadow ring-2 ring-white transition group-hover:opacity-100" style={{ left: `${pct}%`, opacity: drag !== null ? 1 : undefined }} />
-        {hover !== null && <span className="pointer-events-none absolute -top-7 -translate-x-1/2 rounded bg-ink px-1.5 py-0.5 text-[11px] text-white" style={{ left: `${(hover / d) * 100}%` }}>{clock(hover)}</span>}
+        {hover !== null && <span className="pointer-events-none absolute -top-7 -translate-x-1/2 rounded bg-ink px-1.5 py-0.5 text-[14px] text-white" style={{ left: `${(hover / d) * 100}%` }}>{clock(hover)}</span>}
       </div>
       <span className="w-12">{d ? clock(d) : "—"}</span>
     </div>
@@ -60,27 +60,27 @@ function Menu({ label, title, children, up = true, wide }: { label: React.ReactN
   useEffect(() => { if (!open) return; const h = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); }; document.addEventListener("mousedown", h); return () => document.removeEventListener("mousedown", h); }, [open]);
   return (
     <div ref={ref} className="relative">
-      <button onClick={() => setOpen(!open)} title={title} className={`flex h-8 items-center gap-1 rounded-md px-2 text-[12.5px] tabular-nums transition ${open ? "bg-black/[0.06] text-ink" : "text-ink-2 hover:bg-black/[0.06] hover:text-ink"}`}>{label}</button>
+      <button onClick={() => setOpen(!open)} title={title} className={`flex h-8 items-center gap-1 rounded-md px-2 text-[16px] tabular-nums transition ${open ? "bg-black/[0.06] text-ink" : "text-ink-2 hover:bg-black/[0.06] hover:text-ink"}`}>{label}</button>
       {open && <div className={`absolute right-0 z-50 rounded-lg border border-line bg-white p-1 shadow-[0_12px_40px_-12px_rgba(0,0,0,0.3)] ${up ? "bottom-10" : "top-10"} ${wide ? "w-[300px]" : "w-[180px]"}`}>{children(() => setOpen(false))}</div>}
     </div>
   );
 }
-const Item = ({ on, onClick, children }: { on?: boolean; onClick: () => void; children: React.ReactNode }) => <button onClick={onClick} className="flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-left text-[13px] text-ink hover:bg-band">{children}{on && <Check size={14} />}</button>;
+const Item = ({ on, onClick, children }: { on?: boolean; onClick: () => void; children: React.ReactNode }) => <button onClick={onClick} className="flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-left text-[16.5px] text-ink hover:bg-band">{children}{on && <Check size={14} />}</button>;
 
 function SpeedMenu() {
   const { speed, setSpeed } = usePlayer();
-  return <Menu title="Speed (< >)" label={<>{speed}×</>}>{(c) => <><p className="px-2.5 pb-1 pt-1.5 text-[11.5px] text-ink-3">Speed</p>{SPEEDS.map((s) => <Item key={s} on={speed === s} onClick={() => { setSpeed(s); c(); }}>{s === 1 ? "Normal" : `${s}×`}</Item>)}</>}</Menu>;
+  return <Menu title="Speed (< >)" label={<>{speed}×</>}>{(c) => <><p className="px-2.5 pb-1 pt-1.5 text-[14.5px] text-ink-3">Speed</p>{SPEEDS.map((s) => <Item key={s} on={speed === s} onClick={() => { setSpeed(s); c(); }}>{s === 1 ? "Normal" : `${s}×`}</Item>)}</>}</Menu>;
 }
 function SleepMenu() {
   const { sleep, setSleep } = usePlayer();
-  return <Menu title="Sleep timer" label={<Moon size={15} className={sleep ? "fill-current" : ""} />}>{(c) => <><p className="px-2.5 pb-1 pt-1.5 text-[11.5px] text-ink-3">Stop playing after</p>{([[null, "Off"], [15, "15 minutes"], [30, "30 minutes"], [60, "1 hour"], [-1, "End of this lecture"]] as [number | null, string][]).map(([v, l]) => <Item key={l} on={sleep === v} onClick={() => { setSleep(v); c(); }}>{l}</Item>)}</>}</Menu>;
+  return <Menu title="Sleep timer" label={<Moon size={15} className={sleep ? "fill-current" : ""} />}>{(c) => <><p className="px-2.5 pb-1 pt-1.5 text-[14.5px] text-ink-3">Stop playing after</p>{([[null, "Off"], [15, "15 minutes"], [30, "30 minutes"], [60, "1 hour"], [-1, "End of this lecture"]] as [number | null, string][]).map(([v, l]) => <Item key={l} on={sleep === v} onClick={() => { setSleep(v); c(); }}>{l}</Item>)}</>}</Menu>;
 }
 function MoreMenu() {
   const { track, time } = usePlayer(); const [done, setDone] = useState(false); if (!track) return null;
-  return <Menu title="More" label={<span className="text-[15px] leading-none">⋯</span>}>{(c) => <>
+  return <Menu title="More" label={<span className="text-[19px] leading-none">⋯</span>}>{(c) => <>
     <Item onClick={() => { navigator.clipboard?.writeText(`${location.origin}${track.href || `/teachings/audio/${track.slug}`}${time > 5 ? `?t=${Math.floor(time)}` : ""}`); setDone(true); setTimeout(() => { setDone(false); c(); }, 900); }}><span className="flex items-center gap-2">{done ? <Check size={14} /> : <Link2 size={14} />}Copy link at {clock(time)}</span></Item>
-    {track.url && <a href={track.url} download className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-[13px] text-ink hover:bg-band"><Download size={14} />Download MP3</a>}
-    <Link href={track.href || `/teachings/audio/${track.slug}`} onClick={c} className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-[13px] text-ink hover:bg-band"><ExternalLink size={14} />Open lecture page</Link>
+    {track.url && <a href={track.url} download className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-[16.5px] text-ink hover:bg-band"><Download size={14} />Download MP3</a>}
+    <Link href={track.href || `/teachings/audio/${track.slug}`} onClick={c} className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-[16.5px] text-ink hover:bg-band"><ExternalLink size={14} />Open lecture page</Link>
   </>}</Menu>;
 }
 
@@ -100,14 +100,14 @@ function Transcript({ info, busy, compact }: { info: Info | null; busy: boolean;
   const f = q.trim().toLowerCase();
   const hits = useMemo(() => (f && info ? info.text.filter((p) => p.t.toLowerCase().includes(f)).length : 0), [f, info]);
   const mark = (t: string) => { if (!f) return t; const parts: React.ReactNode[] = []; let i = 0, k = 0; const low = t.toLowerCase(); while (true) { const j = low.indexOf(f, i); if (j < 0) break; parts.push(t.slice(i, j), <mark key={k++} className="rounded-sm bg-yellow-200 text-ink">{t.slice(j, j + f.length)}</mark>); i = j + f.length; } parts.push(t.slice(i)); return parts; };
-  if (busy) return <div className="flex items-center justify-center gap-2 py-10 text-[13px] text-ink-3"><Loader2 size={15} className="animate-spin" />Loading the transcription…</div>;
-  if (!info?.text.length) return <p className="py-10 text-center text-[13px] text-ink-3">The transcription of this lecture is being prepared.</p>;
+  if (busy) return <div className="flex items-center justify-center gap-2 py-10 text-[16.5px] text-ink-3"><Loader2 size={15} className="animate-spin" />Loading the transcription…</div>;
+  if (!info?.text.length) return <p className="py-10 text-center text-[16.5px] text-ink-3">The transcription of this lecture is being prepared.</p>;
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex items-center gap-2 border-b border-line px-4 py-2">
-        <label className="relative flex-1"><Search size={13} className="absolute left-2 top-1/2 -translate-y-1/2 text-ink-3" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find in the transcription" className="h-8 w-full rounded-md border border-line bg-white pl-7 pr-2 text-[12.5px] outline-none focus:border-ink/40" /></label>
-        {f && <span className="text-[11.5px] text-ink-3">{hits} found</span>}
-        <div className="flex rounded-md border border-line"><button onClick={() => setSize(Math.max(12, size - 1))} className="px-2 text-[12px] text-ink-2 hover:bg-band">A−</button><button onClick={() => setSize(Math.min(22, size + 1))} className="border-l border-line px-2 text-[13.5px] text-ink-2 hover:bg-band">A+</button></div>
+        <label className="relative flex-1"><Search size={13} className="absolute left-2 top-1/2 -translate-y-1/2 text-ink-3" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find in the transcription" className="h-8 w-full rounded-md border border-line bg-white pl-7 pr-2 text-[16px] outline-none focus:border-ink/40" /></label>
+        {f && <span className="text-[14.5px] text-ink-3">{hits} found</span>}
+        <div className="flex rounded-md border border-line"><button onClick={() => setSize(Math.max(12, size - 1))} className="px-2 text-[15px] text-ink-2 hover:bg-band">A−</button><button onClick={() => setSize(Math.min(22, size + 1))} className="border-l border-line px-2 text-[17px] text-ink-2 hover:bg-band">A+</button></div>
       </div>
       <div className={`min-h-0 flex-1 overflow-y-auto px-5 py-4 [scrollbar-width:thin] ${compact ? "max-h-[300px]" : ""}`} style={{ fontSize: size, lineHeight: 1.75 }}>
         {info.text.filter((p) => !f || p.h || p.t.toLowerCase().includes(f)).map((p, i) => p.h ? <p key={i} className="mb-2 mt-4 font-semibold text-ink first:mt-0" style={{ fontSize: "1.05em" }}>{mark(p.t)}</p> : <p key={i} className="mb-3 text-ink-2">{mark(p.t)}</p>)}
@@ -162,20 +162,20 @@ export function AudioPlayer() {
   useEffect(() => { const on = mode === "full" && !tucked; document.documentElement.classList.toggle("player-side", on); return () => document.documentElement.classList.remove("player-side"); }, [mode, tucked]);
 
   if (!track) return null;
-  const title = <Link href={track.href || `/teachings/audio/${track.slug}`} className="block truncate text-[13.5px] font-medium text-ink hover:underline">{track.title}</Link>;
-  const sub = <p className="truncate text-[12px] text-ink-3">{track.subtitle || "Śrī Śrīmad Gour Govinda Swāmī Gurudeva"}</p>;
-  const helpBox = help && <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/30 p-4" onClick={() => setHelp(false)}><div className="w-full max-w-[420px] rounded-xl border border-line bg-white p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}><div className="mb-3 flex items-center justify-between"><p className="text-[15px] font-semibold">Player shortcuts</p><Btn onClick={() => setHelp(false)} title="Close"><X size={15} /></Btn></div>{SHORTCUTS.map(([k, d]) => <div key={k} className="flex items-center justify-between py-1 text-[13px]"><span className="text-ink-2">{d}</span><kbd className="rounded border border-line bg-band px-1.5 py-0.5 font-sans text-[11.5px]">{k}</kbd></div>)}</div></div>;
+  const title = <Link href={track.href || `/teachings/audio/${track.slug}`} className="block truncate text-[17px] font-medium text-ink hover:underline">{track.title}</Link>;
+  const sub = <p className="truncate text-[15px] text-ink-3">{track.subtitle || "Śrī Śrīmad Gour Govinda Swāmī Gurudeva"}</p>;
+  const helpBox = help && <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/30 p-4" onClick={() => setHelp(false)}><div className="w-full max-w-[420px] rounded-xl border border-line bg-white p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}><div className="mb-3 flex items-center justify-between"><p className="text-[19px] font-semibold">Player shortcuts</p><Btn onClick={() => setHelp(false)} title="Close"><X size={15} /></Btn></div>{SHORTCUTS.map(([k, d]) => <div key={k} className="flex items-center justify-between py-1 text-[16.5px]"><span className="text-ink-2">{d}</span><kbd className="rounded border border-line bg-band px-1.5 py-0.5 font-sans text-[14.5px]">{k}</kbd></div>)}</div></div>;
 
   /* full player: a side sheet with the transcription */
   if (mode === "full" && tucked) return (<>
-    <button onClick={() => setTucked(false)} title="Show the player panel" className="fixed right-0 top-1/2 z-[81] flex -translate-y-1/2 flex-col items-center gap-2 rounded-l-xl border border-r-0 border-line bg-white px-2 py-3 text-[11.5px] font-medium text-ink shadow-[0_10px_30px_-12px_rgba(0,0,0,.35)] hover:bg-band"><ChevronLeft size={15} /><PlayPause size={30} /><span className="[writing-mode:vertical-rl]">Now playing</span></button>
+    <button onClick={() => setTucked(false)} title="Show the player panel" className="fixed right-0 top-1/2 z-[81] flex -translate-y-1/2 flex-col items-center gap-2 rounded-l-xl border border-r-0 border-line bg-white px-2 py-3 text-[14.5px] font-medium text-ink shadow-[0_10px_30px_-12px_rgba(0,0,0,.35)] hover:bg-band"><ChevronLeft size={15} /><PlayPause size={30} /><span className="[writing-mode:vertical-rl]">Now playing</span></button>
     {helpBox}
   </>);
   if (mode === "full") return (<>
     <aside className="fixed bottom-0 right-0 top-[52px] z-[81] flex w-full max-w-[520px] flex-col border-l border-line bg-white shadow-[-20px_0_50px_-30px_rgba(0,0,0,.35)] sm:top-[58px] lg:max-w-[440px] xl:max-w-[480px]">
-      <div className="flex items-center gap-1 border-b border-line px-3 py-2"><Btn onClick={() => setTucked(true)} title="Tuck the panel away — it keeps playing"><ChevronRight size={15} /></Btn><p className="flex-1 px-1 text-[12px] font-medium text-ink-3">Now playing</p><Btn onClick={() => setMode("float")} title="Pop out (P)"><PictureInPicture2 size={15} /></Btn><Btn onClick={() => setMode("dock")} title="Back to the bar"><Minimize2 size={15} /></Btn><Btn onClick={() => setHelp(true)} title="Shortcuts (?)"><Keyboard size={15} /></Btn><Btn onClick={p.close} title="Close"><X size={15} /></Btn></div>
+      <div className="flex items-center gap-1 border-b border-line px-3 py-2"><Btn onClick={() => setTucked(true)} title="Tuck the panel away — it keeps playing"><ChevronRight size={15} /></Btn><p className="flex-1 px-1 text-[15px] font-medium text-ink-3">Now playing</p><Btn onClick={() => setMode("float")} title="Pop out (P)"><PictureInPicture2 size={15} /></Btn><Btn onClick={() => setMode("dock")} title="Back to the bar"><Minimize2 size={15} /></Btn><Btn onClick={() => setHelp(true)} title="Shortcuts (?)"><Keyboard size={15} /></Btn><Btn onClick={p.close} title="Close"><X size={15} /></Btn></div>
       <div className="border-b border-line px-6 pb-5 pt-5">
-        <p className="text-[18px] font-semibold leading-snug tracking-[-0.01em] text-ink">{track.title}</p>{sub}
+        <p className="text-[22px] font-semibold leading-snug tracking-[-0.01em] text-ink">{track.title}</p>{sub}
         <div className="mt-4"><Scrubber big /></div>
         <div className="mt-3 flex items-center justify-center gap-2">
           <Btn onClick={() => go(info?.prev || null)} title="Previous lecture (B)" className={info?.prev ? "" : "opacity-30"}><SkipBack size={16} /></Btn>
@@ -186,9 +186,9 @@ export function AudioPlayer() {
         </div>
         <div className="mt-3 flex items-center justify-center gap-1"><Volume /><SpeedMenu /><SleepMenu /><MoreMenu /></div>
       </div>
-      <div className="flex items-center gap-2 px-6 pb-1 pt-3"><FileText size={14} className="text-ink-3" /><p className="text-[12.5px] font-medium text-ink">Transcription</p></div>
+      <div className="flex items-center gap-2 px-6 pb-1 pt-3"><FileText size={14} className="text-ink-3" /><p className="text-[16px] font-medium text-ink">Transcription</p></div>
       <Transcript info={info} busy={busy} />
-      <div className="grid grid-cols-2 gap-px border-t border-line bg-line">{([["Previous", info?.prev], ["Next", info?.next]] as [string, Near | null | undefined][]).map(([l, n]) => <button key={l} disabled={!n} onClick={() => go(n || null)} className={`bg-white px-4 py-3 text-left hover:bg-band disabled:opacity-40 ${l === "Next" ? "text-right" : ""}`}><span className="block text-[11px] text-ink-3">{l} lecture</span><span className="block truncate text-[13px] font-medium text-ink">{n?.title || "—"}</span></button>)}</div>
+      <div className="grid grid-cols-2 gap-px border-t border-line bg-line">{([["Previous", info?.prev], ["Next", info?.next]] as [string, Near | null | undefined][]).map(([l, n]) => <button key={l} disabled={!n} onClick={() => go(n || null)} className={`bg-white px-4 py-3 text-left hover:bg-band disabled:opacity-40 ${l === "Next" ? "text-right" : ""}`}><span className="block text-[14px] text-ink-3">{l} lecture</span><span className="block truncate text-[16.5px] font-medium text-ink">{n?.title || "—"}</span></button>)}</div>
     </aside>
     {helpBox}
   </>);
@@ -196,7 +196,7 @@ export function AudioPlayer() {
   /* floating, detached card */
   if (mode === "float") return (<>
     <div data-float className="fixed z-[75] max-w-[calc(100vw-16px)] overflow-hidden rounded-2xl border border-line bg-white/95 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.45)] backdrop-blur-xl" style={{ width: size.w, ...(pos ? { left: pos.x, top: pos.y } : { right: 16, bottom: 16 }) }}>
-      <div onPointerDown={startDrag} className="flex cursor-grab items-center gap-1 border-b border-line bg-[#fafafa]/80 px-2 py-1 active:cursor-grabbing"><GripHorizontal size={14} className="mx-1 text-ink-3" /><p className="flex-1 truncate text-[11.5px] text-ink-3">{playing ? "Playing" : "Paused"} · drag to move, corner to resize</p><Btn onClick={() => setMode("full")} title="Full player (F)"><Maximize2 size={14} /></Btn><Btn onClick={() => setMode("dock")} title="Dock to the bottom (P)"><PanelBottom size={14} /></Btn><Btn onClick={p.close} title="Close"><X size={14} /></Btn></div>
+      <div onPointerDown={startDrag} className="flex cursor-grab items-center gap-1 border-b border-line bg-[#fafafa]/80 px-2 py-1 active:cursor-grabbing"><GripHorizontal size={14} className="mx-1 text-ink-3" /><p className="flex-1 truncate text-[14.5px] text-ink-3">{playing ? "Playing" : "Paused"} · drag to move, corner to resize</p><Btn onClick={() => setMode("full")} title="Full player (F)"><Maximize2 size={14} /></Btn><Btn onClick={() => setMode("dock")} title="Dock to the bottom (P)"><PanelBottom size={14} /></Btn><Btn onClick={p.close} title="Close"><X size={14} /></Btn></div>
       <div className="px-4 pt-3">{title}{sub}<div className="mt-2"><Scrubber /></div></div>
       <div className="flex items-center justify-between px-2 pb-2">
         <div className="flex items-center"><Btn onClick={() => p.skip(-10)} title="Back 10 seconds (J)"><RotateCcw size={16} /></Btn><PlayPause size={38} /><Btn onClick={() => p.skip(10)} title="Forward 10 seconds (L)"><RotateCw size={16} /></Btn></div>
@@ -212,7 +212,7 @@ export function AudioPlayer() {
   /* docked bar */
   return (<>
     {text && <div className="fixed inset-x-0 bottom-[68px] z-[74] mx-auto flex h-[46vh] max-w-3xl flex-col overflow-hidden rounded-t-2xl border border-b-0 border-line bg-white shadow-[0_-20px_50px_-20px_rgba(0,0,0,0.25)]">
-      <div className="flex items-center gap-2 border-b border-line px-4 py-2"><FileText size={14} className="text-ink-3" /><p className="flex-1 truncate text-[12.5px] font-medium text-ink">Transcription · {track.title}</p><Btn onClick={() => setText(false)} title="Hide (T)"><ChevronDown size={16} /></Btn></div>
+      <div className="flex items-center gap-2 border-b border-line px-4 py-2"><FileText size={14} className="text-ink-3" /><p className="flex-1 truncate text-[16px] font-medium text-ink">Transcription · {track.title}</p><Btn onClick={() => setText(false)} title="Hide (T)"><ChevronDown size={16} /></Btn></div>
       <Transcript info={info} busy={busy} />
     </div>}
     <div className="fixed inset-x-0 bottom-0 z-[75] border-t border-line bg-white/95 backdrop-blur-xl">

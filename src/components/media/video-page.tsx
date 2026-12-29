@@ -33,20 +33,20 @@ export async function VideoPage({ slug, list, sec }: { slug: string; list?: stri
         <div className="grid gap-8 lg:gap-10 lg:grid-cols-[minmax(0,1fr)_340px]">
           <article className="min-w-0">
             {v.youtube_id && <QueuePlayer id={v.youtube_id} title={v.title} next={next && shelf ? watchHref(next, shelf.param) : undefined} />}
-            <h1 className="mt-5 text-[22px] leading-snug text-ink sm:text-[26px]">{v.title}</h1>
-            <p className="mt-1.5 text-[13px] text-ink-3">{[when(v), [v.place, v.country].filter(Boolean).join(", "), v.type].filter(Boolean).join(" · ")}</p>
-            {v.audio_slug && <Link href={`/teachings/audio/${v.audio_slug}`} className="mt-4 inline-flex items-center gap-2 rounded-lg border border-line px-3 py-2 text-[13px] text-ink-2 hover:border-saffron hover:text-saffron"><FileText size={14} />Read the transcription of this lecture</Link>}
-            {v.description && <p className="mt-6 whitespace-pre-line text-[14px] leading-relaxed text-ink-2">{v.description}</p>}
+            <h1 className="mt-5 text-[26px] leading-snug text-ink sm:text-[29px]">{v.title}</h1>
+            <p className="mt-1.5 text-[16.5px] text-ink-3">{[when(v), [v.place, v.country].filter(Boolean).join(", "), v.type].filter(Boolean).join(" · ")}</p>
+            {v.audio_slug && <Link href={`/teachings/audio/${v.audio_slug}`} className="mt-4 inline-flex items-center gap-2 rounded-lg border border-line px-3 py-2 text-[16.5px] text-ink-2 hover:border-saffron hover:text-saffron"><FileText size={14} />Read the transcription of this lecture</Link>}
+            {v.description && <p className="mt-6 whitespace-pre-line text-[18px] leading-relaxed text-ink-2">{v.description}</p>}
           </article>
           <aside className="space-y-6">
             {shelf && at >= 0 && <div className="overflow-hidden rounded-xl border border-line">
-              <Link href={shelf.href} className="flex items-center gap-2 border-b border-line bg-band/50 px-3 py-2.5 hover:text-saffron"><ListVideo size={16} className="shrink-0 text-saffron" /><span className="min-w-0 flex-1 truncate text-[13px] font-semibold">{shelf.name}</span><span className="text-[12px] tabular-nums text-ink-3">{at + 1} / {shelf.items.length}</span></Link>
-              <ol className="max-h-[420px] overflow-y-auto">{shelf.items.map((x, k) => <li key={x.slug}><Link href={watchHref(x, shelf.param)} className={`flex gap-2.5 px-3 py-2 ${k === at ? "bg-saffron-soft" : "hover:bg-band"}`}><span className="w-5 shrink-0 pt-1 text-center text-[11px] tabular-nums text-ink-3">{k === at ? <Play size={11} fill="currentColor" className="mx-auto mt-0.5 text-saffron" /> : k + 1}</span>{/* eslint-disable-next-line @next/next/no-img-element */}<img src={`https://i.ytimg.com/vi/${x.yt}/mqdefault.jpg`} alt="" loading="lazy" className="aspect-video w-24 shrink-0 rounded-md object-cover" /><span className={`line-clamp-3 text-[12.5px] leading-snug ${k === at ? "font-semibold text-ink" : "text-ink-2"}`}>{x.title}</span></Link></li>)}</ol>
-              {next && <p className="border-t border-line px-3 py-2 text-[12px] text-ink-3">Next plays by itself: <span className="text-ink-2">{next.title}</span></p>}
+              <Link href={shelf.href} className="flex items-center gap-2 border-b border-line bg-band/50 px-3 py-2.5 hover:text-saffron"><ListVideo size={16} className="shrink-0 text-saffron" /><span className="min-w-0 flex-1 truncate text-[16.5px] font-semibold">{shelf.name}</span><span className="text-[15px] tabular-nums text-ink-3">{at + 1} / {shelf.items.length}</span></Link>
+              <ol className="max-h-[420px] overflow-y-auto">{shelf.items.map((x, k) => <li key={x.slug}><Link href={watchHref(x, shelf.param)} className={`flex gap-2.5 px-3 py-2 ${k === at ? "bg-saffron-soft" : "hover:bg-band"}`}><span className="w-5 shrink-0 pt-1 text-center text-[14px] tabular-nums text-ink-3">{k === at ? <Play size={11} fill="currentColor" className="mx-auto mt-0.5 text-saffron" /> : k + 1}</span>{/* eslint-disable-next-line @next/next/no-img-element */}<img src={`https://i.ytimg.com/vi/${x.yt}/mqdefault.jpg`} alt="" loading="lazy" className="aspect-video w-24 shrink-0 rounded-md object-cover" /><span className={`line-clamp-3 text-[16px] leading-snug ${k === at ? "font-semibold text-ink" : "text-ink-2"}`}>{x.title}</span></Link></li>)}</ol>
+              {next && <p className="border-t border-line px-3 py-2 text-[15px] text-ink-3">Next plays by itself: <span className="text-ink-2">{next.title}</span></p>}
             </div>}
-            <dl className="divide-y divide-line rounded-xl border border-line text-[13px]">{facts.filter(([, x]) => x).map(([k, x, h]) => <div key={k} className="flex justify-between gap-4 px-4 py-2"><dt className="text-ink-3">{k}</dt><dd className="text-right text-ink">{h ? <Link href={h} className="hover:text-saffron">{x}</Link> : x}</dd></div>)}</dl>
-            {v.youtube_id && <a href={`https://www.youtube.com/watch?v=${v.youtube_id}${list && shelfRef ? `&list=${shelfRef}` : ""}`} target="_blank" rel="noreferrer" className="flex items-center justify-between rounded-lg border border-line px-3 py-2 text-[13px] text-ink hover:border-saffron">{list && shelfRef ? "Watch this playlist on YouTube" : "Watch on YouTube"}<ExternalLink size={13} className="text-ink-3" /></a>}
-            {more.length > 0 && <div><p className="mb-2 text-[12px] font-medium text-ink-3">More from this time and place</p><div className="space-y-3">{more.map((m) => <Link key={m.slug} href={`/teachings/videos/${m.slug}`} className="group flex gap-3">{m.youtube_id && /* eslint-disable-next-line @next/next/no-img-element */ <img src={`https://i.ytimg.com/vi/${m.youtube_id}/mqdefault.jpg`} alt="" className="aspect-video w-28 shrink-0 rounded-md object-cover" />}<span className="line-clamp-3 text-[12.5px] leading-snug text-ink-2 group-hover:text-saffron">{m.title}</span></Link>)}</div></div>}
+            <dl className="divide-y divide-line rounded-xl border border-line text-[16.5px]">{facts.filter(([, x]) => x).map(([k, x, h]) => <div key={k} className="flex justify-between gap-4 px-4 py-2"><dt className="text-ink-3">{k}</dt><dd className="text-right text-ink">{h ? <Link href={h} className="hover:text-saffron">{x}</Link> : x}</dd></div>)}</dl>
+            {v.youtube_id && <a href={`https://www.youtube.com/watch?v=${v.youtube_id}${list && shelfRef ? `&list=${shelfRef}` : ""}`} target="_blank" rel="noreferrer" className="flex items-center justify-between rounded-lg border border-line px-3 py-2 text-[16.5px] text-ink hover:border-saffron">{list && shelfRef ? "Watch this playlist on YouTube" : "Watch on YouTube"}<ExternalLink size={13} className="text-ink-3" /></a>}
+            {more.length > 0 && <div><p className="mb-2 text-[15px] font-medium text-ink-3">More from this time and place</p><div className="space-y-3">{more.map((m) => <Link key={m.slug} href={`/teachings/videos/${m.slug}`} className="group flex gap-3">{m.youtube_id && /* eslint-disable-next-line @next/next/no-img-element */ <img src={`https://i.ytimg.com/vi/${m.youtube_id}/mqdefault.jpg`} alt="" className="aspect-video w-28 shrink-0 rounded-md object-cover" />}<span className="line-clamp-3 text-[16px] leading-snug text-ink-2 group-hover:text-saffron">{m.title}</span></Link>)}</div></div>}
           </aside>
         </div>
       </div>
@@ -64,17 +64,17 @@ export async function ShelfPage({ id }: { id: string }) {
         <header className="flex flex-wrap items-center gap-5 border-b border-line pb-6">
           {s.avatar && /* eslint-disable-next-line @next/next/no-img-element */ <img src={s.avatar} alt="" className={`shrink-0 object-cover ${s.kind === "channel" ? "size-24 rounded-full" : "aspect-video w-48 rounded-xl"}`} />}
           <div className="min-w-0 flex-1">
-            <p className="text-[12px] font-medium uppercase tracking-[0.1em] text-saffron">{s.kind === "channel" ? "Channel" : "Playlist"}</p>
-            <h1 className="mt-1 text-[24px] font-semibold tracking-[-0.02em] text-ink sm:text-[28px]">{s.name}</h1>
-            <p className="mt-1 text-[13px] text-ink-3">{s.count.toLocaleString()} videos</p>
-            {s.description && <p className="mt-2 line-clamp-3 max-w-3xl whitespace-pre-line text-[13.5px] leading-relaxed text-ink-2">{s.description}</p>}
+            <p className="text-[15px] font-medium uppercase tracking-[0.1em] text-saffron">{s.kind === "channel" ? "Channel" : "Playlist"}</p>
+            <h1 className="mt-1 text-[27px] font-semibold tracking-[-0.01em] text-ink sm:text-[31px]">{s.name}</h1>
+            <p className="mt-1 text-[16.5px] text-ink-3">{s.count.toLocaleString()} videos</p>
+            {s.description && <p className="mt-2 line-clamp-3 max-w-3xl whitespace-pre-line text-[17px] leading-relaxed text-ink-2">{s.description}</p>}
           </div>
           <div className="flex flex-wrap gap-2">
-            {s.items[0] && <Link href={watchHref(s.items[0], `list=${s.id}`)} className="inline-flex h-11 items-center gap-2 rounded-full bg-saffron px-6 text-[14px] font-semibold text-white hover:brightness-110"><Play size={16} fill="currentColor" />Play all</Link>}
-            <a href={s.kind === "channel" ? `https://www.youtube.com/channel/${s.ref}` : `https://www.youtube.com/playlist?list=${s.ref}`} target="_blank" rel="noreferrer" className="inline-flex h-11 items-center gap-2 rounded-full border border-line-strong bg-white px-5 text-[14px] font-semibold text-ink hover:border-[#ff0000] hover:text-[#cc0000]"><ExternalLink size={15} />Open on YouTube</a>
+            {s.items[0] && <Link href={watchHref(s.items[0], `list=${s.id}`)} className="inline-flex h-11 items-center gap-2 rounded-full bg-saffron px-6 text-[18px] font-semibold text-white hover:brightness-110"><Play size={16} fill="currentColor" />Play all</Link>}
+            <a href={s.kind === "channel" ? `https://www.youtube.com/channel/${s.ref}` : `https://www.youtube.com/playlist?list=${s.ref}`} target="_blank" rel="noreferrer" className="inline-flex h-11 items-center gap-2 rounded-full border border-line-strong bg-white px-5 text-[18px] font-semibold text-ink hover:border-[#ff0000] hover:text-[#cc0000]"><ExternalLink size={15} />Open on YouTube</a>
           </div>
         </header>
-        {!s.items.length ? <p className="py-16 text-center text-[14px] text-ink-3">The videos are being fetched.</p> :
+        {!s.items.length ? <p className="py-16 text-center text-[18px] text-ink-3">The videos are being fetched.</p> :
           <PagedVideos items={s.items} q={`list=${s.id}`} />}
       </div>
     </div>
@@ -94,8 +94,8 @@ export async function ChannelsPage() {
   return (
     <VideosShell active="channels">
       <div className="acc-saffron mx-auto max-w-[1240px] px-4 pb-16 pt-6 sm:px-6">
-        <header className="mb-6 rounded-[28px] bg-acc-tint p-5 sm:p-7"><h1 className="flex items-center gap-3 text-[24px] font-semibold tracking-[-0.02em] text-ink sm:text-[30px]"><span className="h-8 w-1.5 rounded-full bg-[var(--acc)]" />Channels</h1><p className="mt-1.5 pl-[18px] text-[14px] text-ink-2">Every channel with videos of Śrīla Gurudeva — watch them all here.</p></header>
-        {!cs.length ? <p className="py-16 text-center text-[14px] text-ink-3">Channels are being added.</p> : <div className="grid grid-cols-3 gap-x-3 gap-y-7 sm:grid-cols-4 lg:grid-cols-6">{cs.map((c) => <ChannelChip key={c.id} c={c} />)}</div>}
+        <header className="mb-6 rounded-[28px] bg-acc-tint p-5 sm:p-7"><h1 className="flex items-center gap-3 text-[27px] font-semibold tracking-[-0.01em] text-ink sm:text-[33px]"><span className="h-8 w-1.5 rounded-full bg-[var(--acc)]" />Channels</h1><p className="mt-1.5 pl-[18px] text-[18px] text-ink-2">Every channel with videos of Śrīla Gurudeva — watch them all here.</p></header>
+        {!cs.length ? <p className="py-16 text-center text-[18px] text-ink-3">Channels are being added.</p> : <div className="grid grid-cols-3 gap-x-3 gap-y-7 sm:grid-cols-4 lg:grid-cols-6">{cs.map((c) => <ChannelChip key={c.id} c={c} />)}</div>}
       </div>
     </VideosShell>
   );
@@ -109,11 +109,11 @@ export async function SearchVideosPage({ q }: { q?: string }) {
       <div className="acc-saffron mx-auto max-w-[1240px] px-4 pb-16 pt-6 sm:px-6">
         <form className="mx-auto flex max-w-2xl items-center gap-2 rounded-full border border-line-strong bg-white p-1 pl-4 focus-within:border-saffron">
           <Search size={18} className="shrink-0 text-ink-3" />
-          <input name="q" defaultValue={q || ""} autoFocus={!q} placeholder="Search every video — a word, place or verse" aria-label="Search videos" className="h-11 min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-ink-3" />
-          <button className="h-11 shrink-0 rounded-full bg-saffron px-6 text-[14px] font-semibold text-white hover:brightness-110">Search</button>
+          <input name="q" defaultValue={q || ""} autoFocus={!q} placeholder="Search every video — a word, place or verse" aria-label="Search videos" className="h-11 min-w-0 flex-1 bg-transparent text-[19px] outline-none placeholder:text-ink-3" />
+          <button className="h-11 shrink-0 rounded-full bg-saffron px-6 text-[18px] font-semibold text-white hover:brightness-110">Search</button>
         </form>
-        {q && <p className="mb-5 mt-6 text-[14px] text-ink-2"><b className="font-semibold text-ink">{res.length}{res.length === 200 ? "+" : ""}</b> videos for “{q}”</p>}
-        {q && !res.length ? <p className="py-16 text-center text-[14px] text-ink-3">Nothing found. Try another word.</p> : <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-4 lg:grid-cols-4">{res.map((v) => <VideoCard key={v.slug} v={v} />)}</div>}
+        {q && <p className="mb-5 mt-6 text-[18px] text-ink-2"><b className="font-semibold text-ink">{res.length}{res.length === 200 ? "+" : ""}</b> videos for “{q}”</p>}
+        {q && !res.length ? <p className="py-16 text-center text-[18px] text-ink-3">Nothing found. Try another word.</p> : <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-4 lg:grid-cols-4">{res.map((v) => <VideoCard key={v.slug} v={v} />)}</div>}
       </div>
     </VideosShell>
   );

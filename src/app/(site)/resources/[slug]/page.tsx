@@ -29,8 +29,8 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
       <div className="bg-white">
         <PlainHeader kicker="Resources" title={head[slug][0]} intro={head[slug][1]} />
         <div className="mx-auto max-w-[800px] px-4 py-8 sm:px-6">
-          {!items.length && <p className="py-12 text-center text-[13.5px] text-ink-3">Nothing here yet. New notices are added in Studio › Announcements.</p>}
-          <ol className="relative border-l border-line">{items.map((u, i) => <li key={i} className="relative mb-6 pl-6 last:mb-0"><span className="absolute -left-[5px] top-1.5 size-[9px] rounded-full bg-ink" /><p className="text-[12px] tabular-nums text-ink-3">{u.date ? new Date(u.date).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : ""}</p><p className="mt-0.5 text-[15.5px] font-medium text-ink">{u.title}</p><p className="mt-1 text-[13.5px] leading-relaxed text-ink-2">{u.text}</p>{u.href && <Link href={u.href} className="mt-1.5 inline-block text-[13px] text-ink underline underline-offset-2">Open</Link>}</li>)}</ol>
+          {!items.length && <p className="py-12 text-center text-[17px] text-ink-3">Nothing here yet. New notices are added in Studio › Announcements.</p>}
+          <ol className="relative border-l border-line">{items.map((u, i) => <li key={i} className="relative mb-6 pl-6 last:mb-0"><span className="absolute -left-[5px] top-1.5 size-[9px] rounded-full bg-ink" /><p className="text-[15px] tabular-nums text-ink-3">{u.date ? new Date(u.date).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : ""}</p><p className="mt-0.5 text-[19.5px] font-medium text-ink">{u.title}</p><p className="mt-1 text-[17px] leading-relaxed text-ink-2">{u.text}</p>{u.href && <Link href={u.href} className="mt-1.5 inline-block text-[16.5px] text-ink underline underline-offset-2">Open</Link>}</li>)}</ol>
         </div>
       </div>
     );

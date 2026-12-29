@@ -38,7 +38,7 @@ export const RESOURCES: Record<string, RPage> = {
 /** What has changed on the website. New updates are added from Studio › Announcements. */
 export const SITE_UPDATES: { date: string; title: string; text: string; href?: string }[] = [
   { date: "2026-10-31", title: "Articles and magazines", text: "Articles by author, section and series, and magazines with every issue, its cover, the whole issue and its contents.", href: "/teachings/articles" },
-  { date: "2026-10-31", title: "His Diary, newly arranged", text: "Volumes by year, months and days, “On this day”, search, and the original beside the translation.", href: "/gurudeva/diaries" },
+  { date: "2026-10-31", title: "Devotional Diary, newly arranged", text: "Volumes by year, months and days, “On this day”, search, and the original beside the translation.", href: "/gurudeva/diaries" },
   { date: "2026-10-31", title: "A new audio player", text: "Pop it out, read the transcription while you listen, change speed and volume, and use keyboard shortcuts.", href: "/teachings/audio" },
   { date: "2026-10-31", title: "Books, with four readers", text: "Classic, Focus, Pages and Side by side, with night colours, fonts, bookmarks, search and translations.", href: "/teachings/books" },
   { date: "2026-10-30", title: "Tattva and quotes", text: "Every subject with its quotes, lectures, videos and articles, and the quotes by topic, A to Z.", href: "/tattva" },

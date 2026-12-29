@@ -37,17 +37,17 @@ export function VideoTabsBar({ tabs, active, channels, all = [] }: { tabs: { nam
   const f = q.trim().toLowerCase(); const hit = (x: NavItem) => !f || x.name.toLowerCase().includes(f);
   const onPage = (slug: string) => active === slug || all.find((x) => x.slug === active)?.parent === slug;
   // chips in the site's own colours: warm ivory, and the hero's dark saffron for the one you are on
-  const chip = (on: boolean) => `flex h-8 shrink-0 items-center whitespace-nowrap rounded-lg px-3 text-[13px] font-medium transition ${on ? "bg-gradient-to-b from-[#7a3305] to-[#592300] text-[#fff3dc] shadow-[0_2px_8px_-3px_rgba(89,35,0,.6)]" : "bg-[#f6efe5] text-[#3d2a1a] hover:bg-[#efe2cf]"}`;
+  const chip = (on: boolean) => `flex h-8 shrink-0 items-center whitespace-nowrap rounded-lg px-3 text-[16.5px] font-medium transition ${on ? "bg-gradient-to-b from-[#7a3305] to-[#592300] text-[#fff3dc] shadow-[0_2px_8px_-3px_rgba(89,35,0,.6)]" : "bg-[#f6efe5] text-[#3d2a1a] hover:bg-[#efe2cf]"}`;
   return (
     <div className="sticky top-[52px] z-30 border-b border-line bg-white/95 backdrop-blur sm:top-[58px]">
       <div className="mx-auto flex h-12 max-w-[1240px] items-center gap-2 px-3 sm:px-6">
         {find ? (
           <form action="/teachings/videos/search" className="flex flex-1 items-center gap-2" onSubmit={() => setFind(false)}>
-            <label className="relative flex-1"><Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-3" /><input autoFocus name="q" placeholder="Search videos" aria-label="Search videos" className="h-9 w-full rounded-lg border border-line bg-white pl-9 pr-3 text-[13.5px] outline-none focus:border-saffron" /></label>
-            <button type="button" onClick={() => setFind(false)} className="flex h-9 items-center rounded-lg px-3 text-[13px] text-ink-2 hover:bg-band">Cancel</button>
+            <label className="relative flex-1"><Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-3" /><input autoFocus name="q" placeholder="Search videos" aria-label="Search videos" className="h-9 w-full rounded-lg border border-line bg-white pl-9 pr-3 text-[17px] outline-none focus:border-saffron" /></label>
+            <button type="button" onClick={() => setFind(false)} className="flex h-9 items-center rounded-lg px-3 text-[16.5px] text-ink-2 hover:bg-band">Cancel</button>
           </form>
         ) : <>
-          <button onClick={() => setPanel(true)} aria-label="All sections" title="All sections" className="flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-[#e8d9c3] bg-white px-2.5 text-[13px] font-medium text-[#592300] hover:border-[#c9a77d]"><LayoutGrid size={15} /><span className="max-sm:hidden">Sections</span></button>
+          <button onClick={() => setPanel(true)} aria-label="All sections" title="All sections" className="flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-[#e8d9c3] bg-white px-2.5 text-[16.5px] font-medium text-[#592300] hover:border-[#c9a77d]"><LayoutGrid size={15} /><span className="max-sm:hidden">Sections</span></button>
           <span className="h-5 w-px shrink-0 bg-line" />
           <div className="relative min-w-0 flex-1">
             {edge.l && <button onClick={() => slide(-1)} aria-label="Scroll left" className="absolute left-0 top-1/2 z-10 hidden size-8 -translate-y-1/2 items-center justify-center rounded-full bg-white shadow-[0_1px_6px_rgba(0,0,0,.18)] hover:bg-band sm:flex"><ChevronLeft size={17} /></button>}
@@ -58,7 +58,7 @@ export function VideoTabsBar({ tabs, active, channels, all = [] }: { tabs: { nam
             {edge.r && <span aria-hidden className="pointer-events-none absolute inset-y-0 right-0 z-[5] w-10 bg-gradient-to-l from-white to-transparent" />}
             {edge.r && <button onClick={() => slide(1)} aria-label="Scroll right" className="absolute right-0 top-1/2 z-10 hidden size-8 -translate-y-1/2 items-center justify-center rounded-full bg-white shadow-[0_1px_6px_rgba(0,0,0,.18)] hover:bg-band sm:flex"><ChevronRight size={17} /></button>}
           </div>
-          <Link href="/teachings/videos/advanced" aria-current={active === "advanced" ? "page" : undefined} title="Advanced search and filters" className={`flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-2.5 max-sm:hidden text-[13px] font-medium ${active === "advanced" ? "bg-[#592300] text-[#fff3dc]" : "text-ink-2 hover:bg-[#f6efe5]"}`}><SlidersHorizontal size={15} /><span className="max-lg:hidden">Advanced</span></Link>
+          <Link href="/teachings/videos/advanced" aria-current={active === "advanced" ? "page" : undefined} title="Advanced search and filters" className={`flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-2.5 max-sm:hidden text-[16.5px] font-medium ${active === "advanced" ? "bg-[#592300] text-[#fff3dc]" : "text-ink-2 hover:bg-[#f6efe5]"}`}><SlidersHorizontal size={15} /><span className="max-lg:hidden">Advanced</span></Link>
           <button onClick={() => setFind(true)} aria-label="Search videos" title="Search videos" className="flex size-8 shrink-0 items-center justify-center rounded-lg text-ink-2 hover:bg-[#f6efe5]"><Search size={16} /></button>
         </>}
       </div>
@@ -67,26 +67,26 @@ export function VideoTabsBar({ tabs, active, channels, all = [] }: { tabs: { nam
       {panel && <Portal><div className="fixed inset-0 z-[130] flex items-end justify-center bg-black/25 sm:items-start sm:pt-24" onClick={() => setPanel(false)}>
         <div className="flex max-h-[80dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-2xl bg-white shadow-[0_30px_80px_-20px_rgba(0,0,0,.45)] sm:rounded-2xl" onClick={(e) => e.stopPropagation()}>
           <div className="flex items-center gap-2 border-b border-line px-4 py-3">
-            <label className="relative flex-1"><Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-3" /><input ref={(el) => { if (el && window.innerWidth >= 640) el.focus(); }} value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Find a section (${all.length})`} className="h-9 w-full rounded-lg bg-band pl-9 pr-3 text-[13.5px] outline-none focus:bg-white focus:ring-1 focus:ring-line-strong" /></label>
+            <label className="relative flex-1"><Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-3" /><input ref={(el) => { if (el && window.innerWidth >= 640) el.focus(); }} value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Find a section (${all.length})`} className="h-9 w-full rounded-lg bg-band pl-9 pr-3 text-[17px] outline-none focus:bg-white focus:ring-1 focus:ring-line-strong" /></label>
             <button onClick={() => setPanel(false)} aria-label="Close" className="flex size-9 items-center justify-center rounded-lg text-ink-3 hover:bg-band hover:text-ink"><X size={18} /></button>
           </div>
           <div className="overflow-y-auto p-2">
             <div className="flex gap-2 px-1 pb-2">
-              <button onClick={() => { setPanel(false); router.push("/teachings/videos"); }} className={`flex-1 rounded-lg px-3 py-2.5 text-left text-[14px] ${active === "home" ? "bg-[#f6efe5] font-semibold" : "hover:bg-[#f6efe5]"}`}>All videos</button>
-              <button onClick={() => { setPanel(false); router.push("/teachings/videos/advanced"); }} className="flex items-center gap-1.5 rounded-lg px-3 py-2.5 text-[14px] text-ink-2 hover:bg-[#f6efe5]"><SlidersHorizontal size={15} />Advanced search</button>
+              <button onClick={() => { setPanel(false); router.push("/teachings/videos"); }} className={`flex-1 rounded-lg px-3 py-2.5 text-left text-[18px] ${active === "home" ? "bg-[#f6efe5] font-semibold" : "hover:bg-[#f6efe5]"}`}>All videos</button>
+              <button onClick={() => { setPanel(false); router.push("/teachings/videos/advanced"); }} className="flex items-center gap-1.5 rounded-lg px-3 py-2.5 text-[18px] text-ink-2 hover:bg-[#f6efe5]"><SlidersHorizontal size={15} />Advanced search</button>
             </div>
             {parents.filter((p) => hit(p) || kids(p.slug).some(hit)).map((p) => (
               <div key={p.slug} className="border-t border-line/70 py-1 first:border-0">
                 <button onClick={() => { setPanel(false); router.push(hrefOf(p.slug)); }} className={`flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left ${active === p.slug ? "bg-[#f6efe5]" : "hover:bg-[#faf5ee]"}`}>
-                  <span className={`acc-${p.color} flex items-center gap-2.5 text-[14px] font-semibold text-ink`}><span className="size-2 rounded-full bg-[var(--acc)]" />{p.name}</span>
-                  <span className="text-[12px] tabular-nums text-ink-3">{p.count ? `${p.count} videos` : kids(p.slug).length ? `${kids(p.slug).length} parts` : ""}</span>
+                  <span className={`acc-${p.color} flex items-center gap-2.5 text-[18px] font-semibold text-ink`}><span className="size-2 rounded-full bg-[var(--acc)]" />{p.name}</span>
+                  <span className="text-[15px] tabular-nums text-ink-3">{p.count ? `${p.count} videos` : kids(p.slug).length ? `${kids(p.slug).length} parts` : ""}</span>
                 </button>
                 {kids(p.slug).filter((k) => hit(k) || hit(p)).length > 0 && <div className="mb-1 ml-7 flex flex-wrap gap-1.5 pb-1">
-                  {kids(p.slug).filter((k) => hit(k) || hit(p)).map((k) => <button key={k.slug} onClick={() => { setPanel(false); router.push(hrefOf(k.slug)); }} className={chip(active === k.slug)}>{k.name}{k.count ? <span className={`ml-1.5 text-[11.5px] ${active === k.slug ? "text-white/70" : "text-ink-3"}`}>{k.count}</span> : null}</button>)}
+                  {kids(p.slug).filter((k) => hit(k) || hit(p)).map((k) => <button key={k.slug} onClick={() => { setPanel(false); router.push(hrefOf(k.slug)); }} className={chip(active === k.slug)}>{k.name}{k.count ? <span className={`ml-1.5 text-[14.5px] ${active === k.slug ? "text-white/70" : "text-ink-3"}`}>{k.count}</span> : null}</button>)}
                 </div>}
               </div>))}
-            {channels > 0 && !f && <button onClick={() => { setPanel(false); router.push("/teachings/videos/channels"); }} className="flex w-full rounded-lg border-t border-line/70 px-3 py-2.5 text-left text-[14px] hover:bg-band">Our YouTube channels</button>}
-            {f && !all.some(hit) && <p className="px-3 py-6 text-center text-[13px] text-ink-3">No section has “{q}” in its name. <Link href={`/teachings/videos/search?q=${encodeURIComponent(q)}`} className="text-saffron underline">Search the videos instead</Link></p>}
+            {channels > 0 && !f && <button onClick={() => { setPanel(false); router.push("/teachings/videos/channels"); }} className="flex w-full rounded-lg border-t border-line/70 px-3 py-2.5 text-left text-[18px] hover:bg-band">Our YouTube channels</button>}
+            {f && !all.some(hit) && <p className="px-3 py-6 text-center text-[16.5px] text-ink-3">No section has “{q}” in its name. <Link href={`/teachings/videos/search?q=${encodeURIComponent(q)}`} className="text-saffron underline">Search the videos instead</Link></p>}
           </div>
         </div>
       </div></Portal>}
@@ -99,7 +99,7 @@ export function VideoHomeView({ sections, latest, channels }: { sections: VSecti
   const [shorts, setShorts] = useState<{ list: VCard[]; i: number } | null>(null);
   return (
     <div className="mx-auto max-w-[1240px] space-y-8 px-4 pb-16 pt-6 sm:space-y-10 sm:px-6">
-      {!sections.length && (latest.length ? <Block title="Newest videos" color="saffron"><Row items={latest} /></Block> : <p className="py-20 text-center text-[14px] text-ink-3">Videos are being added.</p>)}
+      {!sections.length && (latest.length ? <Block title="Newest videos" color="saffron"><Row items={latest} /></Block> : <p className="py-20 text-center text-[18px] text-ink-3">Videos are being added.</p>)}
       {sections.map((s) => <SectionBlock key={s.id} s={s} onShorts={(list, i) => setShorts({ list, i })} />)}
       {channels.length > 0 && !hasChannels(sections) && (
         <Block title="Our YouTube channels" intro="Open a channel on YouTube to subscribe." color="saffron">
@@ -121,14 +121,14 @@ function Block({ title, intro, color, more, children, fold = "none", depth = 0 }
   const [open, setOpen] = useState(fold !== "closed"); const can = fold === "open" || fold === "closed"; const sub = depth > 0;
   const head = (
     <div className="min-w-0">
-      <h2 className={`flex items-center gap-2.5 font-semibold tracking-[-0.01em] text-ink ${sub ? "text-[15.5px] sm:text-[16.5px]" : "text-[19px] sm:text-[21px]"}`}><span className={`w-1.5 rounded-full bg-[var(--acc)] ${sub ? "h-5" : "h-6"}`} />{title}{can && <ChevronRight size={sub ? 16 : 18} className={`text-[var(--acc)] transition duration-300 ${open ? "rotate-90" : ""}`} />}</h2>
-      {intro && <p className="mt-1 pl-4 text-[12.5px] text-ink-3 sm:text-[13px]">{intro}</p>}
+      <h2 className={`flex items-center gap-2.5 font-semibold tracking-[-0.01em] text-ink ${sub ? "text-[19.5px] sm:text-[20.5px]" : "text-[23px] sm:text-[25px]"}`}><span className={`w-1.5 rounded-full bg-[var(--acc)] ${sub ? "h-5" : "h-6"}`} />{title}{can && <ChevronRight size={sub ? 16 : 18} className={`text-[var(--acc)] transition duration-300 ${open ? "rotate-90" : ""}`} />}</h2>
+      {intro && <p className="mt-1 pl-4 text-[16px] text-ink-3 sm:text-[16.5px]">{intro}</p>}
     </div>);
   return (
     <section className={`acc-${color} ${sub ? "rounded-2xl border border-line bg-white p-3 sm:p-4" : "border-t border-line pt-6 first:border-t-0 first:pt-0 sm:pt-8"}`}>
       <div className={`flex items-end justify-between gap-3 ${open ? (sub ? "mb-3" : "mb-4") : ""}`}>
         {can ? <button onClick={() => setOpen((o) => !o)} aria-expanded={open} className="min-w-0 text-left">{head}</button> : head}
-        {more && open && <Link href={more.href} className="flex shrink-0 items-center gap-0.5 rounded-full border border-line px-3.5 py-1.5 text-[12.5px] font-medium text-ink-2 transition hover:border-[var(--acc)] hover:text-[var(--acc)] sm:text-[13px]">{more.label}<ChevronRight size={15} /></Link>}
+        {more && open && <Link href={more.href} className="flex shrink-0 items-center gap-0.5 rounded-full border border-line px-3.5 py-1.5 text-[16px] font-medium text-ink-2 transition hover:border-[var(--acc)] hover:text-[var(--acc)] sm:text-[16.5px]">{more.label}<ChevronRight size={15} /></Link>}
       </div>
       <div className={`grid transition-[grid-template-rows] duration-500 ease-out ${open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}><div className="min-h-0 overflow-hidden">{children}</div></div>
     </section>
@@ -148,18 +148,18 @@ function SectionInner({ s, depth = 0, onShorts, full = false }: { s: VSection; d
     <div className="space-y-3 sm:space-y-4">
       {s.layout !== "folder" && <SectionBody s={s} home={!full} onShorts={(i) => onShorts?.(s.items, i)} />}
       {kids.map((c) => <SectionBlock key={c.id} s={c} depth={depth + 1} onShorts={onShorts} />)}
-      {s.layout === "folder" && !kids.length && <p className="py-6 text-center text-[13px] text-ink-3">Nothing here yet.</p>}
+      {s.layout === "folder" && !kids.length && <p className="py-6 text-center text-[16.5px] text-ink-3">Nothing here yet.</p>}
     </div>
   );
 }
 /** Sub-sections as tabs inside a section. */
 function ChildTabs({ list, depth, onShorts }: { list: VSection[]; depth: number; onShorts?: (list: VCard[], i: number) => void }) {
   const [i, setI] = useState(0); const cur = list[i];
-  if (!cur) return <p className="py-6 text-center text-[13px] text-ink-3">Nothing here yet.</p>;
+  if (!cur) return <p className="py-6 text-center text-[16.5px] text-ink-3">Nothing here yet.</p>;
   return (
     <div>
       <div className="-mx-1 mb-3 flex gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
-        {list.map((c, k) => <button key={c.id} onClick={() => setI(k)} className={`acc-${c.color} shrink-0 rounded-full px-3.5 py-1.5 text-[12.5px] font-medium transition ${k === i ? "bg-[var(--acc)] text-white" : "bg-white text-ink-2 hover:text-ink"}`}>{c.name}</button>)}
+        {list.map((c, k) => <button key={c.id} onClick={() => setI(k)} className={`acc-${c.color} shrink-0 rounded-full px-3.5 py-1.5 text-[16px] font-medium transition ${k === i ? "bg-[var(--acc)] text-white" : "bg-white text-ink-2 hover:text-ink"}`}>{c.name}</button>)}
       </div>
       <div className={`acc-${cur.color}`}><SectionInner s={cur} depth={depth + 1} onShorts={onShorts} /></div>
     </div>
@@ -175,7 +175,7 @@ export function SectionBody({ s, home = false, onShorts }: { s: VSection; home?:
   if (s.layout === "channels") return home
     ? <div className="-mx-4 flex snap-x scroll-px-4 gap-4 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-4 sm:px-0 lg:grid-cols-8">{s.playlists.slice(0, 16).map((c) => <ChannelChip key={c.id} c={c} />)}</div>
     : <div className="grid grid-cols-3 gap-x-3 gap-y-7 sm:grid-cols-4 lg:grid-cols-6">{s.playlists.map((c) => <ChannelChip key={c.id} c={c} />)}</div>;
-  if (!it.length) return <p className="py-8 text-center text-[13.5px] text-ink-3">Videos are being added.</p>;
+  if (!it.length) return <p className="py-8 text-center text-[17px] text-ink-3">Videos are being added.</p>;
   if (s.layout === "carousel") return <><Carousel items={home ? it.slice(0, 6) : it.slice(0, 8)} q={q} />{!home && it.length > 8 && <div className="mt-8"><Grid items={it.slice(8)} q={q} /></div>}</>;
   if (s.layout === "list") return <NumberedList items={home ? it.slice(0, 6) : it} q={q} />;
   if (s.layout === "shorts") return home
@@ -206,7 +206,7 @@ function Thumb({ v, big = false, className = "" }: { v: VCard; big?: boolean; cl
     <div className={`relative overflow-hidden rounded-2xl bg-band ${className}`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={thumb(v.yt, big ? "hq" : "mq")} alt="" loading="lazy" className="aspect-video w-full object-cover transition duration-500 group-hover:scale-[1.04]" />
-      {v.seconds > 0 && <span className="absolute bottom-2 right-2 rounded-md bg-black/75 px-1.5 py-0.5 text-[11px] tabular-nums text-white">{dur(v.seconds)}</span>}
+      {v.seconds > 0 && <span className="absolute bottom-2 right-2 rounded-md bg-black/75 px-1.5 py-0.5 text-[14px] tabular-nums text-white">{dur(v.seconds)}</span>}
       <span className="absolute inset-0 flex items-center justify-center opacity-0 transition duration-300 group-hover:bg-black/15 group-hover:opacity-100"><span className={`flex items-center justify-center rounded-full bg-white/95 text-[var(--acc,#853500)] shadow-lg ${big ? "size-16" : "size-12"}`}><Play size={big ? 26 : 20} fill="currentColor" className="ml-0.5" /></span></span>
     </div>
   );
@@ -215,8 +215,8 @@ export function VideoCard({ v, q, className = "" }: { v: VCard; q?: string; clas
   return (
     <Link href={watchHref(v, q)} className={`group block ${className}`}>
       <Thumb v={v} />
-      <h3 className="mt-2.5 line-clamp-2 text-[14px] font-medium leading-snug text-ink group-hover:text-[var(--acc,#853500)]">{v.title}</h3>
-      {v.date && <p className="mt-0.5 text-[12px] text-ink-3">{when(v.date)}</p>}
+      <h3 className="mt-2.5 line-clamp-2 text-[18px] font-medium leading-snug text-ink group-hover:text-[var(--acc,#853500)]">{v.title}</h3>
+      {v.date && <p className="mt-0.5 text-[15px] text-ink-3">{when(v.date)}</p>}
     </Link>
   );
 }
@@ -225,8 +225,8 @@ function BigCard({ v, q }: { v: VCard; q: string }) {
     <Link href={watchHref(v, q)} className="group block rounded-3xl bg-white p-2.5 shadow-[0_1px_3px_rgba(0,0,0,.06)] transition hover:shadow-[0_18px_40px_-20px_rgba(0,0,0,.35)] sm:p-3">
       <Thumb v={v} big />
       <div className="px-1.5 pb-1 pt-3">
-        <h3 className="line-clamp-2 text-[16px] font-semibold leading-snug text-ink group-hover:text-[var(--acc)] sm:text-[18px]">{v.title}</h3>
-        {v.date && <p className="mt-1 text-[12.5px] text-ink-3">{when(v.date)}</p>}
+        <h3 className="line-clamp-2 text-[20px] font-semibold leading-snug text-ink group-hover:text-[var(--acc)] sm:text-[22px]">{v.title}</h3>
+        {v.date && <p className="mt-1 text-[16px] text-ink-3">{when(v.date)}</p>}
       </div>
     </Link>
   );
@@ -235,7 +235,7 @@ function ListCard({ v, q, className = "" }: { v: VCard; q: string; className?: s
   return (
     <Link href={watchHref(v, q)} className={`group flex gap-3 rounded-2xl bg-white p-2 shadow-[0_1px_3px_rgba(0,0,0,.06)] transition hover:shadow-[0_12px_28px_-16px_rgba(0,0,0,.3)] ${className}`}>
       <Thumb v={v} className="w-36 shrink-0 !rounded-xl sm:w-44" />
-      <span className="min-w-0 py-1"><span className="line-clamp-3 text-[13.5px] font-medium leading-snug text-ink group-hover:text-[var(--acc)]">{v.title}</span>{v.date && <span className="mt-1 block text-[12px] text-ink-3">{when(v.date)}</span>}</span>
+      <span className="min-w-0 py-1"><span className="line-clamp-3 text-[17px] font-medium leading-snug text-ink group-hover:text-[var(--acc)]">{v.title}</span>{v.date && <span className="mt-1 block text-[15px] text-ink-3">{when(v.date)}</span>}</span>
     </Link>
   );
 }
@@ -247,7 +247,7 @@ function Banner({ v, q }: { v: VCard; q: string }) {
       <span className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
       <span className="absolute inset-x-0 bottom-0 flex items-end gap-4 p-4 sm:p-7">
         <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-white text-[var(--acc)] shadow-lg transition group-hover:scale-110 sm:size-14"><Play size={22} fill="currentColor" className="ml-0.5" /></span>
-        <span className="min-w-0"><span className="line-clamp-2 text-[17px] font-semibold leading-snug text-white sm:text-[24px]">{v.title}</span>{v.date && <span className="mt-1 block text-[12.5px] text-white/75">{when(v.date)}{v.seconds ? ` · ${dur(v.seconds)}` : ""}</span>}</span>
+        <span className="min-w-0"><span className="line-clamp-2 text-[21px] font-semibold leading-snug text-white sm:text-[27px]">{v.title}</span>{v.date && <span className="mt-1 block text-[16px] text-white/75">{when(v.date)}{v.seconds ? ` · ${dur(v.seconds)}` : ""}</span>}</span>
       </span>
     </Link>
   );
@@ -291,12 +291,12 @@ function PlaylistCard({ s, className = "" }: { s: Shelf; className?: string }) {
         <span className="relative block overflow-hidden rounded-2xl bg-band">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={first ? thumb(first.yt, "hq") : s.avatar || ""} alt="" loading="lazy" className="aspect-video w-full object-cover transition duration-500 group-hover:scale-[1.04]" />
-          <span className="absolute bottom-2 right-2 flex items-center gap-1 rounded-md bg-black/75 px-2 py-1 text-[11.5px] font-medium text-white"><ListVideo size={13} />{s.count} videos</span>
-          <span className="absolute inset-0 flex items-center justify-center bg-black/30 text-[13.5px] font-semibold text-white opacity-0 transition group-hover:opacity-100"><Play size={17} fill="currentColor" className="mr-1.5" />Play all</span>
+          <span className="absolute bottom-2 right-2 flex items-center gap-1 rounded-md bg-black/75 px-2 py-1 text-[14.5px] font-medium text-white"><ListVideo size={13} />{s.count} videos</span>
+          <span className="absolute inset-0 flex items-center justify-center bg-black/30 text-[17px] font-semibold text-white opacity-0 transition group-hover:opacity-100"><Play size={17} fill="currentColor" className="mr-1.5" />Play all</span>
         </span>
       </Link>
-      <Link href={`/teachings/videos/list/${s.id}`} className="mt-2.5 line-clamp-2 block text-[14px] font-medium leading-snug text-ink hover:text-[var(--acc)]">{s.name}</Link>
-      <p className="mt-0.5 text-[12px] text-ink-3">Playlist</p>
+      <Link href={`/teachings/videos/list/${s.id}`} className="mt-2.5 line-clamp-2 block text-[18px] font-medium leading-snug text-ink hover:text-[var(--acc)]">{s.name}</Link>
+      <p className="mt-0.5 text-[15px] text-ink-3">Playlist</p>
     </div>
   );
 }
@@ -305,8 +305,8 @@ export function ChannelChip({ c }: { c: Shelf }) {
   return (
     <a href={channelUrl(c)} target="_blank" rel="noopener" title={`${c.name} on YouTube`} className="group flex w-24 shrink-0 snap-start flex-col items-center text-center sm:w-auto">
       {c.avatar ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={c.avatar} alt="" loading="lazy" className="size-20 rounded-full object-cover ring-4 ring-white transition duration-300 group-hover:scale-105 group-hover:ring-[var(--acc)]/30" /> : <span className="flex size-20 items-center justify-center rounded-full bg-white text-ink-3 ring-4 ring-white"><Play size={24} /></span>}
-      <span className="mt-2 line-clamp-2 text-[13px] font-medium leading-snug text-ink group-hover:text-[var(--acc)]">{c.name}</span>
-      <span className="text-[11.5px] text-ink-3">Open on YouTube</span>
+      <span className="mt-2 line-clamp-2 text-[16.5px] font-medium leading-snug text-ink group-hover:text-[var(--acc)]">{c.name}</span>
+      <span className="text-[14.5px] text-ink-3">Open on YouTube</span>
     </a>
   );
 }
@@ -323,7 +323,7 @@ function Carousel({ items, q }: { items: VCard[]; q: string }) {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={thumb(v.yt, "hq")} alt="" loading="lazy" className="aspect-video w-full object-cover opacity-90 transition duration-700 group-hover:scale-[1.02] lg:aspect-[21/8]" />
             <span className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
-            <span className="absolute inset-x-0 bottom-0 flex items-end gap-4 p-4 pb-10 sm:p-7 sm:pb-12"><span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-white text-[var(--acc)] shadow-lg sm:size-14"><Play size={22} fill="currentColor" className="ml-0.5" /></span><span className="min-w-0"><span className="line-clamp-2 text-[17px] font-semibold leading-snug text-white sm:text-[24px]">{v.title}</span>{v.date && <span className="mt-1 block text-[12.5px] text-white/75">{when(v.date)}</span>}</span></span>
+            <span className="absolute inset-x-0 bottom-0 flex items-end gap-4 p-4 pb-10 sm:p-7 sm:pb-12"><span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-white text-[var(--acc)] shadow-lg sm:size-14"><Play size={22} fill="currentColor" className="ml-0.5" /></span><span className="min-w-0"><span className="line-clamp-2 text-[21px] font-semibold leading-snug text-white sm:text-[27px]">{v.title}</span>{v.date && <span className="mt-1 block text-[16px] text-white/75">{when(v.date)}</span>}</span></span>
           </Link>))}
       </div>
       {items.length > 1 && <>
@@ -342,9 +342,9 @@ function NumberedList({ items, q }: { items: VCard[]; q: string }) {
       <ol ref={P.top as any} className="grid gap-2 lg:grid-cols-2">
         {P.slice.map((v, j) => { const k = n + j; return (
           <li key={v.slug}><Link href={watchHref(v, q)} className="group flex items-center gap-3 rounded-2xl bg-white p-2 pr-3 shadow-[0_1px_3px_rgba(0,0,0,.06)] transition hover:shadow-[0_12px_28px_-16px_rgba(0,0,0,.3)]">
-            <span className="w-7 shrink-0 text-center text-[15px] font-semibold tabular-nums text-[var(--acc)]">{k + 1}</span>
+            <span className="w-7 shrink-0 text-center text-[19px] font-semibold tabular-nums text-[var(--acc)]">{k + 1}</span>
             <Thumb v={v} className="w-32 shrink-0 !rounded-xl sm:w-40" />
-            <span className="min-w-0"><span className="line-clamp-2 text-[13.5px] font-medium leading-snug text-ink group-hover:text-[var(--acc)]">{v.title}</span>{v.date && <span className="mt-0.5 block text-[12px] text-ink-3">{when(v.date)}</span>}</span>
+            <span className="min-w-0"><span className="line-clamp-2 text-[17px] font-medium leading-snug text-ink group-hover:text-[var(--acc)]">{v.title}</span>{v.date && <span className="mt-0.5 block text-[15px] text-ink-3">{when(v.date)}</span>}</span>
           </Link></li>); })}
       </ol>
       <Pager {...P} total={items.length} per={30} label="videos" />
@@ -359,7 +359,7 @@ function ShortCard({ v, onClick }: { v: VCard; onClick: () => void }) {
       <span className="relative block overflow-hidden rounded-2xl bg-band">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={thumb(v.yt, "hq")} alt="" loading="lazy" className="aspect-[9/16] w-full object-cover transition duration-500 group-hover:scale-[1.05]" />
-        <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent p-2.5 pt-10"><span className="line-clamp-3 text-[12.5px] font-medium leading-snug text-white">{v.title}</span></span>
+        <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent p-2.5 pt-10"><span className="line-clamp-3 text-[16px] font-medium leading-snug text-white">{v.title}</span></span>
       </span>
     </button>
   );
@@ -381,9 +381,9 @@ function ShortsPlayer({ list, start, onClose }: { list: VCard[]; start: number; 
         <button onClick={() => setI(Math.max(0, i - 1))} disabled={i === 0} aria-label="Previous" className="hidden size-12 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25 disabled:opacity-30 sm:flex"><ChevronLeft size={24} /></button>
         <div className="w-[min(92vw,calc((100svh-130px)*9/16))]">
           <div className="aspect-[9/16] overflow-hidden rounded-2xl bg-black"><iframe key={v.yt} src={`https://www.youtube-nocookie.com/embed/${v.yt}?autoplay=1&rel=0`} title={v.title} className="h-full w-full" allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen /></div>
-          <p className="mt-2 line-clamp-2 text-center text-[14px] text-white">{v.title}</p>
-          <p className="text-center text-[12px] text-white/60">{i + 1} / {list.length}</p>
-          <div className="mt-2 flex justify-center gap-3 sm:hidden"><button onClick={() => setI(Math.max(0, i - 1))} disabled={i === 0} className="rounded-full bg-white/15 px-5 py-2 text-[14px] text-white disabled:opacity-30">Previous</button><button onClick={() => setI(Math.min(list.length - 1, i + 1))} disabled={i === list.length - 1} className="rounded-full bg-white/15 px-5 py-2 text-[14px] text-white disabled:opacity-30">Next</button></div>
+          <p className="mt-2 line-clamp-2 text-center text-[18px] text-white">{v.title}</p>
+          <p className="text-center text-[15px] text-white/60">{i + 1} / {list.length}</p>
+          <div className="mt-2 flex justify-center gap-3 sm:hidden"><button onClick={() => setI(Math.max(0, i - 1))} disabled={i === 0} className="rounded-full bg-white/15 px-5 py-2 text-[18px] text-white disabled:opacity-30">Previous</button><button onClick={() => setI(Math.min(list.length - 1, i + 1))} disabled={i === list.length - 1} className="rounded-full bg-white/15 px-5 py-2 text-[18px] text-white disabled:opacity-30">Next</button></div>
         </div>
         <button onClick={() => setI(Math.min(list.length - 1, i + 1))} disabled={i === list.length - 1} aria-label="Next" className="hidden size-12 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25 disabled:opacity-30 sm:flex"><ChevronRight size={24} /></button>
       </div>
@@ -400,16 +400,16 @@ export function SectionView({ s }: { s: VSection }) {
     <div className={`acc-${s.color} mx-auto max-w-[1240px] px-4 pb-16 pt-6 sm:px-6`}>
       <header className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-line pb-6">
         <div className="min-w-0">
-          <h1 className="flex items-center gap-3 text-[24px] font-semibold tracking-[-0.02em] text-ink sm:text-[30px]"><span className="h-8 w-1.5 rounded-full bg-[var(--acc)]" />{s.name}</h1>
-          {s.intro && <p className="mt-1.5 max-w-2xl pl-[18px] text-[14px] text-ink-2">{s.intro}</p>}
-          <p className="mt-1 pl-[18px] text-[13px] text-ink-3">{s.layout === "playlists" ? `${s.playlists.length} playlists` : s.layout === "channels" ? `${s.playlists.length} channels` : `${s.count} videos`}</p>
+          <h1 className="flex items-center gap-3 text-[27px] font-semibold tracking-[-0.01em] text-ink sm:text-[33px]"><span className="h-8 w-1.5 rounded-full bg-[var(--acc)]" />{s.name}</h1>
+          {s.intro && <p className="mt-1.5 max-w-2xl pl-[18px] text-[18px] text-ink-2">{s.intro}</p>}
+          <p className="mt-1 pl-[18px] text-[16.5px] text-ink-3">{s.layout === "playlists" ? `${s.playlists.length} playlists` : s.layout === "channels" ? `${s.playlists.length} channels` : `${s.count} videos`}</p>
         </div>
         <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
-          {s.layout !== "playlists" && s.layout !== "channels" && s.items.length > 12 && <label className="relative min-w-0 flex-1 sm:w-64 sm:flex-none"><Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-3" /><input value={f} onChange={(e) => setF(e.target.value)} placeholder={`Find in ${s.name}`} className="h-10 w-full rounded-full border border-line bg-white pl-9 pr-3 text-[13.5px] outline-none focus:border-[var(--acc)]" /></label>}
-          {!["playlists", "channels", "shorts"].includes(s.layout) && s.items[0] && <Link href={watchHref(s.items[0], `sec=${s.slug}`)} className="inline-flex h-10 items-center gap-2 rounded-full bg-[var(--acc)] px-5 text-[13.5px] font-semibold text-white hover:brightness-110"><Play size={15} fill="currentColor" />Play all</Link>}
+          {s.layout !== "playlists" && s.layout !== "channels" && s.items.length > 12 && <label className="relative min-w-0 flex-1 sm:w-64 sm:flex-none"><Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-3" /><input value={f} onChange={(e) => setF(e.target.value)} placeholder={`Find in ${s.name}`} className="h-10 w-full rounded-full border border-line bg-white pl-9 pr-3 text-[17px] outline-none focus:border-[var(--acc)]" /></label>}
+          {!["playlists", "channels", "shorts"].includes(s.layout) && s.items[0] && <Link href={watchHref(s.items[0], `sec=${s.slug}`)} className="inline-flex h-10 items-center gap-2 rounded-full bg-[var(--acc)] px-5 text-[17px] font-semibold text-white hover:brightness-110"><Play size={15} fill="currentColor" />Play all</Link>}
         </div>
       </header>
-      {f && !items.length ? <p className="py-16 text-center text-[14px] text-ink-3">Nothing found in {s.name}.</p> : <SectionInner s={view} full />}
+      {f && !items.length ? <p className="py-16 text-center text-[18px] text-ink-3">Nothing found in {s.name}.</p> : <SectionInner s={view} full />}
     </div>
   );
 }
@@ -444,14 +444,14 @@ export function AdvancedVideos({ f, r }: { f: AdvFilter; r: AdvResult }) {
   const go = (p: Partial<AdvFilter>) => { const n: Record<string, string> = {}; Object.entries({ ...f, page: undefined, ...p }).forEach(([k, v]) => { if (v) n[k] = String(v); }); router.push(`/teachings/videos/advanced${Object.keys(n).length ? `?${new URLSearchParams(n)}` : ""}`); };
   const on = Object.entries(f).filter(([k, v]) => v && !["page", "sort"].includes(k));
   const Sel = ({ k, label, opts, all = "All" }: { k: keyof AdvFilter; label: string; opts: { v: string; label: string; n?: number; depth?: number }[]; all?: string }) => (
-    <label className="block"><span className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-3">{label}</span>
-      <select value={(f[k] as string) || ""} onChange={(e) => go({ [k]: e.target.value || undefined })} className="h-9 w-full rounded-lg border border-line bg-white px-2.5 text-[13px] outline-none focus:border-saffron">
+    <label className="block"><span className="mb-1 block text-[14px] font-semibold uppercase tracking-[0.12em] text-ink-3">{label}</span>
+      <select value={(f[k] as string) || ""} onChange={(e) => go({ [k]: e.target.value || undefined })} className="h-9 w-full rounded-lg border border-line bg-white px-2.5 text-[16.5px] outline-none focus:border-saffron">
         <option value="">{all}</option>{opts.map((o) => <option key={o.v} value={o.v}>{"\u00a0\u00a0".repeat(o.depth || 0)}{o.label}{o.n ? ` (${o.n})` : ""}</option>)}
       </select></label>);
   const panel = (
     <div className="space-y-3.5">
       <form onSubmit={(e) => { e.preventDefault(); go({ q: q.trim() || undefined }); }} className="flex items-center gap-2 rounded-lg border border-line bg-white pl-2.5 focus-within:border-saffron">
-        <Search size={15} className="shrink-0 text-ink-3" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Words in the title" className="h-9 min-w-0 flex-1 bg-transparent text-[13px] outline-none" /><button className="h-9 shrink-0 rounded-r-lg bg-saffron px-3 text-[12.5px] font-semibold text-white">Go</button>
+        <Search size={15} className="shrink-0 text-ink-3" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Words in the title" className="h-9 min-w-0 flex-1 bg-transparent text-[16.5px] outline-none" /><button className="h-9 shrink-0 rounded-r-lg bg-saffron px-3 text-[16px] font-semibold text-white">Go</button>
       </form>
       <Sel k="sec" label="Section" opts={r.facets.sections} all="All sections" />
       <Sel k="kind" label="Kind" opts={r.facets.kinds} all="All kinds" />
@@ -460,7 +460,7 @@ export function AdvancedVideos({ f, r }: { f: AdvFilter; r: AdvResult }) {
       <Sel k="place" label="Place" opts={r.facets.places} all="Any place" />
       <Sel k="src" label="Channel or playlist" opts={r.facets.sources.map((x) => ({ ...x, n: 0 }))} all="Any" />
       <Sel k="len" label="Length" opts={LENGTHS.map(([v, label]) => ({ v, label }))} all="Any length" />
-      {on.length > 0 && <button onClick={() => router.push("/teachings/videos/advanced")} className="w-full rounded-lg border border-line py-2 text-[12.5px] font-medium text-ink-2 hover:border-ink-3">Clear all filters</button>}
+      {on.length > 0 && <button onClick={() => router.push("/teachings/videos/advanced")} className="w-full rounded-lg border border-line py-2 text-[16px] font-medium text-ink-2 hover:border-ink-3">Clear all filters</button>}
     </div>);
   return (
     <div className="acc-saffron mx-auto max-w-[1240px] px-4 pb-16 pt-5 sm:px-6">
@@ -468,14 +468,14 @@ export function AdvancedVideos({ f, r }: { f: AdvFilter; r: AdvResult }) {
         <aside className="hidden lg:block"><div className="sticky top-[130px] rounded-2xl bg-band/60 p-4">{panel}</div></aside>
         <div className="min-w-0">
           <div className="mb-4 flex flex-wrap items-center gap-2">
-            <p className="mr-auto text-[14px] text-ink-2"><b className="font-semibold text-ink">{r.total.toLocaleString()}</b> videos</p>
-            <button onClick={() => setOpen((o) => !o)} className="flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-[12.5px] font-medium lg:hidden"><SlidersHorizontal size={14} />Filters{on.length ? ` (${on.length})` : ""}</button>
-            <select value={f.sort || "newest"} onChange={(e) => go({ sort: e.target.value === "newest" ? undefined : e.target.value })} className="h-8 rounded-full border border-line bg-white px-3 text-[12.5px] outline-none"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="longest">Longest first</option><option value="shortest">Shortest first</option><option value="az">A–Z</option></select>
+            <p className="mr-auto text-[18px] text-ink-2"><b className="font-semibold text-ink">{r.total.toLocaleString()}</b> videos</p>
+            <button onClick={() => setOpen((o) => !o)} className="flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-[16px] font-medium lg:hidden"><SlidersHorizontal size={14} />Filters{on.length ? ` (${on.length})` : ""}</button>
+            <select value={f.sort || "newest"} onChange={(e) => go({ sort: e.target.value === "newest" ? undefined : e.target.value })} className="h-8 rounded-full border border-line bg-white px-3 text-[16px] outline-none"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="longest">Longest first</option><option value="shortest">Shortest first</option><option value="az">A–Z</option></select>
           </div>
           {open && <div className="mb-5 rounded-2xl bg-band/60 p-4 lg:hidden">{panel}</div>}
-          {on.length > 0 && <div className="mb-4 flex flex-wrap gap-1.5">{on.map(([k, v]) => <button key={k} onClick={() => go({ [k]: undefined })} className="flex items-center gap-1 rounded-full bg-saffron-soft px-2.5 py-1 text-[12px] text-ink">{k === "src" ? r.facets.sources.find((x) => x.v === v)?.label : k === "sec" ? r.facets.sections.find((x) => x.v === v)?.label : k === "kind" ? r.facets.kinds.find((x) => x.v === v)?.label || v : k === "len" ? LENGTHS.find(([x]) => x === v)?.[1] : String(v)}<X size={12} /></button>)}</div>}
-          {!r.items.length ? <p className="py-16 text-center text-[14px] text-ink-3">No videos match. Try fewer filters.</p> : <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-4 xl:grid-cols-4">{r.items.map((v) => <VideoCard key={v.slug} v={v} />)}</div>}
-          {r.pages > 1 && <div className="mt-8 flex items-center justify-center gap-2 text-[13px]">
+          {on.length > 0 && <div className="mb-4 flex flex-wrap gap-1.5">{on.map(([k, v]) => <button key={k} onClick={() => go({ [k]: undefined })} className="flex items-center gap-1 rounded-full bg-saffron-soft px-2.5 py-1 text-[15px] text-ink">{k === "src" ? r.facets.sources.find((x) => x.v === v)?.label : k === "sec" ? r.facets.sections.find((x) => x.v === v)?.label : k === "kind" ? r.facets.kinds.find((x) => x.v === v)?.label || v : k === "len" ? LENGTHS.find(([x]) => x === v)?.[1] : String(v)}<X size={12} /></button>)}</div>}
+          {!r.items.length ? <p className="py-16 text-center text-[18px] text-ink-3">No videos match. Try fewer filters.</p> : <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-4 xl:grid-cols-4">{r.items.map((v) => <VideoCard key={v.slug} v={v} />)}</div>}
+          {r.pages > 1 && <div className="mt-8 flex items-center justify-center gap-2 text-[16.5px]">
             <button disabled={r.page <= 1} onClick={() => go({ ...f, page: String(r.page - 1) })} className="rounded-full border border-line px-4 py-2 disabled:opacity-40">Previous</button>
             <span className="px-2 text-ink-3">Page {r.page} of {r.pages}</span>
             <button disabled={r.page >= r.pages} onClick={() => go({ ...f, page: String(r.page + 1) })} className="rounded-full border border-line px-4 py-2 disabled:opacity-40">Next</button>

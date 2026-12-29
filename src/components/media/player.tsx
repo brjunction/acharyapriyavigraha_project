@@ -16,7 +16,7 @@ export function LecturePlayer({ l }: { l: Lecture }) {
       <PlayButton l={l} size={40} />
       <button disabled={!mine} onClick={() => seek(t - 15)} className="text-ink-3 hover:text-ink disabled:opacity-30" title="Back 15 seconds"><RotateCcw size={16} /></button>
       <button disabled={!mine} onClick={() => seek(t + 15)} className="text-ink-3 hover:text-ink disabled:opacity-30" title="Forward 15 seconds"><RotateCw size={16} /></button>
-      <div className="flex min-w-[180px] flex-1 items-center gap-2 text-[11.5px] tabular-nums text-ink-3">
+      <div className="flex min-w-[180px] flex-1 items-center gap-2 text-[14.5px] tabular-nums text-ink-3">
         <span className="w-12 text-right">{clock(t)}</span>
         <div className="relative h-1.5 flex-1 cursor-pointer rounded-full bg-band" onClick={(e) => { if (!mine || !l.duration) return; const r = e.currentTarget.getBoundingClientRect(); seek(((e.clientX - r.left) / r.width) * l.duration); }}><div className="absolute inset-y-0 left-0 rounded-full bg-saffron" style={{ width: `${pct}%` }} /></div>
         <span className="w-12">{l.duration ? clock(l.duration) : "—"}</span>

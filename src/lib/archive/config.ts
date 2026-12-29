@@ -3,7 +3,7 @@
  * (editable in the Studio), its own fields, and its own designed page on the website.
  */
 export type FieldKey = "subtitle" | "person" | "person_role" | "recipient" | "date" | "year" | "date_label" | "place" | "region" | "country" | "cover" | "images" | "summary" | "body" | "chapters" | "links" | "media" | "tags" | "related" | "status_label";
-export type Layout = "quotes" | "letters" | "albums" | "places" | "objects" | "people" | "projects" | "chain" | "links";
+export type Layout = "quotes" | "letters" | "albums" | "places" | "objects" | "people" | "centres" | "projects" | "chain" | "links";
 export type Collection = {
   key: string; label: string; singular: string; base: string; layout: Layout; intro: string; icon: string;
   sections: [string, string, string][]; fields: FieldKey[]; labels?: Partial<Record<FieldKey, [string, string?]>>;
@@ -40,8 +40,8 @@ export const COLLECTIONS: Record<string, Collection> = {
     labels: { images: ["Photos in this album", "Add many at once; give each a caption"], cover: ["Album cover", "If empty, the first photo is used"] },
   },
   places: {
-    key: "places", label: "Smṛti Bhavan", singular: "entry", base: "/gurudeva/places-of-remembrance", layout: "places", icon: "MapPin", sort: "position",
-    intro: "Everything related to Śrīla Gurudeva, kept in remembrance — and the places where he was born, lived, worshipped, preached and left this world.",
+    key: "places", label: "Places of remembrance", singular: "place", base: "/gurudeva/places-of-remembrance", layout: "places", icon: "MapPin", sort: "position",
+    intro: "The places where Śrīla Gurudeva was born, lived, worshipped, preached and left this world, and what is remembered there.",
     sections: [["odisha", "Odisha", "Where he was born and served"], ["india", "Elsewhere in India", "Holy dhāmas and cities he visited"], ["abroad", "Outside India", "Countries where he preached"]],
     fields: ["subtitle", "region", "country", "date_label", "cover", "images", "summary", "body", "links", "tags"],
     labels: { subtitle: ["What happened here", "e.g. His birthplace"], region: ["City / state"], date_label: ["When he was there", "e.g. 1985, 1991–93"], links: ["Map and other links", "Label | link, e.g. Map | https://maps.google.com/…"] },
@@ -61,9 +61,16 @@ export const COLLECTIONS: Record<string, Collection> = {
     labels: { subtitle: ["Name before initiation (optional)"], date: ["Initiation date"], date_label: ["Or initiation year as written"], place: ["Place of initiation"], country: ["Country they serve in"], cover: ["Photo"], summary: ["Their service, in one line"], body: ["Biography"], related: ["Their memories of Śrīla Gurudeva", "Choose from Memories & pastimes"] },
     related: "memories",
   },
+  centres: {
+    key: "centres", label: "Śrīla Gurudeva’s places", singular: "place", base: "/gurudeva/his-places", layout: "centres", icon: "Landmark", sort: "position",
+    intro: "The temples and goshala that belong to Śrīla Gurudeva’s service, each with its own story and photographs.",
+    sections: [["places", "His places", "Temples and goshala"], ["smriti-bhavan", "Smṛti Bhavan", "The Smṛti Bhavan at ISKCON Bhubaneswar, shown on its own page"]],
+    fields: ["subtitle", "region", "cover", "images", "summary", "body", "links", "tags"],
+    labels: { subtitle: ["Line under the name", "e.g. the Deities of the temple"], region: ["Address"], cover: ["Main photo", "If empty, the first photo is used"], images: ["Photos of this place", "Add many at once; each can carry its place, year and occasion"], summary: ["Opening lines"], body: ["The article"], links: ["Website, map and other links", "Label | link, e.g. Map | https://maps.google.com/…"] },
+  },
   projects: {
     key: "projects", label: "Projects", singular: "project", base: "/gurudeva/projects", layout: "projects", icon: "Landmark", sort: "position",
-    intro: "ISKCON Bhubaneswar, the temples and initiatives he began, and the work that continues in his relation.",
+    intro: "The initiatives Śrīla Gurudeva began, and the work that continues in his relation.",
     sections: [["bhubaneswar", "ISKCON Bhubaneswar", "From a mud hut to Śrī Śrī Kṛṣṇa-Balarāma"], ["temples", "Temples & initiatives", "Temples and āśramas he established"], ["relation", "Projects in his relation", "Anniversaries, libraries and other work connected with him"], ["taptajivanam", "Taptajīvanam projects", "Translations, publications, websites, apps and the WebFolio"]],
     fields: ["cover", "summary", "chapters", "links"],
     labels: { cover: ["Picture"], summary: ["About it", "A few lines"], chapters: ["Drop-down sections (optional)", "e.g. How it started — only if needed"], links: ["Website and YouTube", "Label | link, e.g. Website | https://…"] },
@@ -76,13 +83,14 @@ export const COLLECTIONS: Record<string, Collection> = {
     labels: { subtitle: ["Short description"], links: ["Link", "Label | https://…"] },
   },
 };
-export const ARCHIVE_ORDER = ["memories", "glorifications", "gallery", "places", "belongings", "letters", "disciples", "projects", "prabhupada"];
+export const ARCHIVE_ORDER = ["memories", "glorifications", "gallery", "places", "belongings", "letters", "disciples", "centres", "projects", "prabhupada"];
 export const coll = (k: string) => COLLECTIONS[k];
 export const has = (c: Collection, f: FieldKey) => c.fields.includes(f);
 export const labelOf = (c: Collection, f: FieldKey, fallback: string) => c.labels?.[f]?.[0] || fallback;
 export const hintOf = (c: Collection, f: FieldKey) => c.labels?.[f]?.[1];
 
-export type Img = { url: string; caption?: string; date?: string };
+/** A photo; place, year and occasion are its “specifications”, shown beside it when it is opened large. */
+export type Img = { url: string; caption?: string; date?: string; place?: string; year?: string; occasion?: string };
 export type Chapter = { title: string; text: string };
 export type LinkT = { label: string; url: string };
 export type Item = {
@@ -102,5 +110,7 @@ export function whenOf(i: Pick<Item, "date" | "year" | "date_label">, short = fa
 }
 export const coverOf = (i: Pick<Item, "cover" | "images">) => i.cover || i.images?.[0]?.url || null;
 export const hrefOf = (c: Collection, i: Pick<Item, "slug">) => `${c.base}/${i.slug}`;
+/** YouTube link → its preview picture, or null. */
+export const youtubeThumb = (u?: string | null) => { const m = /(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/.exec(u || ""); return m ? `https://i.ytimg.com/vi/${m[1]}/hqdefault.jpg` : null; };
 /** YouTube link → embed address, or null. */
 export function youtube(u?: string | null) { const m = /(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/.exec(u || ""); return m ? `https://www.youtube-nocookie.com/embed/${m[1]}` : null; }
