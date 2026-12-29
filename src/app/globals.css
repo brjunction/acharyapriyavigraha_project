@@ -572,10 +572,6 @@ html[data-motion="reduce"] .bless-word, html[data-motion="reduce"] .bless-rise, 
 .tv-book { transform: rotateY(var(--r)) translateY(var(--y)); transition: transform .7s cubic-bezier(.2,.7,.2,1); }
 .tv-book:hover { transform: rotateY(0deg) translateY(calc(var(--y) - 16px)) scale(1.04); }
 @media (prefers-reduced-motion: reduce) { .tv-aurora, .tv-aurora-light, .tv-light, .tv-spin-a, .tv-spin-slow, .tv-flow, .tv-gold, .tv-ink-gold, .tv-rise, .tv-drift, .tv-halo, .tv-wave, .tv-from-left, .tv-from-right { animation: none !important; } .tv-light { display: none; } }
-.op-halo { background: radial-gradient(circle, rgba(243,179,99,.42), rgba(243,179,99,.1) 58%, transparent 72%); animation: tv-pulse-c 6s ease-in-out infinite alternate; }
-.op-ring { animation: tv-turn-c 120s linear infinite; }
-.op-drift { animation: tv-drift 16s ease-in-out infinite alternate; }
-@media (prefers-reduced-motion: reduce) { .op-halo, .op-ring, .op-drift { animation: none !important; transform: translate(-50%,-50%); } }
 /* On the home page the footer follows the cream Thank List directly: no white gap above its fringe. */
 .home-foot { background: #fbf0dd; }
 .home-foot > footer { margin-top: 0; }

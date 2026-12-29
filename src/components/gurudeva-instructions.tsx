@@ -2,7 +2,6 @@
 /* Śrīla Gurudeva’s three instructions (New York, July 1994), and his words on Śrīla Prabhupāda.
    The words are exactly as published; only their presentation is designed here. */
 import { useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 
 const THREE: { n: string; lead: string; bold: string; rest: string }[] = [
   { n: "1", lead: "One is that", bold: "I want to preach to the preachers.", rest: "It causes me so much pain to see the devotees falling down and going away." },
@@ -67,64 +66,65 @@ export function ThreeThings({ intro, kicker = "Śrīla Gurudeva’s mission", bg
   );
 }
 
-/** Śrīla Gurudeva on Śrīla Prabhupāda: four passages, one at a time — Śrīla Prabhupāda’s portrait, the passage in large type,
- *  and the four titles as cards with a progress line that moves on by itself. */
-export function OnPrabhupada({ kicker = "Śrīla Gurudeva on Śrīla Prabhupāda", title = "Everything is in Śrīla Prabhupāda’s books", accent = "var(--saffron)", portrait = "/legacy/prabhupada.webp" }: { kicker?: string; title?: string; accent?: string; portrait?: string }) {
-  const [i, setI] = useState(0); const [paused, setPaused] = useState(false); const [tick, setTick] = useState(0);
-  const MS = 14000;
-  useEffect(() => { if (paused) return; const t = setTimeout(() => { setI((x) => (x + 1) % ON_PRABHUPADA.length); setTick((k) => k + 1); }, MS); return () => clearTimeout(t); }, [paused, i]);
-  const go = (k: number) => { setI((k + ON_PRABHUPADA.length) % ON_PRABHUPADA.length); setPaused(true); setTick((x) => x + 1); };
-  const q = ON_PRABHUPADA[i]; const [ref, on] = useInView<HTMLElement>();
+/** Śrīla Gurudeva on Śrīla Prabhupāda: Śrīla Prabhupāda seated before a pale golden sun, the passage in large reading type
+ *  beside him, and the four titles along the line he sits on. On a wide screen the passages move on by themselves;
+ *  on a phone they change only when a title is touched, so the page never shifts while reading. */
+export function OnPrabhupada({ kicker = "Śrīla Gurudeva on Śrīla Prabhupāda", title = "Everything is in Śrīla Prabhupāda’s books" }: { kicker?: string; title?: string }) {
+  const MS = 16000;
+  const [i, setI] = useState(0); const [stopped, setStopped] = useState(false); const [hover, setHover] = useState(false); const [auto, setAuto] = useState(false);
+  const [ref, on] = useInView<HTMLElement>();
+  useEffect(() => {
+    const wide = matchMedia("(min-width: 1024px) and (prefers-reduced-motion: no-preference)");
+    const f = () => setAuto(wide.matches); f(); wide.addEventListener("change", f); return () => wide.removeEventListener("change", f);
+  }, []);
+  const running = auto && on && !stopped && !hover;
+  useEffect(() => { if (!running) return; const t = setTimeout(() => setI((x) => (x + 1) % ON_PRABHUPADA.length), MS); return () => clearTimeout(t); }, [running, i]);
+  const go = (k: number) => { setI((k + ON_PRABHUPADA.length) % ON_PRABHUPADA.length); setStopped(true); };
+  const keys = (e: React.KeyboardEvent) => {
+    const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (!d) return;
+    e.preventDefault(); const k = (i + d + ON_PRABHUPADA.length) % ON_PRABHUPADA.length; go(k); document.getElementById(`op-tab-${k}`)?.focus();
+  };
   return (
-    <section ref={ref} data-in={on ? "on" : "off"} className="gi-band relative isolate overflow-hidden bg-[linear-gradient(180deg,#fffaf2_0%,#fbf0dd_100%)] py-16 sm:py-24" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
-      <div aria-hidden className="op-drift absolute -left-40 top-10 -z-10 size-[560px] rounded-full bg-[radial-gradient(closest-side,rgba(243,179,99,.25),transparent)]" />
-      <div className="mx-auto max-w-[1180px] px-5 sm:px-8">
-        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[340px_minmax(0,1fr)] lg:gap-16">
-          {/* Śrīla Prabhupāda within a golden halo */}
-          <div style={{ ["--d" as any]: ".1s" }} className="gi-in relative mx-auto w-[210px] sm:w-[260px] lg:w-full">
-            <span aria-hidden className="op-halo absolute left-1/2 top-[46%] -z-10 aspect-square w-[96%] rounded-full" />
-            <span aria-hidden className="op-ring absolute left-1/2 top-[46%] -z-10 aspect-square w-[108%] rounded-full border border-dashed" style={{ borderColor: "rgba(133,53,0,.25)" }} />
-            <span aria-hidden className="absolute left-1/2 top-[46%] -z-10 aspect-square w-[122%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#e8c766]/40" />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={portrait} alt="Śrī Śrīmad A.C. Bhaktivedanta Swami Prabhupāda" className="gi-float relative mx-auto block w-full object-contain object-bottom [mask-image:linear-gradient(to_bottom,#000_80%,transparent)]" loading="lazy" />
-            <p className="relative -mt-4 text-center"><span className="inline-block rounded-full bg-white/90 px-4 py-1.5 text-[11.5px] font-semibold text-saffron-ink shadow-[0_10px_24px_-14px_rgba(120,60,10,.6)] ring-1 ring-[#efe2cb] backdrop-blur">Śrī Śrīmad A.C. Bhaktivedanta Swami Prabhupāda</span></p>
-          </div>
-          <div style={{ ["--d" as any]: ".25s" }} className="gi-in min-w-0">
-            <p className="text-[10.5px] font-semibold uppercase tracking-[0.22em] sm:text-[11px]" style={{ color: accent }}>{kicker}</p>
-            <h2 className="mt-3 text-[22px] font-semibold leading-tight tracking-[-0.025em] text-ink sm:text-[32px] lg:text-[36px]">{title}</h2>
-            {/* the words, on a white card with a fine golden edge */}
-            <div className="mt-7 rounded-[26px] bg-[linear-gradient(140deg,#f3c77a,#e8913c_40%,rgba(232,145,60,.15)_70%,#f3c77a)] p-[1.5px] shadow-[0_34px_60px_-40px_rgba(120,60,10,.7)]">
-              <figure key={i} className="gi-rise relative overflow-hidden rounded-[25px] bg-white px-5 pb-6 pt-7 sm:px-9 sm:pb-8 sm:pt-9">
-                <span aria-hidden className="pointer-events-none absolute -right-2 -top-10 select-none text-[180px] font-bold leading-none text-[#f7e6cf]">”</span>
-                <p className="relative inline-flex items-center gap-2 rounded-full bg-[#fbf0dd] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-saffron-ink"><span className="size-1.5 rounded-full bg-saffron" />{q.title}</p>
-                <blockquote className="relative mt-4 text-[15px] font-medium leading-[1.75] text-ink sm:text-[18.5px] sm:leading-[1.7]">{q.text}</blockquote>
-                <figcaption className="relative mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-[#f1e6d3] pt-5">
-                  <Sign key={i} className="w-[130px] sm:w-[170px]" draw={on} />
-                  <span className="text-[12px] text-ink-3 sm:text-[12.5px]">Śrī Śrīmad Gour Govinda Swāmī Gurudeva · {q.place}</span>
-                </figcaption>
-              </figure>
-            </div>
-          </div>
+    <section ref={ref} data-in={on ? "on" : "off"} aria-label={kicker} className="gi-band relative isolate overflow-hidden bg-[linear-gradient(180deg,#fffdf9_0%,#fdf5e7_100%)] pb-12 pt-14 sm:pb-16 sm:pt-20" onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
+      <div className="mx-auto grid max-w-[1180px] grid-cols-1 px-5 sm:px-8 lg:grid-cols-[minmax(0,480px)_minmax(0,1fr)] lg:gap-x-16">
+        <header className="gi-in text-center lg:col-start-2 lg:text-left">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-saffron">{kicker}</p>
+          <h2 className="mt-3 text-balance text-[25px] font-semibold leading-tight tracking-[-0.025em] text-ink sm:text-[34px]">{title}</h2>
+        </header>
+
+        {/* Śrīla Prabhupāda, seated on the golden line */}
+        <figure style={{ ["--d" as any]: ".1s" }} className="gi-in relative mx-auto mt-8 w-full max-w-[330px] self-end sm:max-w-[400px] lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:max-w-none">
+          <span aria-hidden className="absolute left-1/2 top-[1%] -z-10 aspect-square w-[88%] -translate-x-1/2 rounded-full bg-[radial-gradient(circle_at_50%_38%,#fdeccb_0%,#f9dca9_100%)]" />
+          <span aria-hidden className="absolute left-1/2 top-[1%] -z-10 aspect-square w-[88%] -translate-x-1/2 scale-[1.07] rounded-full border border-[#e8c78a]/60" />
+          <span aria-hidden className="absolute inset-x-[4%] bottom-[-1%] h-[7%] rounded-[50%] bg-[#5a2c08]/35 blur-[10px]" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/photos/prabhupada-seated.webp" srcSet="/photos/prabhupada-seated-sm.webp 640w, /photos/prabhupada-seated.webp 1160w" sizes="(min-width: 1024px) 480px, (min-width: 640px) 400px, 330px" width={1160} height={1245} alt="Śrī Śrīmad A.C. Bhaktivedanta Swami Prabhupāda, seated, with his bead bag" className="relative block h-auto w-full" loading="lazy" />
+        </figure>
+
+        {/* the words. On a wide screen all four share one place, so the height stays the same as they change */}
+        <div style={{ ["--d" as any]: ".2s" }} className="gi-in order-last mt-7 grid lg:order-none lg:col-start-2 lg:mt-8 lg:pb-10">
+          {ON_PRABHUPADA.map((q, k) => (
+            <figure key={q.title} id={`op-panel-${k}`} role="tabpanel" aria-labelledby={`op-tab-${k}`} className={`flex-col lg:col-start-1 lg:row-start-1 ${k === i ? "gi-rise flex" : "hidden lg:invisible lg:flex"}`}>
+              <blockquote className="font-[family-name:var(--font-reading-serif)] text-[18px] leading-[1.65] text-ink sm:text-[21px] sm:leading-[1.62]">{q.text}</blockquote>
+              <figcaption className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2">
+                <Sign className="w-[140px] text-saffron-ink sm:w-[160px]" draw={k === i ? on : undefined} />
+                <span className="text-[12.5px] leading-relaxed text-ink-3">Śrī Śrīmad Gour Govinda Swāmī Gurudeva<br />{q.place}</span>
+              </figcaption>
+            </figure>
+          ))}
         </div>
-        <div style={{ ["--d" as any]: ".45s" }} className="gi-in mt-10 flex items-stretch gap-3">
-          <div className="-mx-5 flex min-w-0 flex-1 snap-x gap-2.5 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-4 sm:overflow-visible sm:px-0" role="tablist">
-            {ON_PRABHUPADA.map((x, k) => (
-              <button key={x.title} role="tab" aria-selected={k === i} onClick={() => go(k)}
-                className={`group relative w-[210px] shrink-0 snap-start overflow-hidden rounded-2xl p-4 text-left transition duration-300 sm:w-auto ${k === i ? "bg-white shadow-[0_18px_34px_-22px_rgba(120,60,10,.6)] ring-1 ring-[#f3c77a]" : "bg-white/50 ring-1 ring-[#efe2cb] hover:bg-white"}`}>
-                <span className="flex items-center gap-2"><span className={`flex size-6 items-center justify-center rounded-full text-[10.5px] font-semibold tabular-nums transition ${k === i ? "bg-saffron text-white" : "bg-[#fbf0dd] text-saffron-ink"}`}>{k + 1}</span><span className="text-[11px] tabular-nums text-ink-3">{x.place.split(",")[1]?.trim()}</span></span>
-                <span className={`mt-2 block text-[13.5px] font-semibold leading-snug ${k === i ? "text-ink" : "text-ink-2"}`}>{x.title}</span>
-                <span className="absolute inset-x-0 bottom-0 h-[3px] bg-[#f1e6d3]" />
-                {k === i && <span key={tick} className="absolute bottom-0 left-0 h-[3px] bg-[linear-gradient(90deg,#e8913c,#853500)]" style={{ width: paused ? "100%" : undefined, animation: paused ? undefined : `gi-progress ${MS}ms linear forwards` }} />}
-              </button>
-            ))}
-          </div>
-          <div className="hidden flex-col justify-center gap-2 sm:flex">
-            <button onClick={() => go(i - 1)} aria-label="Previous" className="flex size-10 items-center justify-center rounded-full bg-white text-saffron-ink ring-1 ring-[#efe2cb] transition hover:ring-saffron"><ChevronLeft size={18} /></button>
-            <button onClick={() => go(i + 1)} aria-label="Next" className="flex size-10 items-center justify-center rounded-full bg-white text-saffron-ink ring-1 ring-[#efe2cb] transition hover:ring-saffron"><ChevronRight size={18} /></button>
-          </div>
+
+        <p className="relative border-t border-[#d9a95c] pt-3 text-center text-[12.5px] text-ink-2 lg:col-start-1 lg:pt-4">Śrī Śrīmad A.C. Bhaktivedanta Swami Prabhupāda</p>
+        <div role="tablist" aria-label={kicker} onKeyDown={keys} className="mt-6 grid grid-cols-2 gap-x-4 lg:col-start-2 lg:mt-0 lg:grid-cols-4 lg:gap-x-5">
+          {ON_PRABHUPADA.map((x, k) => (
+            <button key={x.title} id={`op-tab-${k}`} role="tab" aria-selected={k === i} aria-controls={`op-panel-${k}`} tabIndex={k === i ? 0 : -1} onClick={() => go(k)} className="group relative flex flex-col items-start justify-start border-t border-[#ecd9b6] pb-4 pt-3 text-left lg:pb-0 lg:pt-4">
+              {k === i && <span key={running ? "run" : "still"} aria-hidden className="absolute left-0 top-[-1.5px] h-[2px] w-full bg-saffron" style={running ? { animation: `gi-progress ${MS}ms linear forwards` } : undefined} />}
+              <span className={`block text-[13.5px] font-semibold leading-snug transition-colors ${k === i ? "text-saffron" : "text-ink-2 group-hover:text-ink"}`}>{x.title.replace(/-/g, "\u2011")}</span>
+              <span className="mt-1 block text-[11.5px] tabular-nums text-ink-3">{x.place.split(", ")[1]}</span>
+            </button>
+          ))}
         </div>
       </div>
     </section>
   );
 }
-
