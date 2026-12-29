@@ -13,7 +13,8 @@ import { ALL_LANGUAGES, REGIONS, STATUS_LABEL } from "./languages";
 export type NavLink = { href: string; label: string; desc: string; icon: LucideIcon; soon?: boolean; chips?: { href: string; label: string }[] };
 export type NavGroup = { title: string; links: NavLink[] };
 export type NavMenu = {
-  key: string; label: string; href: string; icon: LucideIcon; intro: string; groups: NavGroup[]; allLabel?: string;
+  key: string; label: string; href: string; icon: LucideIcon; intro: string; groups: NavGroup[]; layout?: "columns" | "tiles" | "flyout"; dense?: boolean; searchAll?: boolean; allLabel?: string;
+  feature?: { title: string; text: string; image?: string; href: string; cta: string };
 };
 
 
@@ -24,6 +25,7 @@ export const MENUS: NavMenu[] = [
   {
     key: "gurudeva", label: "Śrīla Gurudeva", href: "/gurudeva", icon: Lotus as unknown as LucideIcon, allLabel: "Overview",
     intro: "His life, his diaries, his lineage, his disciples and his mission.",
+    feature: { title: "Śrī Śrīmad Gour Govinda Swāmī Gurudeva", text: "A dear disciple of Śrīla Prabhupāda, born in 1929 near Purī into a family devoted to Śrī Gopāl Jiu.", image: "/photos/menu-garland.webp", href: "/gurudeva", cta: "Overview" },
     groups: [
       g("His Life", [
         l("/gurudeva/who-is-srila-gurudeva", "Who is Śrīla Gurudeva?", "His biographies", UserRound),
@@ -44,7 +46,7 @@ export const MENUS: NavMenu[] = [
         l("/gurudeva/letters", "Letters", "With Śrīla Prabhupāda, disciples and others", Mail),
       ]),
       g("Projects", [
-        l("/gurudeva/iskcon-bhubaneswar", "ISKCON Bhubaneswar", "", Landmark),
+        l("/gurudeva/iskcon-bhubaneswar", "ISKCON Bhubaneswar", "From a mud hut to Śrī Śrī Kṛṣṇa-Balarāma", Landmark),
         l("/gurudeva/iskcon-gadei-giri", "ISKCON Gadei Giri", "", Landmark),
         l("/gurudeva/iskcon-pattamundai", "ISKCON Pattamundai", "", Landmark),
         l("/gurudeva/iskcon-vrajapali", "ISKCON Vrajapali", "", Landmark),
@@ -57,6 +59,7 @@ export const MENUS: NavMenu[] = [
   {
     key: "teachings", label: "His Teachings", href: "/teachings", icon: BookOpen, allLabel: "All teachings",
     intro: "Hear, read and remember. Every excerpt linked to its exact source.",
+    feature: { title: "1,595 lectures", text: "Recorded between 1985 and 1996, remastered, with transcriptions in progress.", image: "/photos/menu-library.webp", href: "/teachings/audio", cta: "Browse lectures" },
     groups: [
       g("Hear & watch", [
         l("/teachings/audio", "Audio lectures", "Filter by year, place, verse and topic", Headphones),
@@ -81,6 +84,7 @@ export const MENUS: NavMenu[] = [
   {
     key: "tattva", label: "Tattva", href: "/tattva", icon: Network, allLabel: "All topics",
     intro: "The treasury of truths: everything he said, gathered by subject.",
+    feature: { title: "Start with a topic", text: "Each topic collects quotes, lecture moments, chapters, stories and verses in one place.", image: "/photos/menu-seated-1.webp", href: "/tattva", cta: "Open Tattva" },
     groups: [
       g("Subjects", [
         l("/tattva/guru-tattva", "Guru-tattva", "Guru, disciple, sādhu-saṅga, paramparā", Network),
@@ -120,8 +124,9 @@ export const MENUS: NavMenu[] = [
     ],
   },
   {
-    key: "translations", label: "Translations", href: "/translations", icon: Languages, allLabel: "All languages",
+    key: "translations", label: "Translations", href: "/translations", icon: Languages, layout: "flyout", dense: true, searchAll: true, allLabel: "All languages",
     intro: "Every language has its own complete site. Pick a region, or search.",
+    feature: { title: "Every language", text: "Each language has its own complete site.", image: "/photos/menu-smile.webp", href: "/translations", cta: "All languages" },
     groups: REGIONS.filter((r) => ALL_LANGUAGES.some((x) => x.region === r.key && x.code !== "en")).map((r) => g(r.title, ALL_LANGUAGES.filter((x) => x.region === r.key && x.code !== "en").map((x) => ({
       href: `/${x.code}`, label: x.native, desc: `${x.name} · ${STATUS_LABEL[x.status]}`, icon: Globe, soon: x.status === "planned",
     })))),
@@ -129,6 +134,7 @@ export const MENUS: NavMenu[] = [
   {
     key: "about", label: "About", href: "/about", icon: Info, allLabel: "About overview",
     intro: "The archive, its founder and how to reach us.",
+    feature: { title: "About the archive", text: "Why and how this archive exists.", image: "/photos/menu-marigold.webp", href: "/about", cta: "About overview" },
     groups: [
       // Kept short on purpose: mission, team, support, corrections and privacy are reached from the About page and the footer.
       g("Taptajīvanam", [

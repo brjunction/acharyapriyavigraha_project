@@ -32,7 +32,7 @@ export function MenusEditor({ initial, defaults }: { initial: MenuJ[]; defaults:
   return (
     <div>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <div><h2 className="text-[20px] font-bold tracking-[-0.02em]">Sections and pages</h2><p className="text-ink-3">Change names, descriptions, icons and links; add or hide items. Icons and descriptions are shown on each section’s own page.</p></div>
+        <div><h2 className="text-[20px] font-bold tracking-[-0.02em]">Sections and pages</h2><p className="text-ink-3">Change names, descriptions, icons and links; add or hide items.</p></div>
         <div className="flex gap-2"><Btn onClick={() => { if (confirm("Put the menu back to the original?")) { setMenus(defaults); setDirty(true); } }}><RotateCcw size={15} />Original</Btn><Btn kind="primary" busy={busy} disabled={!dirty} onClick={save}>Save menu</Btn></div>
       </div>
       <datalist id="hrefs">{allHrefs.map((h) => <option key={h} value={h} />)}</datalist>
