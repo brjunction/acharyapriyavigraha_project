@@ -44,20 +44,21 @@ export function DiaryHome({ entries, cover, langs = ["en"] }: { entries: Entry[]
           <img src={image} alt={cover?.caption || GOPAL_ALT} width={987} height={1172} fetchPriority="high" className="dh-img" />
           <div className="dh-text">
             <h1 className="text-[36px] font-semibold leading-[1.08] tracking-[-0.025em] text-white sm:text-[46px] xl:text-[56px]">Devotional Diary</h1>
-            <p className="mt-5 max-w-[460px] text-[16px] leading-[1.7] text-[#f3e6d6] xl:text-[17px]">Throughout his life Śrīla Gurudeva wrote to his beloved Deity, Śrī Gopāl Jiu, day after day.</p>
-            {first && <div className="mt-8 flex flex-wrap gap-3">
-              <Link href={to(first)} className="inline-flex h-12 items-center gap-2.5 whitespace-nowrap rounded-full bg-white px-6 text-[14.5px] font-semibold text-[#3a1c0c] transition hover:bg-[#ffeedd]">{last ? `Continue, ${when(last)}` : "Open the diary"}<ArrowRight size={16} /></Link>
-              <a href="#days" className="inline-flex h-12 items-center gap-2.5 whitespace-nowrap rounded-full border border-white/40 px-6 text-[14.5px] font-medium text-white transition hover:border-white hover:bg-white/10"><CalendarDays size={16} />Choose a date</a>
+            <p className="mt-5 max-w-[460px] text-balance text-[16px] leading-[1.7] text-[#f3e6d6] xl:text-[17px]">Throughout his life Śrīla Gurudeva wrote to his beloved Deity, Śrī Gopāl Jiu, day after day.</p>
+            <p className="mt-4 max-w-[460px] text-balance text-[14.5px] max-md:order-1 max-md:mt-8 leading-[1.7] text-[#e3d0bb]">HH Haladhara Swami Guru Maharaja, disciples and followers are currently systematically translating the diaries from Oriya to English. Updates regarding new publications will be found here on this page.</p>
+            {first && <div className="mt-8 flex flex-wrap gap-3 max-md:mt-7 max-md:justify-center max-sm:gap-2.5">
+              <Link href={to(first)} className="inline-flex h-12 items-center gap-2.5 whitespace-nowrap rounded-full bg-white px-6 max-sm:gap-2 max-sm:px-[18px] text-[14.5px] font-semibold text-[#3a1c0c] transition hover:bg-[#ffeedd]">{last ? `Continue, ${when(last)}` : "Open the diary"}<ArrowRight size={16} /></Link>
+              <a href="#days" className="inline-flex h-12 items-center gap-2.5 whitespace-nowrap rounded-full border border-white/40 px-6 max-sm:gap-2 max-sm:px-[18px] text-[14.5px] font-medium text-white transition hover:border-white hover:bg-white/10"><CalendarDays size={16} />Choose a date</a>
             </div>}
           </div>
         </div>
       </section>
 
-      {entries.length > 0 && <section id="days" className="mx-auto max-w-[1240px] scroll-mt-[34px] px-5 pb-16 pt-10 sm:px-8 sm:pt-12" aria-label="Find a day">
+      {entries.length > 0 && <section id="days" className="mx-auto max-w-[1240px] scroll-mt-[34px] max-sm:scroll-mt-[44px] px-5 pb-16 pt-10 sm:px-8 sm:pt-12" aria-label="Find a day">
         <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
-          {!res && <div><h2 className="text-[24px] font-semibold tracking-[-0.018em] text-ink sm:text-[28px]">Choose a day</h2><p className="mt-1 text-[14px] text-ink-3">Every coloured day has a page. Open any one.</p></div>}
-          {!res && <span className="flex-1" />}
-          {!res && <div role="group" aria-label="Show as" className="flex rounded-lg bg-band p-1">
+          {!res && <div className="max-sm:w-full max-sm:text-center"><h2 className="text-[24px] font-semibold tracking-[-0.018em] text-ink sm:text-[28px]">Choose a day</h2><p className="mt-1 text-[14px] text-ink-3">Every coloured day has a page. Open any one.</p></div>}
+          {!res && <span className="flex-1 max-sm:hidden" />}
+          {!res && <div role="group" aria-label="Show as" className="flex rounded-lg bg-band p-1 max-sm:mx-auto">
             <button aria-pressed={mode === "calendar"} onClick={() => setMode("calendar")} className={seg(mode === "calendar")}><CalendarDays size={14} />Calendar</button>
             <button aria-pressed={mode === "list"} onClick={() => setMode("list")} className={seg(mode === "list")}><List size={14} />List</button>
           </div>}
@@ -80,19 +81,13 @@ export function DiaryHome({ entries, cover, langs = ["en"] }: { entries: Entry[]
           <Shelf icon={<CalendarHeart size={16} />} title="On this day" list={today} />
           <Shelf icon={<Bookmark size={16} />} title="Your saved pages" list={saved} />
           <Shelf title="Undated pages" list={undated} />
+          {langs.length > 1 && <div className="mt-10 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-line pt-6 max-sm:flex-col max-sm:justify-center"><h3 className="text-[14px] font-semibold text-ink">Read in your language</h3><div role="group" aria-label="Language of the diary" className="flex flex-wrap gap-2 max-sm:justify-center">{langs.map((l) => <button key={l} lang={l} title={langName(l)} aria-pressed={lang === l} onClick={() => { setLang(l); try { localStorage.setItem("tj_diary_lang", l); } catch {} }} className={`h-9 rounded-full border px-4 text-[13.5px] transition ${lang === l ? "border-saffron bg-saffron text-white" : "border-line-strong text-ink-2 hover:border-saffron hover:text-ink"}`}>{langNative(l)}</button>)}</div></div>}
         </>}
       </section>}
-
-      <section className="border-t border-line bg-band">
-        <div className="mx-auto grid max-w-[1240px] gap-10 px-5 py-11 sm:px-8 lg:grid-cols-[1.2fr_1fr] lg:gap-20">
-          <div className={langs.length > 1 ? "" : "lg:col-span-2 lg:grid lg:grid-cols-[260px_1fr]"}><h2 className="text-[17px] font-semibold text-ink">The translation</h2><p className={`max-w-[680px] text-[15px] leading-[1.75] text-ink-2 ${langs.length > 1 ? "mt-3" : "mt-3 lg:mt-0"}`}>Haladhara Swami Maharaja, disciples and followers are currently systematically translating the diaries from Oriya to English. Updates regarding new publications will be found here on this page.</p></div>
-          {langs.length > 1 && <div><h2 className="text-[17px] font-semibold text-ink">Read in your language</h2><div role="group" aria-label="Language of the diary" className="mt-4 flex flex-wrap gap-2">{langs.map((l) => <button key={l} lang={l} title={langName(l)} aria-pressed={lang === l} onClick={() => { setLang(l); try { localStorage.setItem("tj_diary_lang", l); } catch {} }} className={`h-10 rounded-full border px-5 text-[14px] transition ${lang === l ? "border-saffron bg-saffron text-white" : "border-line-strong bg-page text-ink-2 hover:border-saffron hover:text-ink"}`}>{langNative(l)}</button>)}</div></div>}
-        </div>
-      </section>
     </div>);
 }
 
 function Shelf({ icon, title, list }: { icon?: React.ReactNode; title: string; list: Entry[] }) {
   if (!list.length) return null;
-  return <div className="mt-10 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-line pt-6"><h3 className="flex items-center gap-2 text-[14px] font-semibold text-ink">{icon && <span className="text-saffron">{icon}</span>}{title}</h3><div className="flex flex-wrap gap-2">{list.map((e) => <Link key={e.slug} href={to(e)} className="flex h-9 items-center rounded-full border border-line-strong px-4 text-[13.5px] text-ink transition hover:border-saffron hover:text-saffron">{when(e)}</Link>)}</div></div>;
+  return <div className="mt-10 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-line pt-6 max-sm:flex-col max-sm:justify-center"><h3 className="flex items-center gap-2 text-[14px] font-semibold text-ink">{icon && <span className="text-saffron">{icon}</span>}{title}</h3><div className="flex flex-wrap gap-2 max-sm:justify-center">{list.map((e) => <Link key={e.slug} href={to(e)} className="flex h-9 items-center rounded-full border border-line-strong px-4 text-[13.5px] text-ink transition hover:border-saffron hover:text-saffron">{when(e)}</Link>)}</div></div>;
 }

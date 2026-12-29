@@ -852,13 +852,19 @@ html.tj-immersive body { overflow: hidden; }
 .textLayer span.pdf-hit { background: rgba(255, 170, 0, .42); border-radius: 2px; }
 
 /* The home page's first screen: a plain ground; once, the words rise and the photograph settles into its circle. */
-.hm-ground { background: radial-gradient(90% 120% at 78% 45%, #8a3a0a, #6b2706 55%, #531c04); }
+.hm-ground { background: #fff; }
+.hm-ground::after { content: ""; position: absolute; inset: auto 0 0; height: 34px; background: linear-gradient(transparent, #fff); pointer-events: none; }
+/* the sky and the clouds around him; sizes follow his picture */
+.hm-sky { position: absolute; inset: -30% -72% 0 -62%; z-index: -2; background: radial-gradient(50% 56% at 52% 50%, #cfe2f1 0%, #dfebf5 38%, rgba(240,246,250,.75) 68%, rgba(255,255,255,0) 100%); }
+.hm-cloud { position: absolute; background: center bottom / 100% 100% no-repeat; pointer-events: none; }
+.hm-back { z-index: -1; left: -56%; width: 212%; aspect-ratio: 1840 / 517; bottom: 5%; background-image: url(/home/cloud-back.webp); animation: hm-drift 26s ease-in-out infinite alternate; }
+.hm-front { left: -61%; width: 222%; aspect-ratio: 1840 / 456; bottom: -21.5%; background-image: url(/home/cloud-front.webp); -webkit-mask: linear-gradient(90deg, transparent, #000 16% 88%, transparent); mask: linear-gradient(90deg, transparent, #000 16% 88%, transparent); animation: hm-drift 34s ease-in-out infinite alternate-reverse; }
+@keyframes hm-drift { from { transform: translateX(-1.2%); } to { transform: translateX(1.2%); } }
 .hm-rise { animation: hm-rise .8s cubic-bezier(.2,.7,.2,1) both; }
-.hm-photo { box-shadow: 0 30px 60px -28px rgba(25,6,0,.75); }
-.hm-photo img { animation: hm-settle 1.8s cubic-bezier(.2,.7,.2,1) both; }
+.hm-him { animation: hm-settle 1.4s cubic-bezier(.2,.7,.2,1) both; }
 @keyframes hm-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-@keyframes hm-settle { from { opacity: 0; transform: scale(1.06); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .hm-rise, .hm-photo img { animation: none; } }
+@keyframes hm-settle { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .hm-rise, .hm-him, .hm-cloud { animation: none; } }
 
 /* Photo viewer */
 .pv { animation: pv-in .22s ease both; }
@@ -875,13 +881,13 @@ html.tj-immersive body { overflow: hidden; }
 .dh-img { height: 100%; width: auto; flex: none; -webkit-mask-image: linear-gradient(90deg, transparent 1%, rgba(0,0,0,.35) 9%, #000 24%, #000 64%, rgba(0,0,0,.4) 86%, transparent 99%); mask-image: linear-gradient(90deg, transparent 1%, rgba(0,0,0,.35) 9%, #000 24%, #000 64%, rgba(0,0,0,.4) 86%, transparent 99%); animation: dh-img 1.4s cubic-bezier(.2,.7,.2,1) both; }
 .dh-text { width: 520px; padding: 0 24px 0 clamp(16px, 3vw, 56px); }
 .dh-text > * { animation: dh-up .8s .15s cubic-bezier(.2,.7,.2,1) both; }
-.dh-text > :nth-child(2) { animation-delay: .25s; } .dh-text > :nth-child(3) { animation-delay: .35s; }
+.dh-text > :nth-child(2) { animation-delay: .25s; } .dh-text > :nth-child(3) { animation-delay: .35s; } .dh-text > :nth-child(4) { animation-delay: .45s; }
 .dh-in-soft { animation: dh-up .4s cubic-bezier(.2,.7,.2,1) both; }
 @media (max-width: 1023px) { .dh-in { height: clamp(400px, 56vw, 560px); } .dh-text { padding-left: 16px; } }
 @media (max-width: 767px) {
   .dh-in { display: block; height: auto; }
-  .dh-img { width: 100%; height: auto; -webkit-mask-image: linear-gradient(#000 94%, transparent); mask-image: linear-gradient(#000 94%, transparent); }
-  .dh-text { width: auto; padding: 8px 20px 40px; }
+  .dh-img { width: 100%; height: auto; aspect-ratio: 987 / 1060; object-fit: cover; object-position: 50% 100%; -webkit-mask-image: linear-gradient(#000 94%, transparent); mask-image: linear-gradient(#000 94%, transparent); }
+  .dh-text { display: flex; flex-direction: column; width: auto; padding: 8px 20px 40px; text-align: center; } .dh-text > p { margin-inline: auto; }
 }
 @keyframes dh-img { from { opacity: 0; } }
 @keyframes dh-up { from { opacity: 0; transform: translateY(12px); } }
