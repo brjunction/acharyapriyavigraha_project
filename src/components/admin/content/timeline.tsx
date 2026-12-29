@@ -1,14 +1,14 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { History, Plus, Search, Trash2, Upload, Download, ExternalLink, Image as ImageIcon, Save, FileText, Globe2, X } from "lucide-react";
+import { History, Plus, Search, Trash2, Upload, Download, ExternalLink, Image as ImageIcon, Save, FileText } from "lucide-react";
 import { Btn, Badge, Card, Field, Input, Select, Textarea, PageHeader, Sheet, Empty, Modal, Tabs, api, toast } from "../ui";
 import { MediaPicker } from "../media-picker";
-import { KINDS, IMPORTANCE, SHEET_COLS, kindOf, when, eraOf, monthName, type Countries, type Era } from "@/lib/content/timeline-shared";
+import { KINDS, IMPORTANCE, SHEET_COLS, kindOf, when, eraOf, monthName, type Era } from "@/lib/content/timeline-shared";
 
 type Ev = { id: string; slug: string; year: number; month: number | null; day: number | null; year_to: number | null; circa: boolean; date_label: string | null; title: string; summary: string | null; kind: string; place: string | null; people: string[]; image: string | null; importance: number; status: string; has_body: boolean };
 
 export function TimelinePanel() {
-  const [data, setData] = useState<{ eras: Era[]; events: Ev[]; countries: Countries } | null>(null); const [tab, setTab] = useState("events");
+  const [data, setData] = useState<{ eras: Era[]; events: Ev[] } | null>(null); const [tab, setTab] = useState("events");
   const [q, setQ] = useState(""); const [kind, setKind] = useState(""); const [era, setEra] = useState(""); const [need, setNeed] = useState("");
   const [edit, setEdit] = useState<string | null>(null); const [imp, setImp] = useState(false); const [preset, setPreset] = useState<number | null>(null);
   const load = useCallback(() => api("/api/admin/timeline").then(setData).catch((e) => toast(e.message, true)), []);
@@ -31,8 +31,8 @@ export function TimelinePanel() {
         <Btn onClick={() => setImp(true)}><Upload />Import from Excel</Btn>
         <Btn kind="primary" onClick={() => { setPreset(null); setEdit("new"); }}><Plus />Add a moment</Btn>
       </PageHeader>
-      <Tabs value={tab} onChange={setTab} items={[["events", `Moments (${total})`], ["eras", `Chapters (${eras.length})`], ["countries", "Countries visited"]]} />
-      {tab === "countries" ? (data && <CountriesByYear value={data.countries} eras={eras} onChange={load} />) : tab === "eras" ? <Eras eras={eras} events={data?.events || []} onChange={load} /> : <>
+      <Tabs value={tab} onChange={setTab} items={[["events", `Moments (${total})`], ["eras", `Chapters (${eras.length})`]]} />
+      {tab === "eras" ? <Eras eras={eras} events={data?.events || []} onChange={load} /> : <>
         <div className="mb-4 mt-4 grid gap-2 sm:grid-cols-[1fr_auto_auto_auto]">
           <div className="relative"><Search className="absolute left-2.5 top-2.5 size-4 text-zinc-400" /><Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search title, place, person, year" className="pl-8" /></div>
           <Select value={era} onChange={(e) => setEra(e.target.value)}><option value="">All chapters</option>{eras.map((x) => <option key={x.id} value={x.id}>{x.title}</option>)}</Select>
@@ -157,39 +157,6 @@ function Eras({ eras, events, onChange }: { eras: Era[]; events: Ev[]; onChange:
         </Card>))}
       <Btn onClick={() => { const last = sorted[sorted.length - 1]; setRows((r) => [...r, { title: "", year_from: last ? Number(last.year_to) + 1 : "", year_to: "", dirty: true }]); }}><Plus />Add a chapter</Btn>
       {pick !== null && <MediaPicker onClose={() => setPick(null)} onPick={(xs) => { if (xs[0]) set(pick, "image", xs[0].url); setPick(null); }} />}
-    </div>
-  );
-}
-
-/** The countries he visited in each year. They appear under the year on the public timeline. */
-function CountriesByYear({ value, eras, onChange }: { value: Countries; eras: Era[]; onChange: () => void }) {
-  const first = Math.min(1985, ...eras.map((e) => e.year_from).filter((y) => y >= 1985)), last = Math.max(1996, ...eras.map((e) => e.year_to));
-  const make = (v: Countries) => { const ys = new Set<number>(Object.keys(v).map(Number)); for (let y = first; y <= last; y++) ys.add(y); return [...ys].sort((a, b) => a - b).map((y) => [y, v[y] || []] as [number, string[]]); };
-  const [rows, setRows] = useState(() => make(value)); const [dirty, setDirty] = useState(false); const [busy, setBusy] = useState(false); const [year, setYear] = useState("");
-  useEffect(() => { setRows(make(value)); setDirty(false); }, [value]); // eslint-disable-line
-  const put = (y: number, f: (xs: string[]) => string[]) => { setDirty(true); setRows((r) => r.map(([k, xs]) => (k === y ? [k, f(xs)] : [k, xs]))); };
-  const known = Array.from(new Set(rows.flatMap(([, xs]) => xs))).sort();
-  const save = async () => { setBusy(true); try { await api("/api/admin/timeline/countries", "PUT", { countries: Object.fromEntries(rows) }); toast("Countries saved."); onChange(); } catch (e: any) { toast(e.message, true); } finally { setBusy(false); } };
-  const addYear = () => { const y = Number(year); if (!(y >= 1929 && y <= 1996)) { toast("Write a year from 1929 to 1996.", true); return; } if (!rows.some(([k]) => k === y)) setRows((r) => [...r, [y, []] as [number, string[]]].sort((a, b) => a[0] - b[0])); setYear(""); };
-  return (
-    <div className="mt-4 space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-3"><p className="max-w-2xl text-[12.5px] text-zinc-500">Write the countries he visited beside each year: type a name and press Enter, or paste several separated by commas. They appear on the timeline under that year, also when the year has no moment yet. Empty years are not shown.</p><Btn kind="primary" busy={busy} disabled={!dirty} onClick={save}><Save />Save countries</Btn></div>
-      <Card className="divide-y divide-zinc-100">{rows.map(([y, xs]) => <CountryRow key={y} y={y} xs={xs} put={(f) => put(y, f)} />)}</Card>
-      <div className="flex items-center gap-2"><Input type="number" value={year} onChange={(e) => setYear(e.target.value)} onKeyDown={(e) => e.key === "Enter" && addYear()} placeholder="Another year" className="w-36" /><Btn onClick={addYear}><Plus />Add the year</Btn></div>
-      <datalist id="tl-countries">{known.map((c) => <option key={c} value={c} />)}</datalist>
-    </div>
-  );
-}
-function CountryRow({ y, xs, put }: { y: number; xs: string[]; put: (f: (xs: string[]) => string[]) => void }) {
-  const [t, setT] = useState("");
-  const add = (v: string) => { const more = v.split(/[;,\n]/).map((x) => x.trim()).filter(Boolean); if (more.length) put((c) => [...c, ...more.filter((m) => !c.some((k) => k.toLowerCase() === m.toLowerCase()))]); setT(""); };
-  return (
-    <div className="flex items-start gap-3 px-4 py-2.5">
-      <span className="flex w-16 shrink-0 items-center gap-1.5 pt-1.5 text-[13px] font-semibold tabular-nums text-zinc-900"><Globe2 className="size-3.5 text-zinc-400" />{y}</span>
-      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
-        {xs.map((c) => <span key={c} className="inline-flex h-7 items-center gap-1 rounded-full bg-zinc-100 pl-2.5 pr-1 text-[12.5px] text-zinc-800">{c}<button onClick={() => put((k) => k.filter((x) => x !== c))} aria-label={`Remove ${c} from ${y}`} className="rounded-full p-1 text-zinc-400 hover:bg-zinc-200 hover:text-zinc-900"><X className="size-3" /></button></span>)}
-        <input list="tl-countries" value={t} aria-label={`Add a country in ${y}`} placeholder={xs.length ? "Add" : "Add a country"} onChange={(e) => (e.target.value.includes(",") ? add(e.target.value) : setT(e.target.value))} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(t); } if (e.key === "Backspace" && !t && xs.length) put((c) => c.slice(0, -1)); }} onBlur={() => t.trim() && add(t)} className="h-7 min-w-[130px] flex-1 bg-transparent px-1 text-[13px] outline-none placeholder:text-zinc-400" />
-      </div>
     </div>
   );
 }

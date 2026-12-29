@@ -42,7 +42,7 @@ export async function HomePage({ blessing }: { blessing?: string }) {
         { n: lectures, label: "Lectures", sub: "audio, 1985–1996" },
         { n: kirtans, label: "Kīrtanas", sub: "songs he sang" },
         { n: videos, label: "Videos", sub: "from the channels" },
-        ...(transcripts ? [{ n: transcripts, label: "Transcriptions", sub: "to read along" }] : []),
+        { n: transcripts, label: "Transcriptions", sub: "to read along" },
         { n: books, label: "Books", sub: "to read online" },
         { n: quotes || tps.length, label: quotes ? "Compilations" : "Topics", sub: quotes ? "quotes, verses, stories" : "in Tattva" },
       ]} />

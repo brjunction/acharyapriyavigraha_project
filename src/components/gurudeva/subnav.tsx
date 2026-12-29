@@ -13,7 +13,7 @@ export function GurudevaNav() {
   return (
     <div className="border-b border-line bg-white">
       <div ref={ref} className="mx-auto flex max-w-[1240px] gap-0.5 overflow-x-auto px-3 [scrollbar-width:none] sm:px-5">
-        {GURUDEVA_TABS.map(([h, l, I]) => <Link key={h} href={h} {...(cur === h ? { "data-on": "" } : {})} className={`-mb-px flex shrink-0 items-center gap-1.5 border-b-2 px-2.5 py-2.5 text-[16px] transition ${cur === h ? "border-ink font-medium text-ink" : "border-transparent text-ink-3 hover:text-ink"}`}><I size={14} />{l}</Link>)}
+        {GURUDEVA_TABS.map(([h, l, I]) => <Link key={h} href={h} {...(cur === h ? { "data-on": "" } : {})} className={`-mb-px flex shrink-0 items-center gap-1.5 border-b-2 px-2.5 py-2.5 text-[12.5px] transition ${cur === h ? "border-ink font-medium text-ink" : "border-transparent text-ink-3 hover:text-ink"}`}><I size={14} />{l}</Link>)}
       </div>
     </div>
   );

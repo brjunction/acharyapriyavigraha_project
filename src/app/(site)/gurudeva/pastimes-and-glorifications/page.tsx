@@ -15,15 +15,15 @@ export default async function Page() {
   const parts = await Promise.all([["memories", "Pastimes & memories"], ["glorifications", "Glorifications"]].map(async ([key, title]) => ({ c: COLLECTIONS[key], title, items: await listItems(key) })));
   return (
     <div className="bg-white">
-      <div className="border-b border-[#efe4cf] bg-[#fbf6ec]"><div className="mx-auto max-w-[1180px] px-4 py-10 sm:px-6 sm:py-14">
-        <h1 className="text-[33px] leading-tight text-ink sm:text-[42px]">Pastimes &amp; Glorifications</h1>
-        <p className="mt-3 max-w-2xl text-[20px] leading-relaxed text-ink-2">Those who knew Śrīla Gurudeva remember his words, his moods and his pastimes, and glorify him.</p>
+      <div className="border-b border-[#efe4cf] bg-[#fbf7ef]"><div className="mx-auto max-w-[1180px] px-4 py-10 sm:px-6 sm:py-14">
+        <h1 className="text-[27px] leading-tight text-ink sm:text-[34px]">Pastimes &amp; Glorifications</h1>
+        <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-ink-2">Those who knew Śrīla Gurudeva remember his words, his moods and his pastimes, and glorify him.</p>
       </div></div>
       <main className="mx-auto max-w-[1180px] space-y-14 px-4 pb-20 pt-10 sm:px-6">
         {parts.map(({ c, title, items }) => (
           <section key={c.key}>
-            <div className="mb-5 flex items-end justify-between gap-4"><div><h2 className="text-[27px] text-ink">{title}</h2><p className="mt-0.5 max-w-2xl text-[17px] text-ink-2">{c.intro}</p></div>{items.length > 0 && <Link href={c.base} className="shrink-0 text-[17px] text-saffron hover:underline">See all {items.length}</Link>}</div>
-            {items.length ? <Cards c={c} items={items.slice(0, SHOWN)} /> : <p className="rounded-2xl border border-dashed border-line px-6 py-10 text-center text-[17px] text-ink-3">These are being gathered and will appear here.</p>}
+            <div className="mb-5 flex items-end justify-between gap-4"><div><h2 className="text-[20px] text-ink">{title}</h2><p className="mt-0.5 max-w-2xl text-[13px] text-ink-3">{c.intro}</p></div>{items.length > 0 && <Link href={c.base} className="shrink-0 text-[12.5px] font-medium text-saffron hover:underline">See all {items.length}</Link>}</div>
+            {items.length ? <Cards c={c} items={items.slice(0, SHOWN)} /> : <p className="rounded-2xl border border-dashed border-line px-6 py-10 text-center text-[13px] text-ink-3">These are being gathered and will appear here.</p>}
           </section>))}
       </main>
     </div>

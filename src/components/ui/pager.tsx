@@ -26,7 +26,7 @@ export function usePages<T>(items: T[], per: number, reset: unknown[] = [], key 
 
 export function Pager({ page, pages, go, total, per, label = "items", className = "" }: { page: number; pages: number; go: (p: number) => void; total?: number; per?: number; label?: string; className?: string }) {
   if (pages <= 1) return null;
-  const btn = "inline-flex h-11 min-w-11 items-center justify-center rounded-full px-3 text-[18.5px] font-medium tabular-nums transition";
+  const btn = "inline-flex h-11 min-w-11 items-center justify-center rounded-full px-3 text-[14.5px] font-medium tabular-nums transition";
   return (
     <nav aria-label="Pages" className={`flex flex-col items-center gap-2 pt-8 ${className}`}>
       <div className="flex flex-wrap items-center justify-center gap-1">
@@ -35,7 +35,7 @@ export function Pager({ page, pages, go, total, per, label = "items", className 
           : <button key={x} onClick={() => go(x)} aria-current={x === page ? "page" : undefined} className={`${btn} ${x === page ? "bg-ink text-white" : "text-ink-2 hover:bg-band"}`}>{x}</button>)}
         <button onClick={() => go(page + 1)} disabled={page >= pages} className={`${btn} gap-1 border border-line bg-white pl-4 text-ink hover:border-line-strong disabled:opacity-35`}><span className="max-sm:hidden">Next</span><ChevronRight size={17} /></button>
       </div>
-      {total !== undefined && per && <p className="text-[16px] tabular-nums text-ink-3">{((page - 1) * per + 1).toLocaleString()}–{Math.min(total, page * per).toLocaleString()} of {total.toLocaleString()} {label}</p>}
+      {total !== undefined && per && <p className="text-[12.5px] tabular-nums text-ink-3">{((page - 1) * per + 1).toLocaleString()}–{Math.min(total, page * per).toLocaleString()} of {total.toLocaleString()} {label}</p>}
     </nav>
   );
 }
