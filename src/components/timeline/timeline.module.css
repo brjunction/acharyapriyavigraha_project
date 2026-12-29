@@ -119,7 +119,7 @@
 }
 
 /* ---- the stage ---- */
-.counter { display: flex; font-size: clamp(60px, 11vh, 88px); font-weight: 300; line-height: 1; letter-spacing: -.045em; color: #853500; font-variant-numeric: tabular-nums; margin: 0 0 14px -4px; }
+.counter { display: flex; font-size: clamp(56px, 10vh, 72px); font-weight: 300; line-height: 1; letter-spacing: -.045em; color: #853500; font-variant-numeric: tabular-nums; margin: 0 0 14px -4px; }
 .digit { display: block; height: 1em; overflow: hidden; }
 .digit > span { display: block; transition: transform .75s var(--ease); }
 .digit i { display: block; height: 1em; font-style: normal; }
@@ -132,7 +132,7 @@
 .plate figcaption { flex: none; padding-top: 11px; font-size: 13px; line-height: 1.45; color: #5d5d5d; }
 .words { position: relative; display: flex; flex-direction: column; justify-content: center; overflow: hidden; width: 100%; flex: 1; min-height: 0; border-radius: 16px; padding: 36px 44px; color: #fff; background: radial-gradient(120% 120% at 100% 0, #b0521a, #853500 45%, #5e2300); }
 .wordsMandala { position: absolute; right: -130px; top: -130px; width: 380px; height: 380px; color: rgba(255, 205, 130, .17); animation: turn 160s linear infinite; }
-.words blockquote { position: relative; font-size: clamp(25px, 2.7vw, 36px); font-weight: 500; line-height: 1.22; letter-spacing: -.022em; text-wrap: balance; }
+.words blockquote { position: relative; font-size: clamp(24px, 2.2vw, 30px); font-weight: 500; line-height: 1.22; letter-spacing: -.022em; text-wrap: balance; }
 .words p { position: relative; margin-top: 16px; font-size: 14px; color: #ffdcab; }
 @keyframes turn { to { transform: rotate(360deg); } }
 
