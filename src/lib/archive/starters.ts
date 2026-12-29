@@ -2,7 +2,8 @@
    Studio. Saving, hiding or deleting one there puts the Studio's version in charge from then on (see starters in server.ts).
    Nothing here may be invented: every entry says where it comes from. */
 import { LETTER } from "@/lib/prabhupada";
-import { AS, DEPARTED, DISCIPLES } from "@/lib/content/ananda-sambada";
+import { AS } from "@/lib/content/ananda-sambada";
+import { DEPARTED, DISCIPLES, type Life } from "@/lib/content/ananda-disciples";
 import { slugify } from "@/lib/content/text";
 import type { Item } from "./config";
 
@@ -19,9 +20,15 @@ const memory = (n: number, id: string, slug: string, person: string, role: strin
   slug, title: `${person} remembers Śrīla Gurudeva`, section, person, person_role: role, place, summary, media: `https://www.youtube.com/watch?v=${id}`,
   body: [link(summary ? "Words and film from " : "Film from ", `the YouTube channel ${CHANNEL}`, `https://www.youtube.com/watch?v=${id}`)],
 });
-const disciple = (n: number, slug: string, title: string, section: string, country: string, summary: string, label: string, url: string) => item("disciples", n, { slug, title, section, country, summary, links: [{ label, url }] });
+const disciple = (n: number, slug: string, title: string, section: string, country: string, summary: string, label: string, url: string, initiated = "", text = "") => item("disciples", n, { slug, title, section, country, summary, date_label: initiated || null, body: text ? [p(text), AS_LINK("some-disciples")] : [], links: [{ label, url }] });
 const centre = (n: number, slug: string, title: string, o: Partial<Item> = {}) => item("centres", n, { slug, title, section: "places", ...o });
 
+/** A disciple from Ananda Sambada: the life told in our own words, then where it comes from. */
+const life = (n: number, d: Life, section: string) => item("disciples", n, {
+  slug: slugify(d.name), title: d.name, section, country: d.country || null, summary: d.line || null, date_label: d.initiated || null, status_label: d.left || null,
+  body: d.life.length ? [...d.life.map(p), AS_LINK(d.more || (section === "departed" ? "departed-god-brothers-and-sisters" : "some-disciples"))] : [],
+  links: d.related ? [{ label: "Watch his memories of Śrīla Gurudeva", url: d.related }] : d.life.length ? [] : [{ label: "Ananda Sambada", url: `${AS}/${section === "departed" ? "departed-god-brothers-and-sisters" : "some-disciples"}` }],
+});
 const AS_LINK = (path: string) => link("Source: ", "Ananda Sambada, gourgovindaswami.org", `${AS}/${path}`);
 /** Smṛti Bhavan: example entries. Each says plainly that its picture and story are still to come. */
 const EXAMPLE = "Example entry";
@@ -41,15 +48,33 @@ export const STARTERS: Record<string, Item[]> = {
     memory(4, "QwPSUtcJN-I", "bhurijana-prabhu", "His Grace Bhurijana Prabhu", "Disciple of Śrīla Prabhupāda", "", null, "prabhupada-disciples"),
   ],
   disciples: [
-    disciple(0, "sripad-chaitanya-chandra-maharaja", "Sripad Chaitanya Chandra Maharaja", "india", "India", "Shares his memories of Śrīla Gurudeva on film.", "Watch his memories", "/gurudeva/memories/chaitanya-chandra-maharaja"),
     disciple(1, "badrika-prabhu", "His Grace Badrika Prabhu", "india", "India", "Served Śrīla Gurudeva for six years in his translation work.", "Watch him speak about Śrīla Gurudeva", "https://www.youtube.com/watch?v=1Rc-_A1ZfyY"),
-    disciple(2, "prema-manjari-devi-dasi", "Her Grace Prema Manjari Devi Dasi", "abroad", "Indonesia", "Shares her memories of Śrīla Gurudeva on film.", "Watch her memories", "/gurudeva/memories/prema-manjari-devi-dasi"),
+    disciple(2, "prema-manjari-devi-dasi", "Her Grace Prema Manjari Devi Dasi", "abroad", "Indonesia", "Arranges seminars; serves at Gadei Giri.", "Watch her memories", "/gurudeva/memories/prema-manjari-devi-dasi", "October 1991, Bali", "She was initiated when Śrīla Gurudeva came to Bali in October 1991. She arranges seminars and cares for devotees, and now also serves at Gadei Giri. She has shared her memories of him on film."),
     disciple(3, "brajendranandana-dasa", "His Grace Brajendranandana Dasa", "abroad", "Indonesia", "Shares his memories of Śrīla Gurudeva on film.", "Watch his memories", "/gurudeva/memories/brajendranandana-dasa"),
-    disciple(4, "sundarananda-dasa", "His Grace Sundarananda Dasa", "abroad", "Indonesia", "Shares his memories of Śrīla Gurudeva on film.", "Watch his memories", "/gurudeva/memories/sundarananda-dasa"),
-    ...DISCIPLES.map((d, i) => item("disciples", 10 + i, { slug: slugify(d.name), title: d.name, section: !d.country || d.country === "India" ? "india" : "abroad", country: d.country || null, summary: d.summary || null, links: [{ label: "Ananda Sambada", url: `${AS}/some-disciples` }] })),
-    ...DEPARTED.map((d, i) => item("disciples", 200 + i, { slug: slugify(d.name), title: d.name, section: "departed", summary: d.summary || null, links: [{ label: "Ananda Sambada", url: `${AS}/departed-god-brothers-and-sisters` }] })),
+    disciple(4, "sundarananda-dasa", "His Grace Sundarananda Dasa", "abroad", "Indonesia", "Translated for Śrīla Gurudeva’s preaching in Bali.", "Watch his memories", "/gurudeva/memories/sundarananda-dasa", "October 1991, Bali", "He was initiated when Śrīla Gurudeva came to Bali in October 1991. He has served as a translator and organizer, and continues to preach. He has shared his memories of him on film."),
+    ...DISCIPLES.map((d, i) => life(10 + i, d, !d.country || d.country === "India" ? "india" : "abroad")),
+    ...DEPARTED.map((d, i) => life(200 + i, d, "departed")),
   ],
   glorifications: [
+    item("glorifications", 10, {
+      slug: "sri-gour-govinda-svamyastakam", title: "Śrī Gour Govinda Svāmyaṣṭakam", person: "Kalakantha Das", person_role: "Disciple of Śrīla Gurudeva", section: "poems",
+      body: [
+        p("Eight verses in praise of Śrīla Gurudeva, with a ninth on the fruit of reciting them. Kalakantha Das, a Sanskrit scholar and one of the first disciples, composed them as his Vyāsa-pūjā offering. Here is what each verse says, in our own words."),
+        h("The eight verses"),
+        p("1. His complexion is golden and his bearing grave. His head is shaven, he wears saffron cloth, tilaka shines on his forehead, and a fragrant garland rests on his chest."),
+        p("2. Wealth, family, youth and comfort, idle talk, sleep and rich food: all these he has left behind, and lives in the scriptures and the names of Hari."),
+        p("3. Three have shown him their mercy, and his name tells of them: Gour, for Śrī Gaurāṅga; Govinda, for the Lord he serves; Swāmī, for the order his Guru, Śrīla Prabhupāda, gave him."),
+        p("4. He knows the scriptures to their depth, and even the gods come near to hear him. Standing in the true line of teachers, he serves Hari and lifts up the fallen."),
+        p("5. Śrīla Prabhupāda sent him to Bhubaneswar to spread the holy name. The poet, calling himself the lowest of all, asks to be a grain of dust at his feet."),
+        p("6. Without rest he gives away the nectar of the holy names, the one medicine for the disease of material life. The sorrow of others is sorrow in his own heart."),
+        p("7. He is a paramahaṁsa. He accepted sannyāsa, and accepts disciples, only to deliver the fallen, on the order of his Guru. He is to be worshipped always."),
+        p("8. To see him makes the heart pure, and the places where he goes become holy. He is among the greatest of Vaiṣṇavas, and the gods themselves sing of him."),
+        h("The fruit"),
+        p("Whoever recites this aṣṭakam three times a day soon receives bhakti."),
+        link("The verses themselves: ", "Ananda Sambada, gourgovindaswami.org", `${AS}/prayers/sri-gour-govinda-swamyastakam`),
+      ],
+      links: [{ label: "About Kalakantha Das", url: "/gurudeva/disciples/kalakantha-das" }, { label: "His biography of Śrīla Gurudeva", url: "/books/srila-gour-govinda-swami-carita" }],
+    }),
     film(0, "mBWhuGAHSwo", "bhakti-charu-swami", "Remembering Śrīla Gurudeva", "HH Bhakti Charu Swami", "Disciple of Śrīla Prabhupāda", "vaishnavas"),
     film(1, "o2hDebde65I", "romapada-swami", "Glorification of Śrīla Gurudeva", "HH Romapada Swami", "Disciple of Śrīla Prabhupāda", "vaishnavas"),
     film(2, "MjFQr70pJBE", "pancharatna-prabhu", "Glorification of Śrīla Gurudeva", "HG Pancharatna Prabhu", "Disciple of Śrīla Prabhupāda", "vaishnavas"),
@@ -134,6 +159,27 @@ export const STARTERS: Record<string, Item[]> = {
         AS_LINK("the-temples/krishna-balaram-temple-at-bhubaneswar"),
       ],
       links: [{ label: "ISKCON Bhubaneswar", url: "/gurudeva/iskcon-bhubaneswar" }],
+    }),
+    centre(7, "sri-rama-govinda-mandira-brahmapur", "Śrī Rāma-Govinda Mandira, Brahmapur", {
+      subtitle: "Śrī Śrī Rādhā-Govinda · Śrī Śrī Sītā-Rāma and Lakṣmaṇa", region: "Brahmapur (Berhampur), Ganjam district, Odisha",
+      summary: "The last temple Śrīla Gurudeva founded, for Kṛṣṇa and Rāma together.",
+      body: [
+        p("Late in 1995 a couple devoted to Lord Rāma met Śrīla Gurudeva in Brahmapur, a town in the south of Odisha that had no ISKCON temple. They offered him a large piece of land just outside the town, and asked him to build a temple of Lord Rāma there."),
+        p("He told them that he was a devotee of Kṛṣṇa, and agreed to a temple where both Kṛṣṇa and Rāma would be worshipped. A few months later he left this world. It was his last founded project."),
+        p("The foundation stone was laid in 2000 in the presence of HH Bhakti Svarupa Damodara Swami, and a small temple of Hanumān was built first. The work was led by Sripad Chaitanya Chandra Maharaja. Śrī Śrī Rādhā-Govinda, Sītā-Rāma and Lakṣmaṇa are worshipped there."),
+        AS_LINK("the-temples/brahmapura-sri-rama-govinda-mandir"),
+      ],
+      links: [{ label: "Sripad Chaitanya Chandra Maharaja", url: "/gurudeva/disciples/sripad-chaitanya-chandra-maharaja" }],
+    }),
+    centre(8, "dandabhanga", "Daṇḍabhaṅga, Chandanpur", {
+      subtitle: "Śrī Caitanya Daṇḍabhaṅga Līlā-kuñjāśrama", region: "Chandanpur, Puri district, Odisha 752012",
+      summary: "A place of Śrī Caitanya Mahāprabhu’s pastimes, cared for by Śrīla Gurudeva’s disciple Sripad Sacinandana Das.",
+      body: [
+        p("The name Daṇḍabhaṅga recalls the pastime in which Lord Nityānanda broke the sannyāsa staff of Śrī Caitanya Mahāprabhu on the way to Purī."),
+        p("Śrīla Gurudeva had told his disciple Sacinandana Das that a place of Mahāprabhu’s pastimes would come to him for service. In 1996, after Śrīla Gurudeva’s departure, Sadhu Haridas Sen Babaji showed him this place and asked him to care for it. He served it for the rest of his life. The āśrama is run by a society of its own."),
+        AS_LINK("the-temples/danda-bhanga-ashram"),
+      ],
+      links: [{ label: "Sripad Sacinandana Das", url: "/gurudeva/disciples/sripad-sacinandana-das" }],
     }),
   ],
 };
