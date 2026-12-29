@@ -9,15 +9,15 @@ import { indexAt, type Slot } from "./schedule";
    The shuffle depends only on the round and the recording, so everyone, everywhere, gets the same programme.
    A recording added today joins at the next midnight (UTC), so today's programme stays as it is. */
 const EPOCH = Date.UTC(2026, 11, 28) / 1000, DAY = 86400;
-type Rec = { id: string; slug: string; title: string; kind: "lecture" | "bhajan"; date: string | null; place: string | null; dur: number; url: string; text: boolean; at: number };
+type Rec = { id: string; slug: string; title: string; kind: "lecture" | "bhajan"; date: string | null; place: string | null; lang: string | null; dur: number; url: string; text: boolean; at: number };
 type Item = Rec & { air: string; sub: string };
 
 const load = unstable_cache(async (): Promise<Rec[]> => {
-  const r = (await sql`select id, slug, title, kind, to_char(date, 'YYYY-MM-DD') date, place, duration_sec, audio_url, audio_direct, audio_direct2, extract(epoch from created_at)::bigint as at,
+  const r = (await sql`select id, slug, title, kind, to_char(date, 'YYYY-MM-DD') date, place, language, duration_sec, audio_url, audio_direct, audio_direct2, extract(epoch from created_at)::bigint as at,
       ((transcript_show <> 'machine' and jsonb_array_length(transcript) > 0) or (transcript_show <> 'devotee' and jsonb_typeof(machine_transcript) = 'array' and jsonb_array_length(machine_transcript) > 0)) as text
     from audios where status = 'published' and audio_url is not null and duration_sec > 20 and coalesce(code, '') not like 'DEMO%' and coalesce(code, '') not like 'TEST%' order by id`) as any[];
-  return r.map((a) => ({ id: a.id, slug: a.slug, title: a.title, kind: ["kirtan", "bhajan"].includes(a.kind) ? "bhajan" : "lecture", date: a.date, place: a.place, dur: Number(a.duration_sec), url: playUrl(a.audio_url, a.audio_direct, a.audio_direct2)!, text: Boolean(a.text), at: Number(a.at) }));
-}, ["radio-recordings-v1"], { revalidate: 300, tags: ["radio"] });
+  return r.map((a) => ({ id: a.id, slug: a.slug, title: a.title, kind: ["kirtan", "bhajan"].includes(a.kind) ? "bhajan" : "lecture", date: a.date, place: a.place, lang: a.language, dur: Number(a.duration_sec), url: playUrl(a.audio_url, a.audio_direct, a.audio_direct2)!, text: Boolean(a.text), at: Number(a.at) }));
+}, ["radio-recordings-v2"], { revalidate: 300, tags: ["radio"] });
 
 const hash = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13; h = Math.imul(h, 3266489909); return (h ^ (h >>> 16)) >>> 0; };
 const shuffled = <T extends { id: string }>(xs: T[], salt: string) => xs.map((x) => ({ x, h: hash(`${salt}:${x.id}`) })).sort((a, b) => a.h - b.h || (a.x.id < b.x.id ? -1 : 1)).map((y) => y.x);
@@ -34,8 +34,10 @@ function dress(r: Rec): Item {
   if (r.kind === "bhajan") return { ...r, air: r.title, sub: "Bhajana, sung by Śrīla Gurudeva" };
   const t = airTitle(r.title); if (r.place && t.title.endsWith(` - ${r.place}`)) t.title = t.title.slice(0, -r.place.length - 3);
   const word = /interview/i.test(r.title) ? "Interview" : "Lecture"; const named = Boolean(t.title);
+  // most lectures are in English; another language is told beforehand
+  const tongue = r.lang && !/english/i.test(r.lang) && !r.title.includes(r.lang) ? `in ${r.lang}` : "";
   const name = named ? t.title : r.place ? `Lecture in ${r.place}` : "Lecture by Śrīla Gurudeva";
-  return { ...r, air: name + (t.part ? `, ${t.part}` : ""), sub: [named ? word : "", named ? r.place : "", when].filter(Boolean).join(" · ") || "Lecture" };
+  return { ...r, air: name + (t.part ? `, ${t.part}` : ""), sub: [named ? [word, tongue].filter(Boolean).join(" ") : tongue ? `Lecture ${tongue}` : "", named ? r.place : "", when].filter(Boolean).join(" · ") || "Lecture" };
 }
 
 /** Lectures as they are dealt: the parts of one lecture stay together, in order; a second copy of the same recording is left out. */
