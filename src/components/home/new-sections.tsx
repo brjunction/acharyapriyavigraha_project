@@ -1,4 +1,5 @@
 /* Home page sections in the newer design: deep saffron and gold, Indian ornament, soft gradients and slow motion. The words are as before. */
+import { picSet } from "@/lib/pic";
 import Link from "next/link";
 import { ArrowRight, Headphones, Music2, Video, BookOpen, FileText, Newspaper, Quote, Network, NotebookPen, MapPin, Captions, Languages, Search as SearchIcon, Type } from "lucide-react";
 import type { HomeLecture, HomeBook } from "@/components/home/sections";
@@ -82,7 +83,7 @@ export function BooksNew({ shelf }: { shelf: HomeBook[] }) {
                 return (
                   <Link key={b?.slug ?? i} href={b ? `/books/${b.slug}` : "/teachings/books"} className="tv-book group relative block w-[19%] max-w-[150px] shrink-0" style={{ ["--r" as any]: `${d * -8}deg`, ["--y" as any]: `${Math.abs(d) * 14}px`, zIndex: 10 - Math.abs(d) }}>
                     <span className="relative block aspect-[2/3] overflow-hidden rounded-[6px_12px_12px_6px] shadow-[0_30px_50px_-20px_rgba(0,0,0,.8)] ring-1 ring-black/20">
-                      {b?.cover_url ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={b.cover_url} alt={b.title} className="h-full w-full object-cover" loading="lazy" />
+                      {b?.cover_url ? /* eslint-disable-next-line @next/next/no-img-element */ <img {...picSet(b.cover_url, "150px")} alt={b.title} className="h-full w-full object-cover" loading="lazy" />
                         : <span className="flex h-full w-full flex-col items-center justify-between p-3 text-center" style={{ background: ["linear-gradient(160deg,#c2621d,#7a2a08)", "linear-gradient(160deg,#e8913c,#a8430a)", "linear-gradient(160deg,#f3c77a,#c2621d)", "linear-gradient(160deg,#a8430a,#5e2200)", "linear-gradient(160deg,#d9782a,#7a2a08)"][i % 5] }}>
                           <Padma className="mt-2 size-6 text-[#fff1da]/80" /><span className="text-[9px] font-semibold uppercase leading-tight tracking-[0.16em] text-[#fff1da]/85 sm:text-[10px]">Śrīla Gurudeva</span><span className="h-px w-8 bg-[#fff1da]/40" />
                         </span>}

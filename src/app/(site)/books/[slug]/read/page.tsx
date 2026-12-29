@@ -1,11 +1,12 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { getBook, hrefOf, numbering, hostOf, isLabel, pagesOf, insideOf } from "@/lib/content/books-public";
+import { bookSlugs, getBook, hrefOf, numbering, hostOf, isLabel, pagesOf, insideOf } from "@/lib/content/books-public";
 import { Render, docText } from "@/components/cms/doc";
 import { sql } from "@/lib/db";
 import { PathaReader } from "@/components/books/patha";
 
 export const revalidate = 300;
+export const generateStaticParams = bookSlugs;
 type P = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {

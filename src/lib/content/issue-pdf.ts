@@ -30,6 +30,27 @@ export async function coverFromPdf(src: File | string | Uint8Array): Promise<str
   } finally { doc.destroy(); }
 }
 
+/** Every page as a light picture (WebP, 1200 px wide), kept with the site's pictures, so readers see the issue at once
+    while the PDF follows. Only for PDFs uploaded here; `pdf` ties the pictures to that very file. */
+export type PageSet = { pdf: string; w: number; h: number; pages: string[] };
+export async function pagesFromPdf(src: File | Uint8Array, pdf: string, onProgress?: (done: number, of: number) => void): Promise<PageSet | null> {
+  if (!pdf.startsWith("/api/files/")) return null;
+  const lib = await pdfjs(); const doc = await lib.getDocument({ data: src instanceof Uint8Array ? src.slice() : new Uint8Array(await src.arrayBuffer()), isEvalSupported: false }).promise;
+  try {
+    const out: PageSet = { pdf, w: 1200, h: 0, pages: [] }; if (doc.numPages > 80) return null;
+    for (let p = 1; p <= doc.numPages; p++) {
+      const pg = await doc.getPage(p); const v = pg.getViewport({ scale: 1200 / pg.getViewport({ scale: 1 }).width });
+      const c = document.createElement("canvas"); c.width = 1200; c.height = Math.round(v.height); if (p === 1) out.h = c.height; else if (Math.abs(c.height - out.h) > 12) return null; // pages of different sizes stay with the PDF itself
+      const ctx = c.getContext("2d")!; ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height); await pg.render({ canvasContext: ctx, viewport: v }).promise;
+      const blob: Blob = await new Promise((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error("No page"))), "image/webp", 0.72));
+      const fd = new FormData(); fd.append("file", new File([blob], "issue-page.webp", { type: "image/webp" }));
+      const r = await fetch("/api/admin/media", { method: "POST", body: fd }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "The pages could not be saved.");
+      out.pages.push(j.url); onProgress?.(p, doc.numPages);
+    }
+    return out;
+  } finally { doc.destroy(); }
+}
+
 const MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
 /** A PDF kept elsewhere (a link), fetched once through the site for the Studio to read; nothing is stored. */
 export async function fetchLinked(url: string): Promise<Uint8Array> {

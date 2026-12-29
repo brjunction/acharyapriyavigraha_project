@@ -57,7 +57,7 @@ export const listMagazines = cache(async () => {
 export const getMagazine = cache(async (slug: string) => {
   if (!hasDb()) return null;
   const m = (await q<any>(sql`select * from magazines where (slug = ${slug} or id::text = ${slug}) and status = 'published'`))[0]; if (!m) return null;
-  const issues = await q<any>(sql`select i.id, i.slug, i.number, i.title, to_char(i.date, 'YYYY-MM-DD') date, i.year, i.cover, i.pdf_url, i.url, i.description, i.toc, (select count(*)::int from articles a where a.issue_id = i.id and a.status = 'published') n from magazine_issues i where i.magazine_id = ${m.id} and i.status = 'published' order by i.date desc nulls last, i.position desc`);
+  const issues = await q<any>(sql`select i.id, i.slug, i.number, i.title, to_char(i.date, 'YYYY-MM-DD') date, i.year, i.cover, i.pdf_url, i.url, i.description, i.toc, to_jsonb(i) -> 'pages' as pages, (select count(*)::int from articles a where a.issue_id = i.id and a.status = 'published') n from magazine_issues i where i.magazine_id = ${m.id} and i.status = 'published' order by i.date desc nulls last, i.position desc`);
   return { magazine: { ...m, slug: m.slug || m.id }, issues };
 });
 export async function getIssue(mag: string, issue: string) {
