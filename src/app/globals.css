@@ -260,7 +260,6 @@ h1, h2, h3, h4 { font-family: var(--font-sans); font-weight: 650; letter-spacing
 .frame-shine { background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,.55) 50%, transparent 65%); background-size: 250% 100%; animation: frameShine 6s ease-in-out infinite; mix-blend-mode: soft-light; }
 @keyframes frameShine { 0% { background-position: 160% 0; } 60%,100% { background-position: -60% 0; } }
 @media (prefers-reduced-motion: reduce) { .frame-shine { animation: none; } }
-
 /* Logo lockup: a gold line travels once around the name bar on hover */
 @property --logo-a { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
 .logo-medal { background: #fffaf0; box-shadow: 0 6px 14px -6px rgba(110,50,8,.4); }
@@ -851,3 +850,103 @@ html.tj-immersive body { overflow: hidden; }
 .textLayer br::selection { background: transparent; }
 .textLayer .endOfContent { display: block; position: absolute; inset: 100% 0 0; z-index: 0; cursor: default; user-select: none; }
 .textLayer span.pdf-hit { background: rgba(255, 170, 0, .42); border-radius: 2px; }
+
+/* The home page's first screen: a plain ground; once, the words rise and the photograph settles into its circle. */
+.hm-ground { background: radial-gradient(90% 120% at 78% 45%, #8a3a0a, #6b2706 55%, #531c04); }
+.hm-rise { animation: hm-rise .8s cubic-bezier(.2,.7,.2,1) both; }
+.hm-photo { box-shadow: 0 30px 60px -28px rgba(25,6,0,.75); }
+.hm-photo img { animation: hm-settle 1.8s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes hm-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes hm-settle { from { opacity: 0; transform: scale(1.06); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .hm-rise, .hm-photo img { animation: none; } }
+
+/* Photo viewer */
+.pv { animation: pv-in .22s ease both; }
+.pv-photo { animation: pv-in .35s ease both; }
+@keyframes pv-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .pv, .pv-photo { animation: none; } }
+
+/* Smṛti Bhavan: a drawn house with depth. --sx (pointer) and --sy (scroll) come from smriti/stage.tsx, --k is a layer's distance. */
+.sb-sky { background: linear-gradient(180deg, #fffaf0 0%, #fdeccb 42%, #f6cf94 78%, #e6a95f 100%); }
+.sb-l { transform: translate3d(calc(var(--sx, 0) * var(--k, 0) * -.42px), calc(var(--sy, 0) * (24 - var(--k, 0)) * 3px), 0); transition: transform .5s cubic-bezier(.2,.7,.2,1); }
+.sb-flame { transform-box: fill-box; transform-origin: 50% 100%; animation: sb-flame 2.6s ease-in-out infinite; }
+.sb-glow { transform-box: fill-box; transform-origin: 50% 50%; animation: sb-glow 4s ease-in-out infinite; }
+.sb-flag { transform-box: fill-box; transform-origin: 0 50%; animation: sb-flag 5s ease-in-out infinite; }
+@keyframes sb-flame { 0%,100% { transform: scale(1,1); } 40% { transform: scale(.92,1.1) skewX(3deg); } 70% { transform: scale(1.05,.95) skewX(-2deg); } }
+@keyframes sb-glow { 0%,100% { opacity: .75; } 50% { opacity: 1; } }
+@keyframes sb-flag { 0%,100% { transform: skewY(0) scaleX(1); } 50% { transform: skewY(5deg) scaleX(.93); } }
+@media (prefers-reduced-motion: reduce) { .sb-flame, .sb-glow, .sb-flag { animation: none; } .sb-l { transform: none; transition: none; } }
+/* The rooms */
+.sbr { --wall: #f8efe0; --wall2: #efdfc6; --edge: #d9bd92; --floor: #c99e68; --floor2: #a97843; --line: rgba(110,60,20,.28); --lamp: rgba(255,250,235,.95); background: linear-gradient(180deg, var(--wall) 0%, var(--wall) 55%, var(--wall2) 100%); }
+.sbr-clay { --wall: #8f3a17; --wall2: #6d260c; --edge: #c27a45; --floor: #5a1f0a; --floor2: #3a1205; --line: rgba(255,205,150,.13); --lamp: rgba(255,196,120,.42); }
+.sbr-night { --wall: #2b130b; --wall2: #1a0a05; --edge: #8a5426; --floor: #2a1209; --floor2: #100602; --line: rgba(255,200,130,.12); --lamp: rgba(255,190,100,.34); }
+.sbr-garden { --wall: #fdf6e8; --wall2: #f1e4c6; --edge: #d7bd8c; --floor: #c8b184; --floor2: #a78a57; --line: rgba(90,70,25,.24); --lamp: rgba(255,247,215,1); }
+.sbr-cornice { position: absolute; inset: 0 0 auto; height: 38px; z-index: 1; background: linear-gradient(180deg, rgba(0,0,0,.2), transparent 14px), repeating-linear-gradient(90deg, transparent 0 13px, rgba(60,25,5,.2) 13px 14px, rgba(255,255,255,.22) 14px 15px, transparent 15px 26px) 0 15px / 100% 10px no-repeat, linear-gradient(180deg, color-mix(in srgb, var(--edge) 82%, #fff) 0 12px, var(--edge) 12px 27px, color-mix(in srgb, var(--edge) 70%, #40180a) 27px 30px, color-mix(in srgb, var(--edge) 88%, #fff) 30px 38px); box-shadow: 0 16px 26px -12px rgba(50,18,3,.5); }
+.sbr-light { position: absolute; inset: 38px 0 0; z-index: -1; background: radial-gradient(60% 46% at 50% 0, var(--lamp), transparent 72%), linear-gradient(90deg, rgba(50,18,3,.2), transparent 16%, transparent 84%, rgba(50,18,3,.2)); }
+.sbr-col { position: absolute; top: 38px; bottom: 108px; width: 46px; display: none; z-index: 0; background: linear-gradient(180deg, color-mix(in srgb, var(--edge) 70%, #fff) 0 10px, color-mix(in srgb, var(--edge) 80%, #40180a) 10px 14px, transparent 14px calc(100% - 26px), color-mix(in srgb, var(--edge) 80%, #40180a) calc(100% - 26px) calc(100% - 22px), var(--edge) calc(100% - 22px)), linear-gradient(90deg, color-mix(in srgb, var(--edge) 62%, #2a0f04), color-mix(in srgb, var(--edge) 60%, #fff) 34%, var(--edge) 62%, color-mix(in srgb, var(--edge) 55%, #2a0f04)); box-shadow: 0 0 34px rgba(40,14,2,.38); }
+@media (min-width: 1340px) { .sbr-col { display: block; } }
+.sbr-floor { position: relative; height: 108px; overflow: hidden; background: linear-gradient(180deg, var(--floor2), var(--floor)); perspective: 340px; perspective-origin: 50% 0; box-shadow: inset 0 9px 0 -1px color-mix(in srgb, var(--edge) 72%, #40180a), inset 0 26px 24px -14px rgba(30,8,0,.55); }
+.sbr-floor span { position: absolute; left: -60%; right: -60%; top: 8px; height: 420px; transform-origin: 50% 0; transform: rotateX(62deg); background: radial-gradient(50% 60% at 50% 10%, var(--lamp), transparent 70%), repeating-linear-gradient(90deg, transparent 0 118px, var(--line) 118px 120px), repeating-linear-gradient(0deg, transparent 0 68px, var(--line) 68px 70px); opacity: .85; }
+/* a niche in the wall */
+.sbn { position: relative; aspect-ratio: 4 / 5; border-radius: 50% 50% 3px 3px / 38% 38% 3px 3px; background: radial-gradient(75% 52% at 50% 26%, #ffd79a, rgba(255,205,135,0) 70%), linear-gradient(180deg, #7b2f10, #4a1706 82%, #381003); box-shadow: inset 0 20px 34px rgba(20,4,0,.7), inset 13px 0 22px -10px rgba(20,4,0,.6), inset -13px 0 22px -10px rgba(20,4,0,.6), 0 0 0 5px #a8582c, 0 0 0 7px rgba(255,214,160,.42), 0 2px 0 8px rgba(40,10,0,.3); overflow: hidden; transition: box-shadow .4s ease; }
+.sbn::after { content: ""; position: absolute; inset: auto 0 0; height: 21%; background: linear-gradient(180deg, #e3a765, #b06c34 38%, #6e3312 40%, #4d1f08); }
+a:hover > .sbn, a:focus-visible > .sbn { box-shadow: inset 0 20px 34px rgba(20,4,0,.42), inset 13px 0 22px -10px rgba(20,4,0,.4), inset -13px 0 22px -10px rgba(20,4,0,.4), 0 0 0 5px #c9783f, 0 0 0 7px rgba(255,226,180,.7), 0 2px 0 8px rgba(40,10,0,.3); }
+.sbn-thing { position: absolute; left: 0; right: 0; bottom: 13%; margin: auto; z-index: 1; filter: drop-shadow(0 1.5px 0 #8a4d18) drop-shadow(0 8px 5px rgba(20,4,0,.65)); }
+/* a framed picture under its own small lamp */
+.sbf { position: relative; background: linear-gradient(135deg, #f6dc9f, #a66a22 30%, #f3d08a 55%, #8a5218); padding: 9px; border-radius: 3px; box-shadow: 0 2px 3px rgba(60,20,0,.4), 0 26px 34px -16px rgba(60,20,0,.55); }
+.sbf > span { display: block; background: #fffaf0; padding: 9px; box-shadow: inset 0 2px 7px rgba(60,20,0,.4); }
+.sbf::before { content: ""; position: absolute; left: 50%; top: -72px; width: 130%; height: 170px; transform: translateX(-50%); background: radial-gradient(48% 48% at 50% 50%, rgba(255,240,195,.95), transparent); z-index: -1; pointer-events: none; }
+/* books and papers on the writing desk */
+.sbd { background: linear-gradient(180deg, #9a5a2a, #7c4319 12%, #683512); border-radius: 6px; box-shadow: inset 0 2px 0 rgba(255,220,170,.4), 0 14px 0 -2px #4d240a, 0 40px 44px -22px rgba(50,18,3,.7); }
+/* the diary lying open: two pages of paper, their edges, and the fold between them */
+.db { position: relative; border-radius: 6px; padding: 10px 12px 14px; background: linear-gradient(180deg, #6b260d, #4a1706); box-shadow: 0 40px 50px -30px rgba(50,18,3,.75), inset 0 1px 0 rgba(255,220,170,.35); }
+.db-in { position: relative; overflow: hidden; border-radius: 3px; background: linear-gradient(180deg, #fffdf6, #fbf1dd); box-shadow: 0 0 0 1px rgba(120,70,25,.25), 0 3px 0 -1px #f0e2c6, 0 4px 0 -1px rgba(120,70,25,.35), 0 7px 0 -2px #e9d8b7, 0 8px 0 -2px rgba(120,70,25,.35); }
+@media (min-width: 768px) { .db-in::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, transparent 40%, rgba(110,60,15,.07) 46%, rgba(80,40,8,.26) 49.9%, rgba(80,40,8,.3) 50.1%, rgba(110,60,15,.08) 53%, transparent 60%); } }
+.sb-book { transform: perspective(1100px) rotateY(18deg); transform-style: preserve-3d; transition: transform .7s cubic-bezier(.2,.7,.2,1); box-shadow: 18px 24px 34px -14px rgba(30,8,0,.75); }
+a:hover > .sb-book, a:focus-visible > .sb-book { transform: perspective(1100px) rotateY(6deg); }
+.sb-book::after { content: ""; position: absolute; right: 100%; top: 0; bottom: 0; width: 26px; transform-origin: 100% 50%; transform: rotateY(-90deg); background: linear-gradient(90deg, #2d0d03, #6d2a0d 60%, #40150a); }
+.sb-book::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 14px; background: linear-gradient(90deg, rgba(0,0,0,.35), rgba(255,255,255,.18) 55%, rgba(0,0,0,.28)); z-index: 2; }
+@media (prefers-reduced-motion: reduce) { .sb-book { transition: none; } }
+/* the plan of the house */
+.sbp { background: #8a4a1c; padding: 7px; border-radius: 4px; box-shadow: 0 30px 60px -34px rgba(70,28,4,.8), inset 0 0 0 1px rgba(255,225,180,.5); }
+.sbp a { background: linear-gradient(180deg, #fffdf7, #faf0dd); box-shadow: inset 0 7px 12px -8px rgba(70,28,4,.55), inset 7px 0 12px -9px rgba(70,28,4,.35); transition: background .3s ease; }
+.sbp a:hover, .sbp a:focus-visible { background: #fff; box-shadow: inset 0 0 0 2px #d99a3e; }
+
+/* Smṛti Bhavan: lamps lit as you come in. Only the light changes; every word stays readable. */
+.sbr[data-lamps] .sbr-light, .sbr[data-lamps] .sbf::before { transition: opacity 1.5s ease; }
+.sbr[data-lamps] .sbn, .sbr[data-lamps] .sbf, .sbr[data-lamps] .sbd { transition: filter 1.1s ease, transform .5s, box-shadow .3s; }
+.sbr[data-lamps="off"] .sbr-light, .sbr[data-lamps="off"] .sbf::before { opacity: 0; }
+.sbr[data-lamps="off"] .sbn { filter: brightness(.38) saturate(.8); }
+.sbr[data-lamps="off"] .sbf, .sbr[data-lamps="off"] .sbd { filter: brightness(.62); }
+.sbr[data-lamps="on"] :is(a, div):nth-child(2) > .sbn, .sbr[data-lamps="on"] .sbf:nth-child(2), .sbr[data-lamps="on"] .sbf:nth-child(2)::before { transition-delay: .14s; }
+.sbr[data-lamps="on"] a:nth-child(3) > .sbn, .sbr[data-lamps="on"] .sbf:nth-child(3), .sbr[data-lamps="on"] .sbf:nth-child(3)::before { transition-delay: .28s; }
+.sbr[data-lamps="on"] a:nth-child(4) > .sbn, .sbr[data-lamps="on"] .sbf:nth-child(4), .sbr[data-lamps="on"] .sbf:nth-child(4)::before { transition-delay: .42s; }
+.sbr[data-lamps="on"] a:nth-child(5) > .sbn, .sbr[data-lamps="on"] .sbf:nth-child(5), .sbr[data-lamps="on"] .sbf:nth-child(5)::before { transition-delay: .56s; }
+.sbr[data-lamps="on"] a:nth-child(n+6) > .sbn { transition-delay: .7s; }
+
+/* The diary opens: the cover turns on its spine, and the closed book moves to its place as it does */
+.dbw { position: relative; }
+.db-stage { position: absolute; inset: 0; z-index: 5; perspective: 2400px; pointer-events: none; }
+.db-cover { position: absolute; inset: 0 0 0 50%; transform-origin: 0 50%; transform-style: preserve-3d; }
+.db-front, .db-back { position: absolute; inset: 0; border-radius: 0 6px 6px 0; backface-visibility: hidden; background: linear-gradient(90deg, #3a1005, #6b260d 5%, #5a1f0a 9%, #6b260d); box-shadow: 0 30px 40px -24px rgba(50,18,3,.7); }
+.db-front { padding: 20px 20px 20px 30px; }
+.db-back { transform: rotateY(180deg); border-radius: 6px 0 0 6px; }
+.db-back::after { content: ""; position: absolute; inset: 10px 0 14px 12px; background: linear-gradient(180deg, #fffdf6, #fbf1dd); }
+[data-book="closed"] .db { clip-path: inset(-60px -60px -90px 50%); }
+@media (min-width: 768px) {
+  .dbw[data-book="closed"] { transform: translateX(-25%); }
+  .dbw[data-book="turning"] { animation: db-place 1.7s cubic-bezier(.45,.05,.25,1) both; }
+  [data-book="turning"] .db { animation: db-left 1.7s linear both; }
+  [data-book="turning"] .db-cover { animation: db-turn 1.7s cubic-bezier(.45,.05,.25,1) both; }
+  [data-book="turning"] .db-stage { animation: db-gone .35s 1.7s ease both; }
+}
+@media (max-width: 767px) {
+  .db-cover { left: 0; } .db-front { border-radius: 6px; }
+  [data-book="closed"] .db { clip-path: none; }
+  [data-book="turning"] .db-cover { animation: db-turn-s 1.3s cubic-bezier(.45,.05,.3,1) both; }
+}
+@keyframes db-place { from { transform: translateX(-25%); } to { transform: none; } }
+@keyframes db-turn { from { transform: none; } to { transform: rotateY(-180deg); } }
+@keyframes db-left { 0%, 99% { clip-path: inset(-60px -60px -90px 50%); } 100% { clip-path: inset(-60px -60px -90px -60px); } }
+@keyframes db-gone { from { opacity: 1; } to { opacity: 0; } }
+@keyframes db-turn-s { 70% { opacity: 1; } to { transform: rotateY(-98deg); opacity: 0; } }

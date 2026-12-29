@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronRight, Search, Images, MapPin, Calendar, User, ExternalLink, ChevronDown, ArrowRight, Mail, Star } from "lucide-react";
-import { COLLECTIONS, whenOf, coverOf, thumb, youtube, type Collection, type Item, type Section } from "@/lib/archive/config";
+import { ChevronRight, Search, Images, MapPin, Calendar, User, ExternalLink, ChevronDown, ArrowRight, Mail, Star, Play } from "lucide-react";
+import { COLLECTIONS, whenOf, coverOf, thumb, youtube, youtubeThumb, type Collection, type Item, type Section } from "@/lib/archive/config";
 import { listItems, getItem, sectionsOf, itemsByIds } from "@/lib/archive/server";
 import { Render } from "@/components/cms/doc";
+import { Relic } from "@/components/smriti/relic";
 import { Gallery } from "./gallery";
 
 const serif = {} as const;
@@ -12,20 +13,27 @@ const W = "mx-auto max-w-[1180px] px-4 sm:px-6";
 function Crumbs(_: { items: { href?: string; label: string }[] }) { return null; } // no navigation trail on public pages
 const Img = ({ src, alt = "", className = "" }: { src: string | null; alt?: string; className?: string }) => src ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={src} alt={alt} loading="lazy" className={className} /> : <div className={`flex items-center justify-center bg-[#f4f4f4] text-ink-3/40 ${className}`}><Images size={22} /></div>;
 
+const initials = (n: string) => { const w = n.replace(/^(HH|HG|His Holiness|Her Grace|His Grace|Sripad|Śrīla|Śrīpāda)\s+/i, "").split(/\s+/).filter((x) => x && !/^(das|dasa|dasi|devi|swami|maharaja|prabhu)$/i.test(x)); return ((w[0]?.[0] || "") + (w[1]?.[0] || "")).toUpperCase(); };
+/** A person's photo, or the initials until there is one. */
+export const Face = ({ src, name, className = "" }: { src: string | null; name: string; className?: string }) => src ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={src} alt="" loading="lazy" className={`object-cover ${className}`} /> : <span aria-hidden className={`flex items-center justify-center bg-[#f7ecd9] font-medium text-[#853500] ${className}`}>{initials(name)}</span>;
+
 /* ------------------------------------------------------------------ Cards, one design per kind of collection */
 
 export function Card({ c, i }: { c: Collection; i: Item }) {
   const href = `${c.base}/${i.slug}`; const when = whenOf(i, true); const where = [i.place, i.region, i.country && i.country !== "India" ? i.country : null].filter(Boolean).join(", ");
   switch (c.layout) {
-    case "quotes": return (
-      <Link href={href} className="group mb-5 block break-inside-avoid rounded-2xl border border-line bg-white p-5 transition hover:border-line-strong">
-        <h3 className="text-[13px] font-medium text-ink-3 group-hover:text-ink hover:underline">{i.title}</h3>
-        {i.summary && <p className="mt-2 text-[16.5px] leading-[1.6] text-ink" style={serif}>“{i.summary}”</p>}
-        <div className="mt-4 flex items-center gap-2.5">
-          <Img src={i.cover} className="size-8 shrink-0 rounded-full object-cover" />
-          <p className="min-w-0 text-[12.5px] leading-tight"><span className="block truncate font-medium text-ink">{i.person || "—"}</span><span className="block truncate text-ink-3">{[i.person_role, when].filter(Boolean).join(", ")}</span></p>
+    case "quotes": { const still = youtubeThumb(i.media); return (
+      <Link href={href} className="group mb-5 block break-inside-avoid overflow-hidden rounded-2xl border border-line bg-white transition hover:border-line-strong hover:shadow-[0_18px_36px_-28px_rgba(60,25,5,.5)]">
+        {still && <span className="relative block aspect-video overflow-hidden bg-band"><Img src={still} className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]" /><span className="absolute bottom-3 left-3 flex size-10 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur transition group-hover:bg-[#853500]"><Play size={16} fill="currentColor" className="ml-0.5" /></span></span>}
+        <div className="p-5">
+          {(!i.summary || !i.person || !i.title.includes(i.person)) && <h3 className={`mb-2 text-[13px] font-medium ${i.summary ? "text-ink-3 group-hover:text-ink" : "!text-[15px] leading-snug text-ink"}`}>{i.title}</h3>}
+          {i.summary && <p className="text-[16px] leading-[1.6] text-ink">“{i.summary}”</p>}
+          <div className="mt-4 flex items-center gap-2.5">
+            <Face src={i.cover} name={i.person || i.title} className="size-9 shrink-0 rounded-full text-[12px]" />
+            <p className="min-w-0 text-[12.5px] leading-tight"><span className="block truncate font-medium text-ink">{i.person || "—"}</span><span className="block truncate text-ink-3">{[i.person_role, when].filter(Boolean).join(", ")}</span></p>
+          </div>
         </div>
-      </Link>);
+      </Link>); }
     case "letters": return (
       <Link href={href} className="group grid grid-cols-[84px_minmax(0,1fr)] gap-4 px-4 py-3.5 transition hover:bg-[#fafafa] sm:grid-cols-[110px_minmax(0,1fr)_auto]">
         <span className="pt-0.5 text-[12.5px] tabular-nums text-ink-3">{when || "Undated"}</span>
@@ -42,17 +50,17 @@ export function Card({ c, i }: { c: Collection; i: Item }) {
     case "places": return (
       <Link href={href} className="group overflow-hidden rounded-xl border border-line bg-white transition hover:border-line-strong hover:shadow-sm">
         <Img src={coverOf(i)} alt={i.title} className="aspect-[3/2] w-full object-cover" />
-        <div className="p-3.5"><p className="flex items-center gap-1 text-[11.5px] text-ink-3"><MapPin size={11} />{[i.region, i.country].filter(Boolean).join(", ") || "—"}</p>
+        <div className="p-3.5">{(i.region || i.country) && <p className="flex items-center gap-1 text-[12px] text-ink-3"><MapPin size={12} />{[i.region, i.country].filter(Boolean).join(", ")}</p>}
           <h3 className="mt-1 text-[15px] font-medium text-ink group-hover:text-ink hover:underline">{i.title}</h3>{i.subtitle && <p className="mt-0.5 text-[13px] text-ink-2">{i.subtitle}</p>}{i.date_label && <p className="mt-1.5 text-[11.5px] text-ink-3">{i.date_label}</p>}</div>
       </Link>);
     case "objects": return (
       <Link href={href} className="group block">
-        <div className="overflow-hidden rounded-xl bg-[#f7f7f7]"><Img src={coverOf(i)} alt={i.title} className="aspect-square w-full object-contain p-3 transition duration-300 group-hover:scale-[1.03]" /></div>
-        <h3 className="mt-2 text-[14px] font-medium text-ink group-hover:text-ink hover:underline">{i.title}</h3>{i.summary && <p className="line-clamp-2 text-[12.5px] leading-snug text-ink-2">{i.summary}</p>}
+        <div className="overflow-hidden rounded-xl bg-[#f7f7f7]">{coverOf(i) ? <Img src={coverOf(i)} alt={i.title} className="aspect-square w-full object-contain p-3 transition duration-300 group-hover:scale-[1.03]" /> : <span className="flex aspect-square flex-col items-center justify-center gap-3 bg-[radial-gradient(70%_60%_at_50%_40%,#fffaf0,#f6ead3)] p-4 text-center text-[12px] text-ink-3"><Relic title={i.title} className="w-[46%] text-[#a5692c]" />Photograph to come</span>}</div>
+        <h3 className="mt-2 text-[14px] font-medium text-ink group-hover:text-ink hover:underline">{i.title}</h3>{(i.subtitle || i.summary) && <p className="line-clamp-2 text-[12.5px] leading-snug text-ink-2">{i.subtitle || i.summary}</p>}
       </Link>);
     case "people": return (
       <Link href={href} className="group flex items-center gap-3 rounded-xl border border-line bg-white p-3 transition hover:border-line-strong">
-        <Img src={i.cover} alt={i.title} className="size-12 shrink-0 rounded-full object-cover" />
+        <Face src={i.cover} name={i.title} className="size-12 shrink-0 rounded-full text-[14px]" />
         <span className="min-w-0"><span className="block truncate text-[14px] font-medium text-ink group-hover:text-ink hover:underline">{i.title}</span><span className="block truncate text-[12px] text-ink-3">{[when && `Initiated ${when}`, i.country].filter(Boolean).join(" · ") || i.summary}</span></span>
       </Link>);
     case "projects": return (
@@ -69,7 +77,7 @@ export function Cards({ c, items }: { c: Collection; items: Item[] }) { return <
 
 /* ------------------------------------------------------------------ Index: sections on the left, items on the right */
 
-export async function ArchiveIndex({ coll, section, q, title, intro, crumbs }: { coll: string; section?: string | null; q?: string | null; title?: string; intro?: string; crumbs?: { href?: string; label: string }[] }) {
+export async function ArchiveIndex({ coll, section, q, title, intro, crumbs, after }: { coll: string; section?: string | null; q?: string | null; title?: string; intro?: string; crumbs?: { href?: string; label: string }[]; after?: React.ReactNode }) {
   const c = COLLECTIONS[coll]; const [sections, all] = await Promise.all([sectionsOf(coll), listItems(coll)]);
   const sec = sections.find((s) => s.key === section) || null;
   const fold = (s: string) => s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -92,7 +100,7 @@ export async function ArchiveIndex({ coll, section, q, title, intro, crumbs }: {
       <div className="sticky top-[52px] z-20 mt-6 border-b border-line bg-white/95 backdrop-blur sm:top-[58px]">
         <nav className={`${W} flex gap-1 overflow-x-auto [scrollbar-width:none]`}>
           <Link href={url({ q: q || undefined })} className={`-mb-px shrink-0 border-b-2 px-3 py-3 text-[13px] transition ${!sec ? "border-ink font-medium text-ink" : "border-transparent text-ink-3 hover:text-ink"}`}>All <span className="text-[11.5px] text-ink-3">{all.length}</span></Link>
-          {sections.map((s) => { const n = count(s.key); return <Link key={s.key} href={url({ section: s.key, q: q || undefined })} className={`-mb-px shrink-0 border-b-2 px-3 py-3 text-[13px] transition ${sec?.key === s.key ? "border-ink font-medium text-ink" : `border-transparent ${n ? "text-ink-2" : "text-ink-3/70"} hover:text-ink`}`}>{s.title} <span className="text-[11.5px] text-ink-3">{n}</span></Link>; })}
+          {sections.filter((s) => count(s.key) || sec?.key === s.key).map((s) => { const n = count(s.key); return <Link key={s.key} href={url({ section: s.key, q: q || undefined })} className={`-mb-px shrink-0 border-b-2 px-3 py-3 text-[13px] transition ${sec?.key === s.key ? "border-ink font-medium text-ink" : `border-transparent ${n ? "text-ink-2" : "text-ink-3/70"} hover:text-ink`}`}>{s.title} <span className="text-[11.5px] text-ink-3">{n}</span></Link>; })}
         </nav>
       </div>
       <main className={`${W} pb-20 pt-8`}>
@@ -102,7 +110,7 @@ export async function ArchiveIndex({ coll, section, q, title, intro, crumbs }: {
               <div><p className="text-[24px] leading-[1.45] text-ink sm:text-[30px]" style={serif}>“{hero.summary}”</p>
                 <p className="mt-5 text-[13.5px] text-ink-2"><span className="font-medium text-ink">{hero.person}</span>{hero.person_role ? `, ${hero.person_role}` : ""}</p>
                 <p className="mt-1 text-[13px] text-ink-2 underline underline-offset-2">Read “{hero.title}”</p></div>
-              {hero.cover && <Img src={hero.cover} alt={hero.person || ""} className="hidden aspect-square w-full rounded-full object-cover md:block" />}
+              {(hero.cover || youtubeThumb(hero.media)) && <Img src={hero.cover || youtubeThumb(hero.media)} alt={hero.person || ""} className="hidden aspect-square w-full rounded-full object-cover md:block" />}
             </Link>}
             {used.map((s) => { const xs = all.filter((i) => i.section === s.key && i.id !== hero?.id); if (!xs.length) return null; const lim = c.layout === "albums" || c.layout === "objects" ? 8 : 6; return (
               <section key={s.key}>
@@ -115,6 +123,7 @@ export async function ArchiveIndex({ coll, section, q, title, intro, crumbs }: {
             <div className="mb-6 flex items-end justify-between gap-4"><div>{sec && <h2 className="text-[20px] text-ink" style={serif}>{sec.title}</h2>}{sec?.description && <p className="mt-0.5 text-[13px] text-ink-3">{sec.description}</p>}</div><p className="shrink-0 text-[12.5px] text-ink-3">{items.length} {items.length === 1 ? c.singular : c.label.toLowerCase()}{q ? ` for “${q}”` : ""}</p></div>
             {items.length ? <Cards c={c} items={items} /> : <p className="rounded-2xl border border-dashed border-line py-16 text-center text-[13.5px] text-ink-3">Nothing here yet.</p>}
           </>)}
+        {after}
       </main>
     </div>
   );
@@ -142,18 +151,18 @@ export async function ArchiveItem({ coll, slug, crumbs }: { coll: string; slug: 
         <Crumbs items={crumbs || [{ href: "/gurudeva", label: "Śrīla Gurudeva" }, { href: c.base, label: c.label }, ...(sec ? [{ href: `${c.base}?section=${sec.key}`, label: sec.title }] : [])]} />
         <div className={`mt-6 grid gap-10 ${isAlbum ? "" : "lg:grid-cols-[minmax(0,1fr)_280px]"}`}>
           <article className="min-w-0">
-            {sec && <p className="text-[12.5px] font-medium text-ink-3">{sec.title}</p>}
+            {sec && sec.title !== i.title && <p className="text-[12.5px] font-medium text-ink-3">{sec.title}</p>}
             <div className={c.layout === "people" ? "mt-2 flex items-center gap-4" : ""}>
-              {c.layout === "people" && <Img src={i.cover} alt={i.title} className="size-20 shrink-0 rounded-full object-cover" />}
+              {c.layout === "people" && <Face src={i.cover} name={i.title} className="size-20 shrink-0 rounded-full text-[24px]" />}
               <div><h1 className="mt-1 text-[28px] leading-tight text-ink sm:text-[32px]" style={serif}>{i.title}</h1>{i.subtitle && <p className="mt-1 text-[15px] text-ink-2">{i.subtitle}</p>}</div>
             </div>
-            {c.layout === "quotes" && i.person && <div className="mt-4 flex items-center gap-3"><Img src={i.cover} className="size-10 rounded-full object-cover" /><p className="text-[13px] leading-tight"><span className="block font-medium text-ink">{i.person}</span>{i.person_role && <span className="text-ink-3">{i.person_role}</span>}</p></div>}
+            {c.layout === "quotes" && i.person && <div className="mt-4 flex items-center gap-3"><Face src={i.cover} name={i.person} className="size-10 rounded-full text-[13px]" /><p className="text-[13px] leading-tight"><span className="block font-medium text-ink">{i.person}</span>{i.person_role && <span className="text-ink-3">{i.person_role}</span>}</p></div>}
             {isAlbum && <p className="mt-2 text-[13px] text-ink-3">{[whenOf(i), [i.place, i.country].filter(Boolean).join(", "), `${i.images.length} photos`].filter(Boolean).join(" · ")}</p>}
             {!isAlbum && c.layout !== "quotes" && c.layout !== "people" && coverOf(i) && !(i.images?.length > 1) && <Img src={coverOf(i)} alt={i.title} className={`mt-6 w-full rounded-xl ${isObject ? "max-h-[520px] bg-[#f7f7f7] object-contain p-6" : "max-h-[560px] object-cover"}`} />}
             {i.summary && <p className={`mt-6 text-[17px] leading-relaxed text-ink-2 ${c.layout === "quotes" ? "border-l-2 border-line-strong pl-4 " : ""}`} style={serif}>{c.layout === "quotes" ? `“${i.summary}”` : i.summary}</p>}
             {yt && <div className="mt-6 aspect-video overflow-hidden rounded-xl bg-black"><iframe src={yt} title={i.title} className="h-full w-full" allow="accelerometer; encrypted-media; picture-in-picture" allowFullScreen /></div>}
             {mp3 && <audio controls src={mp3} className="mt-6 w-full" preload="none" />}
-            {i.images?.length > (isAlbum ? 0 : 1) && <div className="mt-6"><Gallery images={i.images} masonry={isAlbum} /></div>}
+            {i.images?.length > (isAlbum ? 0 : 1) && <div className="mt-6"><Gallery images={i.images} masonry={isAlbum} about={{ title: i.title, place: [i.place, i.country && i.country !== "India" ? i.country : null].filter(Boolean).join(", "), year: i.year || i.date_label, occasion: null }} /></div>}
             {i.body?.length > 0 && <div className="reading mt-8"><Render doc={i.body} /></div>}
             {i.chapters?.length > 0 && <div className="mt-8 divide-y divide-line rounded-xl border border-line">{i.chapters.map((ch, n) => (
               <details key={n} className="group" open={n === 0}><summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-3.5 text-[15px] font-medium text-ink hover:bg-[#fafafa]">{ch.title}<ChevronDown size={16} className="text-ink-3 transition group-open:rotate-180" /></summary><div className="whitespace-pre-line px-5 pb-5 text-[15px] leading-[1.75] text-ink-2">{ch.text}</div></details>))}</div>}

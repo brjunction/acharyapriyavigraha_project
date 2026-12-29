@@ -7,12 +7,13 @@ export type AdminGroup = { key: string; label: string; desc: string; color: stri
 export const ADMIN_GROUPS: AdminGroup[] = [
   { key: "gurudeva", icon: Lotus, label: "Śrīla Gurudeva", desc: "His life, remembrance, lineage and projects", color: "#b3261e", links: [
     { href: "/admin/timeline", label: "Life timeline", icon: History, desc: "Chapters and moments of his life" },
-    { href: "/admin/diary", label: "His Diary", icon: NotebookPen, desc: "Prayers to Śrī Gopāl Jiu, page by page" },
+    { href: "/admin/diary", label: "Devotional Diary", icon: NotebookPen, desc: "Prayers to Śrī Gopāl Jiu, page by page" },
     { href: "/admin/archive/memories", label: "Memories & pastimes", icon: HandHeart, desc: "Who remembers him, and what" },
     { href: "/admin/archive/glorifications", label: "Glorifications", icon: Gift, desc: "Vyāsa-pūjā offerings and poems" },
     { href: "/admin/archive/gallery", label: "Gallery", icon: Image, desc: "Photo albums by occasion" },
-    { href: "/admin/archive/places", label: "Smṛti Bhavan", icon: MapPin, desc: "Everything related to Śrīla Gurudeva" },
-    { href: "/admin/archive/belongings", label: "Personal belongings", icon: Package, desc: "Items he used, and their stories" },
+    { href: "/admin/archive/places", label: "Places of remembrance", icon: MapPin, desc: "Where he was born, lived and preached" },
+    { href: "/admin/archive/centres", label: "Temples & goshala", icon: Landmark, desc: "ISKCON Bhubaneswar, Gadei Giri and the others: article and photos" },
+    { href: "/admin/archive/belongings", label: "Personal belongings", icon: Package, desc: "Smṛti Bhavan: items he used, and their stories" },
     { href: "/admin/archive/letters", label: "Letters", icon: Mail, desc: "With Śrīla Prabhupāda, disciples and others" },
     { href: "/admin/archive/disciples", label: "Disciples", icon: IdCard, desc: "Biographies and their memories" },
     { href: "/admin/archive/projects", label: "Projects", icon: Landmark, desc: "Bhubaneswar, temples, initiatives" },

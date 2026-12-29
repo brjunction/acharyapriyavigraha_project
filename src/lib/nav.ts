@@ -1,3 +1,4 @@
+import { GopalJiu } from "@/components/gopal-icon";
 import { Lotus } from "@/components/lotus-icon";
 import type { LucideIcon } from "lucide-react";
 import {
@@ -29,7 +30,7 @@ export const MENUS: NavMenu[] = [
     groups: [
       g("His Life", [
         l("/gurudeva/who-is-srila-gurudeva", "Who is Śrīla Gurudeva?", "His biographies", UserRound),
-        l("/gurudeva/radha-gopal-jiu", "His Beloved Deity", "Śrī Śrī Rādhā-Gopāl Jiu", Sparkles),
+        l("/gurudeva/radha-gopal-jiu", "His Beloved Deity", "Śrī Śrī Rādhā-Gopāl Jiu", GopalJiu as unknown as LucideIcon),
         l("/gurudeva/diaries", "His Diary", "His prayers to Śrī Gopāl Jiu", NotebookPen),
         l("/gurudeva/timeline", "Life Timeline", "His life, year by year", Clock),
         l("/gurudeva/pastimes-and-glorifications", "Pastimes & Glorifications", "Those who knew him remember and glorify him", HandHeart),
@@ -37,7 +38,7 @@ export const MENUS: NavMenu[] = [
       ]),
       g("Meditation", [
         l("/gurudeva/gallery", "Gallery", "Portraits, deities, festivals, travels", Image),
-        l("/gurudeva/places-of-remembrance", "Smṛti Bhavan", "His belongings, his places and everything related to him", Landmark),
+        l("/gurudeva/smriti-bhavan", "Smṛti Bhavan", "His belongings, his places and everything related to him", Landmark),
       ]),
       g("Lineage & Disciples", [
         l("/gurudeva/guru-parampara", "Guru Paramparā", "The disciplic succession", GitBranch),
@@ -51,7 +52,7 @@ export const MENUS: NavMenu[] = [
         l("/gurudeva/iskcon-pattamundai", "ISKCON Pattamundai", "", Landmark),
         l("/gurudeva/iskcon-vrajapali", "ISKCON Vrajapali", "", Landmark),
         l("/gurudeva/iskcon-jantaribol", "ISKCON Jantaribol", "", Landmark),
-        l("/gurudeva/iskcon-jagannath-singpur", "ISKCON Jagatsinghpur", "", Landmark),
+        l("/gurudeva/iskcon-jagatsinghpur", "ISKCON Jagatsinghpur", "", Landmark),
         l("/gurudeva/atala-goshala", "Atala Goshala", "", Flower2),
       ]),
     ],

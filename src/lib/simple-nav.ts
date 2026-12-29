@@ -20,13 +20,13 @@ export const SIMPLE_DEFAULTS: { key: string; label: string; intro: string; icon:
   { key: "gurudeva", label: "Śrīla Gurudeva", intro: "His life, his diary, his photos", icon: "Lotus", accent: "saffron", featured: [
     // Names and order are the owner's list, the same as in the Advanced menu; its Projects are added from there.
     { group: "His Life", href: "/gurudeva/who-is-srila-gurudeva", label: "Who is Śrīla Gurudeva?", note: "His life and biographies", icon: "/photos/gurudeva-portrait.webp" },
-    { group: "His Life", href: "/gurudeva/radha-gopal-jiu", label: "His Beloved Deity", note: "Śrī Śrī Rādhā-Gopāl Jiu", icon: "Sparkles" },
+    { group: "His Life", href: "/gurudeva/radha-gopal-jiu", label: "His Beloved Deity", note: "Śrī Śrī Rādhā-Gopāl Jiu", icon: "GopalJiu" },
     { group: "His Life", href: "/gurudeva/diaries", label: "His Diary", note: "His prayers to Śrī Gopāl Jiu", icon: "/photos/gurudeva-writing.webp" },
     { group: "His Life", href: "/gurudeva/timeline", label: "Life Timeline", note: "His life, year by year", icon: "/photos/menu-seated-1.webp" },
     { group: "His Life", href: "/gurudeva/pastimes-and-glorifications", label: "Pastimes & Glorifications", note: "Those who knew him remember him", icon: "HandHeart" },
     { group: "His Life", href: "/gurudeva/on-this-day", label: "On this day", note: "His life and lectures on today’s date", icon: "CalendarHeart" },
     { group: "Meditation", href: "/gurudeva/gallery", label: "Gallery", note: "Portraits, festivals, travels", icon: "/photos/menu-garland.webp" },
-    { group: "Meditation", href: "/gurudeva/places-of-remembrance", label: "Smṛti Bhavan", note: "Everything related to him", icon: "Landmark" },
+    { group: "Meditation", href: "/gurudeva/smriti-bhavan", label: "Smṛti Bhavan", note: "Everything related to him", icon: "Landmark" },
     { group: "Lineage & Disciples", href: "/gurudeva/guru-parampara", label: "Guru Paramparā", note: "The disciplic succession", icon: "GitBranch" },
     { group: "Lineage & Disciples", href: "/gurudeva/srila-prabhupada", label: "Śrīla Prabhupāda", note: "His beloved spiritual master", icon: "Crown" },
     { group: "Lineage & Disciples", href: "/gurudeva/disciples", label: "Disciples", note: "His initiated disciples", icon: "IdCard" },
