@@ -39,7 +39,7 @@ export function PageTurn({ prev, next, up }: { prev?: Nb; next?: Nb; up?: { href
   });
   const edge = "group fixed top-1/2 z-30 hidden -translate-y-1/2 items-center xl:flex";
   const btn = "flex size-11 items-center justify-center rounded-full border border-zinc-200 bg-white/95 text-zinc-600 shadow-[0_6px_18px_-8px_rgba(0,0,0,.35)] backdrop-blur transition hover:scale-105 hover:text-zinc-950";
-  const tip = "pointer-events-none max-w-[220px] truncate rounded-lg bg-zinc-900 px-2.5 py-1.5 text-[12px] font-medium text-white opacity-0 shadow-lg transition group-hover:opacity-100";
+  const tip = "pointer-events-none max-w-[220px] truncate rounded-lg bg-zinc-900 px-2.5 py-1.5 text-[15px] font-medium text-white opacity-0 shadow-lg transition group-hover:opacity-100";
   return (
     <>
       <div className="fixed inset-x-0 top-0 z-50 h-[3px] bg-transparent"><div className="h-full bg-[#853500] transition-[width] duration-150" style={{ width: `${pct}%` }} /></div>
@@ -47,7 +47,7 @@ export function PageTurn({ prev, next, up }: { prev?: Nb; next?: Nb; up?: { href
       {(next || book) && <div className={`${edge} right-4 flex-row-reverse gap-2`}><button onClick={() => flip(1)} aria-label="Next" className={btn}><ChevronRight size={20} /></button>{next && !book && <span className={tip}>{next.title}</span>}</div>}
       {book && <div className="fixed bottom-5 left-1/2 z-30 flex -translate-x-1/2 items-center gap-1 rounded-full border border-zinc-200 bg-white/95 p-1 shadow-[0_10px_30px_-12px_rgba(0,0,0,.35)] backdrop-blur">
         <button onClick={() => flip(-1)} className="flex size-8 items-center justify-center rounded-full text-zinc-600 hover:bg-zinc-100" aria-label="Previous page"><ChevronLeft size={17} /></button>
-        <span className="min-w-[92px] text-center text-[12.5px] font-medium tabular-nums text-zinc-700">Page {pg.at} of {pg.of}</span>
+        <span className="min-w-[92px] text-center text-[16px] font-medium tabular-nums text-zinc-700">Page {pg.at} of {pg.of}</span>
         <button onClick={() => flip(1)} className="flex size-8 items-center justify-center rounded-full text-zinc-600 hover:bg-zinc-100" aria-label="Next page"><ChevronRight size={17} /></button>
       </div>}
       {/* hidden anchors for the N / P / U shortcuts */}
@@ -64,14 +64,14 @@ export function UpNext({ prev, next, up }: { prev?: Nb; next?: Nb; up?: { href: 
   return (
     <div className="mt-16">
       {next && <Link href={next.href} className="group flex items-center gap-4 rounded-2xl border border-zinc-200 bg-zinc-50 p-5 transition hover:border-zinc-300 hover:bg-white hover:shadow-[0_14px_36px_-18px_rgba(0,0,0,.35)]">
-        <span className="min-w-0 flex-1"><span className="text-[11.5px] font-semibold uppercase tracking-[0.1em] text-zinc-400">Up next</span><span className="mt-1 block truncate text-[18px] font-semibold tracking-tight text-zinc-950">{next.title}</span></span>
+        <span className="min-w-0 flex-1"><span className="text-[14.5px] font-semibold uppercase tracking-[0.1em] text-zinc-400">Up next</span><span className="mt-1 block truncate text-[22px] font-semibold tracking-tight text-zinc-950">{next.title}</span></span>
         <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[#853500] text-white shadow-[0_6px_16px_-6px_rgba(133,53,0,.6)] transition group-hover:translate-x-0.5"><ArrowRight size={19} /></span>
       </Link>}
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 px-1 text-[13px]">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 px-1 text-[16.5px]">
         {prev ? <Link href={prev.href} className="inline-flex min-w-0 items-center gap-1.5 text-zinc-500 hover:text-zinc-950"><ChevronLeft size={15} /><span className="truncate">{prev.title}</span></Link> : <span />}
         {up && <Link href={up.href} className="inline-flex items-center gap-1.5 text-zinc-500 hover:text-zinc-950"><CornerLeftUp size={14} />{up.label}</Link>}
       </div>
-      <p className="mt-6 hidden text-center text-[11.5px] text-zinc-400 md:block">Tip: press <kbd className="rounded border border-zinc-200 px-1">N</kbd> or <kbd className="rounded border border-zinc-200 px-1">→</kbd> for the next page, <kbd className="rounded border border-zinc-200 px-1">?</kbd> for every shortcut.</p>
+      <p className="mt-6 hidden text-center text-[14.5px] text-zinc-400 md:block">Tip: press <kbd className="rounded border border-zinc-200 px-1">N</kbd> or <kbd className="rounded border border-zinc-200 px-1">→</kbd> for the next page, <kbd className="rounded border border-zinc-200 px-1">?</kbd> for every shortcut.</p>
     </div>
   );
 }

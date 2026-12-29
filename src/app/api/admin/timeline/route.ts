@@ -1,16 +1,17 @@
 import { sql } from "@/lib/db";
 import { guard, json, fail } from "@/lib/api";
 import { revalidatePath } from "next/cache";
-import { cleanEvent, eventSearch, eventSlug } from "@/lib/content/timeline";
+import { cleanEvent, eventSearch, eventSlug, getCountries } from "@/lib/content/timeline";
 
 /** Eras and every event (hidden ones too), for the Studio. */
 export async function GET() {
   const g = await guard("viewer"); if ("res" in g) return g.res;
-  const [eras, events] = await Promise.all([
+  const [eras, events, countries] = await Promise.all([
     sql`select * from life_eras order by year_from, position`,
     sql`select id, slug, year, month, day, year_to, circa, date_label, title, summary, kind, place, country, people, image, importance, status, position, (body is not null and body <> '') as has_body from life_events order by year, month nulls first, day nulls first, position`,
+    getCountries(),
   ]);
-  return json({ eras, events });
+  return json({ eras, events, countries });
 }
 /** One event, or { import: [...] } for many at once. */
 export async function POST(req: Request) {

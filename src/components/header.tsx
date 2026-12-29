@@ -10,10 +10,9 @@ import { usePrefs } from "./providers";
 
 export function Logo({ compact = false }: { compact?: boolean }) {
   return (
-    <Link href="/" className="logo-link group flex items-center" aria-label="Taptajīvanam home"
+    <Link href="/" className="logo-link flex items-center" aria-label="Taptajivanam home"
       onClick={(e) => { if (window.location.pathname === "/") { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); } }}>
-      <span className="logo-medal relative z-10 flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-full">{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/logo.png" alt="" className="h-full w-full rounded-full object-cover" /></span>
-      {!compact && <span className="logo-box -ml-3.5 py-[5px] pl-5 pr-3.5 text-[13.5px] font-bold leading-none tracking-[-0.02em] text-ink">Taptajīvanam</span>}
+      <span className={`logo-word ${compact ? "text-[20px]" : "text-[22px] sm:text-[24px]"}`}>Taptajivanam</span>
     </Link>
   );
 }

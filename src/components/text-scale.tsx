@@ -43,9 +43,9 @@ export function TextSizeControl({ className = "", big = false }: { className?: s
   const b = `flex items-center justify-center rounded-full font-semibold text-ink-2 transition hover:bg-band disabled:opacity-30 ${big ? "h-9 w-10" : "h-7 w-8"}`;
   return (
     <div className={`flex items-center gap-0.5 rounded-full border border-line bg-white p-0.5 ${className}`} aria-label="Text size" role="group">
-      <button onClick={() => set(SCALES[Math.max(0, i - 1)])} disabled={i <= 0} aria-label="Smaller text" title="Smaller text" className={`${b} text-[12px]`}>A−</button>
-      <span className={`min-w-[2.6rem] text-center tabular-nums text-ink-3 ${big ? "text-[12.5px]" : "text-[11px]"}`}>{Math.round(k * 100)}%</span>
-      <button onClick={() => set(SCALES[Math.min(SCALES.length - 1, i + 1)])} disabled={i >= SCALES.length - 1} aria-label="Bigger text" title="Bigger text" className={`${b} text-[15px]`}>A+</button>
+      <button onClick={() => set(SCALES[Math.max(0, i - 1)])} disabled={i <= 0} aria-label="Smaller text" title="Smaller text" className={`${b} text-[15px]`}>A−</button>
+      <span className={`min-w-[2.6rem] text-center tabular-nums text-ink-3 ${big ? "text-[16px]" : "text-[14px]"}`}>{Math.round(k * 100)}%</span>
+      <button onClick={() => set(SCALES[Math.min(SCALES.length - 1, i + 1)])} disabled={i >= SCALES.length - 1} aria-label="Bigger text" title="Bigger text" className={`${b} text-[19px]`}>A+</button>
     </div>
   );
 }

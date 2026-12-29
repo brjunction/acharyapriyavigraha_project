@@ -47,25 +47,25 @@ export function SearchPalette() {
               if (e.key === "ArrowUp") { e.preventDefault(); setSel((s) => Math.max(0, s - 1)); }
               if (e.key === "Enter" && flat[sel]) go(flat[sel].href);
             }}
-            placeholder="Search lectures, quotes, verses, places, dates…" className="h-[60px] flex-1 bg-transparent text-[14.5px] text-ink outline-none placeholder:text-ink-3" />
-          <kbd className="rounded-md border border-line px-1.5 py-0.5 text-[11px] text-ink-3">Esc</kbd>
+            placeholder="Search lectures, quotes, verses, places, dates…" className="h-[60px] flex-1 bg-transparent text-[18.5px] text-ink outline-none placeholder:text-ink-3" />
+          <kbd className="rounded-md border border-line px-1.5 py-0.5 text-[14px] text-ink-3">Esc</kbd>
         </div>
         <div className="max-h-[56vh] overflow-y-auto p-2">
           {results.map((g) => (
             <div key={g.title} className="mb-1">
-              <p className="px-3 pb-1 pt-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-3">{g.title}</p>
+              <p className="px-3 pb-1 pt-2.5 text-[14px] font-semibold uppercase tracking-[0.16em] text-ink-3">{g.title}</p>
               {g.items.map((r) => { idx++; const i = idx; const I = r.icon; return (
                 <button key={r.href + r.label} onMouseEnter={() => setSel(i)} onClick={() => go(r.href)}
                   className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition ${sel === i ? "bg-saffron-tint" : ""}`}>
                   <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${sel === i ? "bg-saffron text-white" : "bg-band text-saffron"}`}><I size={16} strokeWidth={1.8} /></span>
-                  <span className="min-w-0 flex-1"><span className="block truncate text-[13.5px] font-medium text-ink">{r.label}</span>{r.sub && <span className="block truncate text-[12px] text-ink-3">{r.sub}</span>}</span>
+                  <span className="min-w-0 flex-1"><span className="block truncate text-[17px] font-medium text-ink">{r.label}</span>{r.sub && <span className="block truncate text-[15px] text-ink-3">{r.sub}</span>}</span>
                   {sel === i ? <CornerDownLeft size={15} className="text-saffron" /> : <ArrowRight size={14} className="text-ink-3 opacity-0" />}
                 </button>
               ); })}
             </div>
           ))}
         </div>
-        <div className="flex items-center justify-between border-t border-line bg-page/60 px-5 py-2.5 text-[11.5px] text-ink-3">
+        <div className="flex items-center justify-between border-t border-line bg-page/60 px-5 py-2.5 text-[14.5px] text-ink-3">
           <span>Spelling-tolerant: “krishna”, “gaura”, “bhubaneswar 1993”, “SB 1.2.6”</span>
           <span className="hidden sm:inline">↑ ↓ to move · Enter to open</span>{q.trim().length > 1 && <button onClick={() => go(`/search?q=${encodeURIComponent(q.trim())}`)} className="font-medium text-ink underline underline-offset-2">See every result</button>}
         </div>

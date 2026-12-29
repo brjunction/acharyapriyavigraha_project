@@ -57,7 +57,7 @@ async function buildNav(): Promise<FSec[]> {
   const groups: Record<string, FGroup[]> = {
     gurudeva: [
       { key: "timeline", title: "Life timeline", count: tl[0]?.n || undefined },
-      ...(diary.length ? diary.map((r) => ({ key: `diary-${r.y || "undated"}`, title: `His Diary, ${r.y || "undated"}`, count: r.n })) : [{ key: "diary-undated", title: "His Diary", count: 0 }]),
+      ...(diary.length ? diary.map((r) => ({ key: `diary-${r.y || "undated"}`, title: `Devotional Diary, ${r.y || "undated"}`, count: r.n })) : [{ key: "diary-undated", title: "Devotional Diary", count: 0 }]),
       ...ARCH.map((k) => ({ key: k, title: COLLECTIONS[k].label, count: arch.find((a) => a.collection === k)?.n || 0 })),
     ],
     tattva: [...(verseN ? [{ key: "verses", title: "Verse index", count: verseN }] : []), ...childrenOf(tps, null).filter((t) => !t.parent || !tps.some((x) => x.name === t.parent)).map((t) => ({ key: t.slug, title: t.name, count: t.deep || undefined }))],
@@ -157,7 +157,7 @@ export async function groupPage(sec: string, g: string): Promise<Page | null> {
     if (g.startsWith("diary-")) {
       const y = g.slice(6); const rows = (await q(sql`select slug, date, date_note, translation from diary_entries where status = 'published' and coalesce(translation, '') <> '' and coalesce(extract(year from date)::int, 0) = ${yr(y)} order by date nulls last, position`)) as any[];
       const fmt = (d: string) => new Date(d).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-      return { title: `His Diary, ${y === "undated" ? "undated pages" : y}`, intro: `Prayers to Śrī Gopāl Jiu — ${rows.length} pages.`, blocks: rows.map((r) => ({ id: r.slug, title: r.date ? fmt(r.date) : r.date_note || "Undated", text: r.translation })) };
+      return { title: `Devotional Diary, ${y === "undated" ? "undated pages" : y}`, intro: `Prayers to Śrī Gopāl Jiu — ${rows.length} pages.`, blocks: rows.map((r) => ({ id: r.slug, title: r.date ? fmt(r.date) : r.date_note || "Undated", text: r.translation })) };
     }
     const c = COLLECTIONS[g]; if (!c) return null;
     const rows = (await q(sql`select slug, title, subtitle, person, person_role, recipient, to_char(date, 'YYYY-MM-DD') as d, year, date_label, place, summary, body, chapters, s.title as section from archive_items i left join archive_sections s on s.collection = i.collection and s.key = i.section where i.collection = ${g} and i.status = 'published' order by s.position nulls last, coalesce(i.date, make_date(i.year, 1, 1)) nulls last, i.position, i.title`)) as any[];
