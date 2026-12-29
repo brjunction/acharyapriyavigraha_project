@@ -33,12 +33,12 @@ export const MENUS: NavMenu[] = [
         l("/gurudeva/radha-gopal-jiu", "His Beloved Deity", "Śrī Śrī Rādhā-Gopāl Jiu", GopalJiu as unknown as LucideIcon),
         l("/gurudeva/diaries", "His Diary", "His prayers to Śrī Gopāl Jiu", NotebookPen),
         l("/gurudeva/timeline", "Life Timeline", "His life, year by year", Clock),
-        l("/gurudeva/pastimes-and-glorifications", "Pastimes & Glorifications", "Those who knew him remember and glorify him", HandHeart),
         l("/gurudeva/on-this-day", "On this day", "His life, lectures and diary on today’s date", CalendarHeart),
       ]),
       g("Meditation", [
         l("/gurudeva/gallery", "Gallery", "Portraits, deities, festivals, travels", Image),
         l("/gurudeva/smriti-bhavan", "Smṛti Bhavan", "His belongings, his places and everything related to him", Landmark),
+        l("/gurudeva/pastimes-and-glorifications", "Pastimes & Glorifications", "Those who knew him remember and glorify him", HandHeart),
       ]),
       g("Lineage & Disciples", [
         l("/gurudeva/guru-parampara", "Guru Paramparā", "The disciplic succession", GitBranch),
