@@ -11,7 +11,7 @@ export const GURUDEVA_TABS = [
 ] as const;
 /** Pages reached from inside another part: which part they belong to. */
 export const PART_OF: Record<string, string> = {
-  "/gurudeva/memories": "/gurudeva/pastimes-and-glorifications", "/gurudeva/glorifications": "/gurudeva/pastimes-and-glorifications",
+  "/gurudeva/memories": "/gurudeva/pastimes-and-glorifications", "/gurudeva/glorifications": "/gurudeva/pastimes-and-glorifications", "/gurudeva/pastimes": "/gurudeva/pastimes-and-glorifications", "/gurudeva/vyasa-puja": "/gurudeva/pastimes-and-glorifications",
   "/gurudeva/personal-belongings": "/gurudeva/smriti-bhavan", "/gurudeva/projects-in-his-relation": "/gurudeva/smriti-bhavan", "/gurudeva/taptajivanam-projects": "/gurudeva/smriti-bhavan",
   "/gurudeva/temples": "/gurudeva/projects", ...Object.fromEntries(["iskcon-bhubaneswar", "iskcon-gadei-giri", "iskcon-pattamundai", "iskcon-vrajapali", "iskcon-jantaribol", "iskcon-jagatsinghpur", "atala-goshala"].map((x) => [`/gurudeva/${x}`, "/gurudeva/projects"])),
 };

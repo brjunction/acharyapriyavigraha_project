@@ -1,6 +1,7 @@
 import { sql } from "@/lib/db";
 import { guard, json } from "@/lib/api";
 import { revalidatePath } from "next/cache";
+import { cleanPages } from "@/lib/content/issue-pages";
 import { cleanToc } from "@/lib/content/toc";
 
 /** One issue with its articles, in order. */
@@ -19,6 +20,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ iid: s
   else {
     const day = b.date ? String(b.date).slice(0, 10) : null;
     await sql`update magazine_issues set number = ${b.number || null}, title = ${b.title || null}, date = ${day}, year = ${b.year ? Number(b.year) : day ? Number(day.slice(0, 4)) : null}, cover = ${b.cover || null}, pdf_url = ${b.pdf_url || null}, url = ${b.url || null}, description = ${b.description || null}, status = ${b.status || "published"}, toc = case when ${"toc" in b} then ${cleanToc(b.toc)}::jsonb else toc end, updated_at = now() where id = ${iid}`;
+    const pages = cleanPages(b.pages); if (pages) try { await sql`update magazine_issues set pages = ${JSON.stringify(pages)}::jsonb where id = ${iid}`; } catch {} // the pictures are an extra: without them the issue opens from its PDF
   }
   revalidatePath("/teachings/magazines", "layout"); revalidatePath("/teachings/articles", "layout"); return json({ ok: true });
 }

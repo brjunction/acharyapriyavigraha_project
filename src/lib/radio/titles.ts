@@ -27,5 +27,6 @@ export const withoutPart = (title: string) => part(title.trim()).base;
 export function notForAir(title: string, date: string | null) {
   if (date && date >= "1996-02-09") return true;
   for (const m of title.matchAll(/\b96-(\d{2})-(\d{2})/g)) if (`96-${m[1]}-${m[2]}` >= "96-02-09") return true;
-  return /homage|glorification|phone conversation|^PC\b/i.test(title);
+  // (his own lectures in glorification of others stay on)
+  return /homage|gurudeva glorification|glorification of (?:śrīla |srila )?(?:gurudeva|gour govinda)|phone conversation|^PC\b/i.test(title);
 }

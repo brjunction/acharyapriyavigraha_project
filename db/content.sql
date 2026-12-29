@@ -199,3 +199,6 @@ alter table books add column if not exists kind text not null default 'book';
 -- 12 Nov 2026 · Gauḍīya library categories (like the index of Gauḍīya Grantha Mandira); a book's category is books.subject (the category's slug)
 create table if not exists gaudiya_categories (id uuid primary key default gen_random_uuid(), slug text not null unique, name text not null, description text, parent_id uuid references gaudiya_categories(id) on delete cascade, position int not null default 0);
 alter table books add column if not exists subject text;
+
+-- pictures of an issue's pages, made in the Studio when its PDF is uploaded: {pdf, w, h, pages: [addresses]}
+alter table if exists magazine_issues add column if not exists pages jsonb;

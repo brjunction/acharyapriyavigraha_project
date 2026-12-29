@@ -1,5 +1,6 @@
 /* New home page sections, in the owner's design language: tracked saffron kickers, semibold headings,
    two-column sections with a living preview beside the words, soft cream bands, pill buttons. */
+import { picSet } from "@/lib/pic";
 import Link from "next/link";
 import { ArrowRight, Headphones, Music2, Video, BookOpen, Quote, Network, NotebookPen, Image as ImageIcon, Mail, HandHeart, MapPin, Gift, History, Search, Languages, Keyboard, Columns2, FileText, Newspaper, HeartHandshake, Mic, PenLine, Images, Code2, Download, WifiOff, MonitorDown, ChevronRight, type LucideIcon } from "lucide-react";
 import { durText } from "@/lib/content/text";
@@ -140,7 +141,7 @@ export function ReadSection({ books, total }: { books: HomeBook[]; total: number
           <div className="grid grid-cols-3 gap-4 sm:grid-cols-4">{books.slice(0, 8).map((b) => (
             <Link key={b.slug} href={`/books/${b.slug}`} className="group">
               <span className="relative block aspect-[3/4] overflow-hidden rounded-[2px_6px_6px_2px] bg-gradient-to-br from-[#7a3a10] to-[#3f1a05] shadow-[0_10px_20px_-12px_rgba(0,0,0,0.5)] transition group-hover:-translate-y-1">
-                {b.cover_url ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={b.cover_url} alt={b.title} loading="lazy" className="h-full w-full object-cover" /> : <span className="flex h-full items-center justify-center p-2 text-center text-[11px] leading-snug text-[#f3d9a4]">{b.title}</span>}
+                {b.cover_url ? /* eslint-disable-next-line @next/next/no-img-element */ <img {...picSet(b.cover_url, "200px")} alt={b.title} loading="lazy" className="h-full w-full object-cover" /> : <span className="flex h-full items-center justify-center p-2 text-center text-[11px] leading-snug text-[#f3d9a4]">{b.title}</span>}
                 <span className="absolute inset-y-0 left-0 w-1.5 bg-gradient-to-r from-black/30 to-transparent" />
               </span>
               <span className="mt-1.5 block truncate text-[11.5px] text-ink-2">{b.title}</span>

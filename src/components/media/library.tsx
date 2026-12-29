@@ -62,7 +62,7 @@ function AdvancedLibrary({ items, mode }: { items: MediaItem[]; mode: Mode }) {
 
   const pass = (l: MediaItem, skip?: string) => (!q || fold(`${l.title} ${l.place} ${l.country} ${l.scripture ?? ""} ${l.topics.join(" ")} ${l.date} ${l.series ?? ""} ${l.type} ${l.singer ?? ""} ${l.song ?? ""}`).includes(fold(q)))
     && (!text || l.transcribed) && facets.every((f) => f.k === skip || !sel[f.k]?.length || paths(f, l).some((p) => under(p, sel[f.k])));
-  const list = useMemo(() => items.filter((l) => pass(l)).sort((a, b) => sort === "new" ? b.date.localeCompare(a.date) : sort === "old" ? (a.date || "9").localeCompare(b.date || "9") : sort === "title" ? a.title.localeCompare(b.title) : sort === "short" ? (a.duration || 1e9) - (b.duration || 1e9) : b.duration - a.duration), [items, sel, q, text, sort]); // eslint-disable-line
+  const list = useMemo(() => items.filter((l) => pass(l)).sort((a, b) => sort === "new" ? b.date.localeCompare(a.date) || num(a.title, b.title) : sort === "old" ? (a.date || "9").localeCompare(b.date || "9") || num(a.title, b.title) : sort === "title" ? num(a.title, b.title) : sort === "short" ? (a.duration || 1e9) - (b.duration || 1e9) : b.duration - a.duration), [items, sel, q, text, sort]); // eslint-disable-line
   const active = facets.filter((f) => sel[f.k]?.length);
   const transcribed = items.filter((l) => l.transcribed).length;
   const noun = mode === "video" ? "videos" : mode === "kirtan" ? "recordings" : "lectures";
@@ -225,7 +225,7 @@ function BasicAudio({ items }: { items: MediaItem[] }) {
   const [open, setOpen] = useState<BKey | null>(null);
   const match = (l: MediaItem, skip?: BKey) => (!q || fold(`${l.title} ${l.place} ${l.country} ${l.scripture ?? ""} ${l.topics.join(" ")} ${l.date} ${l.series ?? ""} ${l.type}`).includes(fold(q)))
     && BASIC.every((b) => b.k === skip || !pick[b.k] || b.get(l).includes(pick[b.k]!));
-  const list = useMemo(() => items.filter((l) => match(l)).sort((a, b) => b.date.localeCompare(a.date)), [items, q, pick]); // eslint-disable-line
+  const list = useMemo(() => items.filter((l) => match(l)).sort((a, b) => b.date.localeCompare(a.date) || num(a.title, b.title)), [items, q, pick]); // eslint-disable-line
   const BP = usePages(list, 30, [q, pick]);
   const choices = useMemo(() => {
     if (!open) return [];

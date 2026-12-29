@@ -20,10 +20,17 @@ export const COLLECTIONS: Record<string, Collection> = {
   },
   glorifications: {
     key: "glorifications", label: "Glorifications", singular: "offering", base: "/gurudeva/glorifications", layout: "quotes", icon: "Gift", sort: "date",
-    intro: "Vyāsa-pūjā offerings, poems and glorifications of Śrīla Gurudeva by his disciples, grand-disciples and other Vaiṣṇavas.",
-    sections: [["disciples", "By his disciples", "Vyāsa-pūjā offerings"], ["grand-disciples", "By grand-disciples", ""], ["vaishnavas", "By godbrothers & Vaiṣṇavas", ""], ["poems", "Poems & songs", ""]],
-    fields: ["person", "person_role", "year", "date_label", "place", "cover", "summary", "body", "media", "tags"],
-    labels: { person: ["Written by"], year: ["Vyāsa-pūjā year"], summary: ["A line to show on the card"] },
+    intro: "Glorifications of Śrīla Gurudeva by his disciples, grand-disciples, godbrothers and other Vaiṣṇavas.",
+    sections: [["disciples", "By his disciples", ""], ["grand-disciples", "By grand-disciples", ""], ["vaishnavas", "By godbrothers & Vaiṣṇavas", ""], ["poems", "Poems & songs", ""], ["articles", "Articles & talks", ""], ["books", "Books & booklets", ""]],
+    fields: ["person", "person_role", "year", "date", "date_label", "place", "cover", "summary", "body", "media", "links", "tags"],
+    labels: { person: ["Written by"], summary: ["A line to show on the card"] },
+  },
+  vyasapuja: {
+    key: "vyasapuja", label: "Vyāsa-pūjā", singular: "writing", base: "/gurudeva/vyasa-puja", layout: "quotes", icon: "Lotus", sort: "date",
+    intro: "Letters, offerings, poems and articles for the Vyāsa-pūjā of Śrīla Gurudeva, kept year by year.",
+    sections: [["offerings", "Offerings & letters", "What devotees wrote to him for his Vyāsa-pūjā"], ["poems", "Poems & songs", ""], ["articles", "Articles", "Writings about him and about Vyāsa-pūjā"], ["reports", "Festival reports", "How the day was celebrated"], ["books", "Vyāsa-pūjā books", "Whole books of offerings, as PDF or link"], ["his-words", "His own words", "What Śrīla Gurudeva said about Vyāsa-pūjā"]],
+    fields: ["person", "person_role", "year", "date", "date_label", "place", "cover", "summary", "body", "images", "media", "links", "tags"],
+    labels: { person: ["Written by"], person_role: ["Who they are", "e.g. disciple, grand-disciple, godbrother"], year: ["Vyāsa-pūjā year", "The writing stands under this year on the website"], date: ["Date written"], cover: ["Photo of the writer"], images: ["Scans of the letter", "Each page as a picture"], summary: ["One line to show in the list", "Their own words, or leave empty"], media: ["Audio or video of this offering", "YouTube or MP3 link"], links: ["Where it can be read", "Label | link. Used when the full text is not written here, and for PDF books"] },
   },
   letters: {
     key: "letters", label: "Letters", singular: "letter", base: "/gurudeva/letters", layout: "letters", icon: "Mail", sort: "date",
@@ -83,7 +90,7 @@ export const COLLECTIONS: Record<string, Collection> = {
     labels: { subtitle: ["Short description"], links: ["Link", "Label | https://…"] },
   },
 };
-export const ARCHIVE_ORDER = ["memories", "glorifications", "gallery", "places", "belongings", "letters", "disciples", "centres", "projects", "prabhupada"];
+export const ARCHIVE_ORDER = ["memories", "glorifications", "vyasapuja", "gallery", "places", "belongings", "letters", "disciples", "centres", "projects", "prabhupada"];
 export const coll = (k: string) => COLLECTIONS[k];
 export const has = (c: Collection, f: FieldKey) => c.fields.includes(f);
 export const labelOf = (c: Collection, f: FieldKey, fallback: string) => c.labels?.[f]?.[0] || fallback;

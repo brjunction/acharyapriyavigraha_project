@@ -1,8 +1,8 @@
 "use client";
-import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Search, X } from "lucide-react";
 import { MagCover } from "./mag-cover";
+import { OpenIssue } from "@/components/books/open-link";
 
 type Issue = { slug: string; number: string | null; title: string | null; date: string | null; year: number | null; cover: string | null; n?: number; toc?: { title: string; page: number }[] | null };
 const fold = (s: string) => s.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -26,12 +26,12 @@ export function IssueGrid({ mag, issues }: { mag: string; issues: Issue[] }) {
       {years.map((y) => { const list = hits.filter((i) => yearOf(i) === y); return (
         <section key={y} id={`y-${y}`} className="scroll-mt-32 pt-8">
           <h2 className="mb-5 flex items-baseline gap-2 border-b border-line pb-2 text-[15px] font-semibold tabular-nums text-ink">{y || "Undated"}<span className="text-[12px] font-normal text-ink-3">{list.length}</span></h2>
-          <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-4 lg:grid-cols-6">{list.map((i) => { const match = f ? (i.toc || []).filter((t) => fold(t.title).includes(f)).slice(0, 2) : []; return (
-            <Link key={i.slug} href={`/teachings/magazines/${mag}/${i.slug}`} className="group" title={(i.toc || []).map((t) => t.title).join(" · ") || undefined}><MagCover src={i.cover} label={label(i)} className="transition group-hover:-translate-y-0.5" />
-              <span className="mt-2 block text-[13.5px] font-medium leading-snug text-ink group-hover:underline">{label(i)}</span>
+          <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 lg:grid-cols-5 lg:gap-x-10">{list.map((i) => { const match = f ? (i.toc || []).filter((t) => fold(t.title).includes(f)).slice(0, 2) : []; return (
+            <OpenIssue key={i.slug} href={`/teachings/magazines/${mag}/${i.slug}`} className="group" title={(i.toc || []).map((t) => t.title).join(" · ") || undefined}><MagCover src={i.cover} label={label(i)} className="transition duration-300 group-hover:-translate-y-1" />
+              <span className="mt-3 block text-[13.5px] font-medium leading-snug text-ink group-hover:underline">{label(i)}</span>
               <span className="block text-[12px] text-ink-3">{[i.date ? new Date(i.date).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : null, i.n ? `${i.n} articles` : null].filter(Boolean).join(" · ")}</span>
               {match.map((t) => <span key={t.title} className="mt-1 block text-[12px] leading-snug text-saffron">p. {t.page} · {t.title}</span>)}
-            </Link>); })}</div>
+            </OpenIssue>); })}</div>
         </section>); })}
     </>
   );

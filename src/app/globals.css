@@ -816,8 +816,8 @@ html.tj-immersive body { overflow: hidden; }
 .pr-ib:hover { opacity: 1; background: rgba(127,110,90,.14); } .pr-ib:disabled { opacity: .3; }
 .pr-flow { box-sizing: border-box; will-change: transform; overflow: visible; }
 .pr-flow .pr-sec { display: none; } .pr-flow .pr-sec.on { display: block; }
-.pr-flow .pr-end { display: block; height: 1px; }
-.pr-flow .pr-ch { font-family: inherit; font-size: 1.5em; font-weight: 600; line-height: 1.25; margin: 2.2em 0 1.4em; text-align: left; break-after: avoid; letter-spacing: -0.01em; }
+.pr-flow .pr-end { display: block; height: 1px; margin-top: -1px; }
+.pr-flow .pr-ch { font-family: inherit; font-size: 1.5em; font-weight: 600; line-height: 1.25; margin: var(--pr-top, 2.2em) 0 1.4em; text-align: left; break-after: avoid; letter-spacing: -0.01em; }
 .pr-flow .pr-num { display: block; margin-bottom: .45em; font-size: .5em; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--rd-muted); }
 .pr-flow .book-body p { margin: 0 0 var(--pr-para) !important; text-indent: var(--pr-indent); orphans: 2; widows: 2; }
 .pr-flow .book-body p, .pr-flow .book-body li { hyphens: inherit; font-weight: inherit; letter-spacing: inherit; word-spacing: inherit; }
@@ -828,9 +828,10 @@ html.tj-immersive body { overflow: hidden; }
 .pr-flow figure, .pr-flow table, .pr-flow blockquote, .pr-flow pre { break-inside: avoid; }
 .pr-fade { animation: pr-fade .32s ease; } @keyframes pr-fade { from { opacity: .15; } to { opacity: 1; } }
 .pr-sheet { animation: pr-sheet .26s cubic-bezier(.22,.8,.24,1); } @keyframes pr-sheet { from { transform: translateX(-28px); opacity: 0; } to { transform: none; opacity: 1; } } @keyframes pr-sheet-r { from { transform: translateX(28px); opacity: 0; } to { transform: none; opacity: 1; } }
+.pg-next { animation: pr-sheet-r .28s cubic-bezier(.22,.8,.24,1); } .pg-prev { animation: pr-sheet .28s cubic-bezier(.22,.8,.24,1); } .pg-fade { animation: pg-fade .24s ease; } @keyframes pg-fade { from { opacity: 0; } }
 .pr-range { accent-color: #b5651d; }
 ::highlight(pr-find) { background: rgba(233,180,108,.45); }
-@media (prefers-reduced-motion: reduce) { .pr-fade, .pr-sheet { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .pr-fade, .pr-sheet, .pg-next, .pg-prev, .pg-fade { animation: none; } }
 /* ---- PDF reader: pdf.js text layer (invisible text over each page, for selecting and search matches) */
 .textLayer { position: absolute; text-align: initial; inset: 0; overflow: clip; opacity: 1; line-height: 1; text-size-adjust: none; forced-color-adjust: none; transform-origin: 0 0; caret-color: CanvasText; z-index: 0; }
 .textLayer :is(span, br) { color: transparent; position: absolute; white-space: pre; cursor: text; transform-origin: 0% 0%; }
@@ -1020,3 +1021,23 @@ html.tj-immersive body { overflow: hidden; }
 /* on a laptop the question takes the place of the room bar, so that it never covers what it asks about */
 @media (hover: hover) and (pointer: fine) { .bh-ask { bottom: 20px; } .bh-aside { opacity: 0; pointer-events: none; } }
 @media (hover: none), (pointer: coarse) { .bh-ask { bottom: 214px; } }
+
+/* Vyāsa-pūjā: the garland of years */
+.gl-string { stroke-dasharray: 1; animation: gl-draw 1.1s cubic-bezier(.4,0,.2,1) both; }
+.gl-bead { animation: gl-in .4s ease both; }
+.gl-bloom { transition: transform .35s cubic-bezier(.2,.9,.3,1.3); animation: gl-bloom .6s cubic-bezier(.2,.9,.3,1.25) both; }
+.gl-year { cursor: pointer; outline: none; transition: opacity .3s; }
+.gl-year:hover .gl-bloom { transform: scale(1.14) rotate(8deg); }
+.gl-year[data-on] .gl-bloom { transform: scale(1.32); }
+.gl-year[data-dim] { opacity: .42; }
+.gl-year[data-dim]:hover { opacity: 1; }
+.gl-year:focus-visible .gl-label { text-decoration: underline; }
+.gl-label { font-size: 13.5px; font-weight: 500; fill: var(--ink-2); font-variant-numeric: tabular-nums; transition: fill .2s; }
+.gl-year:hover .gl-label, .gl-year[data-on] .gl-label { fill: #853500; }
+.gl-year[data-on] .gl-label { font-weight: 700; }
+@keyframes gl-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes gl-in { from { opacity: 0; } }
+@keyframes gl-bloom { from { opacity: 0; transform: scale(.2) rotate(-40deg); } }
+@media (prefers-reduced-motion: reduce) { .gl-string, .gl-bead, .gl-bloom { animation: none; transition: none; } }
+/* Imported texts carry their own "justify"; in the reader, the reader's choice of alignment wins. */
+.pr-flow .book-body [style*="text-align:justify"], .pr-flow .book-body [style*="text-align: justify"] { text-align: inherit !important; }
