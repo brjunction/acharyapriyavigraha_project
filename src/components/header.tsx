@@ -57,7 +57,7 @@ function MegaPanel({ menu, onNavigate, onPin, controls }: { menu: NavMenu; onNav
   );
   return (
     <div className={`acc-${ACCENT[menu.key]} mega-enter overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-lg)]`}>
-      <div className="grid min-h-[440px]" style={{ gridTemplateColumns: fly ? "210px 220px minmax(0,1fr)" : "220px minmax(0,1fr)" }}>
+      <div className={`grid ${links.length <= 5 ? "min-h-[220px]" : "min-h-[440px]"}`} style={{ gridTemplateColumns: fly ? "210px 220px minmax(0,1fr)" : "220px minmax(0,1fr)" }}>
         <aside className="relative flex flex-col overflow-hidden p-4 text-white" style={{ background: "linear-gradient(165deg, var(--acc), color-mix(in srgb, var(--acc) 55%, #000))" }}>
           <Rosette className="spin-slow pointer-events-none absolute -bottom-20 -right-20 h-56 w-56 text-white/[0.16]" />
           <span className="relative mb-2.5 flex h-9 w-9 items-center justify-center rounded-xl bg-white/15 backdrop-blur"><I size={18} strokeWidth={1.7} /></span>
@@ -238,7 +238,7 @@ export function Header() {
   const show = (k: string) => { if (timer.current) clearTimeout(timer.current); setActive(k); };
   const hide = () => { if (timer.current) clearTimeout(timer.current); timer.current = setTimeout(() => { if (!pinned.current) setActive(null) }, 150); };
   const menu = MENUS.find((m) => m.key === active);
-  const wide = menu && (menu.layout === "flyout" ? 1080 : menu.layout === "tiles" ? 880 : menu.groups.length >= 4 ? 1240 : menu.groups.length === 3 ? 980 : 780);
+  const wide = menu && (menu.layout === "flyout" ? 1080 : menu.layout === "tiles" ? 880 : menu.groups.length >= 4 ? 1240 : menu.groups.length === 3 ? 980 : menu.key === "about" ? 860 : 780);
 
   return (
     <header className="site-header sticky top-0 z-50">
