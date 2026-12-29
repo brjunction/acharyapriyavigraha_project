@@ -3,9 +3,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { ArrowRight, ChevronDown, Menu, Search, X } from "lucide-react";
-import { siteMenus, type SiteMenu, type SiteMenuGroup } from "@/lib/simple-nav";
-import { useSimpleCfg } from "./menus-context";
+import { Menu, Search, X } from "lucide-react";
+import type { NavGroup, NavMenu } from "@/lib/nav";
+import { useMenus } from "./menus-context";
 import { usePrefs } from "./providers";
 
 export function Logo({ compact = false }: { compact?: boolean }) {
@@ -19,58 +19,61 @@ export function Logo({ compact = false }: { compact?: boolean }) {
 
 const hit = (path: string, href: string) => href !== "/" && (path === href || path.startsWith(href + "/"));
 /** The menu link for the page being read: the closest match, so /about/contact marks Contact and not About as well. */
-function currentHref(path: string, menus: SiteMenu[]) {
+function currentHref(path: string, menus: NavMenu[]) {
   return menus.flatMap((m) => m.groups.flatMap((g) => g.links)).map((l) => l.href).filter((h) => hit(path, h)).sort((a, b) => b.length - a.length)[0];
 }
-const holds = (m: SiteMenu, href?: string) => !!href && m.groups.some((g) => g.links.some((l) => l.href === href));
+const holds = (m: NavMenu, path: string, here?: string) => (here ? m.groups.some((g) => g.links.some((l) => l.href === here)) : hit(path, m.href));
 const extOf = (h: string) => (h.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {});
+const size = (m: NavMenu) => m.groups.reduce((n, g) => n + g.links.length, 0);
 
-/** Laptop: a photo with the section's name, and the pages beside it in plain columns. */
-function Panel({ menu, here, onNavigate }: { menu: SiteMenu; here?: string; onNavigate: () => void }) {
+/** The laptop menu's columns: a long section takes two, and two short ones share one. */
+function columnsOf(menus: NavMenu[]) {
+  const cols: { menus: NavMenu[]; span: 1 | 2 }[] = [];
+  for (const m of menus) {
+    const last = cols.at(-1);
+    if (last?.span === 1 && last.menus.length === 1 && size(last.menus[0]) <= 8 && size(m) <= 8) last.menus.push(m);
+    else cols.push({ menus: [m], span: size(m) > 14 ? 2 : 1 });
+  }
+  return cols;
+}
+
+function Group({ g, here, onNavigate, phone = false }: { g: NavGroup; here?: string; onNavigate: () => void; phone?: boolean }) {
   return (
-    <div className="mega-enter flex overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-lg)]">
-      <Link href={menu.href} onClick={onNavigate} className="group relative w-[200px] shrink-0 overflow-hidden bg-band">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={menu.photo} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: menu.pos }} />
-        <span className="absolute inset-x-0 bottom-0 flex items-center gap-1.5 bg-gradient-to-t from-black/80 to-transparent px-4 pb-3.5 pt-12 text-[16px] leading-tight text-white">{menu.all}<ArrowRight size={15} className="shrink-0 transition-transform group-hover:translate-x-0.5" /></span>
-      </Link>
-      <div className="flex min-h-[230px] flex-1 gap-3 p-4">
-        {menu.groups.map((g) => (
-          <div key={g.title} className="min-w-0 flex-1">
-            {g.title && <p className="px-3 pb-1 pt-1 text-[14.5px] text-saffron">{g.title}</p>}
-            <ul>
-              {g.links.map((l) => (
-                <li key={l.href + l.label}>
-                  <Link href={l.href} {...extOf(l.href)} onClick={onNavigate} aria-current={l.href === here ? "page" : undefined}
-                    className={`block rounded-lg px-3 py-[7px] text-[17px] leading-snug transition-colors hover:bg-saffron-tint hover:text-saffron ${l.href === here ? "bg-saffron-soft text-saffron" : "text-ink"}`}>{l.label}</Link>
-                </li>))}
-            </ul>
+    <div className={`break-inside-avoid ${phone ? "pb-3" : "pb-2.5"}`}>
+      <p className={`px-2 text-saffron ${phone ? "pb-0.5 pt-1 text-[15.5px]" : "text-[15px]"}`}>{g.title}</p>
+      <ul>
+        {g.links.map((l) => (
+          <li key={l.href + l.label}>
+            <Link href={l.href} {...extOf(l.href)} onClick={onNavigate} aria-current={l.href === here ? "page" : undefined}
+              className={`flex items-center rounded-md px-2 leading-[1.25] transition-colors hover:bg-saffron-tint hover:text-saffron ${phone ? "min-h-10 py-1.5 text-[17px]" : "py-[4px] text-[16.5px]"} ${l.href === here ? "bg-saffron-soft text-saffron" : "text-ink"}`}>{l.label}</Link>
+          </li>))}
+      </ul>
+    </div>
+  );
+}
+
+/** Laptop: the whole menu at once. The section the mouse is on is softly marked. */
+function Panel({ menus, active, here, onNavigate }: { menus: NavMenu[]; active: string; here?: string; onNavigate: () => void }) {
+  const cols = columnsOf(menus);
+  return (
+    <div className="mega-enter max-h-[calc(100dvh-80px)] overflow-y-auto rounded-2xl border border-line bg-surface p-3 shadow-[var(--shadow-lg)]">
+      <div className="grid gap-1" style={{ gridTemplateColumns: cols.map((c) => `minmax(0, ${c.span}fr)`).join(" ") }}>
+        {cols.map((c) => (
+          <div key={c.menus[0].key} className="flex flex-col gap-1">
+            {c.menus.map((m) => (
+              <section key={m.key} className={`flex-1 rounded-xl px-2 pb-1 pt-3 transition-colors ${active === m.key ? "bg-page" : ""}`}>
+                <h2 className="mb-2 px-2"><Link href={m.href} onClick={onNavigate} className="text-[20px] font-bold leading-tight text-ink hover:text-saffron">{m.label}</Link></h2>
+                <div className={c.span === 2 ? "columns-2 gap-2" : ""}>{m.groups.map((g) => <Group key={g.title} g={g} here={here} onNavigate={onNavigate} />)}</div>
+              </section>))}
           </div>))}
       </div>
     </div>
   );
 }
 
-/** Phone: a group of pages. A long group stays folded until it is tapped, so the list never runs on. */
-function MobileGroup({ g, here, onClose }: { g: SiteMenuGroup; here?: string; onClose: () => void }) {
-  const long = g.links.length > 6 && !!g.title;
-  const [open, setOpen] = useState(!long || g.links.some((l) => l.href === here));
-  return (
-    <div className="pb-2">
-      {long ? (
-        <button onClick={() => setOpen(!open)} aria-expanded={open} className="flex min-h-11 w-full items-center justify-between px-3 text-left text-[16px] text-saffron">{g.title}<ChevronDown size={18} className={`transition-transform ${open ? "rotate-180" : ""}`} /></button>
-      ) : g.title && <p className="px-3 pb-0.5 pt-2 text-[16px] text-saffron">{g.title}</p>}
-      {open && g.links.map((l) => (
-        <Link key={l.href + l.label} href={l.href} {...extOf(l.href)} onClick={onClose} aria-current={l.href === here ? "page" : undefined}
-          className={`flex min-h-11 items-center rounded-lg px-3 py-2 text-[18px] leading-snug active:bg-saffron-tint ${l.href === here ? "bg-saffron-soft text-saffron" : "text-ink"}`}>{l.label}</Link>))}
-    </div>
-  );
-}
-
-/** Phone: the four sections on one screen; a tap opens one in place and folds the others. */
-function MobileMenu({ menus, here, onClose }: { menus: SiteMenu[]; here?: string; onClose: () => void }) {
+/** Phone: the whole menu on one page, two columns of names. Nothing to open or close. */
+function MobileMenu({ menus, here, onClose }: { menus: NavMenu[]; here?: string; onClose: () => void }) {
   const { setSearch } = usePrefs();
-  const [open, setOpen] = useState<string | null>(() => menus.find((m) => holds(m, here))?.key ?? null);
   const closeBtn = useRef<HTMLButtonElement>(null);
   useEffect(() => { closeBtn.current?.focus(); }, []);
   return createPortal(
@@ -79,16 +82,13 @@ function MobileMenu({ menus, here, onClose }: { menus: SiteMenu[]; here?: string
         <Logo />
         <button ref={closeBtn} onClick={onClose} aria-label="Close menu" className="-mr-2 flex size-11 items-center justify-center rounded-full text-white"><X size={24} strokeWidth={1.8} /></button>
       </div>
-      <nav aria-label="Main" className="flex-1 overflow-y-auto overscroll-contain px-4 pb-10 pt-4 sm:px-6">
-        <button onClick={() => { onClose(); setSearch(true); }} className="mb-2 flex h-12 w-full items-center gap-3 rounded-xl border border-line bg-page px-4 text-left text-[17px] text-ink-3"><Search size={18} />Search the archive</button>
-        {menus.map((m) => { const on = open === m.key; return (
-          <div key={m.key} className="border-b border-line">
-            <button onClick={() => setOpen(on ? null : m.key)} aria-expanded={on} className={`flex min-h-[60px] w-full items-center justify-between px-1 text-left text-[21px] ${on ? "text-saffron" : "text-ink"}`}>{m.label}<ChevronDown size={21} className={`shrink-0 text-ink-3 transition-transform ${on ? "rotate-180" : ""}`} /></button>
-            {on && <div className="pb-3">
-              {m.groups.map((g) => <MobileGroup key={g.title} g={g} here={here} onClose={onClose} />)}
-              <Link href={m.href} onClick={onClose} className="flex min-h-11 items-center gap-1.5 px-3 text-[16px] text-ink-2">{m.all}<ArrowRight size={16} /></Link>
-            </div>}
-          </div>); })}
+      <nav aria-label="Main" className="flex-1 overflow-y-auto overscroll-contain px-3 pb-10 pt-4 sm:px-6">
+        <button onClick={() => { onClose(); setSearch(true); }} className="mb-4 flex h-12 w-full items-center gap-3 rounded-xl border border-line bg-page px-4 text-left text-[17px] text-ink-3"><Search size={18} />Search the archive</button>
+        {menus.map((m) => (
+          <section key={m.key} className="border-t border-line pt-3 first-of-type:border-t-0 first-of-type:pt-0">
+            <h2 className="mb-1 px-2"><Link href={m.href} onClick={onClose} className="flex min-h-10 items-center text-[21px] font-bold text-ink">{m.label}</Link></h2>
+            <div className="columns-2 gap-2 sm:columns-3">{m.groups.map((g) => <Group key={g.title} g={g} here={here} onNavigate={onClose} phone />)}</div>
+          </section>))}
       </nav>
     </div>,
     document.body,
@@ -97,11 +97,10 @@ function MobileMenu({ menus, here, onClose }: { menus: SiteMenu[]; here?: string
 
 export function Header() {
   const path = usePathname();
-  const menus = siteMenus(useSimpleCfg());
+  const menus = useMenus();
   const here = currentHref(path, menus);
   const { setSearch } = usePrefs();
   const [active, setActive] = useState<string | null>(null);
-  const [left, setLeft] = useState(0);
   const [mobile, setMobile] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -117,39 +116,33 @@ export function Header() {
     document.addEventListener("keydown", key); document.addEventListener("pointerdown", away);
     return () => { document.removeEventListener("keydown", key); document.removeEventListener("pointerdown", away); };
   }, [active, mobile]);
-
-  const widthOf = (m: SiteMenu) => 200 + 32 + m.groups.length * (m.groups.length > 1 ? 232 : 260);
   const stay = () => { if (timer.current) clearTimeout(timer.current); };
-  // The panel opens under its own word, and is kept inside the window.
-  const show = (m: SiteMenu, item: HTMLElement) => {
-    stay(); const r = item.getBoundingClientRect(); const w = widthOf(m);
-    setLeft(Math.max(16, Math.min(r.left + r.width / 2 - w / 2, document.documentElement.clientWidth - w - 16))); setActive(m.key);
-  };
 
   return (
     <header className="site-header sticky top-0 z-50 font-reading-serif">
       <div className={`relative bg-[#853500] transition-shadow ${scrolled ? "shadow-[0_6px_24px_-14px_rgba(60,30,10,0.6)]" : ""}`}>
         <div className="mx-auto flex h-[52px] max-w-[1320px] items-center justify-between gap-3 px-4 sm:h-[58px] sm:px-6">
           <Logo />
-          <nav className="hidden lg:block" aria-label="Main">
-            <ul className="flex items-center gap-1 xl:gap-3">
+          <nav className="hidden lg:block" aria-label="Main" data-site-menu
+            onPointerEnter={(e) => { if (e.pointerType === "mouse") stay(); }}
+            onPointerLeave={(e) => { if (e.pointerType === "mouse") { stay(); timer.current = setTimeout(() => setActive(null), 180); } }}
+            onBlur={(e) => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setActive(null); }}>
+            <ul className="flex items-center gap-1 xl:gap-2">
               {menus.map((m) => { const on = active === m.key; return (
-                <li key={m.key} data-site-menu
-                  onPointerEnter={(e) => { if (e.pointerType !== "mouse") return; if (!on) hovered.current = true; show(m, e.currentTarget); }}
-                  onPointerLeave={(e) => { if (e.pointerType === "mouse") { stay(); timer.current = setTimeout(() => setActive(null), 180); } }}
-                  onBlur={(e) => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setActive((a) => (a === m.key ? null : a)); }}>
+                <li key={m.key}>
                   {/* the mouse has already opened it: the first click keeps it open instead of closing it */}
-                  <button aria-expanded={on} onClick={(e) => { if (on && !hovered.current) setActive(null); else show(m, e.currentTarget.parentElement!); hovered.current = false; }}
-                    className={`relative flex h-10 items-center gap-1 whitespace-nowrap rounded-lg px-3 text-[18px] text-white transition-colors xl:text-[19px] ${on ? "bg-white/15" : ""}`}>
-                    {m.label}<ChevronDown size={15} className={`opacity-70 transition-transform ${on ? "rotate-180" : ""}`} />
-                    {holds(m, here) && <span aria-hidden className="absolute inset-x-3 bottom-0.5 h-[2px] rounded-full bg-[#f3c98b]" />}
+                  <button aria-expanded={on} aria-controls="site-menu" onPointerEnter={(e) => { if (e.pointerType !== "mouse") return; if (!on) hovered.current = true; setActive(m.key); }}
+                    onClick={() => { setActive(on && !hovered.current ? null : m.key); hovered.current = false; }}
+                    className={`relative flex h-10 items-center whitespace-nowrap rounded-lg px-3 text-[18px] text-white transition-colors xl:px-4 xl:text-[19px] ${on ? "bg-white/15" : ""}`}>
+                    {m.label}
+                    {holds(m, path, here) && <span aria-hidden className="absolute inset-x-3 bottom-0.5 h-[2px] rounded-full bg-[#f3c98b] xl:inset-x-4" />}
                   </button>
-                  {on && (
-                    <div className="absolute top-full pt-2" style={{ left, width: widthOf(m), maxWidth: "calc(100vw - 2rem)" }}>
-                      <Panel menu={m} here={here} onNavigate={() => setActive(null)} />
-                    </div>)}
                 </li>); })}
             </ul>
+            {active && (
+              <div id="site-menu" className="absolute left-1/2 top-full w-[min(1272px,calc(100vw-2rem))] -translate-x-1/2 pt-2">
+                <Panel menus={menus} active={active} here={here} onNavigate={() => setActive(null)} />
+              </div>)}
           </nav>
           <div className="flex items-center gap-1">
             <button onClick={() => setSearch(true)} aria-label="Search" title="Search (Ctrl K)" className="flex h-11 min-w-11 items-center justify-center gap-2 rounded-lg text-[18px] text-white transition-colors hover:bg-white/15 lg:h-10 lg:px-3 xl:text-[19px]"><Search size={20} strokeWidth={1.8} /><span className="hidden xl:inline">Search</span></button>

@@ -8,11 +8,11 @@ export const metadata = { title: "Śrīla Gurudeva", description: "Śrī Śrīma
 export const revalidate = 300;
 
 const ABOUT: Record<string, [string, string]> = {
-  "/gurudeva/who-is-srila-gurudeva": ["His life, and the books about him", ""], "/gurudeva/radha-gopal-jiu": ["Śrī Gopāl Jiu of Gaḍeigiri", ""], "/gurudeva/timeline": ["His life, year by year", "life_events"],
-  "/gurudeva/diaries": ["His prayers to Śrī Gopāl Jiu", "diary_entries"], "/gurudeva/memories": ["Disciples and friends remembering him", "memories"], "/gurudeva/glorifications": ["Vyāsa-pūjā offerings and poems", "glorifications"],
-  "/gurudeva/letters": ["With Śrīla Prabhupāda, disciples and others", "letters"], "/gurudeva/gallery": ["Photographs by occasion", "gallery"], "/gurudeva/places-of-remembrance": ["Where he was born, lived and preached", "places"],
-  "/gurudeva/personal-belongings": ["Things he used, and their stories", "belongings"], "/gurudeva/srila-prabhupada": ["His beloved spiritual master", ""],
-  "/gurudeva/disciples": ["His initiated disciples", "disciples"], "/gurudeva/his-places": ["ISKCON Bhubaneswar, Gadei Giri, Pattamundai and more", ""], "/gurudeva/smriti-bhavan": ["The house of remembrance at ISKCON Bhubaneswar", ""],
+  "/gurudeva/who-is-srila-gurudeva": ["His life, and the books about him", ""], "/gurudeva/radha-gopal-jiu": ["Śrī Gopāl Jiu of Gaḍeigiri", ""], "/gurudeva/diaries": ["His prayers to Śrī Gopāl Jiu", "diary_entries"], "/gurudeva/timeline": ["His life, year by year", "life_events"],
+  "/gurudeva/pastimes-and-glorifications": ["Those who knew him remember and glorify him", ""], "/gurudeva/on-this-day": ["His life, lectures and diary on today’s date", ""],
+  "/gurudeva/gallery": ["Photographs by occasion", "gallery"], "/gurudeva/smriti-bhavan": ["His belongings, his places and everything related to him", ""],
+  "/gurudeva/guru-parampara": ["The disciplic succession", ""], "/gurudeva/srila-prabhupada": ["His beloved spiritual master", ""], "/gurudeva/disciples": ["His initiated disciples", "disciples"], "/gurudeva/letters": ["With Śrīla Prabhupāda, disciples and others", "letters"],
+  "/gurudeva/his-places": ["ISKCON Bhubaneswar, Gadei Giri, Pattamundai and more", ""],
 };
 
 /** Śrīla Gurudeva: a portrait, a few lines, and every part of his section with how much is in it. */

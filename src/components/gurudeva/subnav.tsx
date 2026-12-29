@@ -2,15 +2,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { GURUDEVA_TABS } from "./tabs";
+import { GURUDEVA_TABS, PART_OF } from "./tabs";
 
-
-const PROJECT = ["/gurudeva/iskcon-bhubaneswar", "/gurudeva/temples", "/gurudeva/projects-in-his-relation", "/gurudeva/taptajivanam-projects"];
 
 /** One row of tabs across every part of Śrīla Gurudeva’s section, so you can move between them anywhere. */
 export function GurudevaNav() {
   const path = usePathname(); const ref = useRef<HTMLDivElement>(null);
-  const cur = PROJECT.some((p) => path.startsWith(p)) ? "/gurudeva/his-places" : [...GURUDEVA_TABS].map((t) => t[0]).filter((h) => h === "/gurudeva" ? path === h : path === h || path.startsWith(h + "/")).pop() || "";
+  const cur = Object.entries(PART_OF).find(([p]) => path === p || path.startsWith(p + "/"))?.[1] ?? ([...GURUDEVA_TABS].map((t) => t[0]).filter((h) => h === "/gurudeva" ? path === h : path === h || path.startsWith(h + "/")).pop() || "");
   useEffect(() => { ref.current?.querySelector("[data-on]")?.scrollIntoView({ inline: "center", block: "nearest" }); }, [cur]);
   return (
     <div className="border-b border-line bg-white">

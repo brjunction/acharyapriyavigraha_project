@@ -13,8 +13,7 @@ import { ALL_LANGUAGES, REGIONS, STATUS_LABEL } from "./languages";
 export type NavLink = { href: string; label: string; desc: string; icon: LucideIcon; soon?: boolean; chips?: { href: string; label: string }[] };
 export type NavGroup = { title: string; links: NavLink[] };
 export type NavMenu = {
-  key: string; label: string; href: string; icon: LucideIcon; intro: string; groups: NavGroup[]; layout?: "columns" | "tiles" | "flyout"; dense?: boolean; searchAll?: boolean; allLabel?: string;
-  feature?: { title: string; text: string; image?: string; href: string; cta: string };
+  key: string; label: string; href: string; icon: LucideIcon; intro: string; groups: NavGroup[]; allLabel?: string;
 };
 
 
@@ -25,27 +24,24 @@ export const MENUS: NavMenu[] = [
   {
     key: "gurudeva", label: "Śrīla Gurudeva", href: "/gurudeva", icon: Lotus as unknown as LucideIcon, allLabel: "Overview",
     intro: "His life, his diaries, his lineage, his disciples and his mission.",
-    feature: { title: "Śrī Śrīmad Gour Govinda Swāmī Gurudeva", text: "A dear disciple of Śrīla Prabhupāda, born in 1929 near Purī into a family devoted to Śrī Gopāl Jiu.", image: "/photos/menu-garland.webp", href: "/gurudeva", cta: "Overview" },
     groups: [
-      g("His life", [
+      g("His Life", [
         l("/gurudeva/who-is-srila-gurudeva", "Who is Śrīla Gurudeva?", "His biographies", UserRound),
-        l("/gurudeva/radha-gopal-jiu", "His beloved Deity", "Śrī Śrī Rādhā-Gopāl Jiu", Sparkles),
-        l("/gurudeva/timeline", "Life timeline", "His life, year by year", Clock),
+        l("/gurudeva/radha-gopal-jiu", "His Beloved Deity", "Śrī Śrī Rādhā-Gopāl Jiu", Sparkles),
+        l("/gurudeva/diaries", "His Diary", "His prayers to Śrī Gopāl Jiu", NotebookPen),
+        l("/gurudeva/timeline", "Life Timeline", "His life, year by year", Clock),
+        l("/gurudeva/pastimes-and-glorifications", "Pastimes & Glorifications", "Those who knew him remember and glorify him", HandHeart),
         l("/gurudeva/on-this-day", "On this day", "His life, lectures and diary on today’s date", CalendarHeart),
-        l("/gurudeva/diaries", "Devotional Diary", "His prayers to Śrī Gopāl Jiu", NotebookPen),
-        l("/gurudeva/memories", "Memories & pastimes", "Disciples remembering him", HandHeart),
-        l("/gurudeva/glorifications", "Glorifications", "Vyāsa-pūjā offerings and poems", Gift),
       ]),
-      g("Remembrance", [
+      g("Meditation", [
         l("/gurudeva/gallery", "Gallery", "Portraits, deities, festivals, travels", Image),
-        l("/gurudeva/places-of-remembrance", "Places of remembrance", "Places connected with Śrīla Gurudeva", MapPin),
-        l("/gurudeva/smriti-bhavan", "Smṛti Bhavan", "In ISKCON Bhubaneswar", Landmark),
-        l("/gurudeva/personal-belongings", "Personal belongings", "Items he used, and their stories", Package),
+        l("/gurudeva/smriti-bhavan", "Smṛti Bhavan", "His belongings, his places and everything related to him", Landmark),
       ]),
-      g("Lineage & disciples", [
+      g("Lineage & Disciples", [
+        l("/gurudeva/guru-parampara", "Guru Paramparā", "The disciplic succession", GitBranch),
         l("/gurudeva/srila-prabhupada", "Śrīla Prabhupāda", "His beloved spiritual master", Crown),
+        l("/gurudeva/disciples", "Disciples", "His initiated disciples", IdCard),
         l("/gurudeva/letters", "Letters", "With Śrīla Prabhupāda, disciples and others", Mail),
-        l("/gurudeva/disciples", "His disciples", "Every initiated disciple, searchable", IdCard),
       ]),
       g("Projects", [
         l("/gurudeva/his-places/iskcon-bhubaneswar", "ISKCON Bhubaneswar", "", Landmark),
@@ -61,7 +57,6 @@ export const MENUS: NavMenu[] = [
   {
     key: "teachings", label: "His Teachings", href: "/teachings", icon: BookOpen, allLabel: "All teachings",
     intro: "Hear, read and remember. Every excerpt linked to its exact source.",
-    feature: { title: "1,595 lectures", text: "Recorded between 1985 and 1996, remastered, with transcriptions in progress.", image: "/photos/menu-library.webp", href: "/teachings/audio", cta: "Browse lectures" },
     groups: [
       g("Hear & watch", [
         l("/teachings/audio", "Audio lectures", "Filter by year, place, verse and topic", Headphones),
@@ -86,7 +81,6 @@ export const MENUS: NavMenu[] = [
   {
     key: "tattva", label: "Tattva", href: "/tattva", icon: Network, allLabel: "All topics",
     intro: "The treasury of truths: everything he said, gathered by subject.",
-    feature: { title: "Start with a topic", text: "Each topic collects quotes, lecture moments, chapters, stories and verses in one place.", image: "/photos/menu-seated-1.webp", href: "/tattva", cta: "Open Tattva" },
     groups: [
       g("Subjects", [
         l("/tattva/guru-tattva", "Guru-tattva", "Guru, disciple, sādhu-saṅga, paramparā", Network),
@@ -111,36 +105,30 @@ export const MENUS: NavMenu[] = [
     intro: "Tools, downloads, news and updates.",
     groups: [
       g("Tools", [
-        l("/resources/script-converter", "Script converter", "IAST, Devanāgarī, Bengali, Odia and the Balaram font", Languages),
         l("/resources/vaishnava-calendar", "Gurudeva calendar", "Festivals and fasting days", CalendarDays),
         l("/webfolio", "WebFolio", "The whole archive as one searchable document", BookOpen),
-        l("https://www.harinamamrta-vyakaranam.com", "Gauḍīya glossary", "Harināmāmṛta-vyākaraṇam", BookA),
-        l("https://www.harinamamrta-vyakaranam.com/tools/dictionary/search", "Sanskrit dictionary", "Harināmāmṛta-vyākaraṇam", GraduationCap),
       ]),
       g("Downloads", [
         l("/resources/windows-app", "Windows app", "The WebFolio, installed on your computer", Download),
         l("/resources/mobile-app", "Android / iOS app", "Coming soon — use the WebFolio meanwhile", Smartphone),
       ]),
-      g("News & updates", [
-        l("/resources/updates", "Taptajīvanam updates", "What’s new on the site", Megaphone),
+      g("News & Updates", [
+        l("/resources/updates", "Taptajīvanam Updates", "What’s new on the site", Megaphone),
         l("/resources/announcements", "Announcements", "Notices for everyone", Megaphone),
-        l("/resources/programmes", "Programmes & schedules", "Festivals and events", CalendarRange),
-        l("/resources/news", "News & information", "From the mission", Info),
+        l("/resources/programmes", "Programmes & Schedules", "Festivals and events", CalendarRange),
       ]),
     ],
   },
   {
-    key: "translations", label: "Translations", href: "/translations", icon: Languages, layout: "flyout", dense: true, searchAll: true, allLabel: "All languages",
+    key: "translations", label: "Translations", href: "/translations", icon: Languages, allLabel: "All languages",
     intro: "Every language has its own complete site. Pick a region, or search.",
-    feature: { title: "Every language", text: "Each language has its own complete site.", image: "/photos/menu-smile.webp", href: "/translations", cta: "All languages" },
     groups: REGIONS.filter((r) => ALL_LANGUAGES.some((x) => x.region === r.key && x.code !== "en")).map((r) => g(r.title, ALL_LANGUAGES.filter((x) => x.region === r.key && x.code !== "en").map((x) => ({
       href: `/${x.code}`, label: x.native, desc: `${x.name} · ${STATUS_LABEL[x.status]}`, icon: Globe, soon: x.status === "planned",
     })))),
   },
   {
-    key: "about", label: "About", href: "/about", icon: Info, layout: "flyout", allLabel: "About overview",
+    key: "about", label: "About", href: "/about", icon: Info, allLabel: "About overview",
     intro: "The archive, its founder and how to reach us.",
-    feature: { title: "About the archive", text: "Why and how this archive exists.", image: "/photos/menu-marigold.webp", href: "/about", cta: "About overview" },
     groups: [
       // Kept short on purpose: mission, team, support, corrections and privacy are reached from the About page and the footer.
       g("Taptajīvanam", [
