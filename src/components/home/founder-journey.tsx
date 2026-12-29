@@ -67,13 +67,15 @@ function Step({ year, title, text }: { year: string; title: string; text: string
 
 function Across() {
   const [ref, on] = useSeen<HTMLDivElement>("-25%");
+  const [at, setAt] = useState<number | null>(null); // the year under the pointer: the light runs along the line to it
   return (
-    <div ref={ref} data-on={on} className={`${s.across} ${s.card}`} style={{ "--draw": `${DRAW}s` } as CSSProperties}>
+    <div ref={ref} data-on={on} className={`${s.across} ${s.card}`} style={{ "--draw": `${DRAW}s`, ...(at !== null && { "--reach": `${at}%` }) } as CSSProperties} data-reach={at === null ? undefined : ""} onMouseLeave={() => setAt(null)}>
       <div className={s.lineBox} style={{ height: H }} aria-hidden>
         <svg viewBox={`0 0 1000 ${H}`} preserveAspectRatio="none" className="absolute inset-0 h-full w-full overflow-visible">
           <Gold id="fj-across" />
           <path d={CURVE} fill="none" stroke="#ecd0a8" strokeWidth="1" vectorEffect="non-scaling-stroke" />
           <g className={s.drawn}><path d={CURVE} fill="none" stroke="url(#fj-across)" strokeWidth="2" vectorEffect="non-scaling-stroke" /></g>
+          <g className={s.reach}><path d={CURVE} fill="none" stroke="#f5a524" strokeWidth="3.5" vectorEffect="non-scaling-stroke" /></g>
           <path d={CURVE} pathLength={100} fill="none" stroke="#ffc34d" strokeWidth="3" strokeLinecap="round" className={s.glint} />
         </svg>
       </div>
@@ -81,7 +83,7 @@ function Across() {
         {FOUNDER_STEPS.map(([y, t, d], i) => {
           const p = PLACES[i]; const up = isUp(i); const wish = y === WISH;
           return (
-            <li key={y} className={`${s.item} ${up ? s.up : s.down}`} style={{ gridColumn: `${p.from + 1} / ${p.to + 1}`, "--at": `${(p.x / 100) * DRAW}s`, "--node": `${((p.x - p.from) / (p.to - p.from)) * 100}%`, "--gapY": `${up ? CREST : H - TROUGH}px` } as CSSProperties}>
+            <li key={y} onMouseEnter={() => setAt(p.x)} onMouseLeave={() => setAt(null)} className={`${s.item} ${up ? s.up : s.down}`} style={{ gridColumn: `${p.from + 1} / ${p.to + 1}`, "--at": `${(p.x / 100) * DRAW}s`, "--node": `${((p.x - p.from) / (p.to - p.from)) * 100}%`, "--gapY": `${up ? CREST : H - TROUGH}px` } as CSSProperties}>
               <span aria-hidden className={s.stem} /><Dot wish={wish} />
               {wish ? <Wish year={y} title={t} text={d} /> : <div className={s.words}><Step year={y} title={t} text={d} /></div>}
             </li>);
@@ -111,14 +113,14 @@ function Stop({ step: [y, t, d], i, last }: { step: [string, string, string]; i:
 
 export function FounderJourney() {
   return (
-    <section className="relative isolate overflow-hidden bg-[linear-gradient(180deg,#fdf1e2_0%,#fbe6cc_100%)] py-9 lg:py-8">
+    <section className="relative isolate overflow-hidden bg-[linear-gradient(180deg,#fdf1e2_0%,#fbe6cc_100%)] py-9 lg:py-7">
       <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(60%_50%_at_15%_10%,rgba(255,255,255,.7),transparent_70%)]" />
       <div className="mx-auto max-w-[1180px] px-5 sm:px-8">
-        <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 sm:gap-x-5 lg:grid-cols-[auto_minmax(0,1fr)_auto]">
+        <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 sm:gap-x-6 lg:grid-cols-[auto_minmax(0,1fr)_auto]">
           <Link href="/about/founder" className="group sm:row-span-2 sm:self-start lg:self-center" aria-label="Śrīla Haladhara Swāmī Guru Mahārāja — read his biography">
-            <span className="block size-16 overflow-hidden rounded-full shadow-[0_10px_20px_-12px_rgba(90,40,5,.6)] ring-2 ring-white sm:size-[76px]">
+            <span className="block size-24 overflow-hidden rounded-full shadow-[0_14px_28px_-14px_rgba(90,40,5,.65)] ring-[3px] ring-white sm:size-28">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/photos/haladhara.webp" alt="Śrīla Haladhara Swāmī Guru Mahārāja" className="h-full w-full object-cover object-[50%_20%] transition duration-700 group-hover:scale-[1.04]" loading="lazy" />
+              <img src="/photos/haladhara.webp" alt="Śrīla Haladhara Swāmī Guru Mahārāja" className="h-full w-full origin-[50%_8%] scale-[1.22] object-cover transition duration-700 group-hover:scale-[1.28]" loading="lazy" />
             </span>
           </Link>
           <h2 className="font-display text-[21px] font-semibold leading-tight tracking-[-0.02em] text-[#2b1a10] sm:self-end sm:text-[23px]">How Taptajīvanam began</h2>

@@ -11,8 +11,7 @@
 .up { grid-row: 1; align-self: end; padding-bottom: 6px; }
 .down { grid-row: 3; align-self: start; padding-top: 6px; }
 .item p, .stop p { text-wrap: pretty; }
-.item .words { padding-left: 13px; transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
-.item:hover .words { transform: translateX(3px); }
+.item .words { padding-left: 13px; }
 
 .item .dot { left: var(--node); }
 .up .dot { bottom: calc(var(--gapY) * -1); translate: -50% 50%; }
@@ -22,15 +21,28 @@
 .down .stem { top: calc(var(--gapY) * -1); bottom: 2px; transform-origin: top; }
 .item:has(.wish) .stem { bottom: auto; height: calc(var(--gapY) + 8px); }
 .item:hover .stem { background: #c2621d; }
+/* the light that runs along the line to the year under the pointer */
+.reach { clip-path: inset(-20px calc(100% - var(--reach, 0%)) -20px 0); opacity: 0; filter: drop-shadow(0 0 4px rgb(245 165 36 / .75)); transition: clip-path .7s cubic-bezier(.3, .7, .2, 1), opacity .35s; }
+.across[data-reach] .reach { opacity: 1; }
+.across[data-reach] .glint { visibility: hidden; }
 
 .drawn { clip-path: inset(-20px 0 -20px 0); transition: clip-path var(--draw) linear; }
 .glint { filter: drop-shadow(0 0 3px rgb(255 180 50 / .9)); opacity: 0; stroke-dasharray: 3 97; stroke-dashoffset: 3; }
 .across[data-on="1"] .glint { animation: glint 9s linear calc(var(--draw) + .6s) infinite; }
 @keyframes glint { 0% { stroke-dashoffset: 3; opacity: 0; } 6% { opacity: .95; } 58% { opacity: .95; } 64%, 100% { stroke-dashoffset: -100; opacity: 0; } }
 
+/* ---- a year under the pointer: its words rise on a white leaf, the others step back ---- */
+.words { position: relative; isolation: isolate; transition: opacity .3s, transform .4s cubic-bezier(.2, .8, .2, 1); }
+.words::before { content: ""; position: absolute; z-index: -1; inset: -7px -10px -8px 3px; border-radius: 12px; background: #fffdf9; box-shadow: 0 0 0 1px #f0dcbd, 0 16px 28px -18px rgb(110 50 5 / .5); opacity: 0; scale: .96; transition: opacity .3s, scale .4s cubic-bezier(.2, .8, .2, 1); }
+.stop .words::before { left: -10px; right: -8px; }
+.item:hover .words::before, .stop:hover .words::before { opacity: 1; scale: 1; }
+.up:hover .words { transform: translateY(-3px); }
+.down:hover .words { transform: translateY(3px); }
+.across[data-reach] .item:not(:hover) .words { opacity: .62; }
+
 /* ---- the dots ---- */
 .dot { position: absolute; z-index: 2; width: 11px; height: 11px; border-radius: 50%; border: 2px solid #fff; background: #c2621d; box-shadow: 0 0 0 1px #dda766; transition: scale .6s cubic-bezier(.3, 1.7, .5, 1) var(--at, .1s), box-shadow .3s; }
-.item:hover .dot, .stop:hover .dot { box-shadow: 0 0 0 1px #c2621d, 0 0 0 5px rgb(194 98 29 / .14); }
+.item:hover .dot, .stop:hover .dot { box-shadow: 0 0 0 1px #c2621d, 0 0 0 5px rgb(194 98 29 / .16); scale: 1.3; transition-delay: 0s; transition-duration: .35s; }
 .dotWish { width: 15px; height: 15px; background: radial-gradient(circle at 35% 30%, #ffe0a0, #d98324 70%); box-shadow: 0 0 0 1px #c2621d, 0 0 12px rgb(232 145 60 / .6); }
 .ring { position: absolute; inset: -3px; border-radius: 50%; border: 1px solid #d98324; animation: ring 3.6s ease-out infinite; }
 .ringLate { animation-delay: 1.8s; }
@@ -39,8 +51,10 @@
 .item:hover .year, .stop:hover .year { color: #853500; }
 
 /* ---- 2019 ---- */
-.wish { position: relative; isolation: isolate; overflow: hidden; border-radius: 14px; padding: 13px 18px 15px; background: linear-gradient(150deg, #a04a0c 0%, #853500 45%, #642700 100%); box-shadow: 0 0 0 1px rgb(255 217 138 / .35) inset, 0 14px 26px -18px rgb(90 35 0 / .75); }
-.mandala { position: absolute; z-index: -1; top: -64px; right: -64px; width: 124px; height: 124px; color: #ffd98a; opacity: .22; animation: turn 140s linear infinite; }
+.wish { position: relative; isolation: isolate; overflow: hidden; border-radius: 14px; transition: transform .4s cubic-bezier(.2, .8, .2, 1), box-shadow .4s; padding: 13px 18px 15px; background: linear-gradient(150deg, #a04a0c 0%, #853500 45%, #642700 100%); box-shadow: 0 0 0 1px rgb(255 217 138 / .35) inset, 0 14px 26px -18px rgb(90 35 0 / .75); }
+.item:hover .wish, .stop:hover .wish { transform: translateY(-3px); box-shadow: 0 0 0 1px rgb(255 217 138 / .8) inset, 0 22px 34px -18px rgb(90 35 0 / .9); }
+.item:hover .mandala, .stop:hover .mandala { opacity: .4; scale: 1.06; }
+.mandala { position: absolute; z-index: -1; top: -64px; right: -64px; width: 124px; height: 124px; color: #ffd98a; opacity: .22; animation: turn 140s linear infinite; transition: opacity .5s, scale .8s cubic-bezier(.2, .8, .2, 1); }
 @keyframes turn { to { rotate: 360deg; } }
 .sheen { position: absolute; z-index: -1; inset: 0; background: linear-gradient(105deg, transparent 40%, rgb(255 226 160 / .2) 50%, transparent 60%); translate: -100% 0; }
 [data-on="1"] > .wish .sheen, .across[data-on="1"] .sheen { translate: 100% 0; transition: translate 1.6s ease-in-out calc(var(--at, .1s) + .3s); }
@@ -66,6 +80,6 @@
 @media (prefers-reduced-motion: reduce) {
   .drawn, .drawnDown { clip-path: none !important; transition: none; }
   .dot, .stem { scale: 1 !important; transition: none; }
-  .item .words { transition: none; } .item:hover .words { transform: none; }
+  .words, .words::before, .wish, .mandala, .reach { transition: none; } .item:hover .words, .item:hover .wish, .stop:hover .wish { transform: none; }
   .glint, .ring, .mandala { animation: none !important; } .sheen { display: none; }
 }
