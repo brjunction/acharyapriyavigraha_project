@@ -130,11 +130,10 @@ export function VerseBand() {
     in full on every screen; 2019, the wish this site was made to fulfil, stands open on its own saffron panel. */
 const FOUNDING_YEAR = "2019";
 export function FounderJourney() {
-  const [ref, on] = useInView<HTMLElement>();
   return (
-    <section ref={ref} data-on={on ? "1" : "0"} className="op relative isolate bg-[linear-gradient(180deg,#fffaf4_0%,#fdf1e2_100%)] py-12 sm:py-16 lg:py-20">
+    <section className="relative isolate bg-[linear-gradient(180deg,#fffaf4_0%,#fdf1e2_100%)] py-12 sm:py-16 lg:py-20">
       <div className="mx-auto grid max-w-[1180px] gap-9 px-5 sm:px-8 lg:grid-cols-[320px_minmax(0,1fr)] lg:gap-16">
-        <div className="op-up self-start lg:sticky lg:top-24">
+        <div className="self-start lg:sticky lg:top-24">
           <div className="flex items-center gap-4 sm:gap-6 lg:block">
             <Link href="/about/founder" className="block shrink-0 overflow-hidden rounded-2xl" aria-label="Śrīla Haladhara Swāmī Guru Mahārāja — read his biography">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -142,22 +141,22 @@ export function FounderJourney() {
             </Link>
             <h2 className="font-display text-[26px] font-bold leading-[1.1] tracking-[-0.03em] text-[#2b1a10] sm:text-[34px] lg:mt-6">How Taptajīvanam began</h2>
           </div>
-          <p className="mt-4 max-w-[640px] text-[14px] leading-relaxed text-[#525252] lg:mt-3">Śrīla Haladhara Swāmī Guru Mahārāja, ISKCON Guru and Sannyāsī, travels and preaches Kṛṣṇa consciousness all around the world, sharing the teachings of Śrīla Prabhupāda and Śrī Śrīmad Gour Govinda Swāmī Gurudeva.</p>
-          <Link href="/about/founder" className="group mt-3 inline-flex items-center gap-1 text-[14px] font-medium text-[#853500]">Read his biography<ArrowRight size={14} className="transition group-hover:translate-x-0.5" /></Link>
+          <p className="mt-4 max-w-[640px] text-[16px] leading-relaxed text-[#525252] lg:mt-3">Śrīla Haladhara Swāmī Guru Mahārāja, ISKCON Guru and Sannyāsī, travels and preaches Kṛṣṇa consciousness all around the world, sharing the teachings of Śrīla Prabhupāda and Śrī Śrīmad Gour Govinda Swāmī Gurudeva.</p>
+          <Link href="/about/founder" className="group mt-3 inline-flex items-center gap-1 text-[16px] font-medium text-[#853500]">Read his biography<ArrowRight size={14} className="transition group-hover:translate-x-0.5" /></Link>
         </div>
 
         {/* the line sits between the years and the words; it starts at the first year, passes behind 2019 and ends at the last */}
-        <ol className="op-up relative self-center [--gap:26px] [--year:44px] sm:[--gap:32px] sm:[--year:64px]" style={{ transitionDelay: ".12s" }}>
+        <ol className="relative self-center [--gap:24px] [--year:46px] sm:[--gap:32px] sm:[--year:64px]">
           {FOUNDER_STEPS.map(([y, t, desc], i) => {
             const hi = y === FOUNDING_YEAR; const first = i === 0; const last = i === FOUNDER_STEPS.length - 1;
             return (
               <li key={y} className={`relative grid grid-cols-[var(--year)_minmax(0,1fr)] gap-x-[var(--gap)] ${hi ? "z-10 -mx-3 my-3 rounded-2xl bg-[#853500] px-3 py-6 sm:-mx-6 sm:px-6 sm:py-8" : "py-4"}`}>
                 {!hi && <span aria-hidden className={`absolute left-[calc(var(--year)+var(--gap)/2)] w-px bg-[#dcb78c] ${first ? "top-7" : "-top-3"} ${last ? "h-10" : "-bottom-3"}`} />}
-                {!hi && <span aria-hidden className="absolute left-[calc(var(--year)+var(--gap)/2-4px)] top-[23px] size-[9px] rounded-full bg-[#c2621d] ring-4 ring-[#fef6ec]" />}
-                <p className={`text-right font-display font-bold tabular-nums ${hi ? "text-[17px] leading-[26px] text-[#ffd98a] sm:text-[24px] sm:leading-[32px]" : "text-[15px] leading-[24px] text-[#a8561c] sm:text-[17px]"}`}>{y}</p>
+                {!hi && <span aria-hidden className="absolute left-[calc(var(--year)+var(--gap)/2-4px)] top-[25px] size-[9px] rounded-full bg-[#c2621d] ring-4 ring-[#fef6ec]" />}
+                <p className={`text-right font-display font-bold tabular-nums ${hi ? "text-[18px] leading-[28px] text-[#ffd98a] sm:text-[25px] sm:leading-[32px]" : "text-[16px] leading-[26px] text-[#a8561c] sm:text-[19px]"}`}>{y}</p>
                 <div>
-                  <h3 className={hi ? "text-[20px] font-semibold leading-[26px] tracking-[-0.015em] text-white sm:text-[25px] sm:leading-[32px]" : "text-[15.5px] font-semibold leading-[24px] text-[#1a1a1a] sm:text-[16.5px]"}>{t}</h3>
-                  <p className={hi ? "mt-2.5 max-w-[60ch] text-[15px] leading-[1.65] text-[#fdeeda] sm:text-[16.5px]" : "mt-1 max-w-[64ch] text-[14px] leading-[1.6] text-[#525252] sm:text-[14.5px]"}>{desc}</p>
+                  <h3 className={hi ? "text-[21px] font-semibold leading-[28px] tracking-[-0.015em] text-white sm:text-[27px] sm:leading-[32px]" : "text-[18px] font-semibold leading-[26px] text-[#1a1a1a] sm:text-[19px]"}>{t}</h3>
+                  <p className={hi ? "mt-2.5 max-w-[60ch] text-[17px] leading-[1.6] text-[#fdeeda] sm:text-[18.5px]" : "mt-1 max-w-[64ch] text-[16px] leading-[1.6] text-[#525252] sm:text-[16.5px]"}>{desc}</p>
                 </div>
               </li>);
           })}
