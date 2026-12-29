@@ -84,7 +84,7 @@ export function Shelves({ folio, subjects }: { folio: FSec[]; subjects: number }
             <div key={s.title} className="reveal flex flex-col overflow-hidden rounded-[20px] bg-[#fffaf2] shadow-[0_24px_44px_-30px_rgba(90,30,0,.6)]">
               <div className="flex items-center gap-4 px-5 pb-1 pt-5 md:block md:p-0">
                 {/* A close square portrait on phones, the wide photograph from tablets up. */}
-                <picture className="contents">{s.thumb && <source media="(max-width: 767px)" srcSet={s.thumb} />}<img src={s.photo} alt="Śrī Śrīmad Gour Govinda Swāmī Gurudeva" loading="lazy" className="size-[76px] shrink-0 rounded-2xl object-cover md:aspect-[4/3] md:h-auto md:w-full md:rounded-none" style={{ objectPosition: s.pos }} /></picture>
+                <picture className="block shrink-0">{s.thumb && <source media="(max-width: 767px)" srcSet={s.thumb} />}<img src={s.photo} alt="Śrī Śrīmad Gour Govinda Swāmī Gurudeva" loading="lazy" className="size-[76px] shrink-0 rounded-2xl object-cover md:aspect-[4/3] md:h-auto md:w-full md:rounded-none" style={{ objectPosition: s.pos }} /></picture>
                 <h3 className="text-[21px] font-semibold tracking-[-0.015em] text-[#853500] md:px-5 md:pt-5 lg:px-6">{s.title}</h3>
               </div>
               <ul className="px-5 pb-3 pt-1 lg:px-6">
