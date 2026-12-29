@@ -8,7 +8,7 @@ import type { RoomId, Row, Thing } from "./model";
 const dot = (...x: (string | null | undefined)[]) => [...new Set(x.filter(Boolean))].join(" · ");
 /** The best photographs, chosen by eye, in the order of the places of house.json. */
 const WALLS: [RoomId, string, number[]][] = [
-  ["portraits", "tall", [61, 18, 212, 71, 184, 206, 6, 152, 75, 150, 47, 193]], ["portraits", "end", [111, 151, 88, 141]],
+  ["portraits", "tall", [61, 18, 212, 71, 184, 206, 6, 152, 75, 150, 47, 193]], ["portraits", "end", [111, 172, 88, 141]],
   ["places", "w", [219, 13, 27, 33, 35]], ["places", "n", [14, 23, 101, 64, 102, 58]], ["places", "e", [125, 254, 120, 122, 265]], ["places", "s", [133, 132, 146, 54]],
   ["belongings", "b", [34, 113, 118, 123, 119, 142, 77]], ["writing", "wall", [128, 39, 189]], ["writing", "wall2", [114]],
   ["remembrance", "r", [8, 226, 162, 174, 51]], ["remembrance", "big", [129]], ["remembrance", "r2", [191]],
@@ -44,6 +44,6 @@ export function houseThings(o: { albums: Item[]; flat: Thing[]; lectures: Row[];
   const film = (f: Film, room: RoomId, at: string): Thing => ({ id: `film-${at}-${f.youtube_id}`, room, at, kind: "film", title: plainTitle(f.title), sub: dot(f.channel, f.year ? String(f.year) : null), film: f.youtube_id, img: `/api/film-picture/${f.youtube_id}`, ratio: 16 / 9, href: `/teachings/videos/${f.slug}`, cta: "Open its page" });
   o.own.slice(0, 6).forEach((f) => out.push(film(f, "listening", "film"))); o.memories.slice(0, 3).forEach((f) => out.push(film(f, "remembrance", "mem")));
   const names = flat("names"); if (names) out.push({ ...names, at: "names" });
-  const altar = flat("altar"); if (altar) out.push({ ...altar, at: "altar" });
+  const altar = flat("altar"), him = photos.get("151"); if (altar) out.push(him ? { ...altar, at: "altar", kind: "photo", img: "/photos/gallery/small/151.webp", full: him.i.url, ratio: him.i.w && him.i.h ? him.i.w / him.i.h : 0.66 } : { ...altar, at: "altar" });
   return out;
 }
