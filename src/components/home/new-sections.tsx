@@ -36,7 +36,7 @@ export function ListenNew({ latest, lectures, kirtans, videos, transcripts }: { 
         <Lights />
         <div aria-hidden className="tv-drift absolute -left-40 top-0 -z-10 size-[620px] rounded-full bg-[radial-gradient(closest-side,rgba(243,179,99,.2),transparent)]" />
         <div className={`${W} grid grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16`}>
-          <div className="reveal">
+          <div data-from="left" className="reveal">
             <Kicker light>Hari-kathā in his own voice</Kicker>
             <H2 light>Listen, watch, and read along</H2>
             <p className="mt-4 max-w-[520px] text-[13.5px] leading-relaxed text-[#ffe9cc]/75 sm:text-[15px]">Lectures, darśanas and kīrtanas from 1985 to 1996, sorted by year, place, scripture and type — many with a full transcription you can follow as he speaks.</p>
@@ -45,7 +45,7 @@ export function ListenNew({ latest, lectures, kirtans, videos, transcripts }: { 
             </ul>
             <div className="mt-8 flex flex-wrap gap-2.5"><Btn href="/teachings/audio" light>Audio lectures</Btn><Btn href="/teachings/kirtans" ghost light>Kīrtanas</Btn><Btn href="/teachings/videos" ghost light>Videos</Btn></div>
           </div>
-          <div className="reveal tv-glass relative overflow-hidden rounded-[28px] p-5 sm:p-7">
+          <div data-from="right" className="reveal tv-glass relative overflow-hidden rounded-[28px] p-5 sm:p-7">
             <div className="flex items-end gap-[3px] sm:gap-1" aria-hidden>
               {Array.from({ length: 44 }, (_, i) => <span key={i} className="tv-wave w-full rounded-full bg-gradient-to-t from-[#c2621d] to-[#ffd48a]" style={{ animationDelay: `${-((i * 37) % 23) / 10}s`, height: `${18 + ((i * 53) % 41)}px` }} />)}
             </div>
@@ -75,7 +75,7 @@ export function BooksNew({ shelf }: { shelf: HomeBook[] }) {
         <VMask name="paisley-red" repeat="repeat" size="380px" className="pointer-events-none absolute inset-0 -z-10 text-[#f3b363] opacity-[0.04]" />
         <div aria-hidden className="tv-drift absolute -right-40 bottom-0 -z-10 size-[620px] rounded-full bg-[radial-gradient(closest-side,rgba(243,179,99,.18),transparent)]" />
         <div className={`${W} grid grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-16`}>
-          <div className="reveal relative order-2 lg:order-1">
+          <div data-from="left" className="reveal relative order-2 lg:order-1">
             <div className="flex items-end justify-center gap-2 [perspective:1200px] sm:gap-3">
               {(shelf.length ? shelf.slice(0, 5) : Array.from({ length: 5 }, () => null)).map((b, i, arr) => {
                 const mid = (arr.length - 1) / 2; const d = i - mid;
@@ -93,7 +93,7 @@ export function BooksNew({ shelf }: { shelf: HomeBook[] }) {
             </div>
             <div aria-hidden className="mx-auto mt-1 h-3 w-[92%] rounded-full bg-gradient-to-r from-transparent via-[#f3c77a]/40 to-transparent blur-[2px]" />
           </div>
-          <div className="reveal order-1 lg:order-2">
+          <div data-from="right" className="reveal order-1 lg:order-2">
             <Kicker light>Books</Kicker>
             <H2 light>Read his books, the way you like to read</H2>
             <p className="mt-4 text-[13.5px] leading-relaxed text-[#ffe9cc]/75 sm:text-[15px]">Books to read right here, chapter by chapter — and the same book in other languages as translations are added.</p>
@@ -120,7 +120,7 @@ export function EverythingNew() {
           <div className="reveal text-center"><p className="flex items-center justify-center gap-3 text-[10.5px] font-semibold uppercase tracking-[0.22em] text-saffron-ink sm:text-[11px]"><Padma className="size-4 text-saffron-ink" layers={2} />On this website</p><H2>Everything, in one place</H2></div>
           <div className="mt-10 grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-3">
             {([["/teachings/audio", Headphones, "Audio lectures", "By year, place, scripture and type, with transcriptions."], ["/teachings/kirtans", Music2, "Kīrtanas & bhajanas", "Songs he sang, by song, author and place."], ["/teachings/videos", Video, "Videos", "Every video from the channels, sorted for you."], ["/teachings/books", BookOpen, "Books", "Four readers, translations, search inside."], ["/teachings/articles", FileText, "Articles", "Essays and compilations by many authors."], ["/teachings/magazines", Newspaper, "Magazines", "Issues of the magazines, to read online."], ["/teachings/quotes", Quote, "Compilations", "Quotes, instructions, desires, verses and stories."], ["/tattva", Network, "Tattva", "Every subject, with everything said on it."], ["/webfolio", Columns2, "WebFolio", "The whole archive as one document — offline too."]] as const).map(([h, I, t, d], k) => (
-              <Link key={h} href={h} className="reveal group relative flex flex-col gap-3 overflow-hidden rounded-[22px] bg-white/75 p-4 ring-1 ring-white/70 backdrop-blur transition duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-[0_24px_44px_-26px_rgba(90,30,0,.6)] sm:flex-row sm:gap-4 sm:p-5" style={{ transitionDelay: `${(k % 3) * 40}ms` }}>
+              <Link key={h} href={h} data-from="near" className="reveal group relative flex flex-col gap-3 overflow-hidden rounded-[22px] bg-white/75 p-4 ring-1 ring-white/70 backdrop-blur transition duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-[0_24px_44px_-26px_rgba(90,30,0,.6)] sm:flex-row sm:gap-4 sm:p-5" style={{ transitionDelay: `${(k % 3) * 40}ms` }}>
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-[linear-gradient(140deg,#c2621d,#853500)] text-white shadow-[0_10px_20px_-10px_rgba(133,53,0,.8)] transition duration-500 group-hover:rotate-[-6deg] sm:size-12"><I size={19} strokeWidth={1.7} /></span>
                 <span><span className="block text-[13px] font-semibold text-ink sm:text-[15.5px]">{t}</span><span className="mt-0.5 line-clamp-2 block text-[11px] leading-snug text-ink-2 sm:text-[13px]">{d}</span></span>
               </Link>))}
