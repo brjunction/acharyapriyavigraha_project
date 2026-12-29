@@ -870,6 +870,26 @@ html.tj-immersive body { overflow: hidden; }
 .textLayer span.pdf-hit { background: rgba(255, 170, 0, .42); border-radius: 2px; }
 
 /* The home page's first screen: a plain ground; once, the words rise and the photograph settles into its circle. */
+/* The first screen on laptops and larger: always the full height of the window. --u is one step of size, taken from the
+   window's own width and height, so the words, the buttons and his picture grow together and no empty space is left; --t lets the words grow a little more on tall windows.
+   --bar keeps the top bar's ends over the first screen's ends on large screens, on this page only. Phones are not touched. */
+@media (min-width: 1024px) {
+  :root { --u: clamp(.8px, min(100vw / 1366, (100svh - 58px) / 592), 2.2px); --t: clamp(var(--u), (100svh - 58px) / 592, calc(var(--u) * 1.1)); --bar: max(1320px, calc(var(--u) * 1230 + 48px)); }
+  .bar-wide { transition: max-width .5s cubic-bezier(.2,.7,.2,1); } html:has(.hf-grid) .bar-wide, .hf-grid { max-width: var(--bar); }
+  .hf-grid { min-height: calc(100svh - 58px); padding-top: 20px; grid-template-columns: minmax(0, 1fr) auto; column-gap: calc(var(--u) * 14); align-content: stretch; }
+  .hf-him { max-height: min(calc(100svh - 78px), calc(var(--u) * 680)); }
+  .hf-text { padding-bottom: calc(var(--t) * 20); }
+  .hf-pill { font-size: calc(var(--t) * 13.5); padding: calc(var(--t) * 7) calc(var(--t) * 22) calc(var(--t) * 7) calc(var(--t) * 11); gap: calc(var(--t) * 13); }
+  .hf-pill > [role="img"] { width: calc(var(--t) * 37); height: calc(var(--t) * 30); }
+  .hf-name { margin-top: calc(var(--t) * 19); } .hf-name > :nth-child(2) { font-size: calc(var(--t) * 14); }
+  .hf-title { margin-top: calc(var(--t) * 20); font-size: calc(var(--t) * 50); line-height: 1.13; }
+  .hf-about { margin-top: calc(var(--t) * 20); font-size: calc(var(--t) * 16); max-width: calc(var(--t) * 620); }
+  .hf-dock { margin-top: calc(var(--t) * 26); max-width: calc(var(--t) * 630); border-radius: calc(var(--t) * 18); }
+  .hf-dock > a { font-size: calc(var(--t) * 12.5); padding-block: calc(var(--t) * 14); gap: calc(var(--t) * 7); } .hf-dock svg { width: calc(var(--t) * 21); height: calc(var(--t) * 21); }
+  .hf-ways { margin-top: calc(var(--t) * 21); max-width: none; gap: calc(var(--t) * 12); }
+  .hf-ways > a { height: calc(var(--t) * 46); font-size: calc(var(--t) * 14); padding: 0 calc(var(--t) * 24) 0 calc(var(--t) * 7); gap: calc(var(--t) * 10); }
+  .hf-ways > a > span:first-child { width: calc(var(--t) * 34); height: calc(var(--t) * 34); } .hf-ways svg { width: calc(var(--t) * 17); height: calc(var(--t) * 17); }
+}
 .hm-ground { background: #fff; }
 .hm-gl { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; display: none; }
 [data-sky="live"] .hm-gl { display: block; } [data-sky="live"] :is(.hm-sky, .hm-light, .hm-cloud) { display: none; }
