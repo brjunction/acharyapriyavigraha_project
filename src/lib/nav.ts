@@ -51,7 +51,7 @@ export const MENUS: NavMenu[] = [
         l("/gurudeva/iskcon-pattamundai", "ISKCON Pattamundai", "", Landmark),
         l("/gurudeva/iskcon-vrajapali", "ISKCON Vrajapali", "", Landmark),
         l("/gurudeva/iskcon-jantaribol", "ISKCON Jantaribol", "", Landmark),
-        l("/gurudeva/iskcon-jagannath-singpur", "ISKCON Jagannath Singpur", "", Landmark),
+        l("/gurudeva/iskcon-jagannath-singpur", "ISKCON Jagatsinghpur", "", Landmark),
         l("/gurudeva/atala-goshala", "Atala Goshala", "", Flower2),
       ]),
     ],
