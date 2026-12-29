@@ -32,11 +32,11 @@ export const SITE = {
     { name: "ISKCON Bhubaneswar", href: "/gurudeva/iskcon-bhubaneswar", lines: ["Śrī Śrī Kṛṣṇa-Balarāma", "NH16, near Krishna Plaza, IRC Village", "Nayapalli, Bhubaneswar, Odisha 751015, India"] },
     { name: "ISKCON Jagatsinghpur", href: "/gurudeva/iskcon-jagannath-singpur", lines: ["New temple under construction", "Odisha, India"] },
   ],
-  /** The other temples of the menu’s Projects list. Their addresses are not known yet, so the footer shows only the names. */
+  /** The other temples of the menu’s Projects list, shown in the footer. Jantaribol and Atala: gourgovindaswami.org/the-temples. Vrajapali: from the owner. */
   moreTemples: [
-    { name: "ISKCON Vrajapali", href: "/gurudeva/iskcon-vrajapali", lines: [] },
-    { name: "ISKCON Jantaribol", href: "/gurudeva/iskcon-jantaribol", lines: [] },
-    { name: "Atala Goshala", href: "/gurudeva/atala-goshala", lines: [] },
+    { name: "ISKCON Vrajapali", href: "/gurudeva/iskcon-vrajapali", lines: ["Near Nayagarh", "Odisha, India"] },
+    { name: "ISKCON Jantaribol", href: "/gurudeva/iskcon-jantaribol", lines: ["Śrī Śrī Gaura-Nityānanda", "Near Kamakhyanagar, Dhenkanal", "Odisha, India"] },
+    { name: "Atala Goshala", href: "/gurudeva/atala-goshala", lines: ["Goshala and farm of ISKCON Bhubaneswar", "Atala, Odisha, India"] },
   ],
 };
 
