@@ -30,12 +30,15 @@ export const toLecture = (r: ARow): Lecture => (({
   series: r.series || undefined, url: playUrl(r.audio_url, (r as any).audio_direct, (r as any).audio_direct2), href: `/teachings/audio/${r.slug}`,
   ...((r as any).singer ? { singer: (r as any).singer } : {}), ...((r as any).song_author ? { author: (r as any).song_author } : {}), ...((r as any).song ? { song: (r as any).song } : {}),
 }) as Lecture);
+const MON = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
+/** A date the source knows only in part: “April 1989” gives “1989-04”, “1989” gives “1989”. Anything else stays undated. */
+const partDate = (note?: string | null) => { const m = /^(?:([A-Za-z]+) )?(\d{4})$/.exec((note || "").trim()); if (!m) return ""; const i = m[1] ? MON.indexOf(m[1].toLowerCase()) : -1; return m[1] && i < 0 ? "" : i < 0 ? m[2] : `${m[2]}-${String(i + 1).padStart(2, "0")}`; };
 /** Published recordings from the Audio panel. songs = kīrtanas and bhajanas. Null when there are none yet. */
 export async function getLectures(songs = false): Promise<Lecture[] | null> {
   if (!hasDb()) return null;
   try {
     const rows = await sql`select slug, title, kind, type, date, date_note, place, country, scripture, canto, chapter, verse, language, series, topics, duration_sec, audio_url, audio_direct, audio_direct2, transcript_status, song, song_author, singer from audios where status = 'published' and (kind in ('kirtan','bhajan')) = ${songs} order by date desc nulls last, title limit 20000`;
-    return rows.length ? (rows as ARow[]).map(toLecture) : null;
+    return rows.length ? (rows as ARow[]).map((r) => { const l = toLecture(r); return l.date ? l : { ...l, date: partDate(r.date_note) }; }) : null;
   } catch { return null; }
 }
 export async function getAudio(slug: string) {
