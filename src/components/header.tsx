@@ -16,7 +16,7 @@ export function Logo({ compact = false }: { compact?: boolean }) {
     <Link href="/" className="logo-link group flex items-center" aria-label="Taptajīvanam home"
       onClick={(e) => { if (window.location.pathname === "/") { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); } }}>
       <span className="logo-medal relative z-10 flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-full">{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/logo.png" alt="" className="h-full w-full rounded-full object-cover" /></span>
-      {!compact && <span className="logo-box -ml-3.5 py-[5px] pl-5 pr-3.5 text-[13.5px] font-bold leading-none tracking-[-0.02em] text-ink">Taptajīvanam</span>}
+      {!compact && <span className="logo-box font-sans -ml-3.5 py-[5px] pl-5 pr-3.5 text-[13.5px] font-bold leading-none tracking-[-0.02em] text-ink">Taptajīvanam</span>}
     </Link>
   );
 }
@@ -44,8 +44,8 @@ function MegaPanel({ menu, onNavigate, onPin, controls }: { menu: NavMenu; onNav
       <Link href={it.href} {...(it.href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})} onClick={onNavigate} aria-current={sel(it.href) ? "page" : undefined} className={`mega-item ${sel(it.href) ? "!border-[var(--acc)] bg-acc-soft" : ""}`} title={it.desc}>
         <span className="mega-ic"><T size={14} strokeWidth={1.8} /></span>
         <span className="min-w-0">
-          <span className="flex items-center gap-1.5 text-[12.5px] font-semibold leading-snug text-ink">{it.label}{it.soon && <span className="rounded-full bg-band px-1.5 text-[10px] font-medium text-ink-3">soon</span>}</span>
-          <span className="line-clamp-2 text-[11.5px] leading-snug text-ink-3">{it.desc}</span>
+          <span className="flex items-center gap-1.5 text-[15.5px] font-semibold leading-snug text-ink">{it.label}{it.soon && <span className="rounded-full bg-band px-1.5 text-[12.5px] font-medium text-ink-3">soon</span>}</span>
+          <span className="line-clamp-3 text-[14px] leading-snug text-ink-3">{it.desc}</span>
         </span>
       </Link>
     );
@@ -53,7 +53,7 @@ function MegaPanel({ menu, onNavigate, onPin, controls }: { menu: NavMenu; onNav
   const Chip = ({ it }: { it: (typeof links)[number] }) => (
     <Link href={it.href} onClick={onNavigate} title={it.desc} aria-current={sel(it.href) ? "page" : undefined} className={`group/c flex items-center gap-2 rounded-lg border px-2 py-1.5 transition hover:border-[var(--acc)]/30 hover:bg-acc-tint ${sel(it.href) ? "border-[var(--acc)] bg-acc-soft" : "border-transparent"}`}>
       <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${dot(it.desc, it.soon)}`} />
-      <span className="min-w-0 leading-tight"><span className="block text-[12.5px] font-semibold text-ink group-hover/c:text-[var(--acc)]">{it.label}</span><span className="block text-[11.5px] text-ink-3">{it.desc.split(" · ")[0]}</span></span>
+      <span className="min-w-0 leading-tight"><span className="block text-[15.5px] font-semibold text-ink group-hover/c:text-[var(--acc)]">{it.label}</span><span className="block text-[14px] text-ink-3">{it.desc.split(" · ")[0]}</span></span>
     </Link>
   );
   return (
@@ -62,9 +62,9 @@ function MegaPanel({ menu, onNavigate, onPin, controls }: { menu: NavMenu; onNav
         <aside className="relative flex flex-col overflow-hidden p-4 text-white" style={{ background: "linear-gradient(165deg, var(--acc), color-mix(in srgb, var(--acc) 55%, #000))" }}>
           <Rosette className="spin-slow pointer-events-none absolute -bottom-20 -right-20 h-56 w-56 text-white/[0.16]" />
           <span className="relative mb-2.5 flex h-9 w-9 items-center justify-center rounded-xl bg-white/15 backdrop-blur"><I size={18} strokeWidth={1.7} /></span>
-          <p className="relative text-[15px] font-semibold leading-tight tracking-[-0.02em]">{menu.label}</p>
-          <p className="relative mt-1 text-[12px] leading-relaxed text-white/80">{menu.intro}</p>
-          <Link href={menu.href} onClick={onNavigate} className="group relative mt-auto inline-flex w-fit items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-[12px] font-medium backdrop-blur transition hover:bg-white hover:text-[var(--acc)]">
+          <p className="relative text-[18.5px] font-semibold leading-tight tracking-[-0.02em]">{menu.label}</p>
+          <p className="relative mt-1 text-[15px] leading-normal text-white/80">{menu.intro}</p>
+          <Link href={menu.href} onClick={onNavigate} className="group relative mt-auto inline-flex w-fit items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-[15px] font-medium backdrop-blur transition hover:bg-white hover:text-[var(--acc)]">
             {menu.allLabel ?? "Overview"} <ArrowRight size={12} className="transition-transform group-hover:translate-x-0.5" />
           </Link>
         </aside>
@@ -76,8 +76,8 @@ function MegaPanel({ menu, onNavigate, onPin, controls }: { menu: NavMenu; onNav
                 <li key={x.title}>
                   <button onMouseEnter={() => { setGi(k); setQ(""); }} onFocus={() => setGi(k)} onClick={() => { setGi(k); setQ(""); }}
                     className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left transition ${k === gi && !nq ? "bg-acc-soft text-[var(--acc)]" : "text-ink-2 hover:bg-acc-tint"}`}>
-                    <span className="text-[12.5px] font-semibold leading-tight">{x.title}</span>
-                    <span className="flex items-center gap-1 text-[11.5px] tabular text-ink-3">{x.links.length}<ChevronRight size={12} /></span>
+                    <span className="text-[15.5px] font-semibold leading-tight">{x.title}</span>
+                    <span className="flex items-center gap-1 text-[14px] tabular text-ink-3">{x.links.length}<ChevronRight size={12} /></span>
                   </button>
                 </li>
               ))}
@@ -87,19 +87,19 @@ function MegaPanel({ menu, onNavigate, onPin, controls }: { menu: NavMenu; onNav
                 <div className="sticky -top-3 z-10 -mx-3 -mt-3 mb-2 border-b border-line bg-surface px-3 pb-2 pt-3">
                   <label className="flex items-center gap-2 rounded-lg border border-line bg-page px-2.5 py-1.5 focus-within:border-[var(--acc)]">
                     <Search size={13} className="text-ink-3" />
-                    <input value={q} onChange={(e) => setQ(e.target.value)} onFocus={() => onPin(true)} onBlur={() => onPin(false)} placeholder={`Search ${links.length} languages…`} aria-label="Search languages" className="w-full bg-transparent text-[12.5px] outline-none placeholder:text-ink-3" />
+                    <input value={q} onChange={(e) => setQ(e.target.value)} onFocus={() => onPin(true)} onBlur={() => onPin(false)} placeholder={`Search ${links.length} languages…`} aria-label="Search languages" className="w-full bg-transparent text-[15.5px] outline-none placeholder:text-ink-3" />
                   </label>
                 </div>
               )}
               {nq ? (
                 <>
-                  <p className="px-1 pb-1.5 text-[11.5px] font-semibold uppercase tracking-[0.1em] text-ink-3">{found.length} result{found.length === 1 ? "" : "s"}</p>
+                  <p className="px-1 pb-1.5 text-[14px] font-semibold uppercase tracking-[0.1em] text-ink-3">{found.length} result{found.length === 1 ? "" : "s"}</p>
                   <div className="grid grid-cols-2 gap-0.5 xl:grid-cols-3">{found.map((it) => <Chip key={it.href} it={it} />)}</div>
-                  {!found.length && <p className="px-1 py-4 text-[12.5px] text-ink-3">No match. <Link href={menu.href} onClick={onNavigate} className="text-[var(--acc)]">Browse all</Link></p>}
+                  {!found.length && <p className="px-1 py-4 text-[15.5px] text-ink-3">No match. <Link href={menu.href} onClick={onNavigate} className="text-[var(--acc)]">Browse all</Link></p>}
                 </>
               ) : (
                 <>
-                  <p className="flex items-center gap-1.5 px-1 pb-1.5 text-[11.5px] font-semibold uppercase tracking-[0.1em] text-[var(--acc)]"><span className="h-1 w-1 rounded-full bg-[var(--acc)]" />{g.title}<span className="font-normal normal-case tracking-normal text-ink-3">· {g.links.length}</span></p>
+                  <p className="flex items-center gap-1.5 px-1 pb-1.5 text-[14px] font-semibold uppercase tracking-[0.1em] text-[var(--acc)]"><span className="h-1 w-1 rounded-full bg-[var(--acc)]" />{g.title}<span className="font-normal normal-case tracking-normal text-ink-3">· {g.links.length}</span></p>
                   {menu.dense ? <div className="grid grid-cols-2 gap-0.5 xl:grid-cols-3">{g.links.map((it) => <Chip key={it.href + it.label} it={it} />)}</div>
                     : <div className="grid grid-cols-1 gap-x-2 sm:grid-cols-2">{g.links.map((it) => <Item key={it.href + it.label} it={it} />)}</div>}
                 </>
@@ -113,8 +113,8 @@ function MegaPanel({ menu, onNavigate, onPin, controls }: { menu: NavMenu; onNav
               return (
                 <Link key={it.href + it.label} href={it.href} onClick={onNavigate} className="rounded-xl border border-line p-3 transition hover:border-[var(--acc)] hover:bg-acc-tint">
                   <span className="mega-ic"><T size={14} strokeWidth={1.8} /></span>
-                  <span className="mt-1.5 block text-[12.5px] font-semibold text-ink">{it.label}</span>
-                  <span className="mt-0.5 block text-[11.5px] leading-snug text-ink-3">{it.desc}</span>
+                  <span className="mt-1.5 block text-[15.5px] font-semibold text-ink">{it.label}</span>
+                  <span className="mt-0.5 block text-[14px] leading-snug text-ink-3">{it.desc}</span>
                 </Link>
               );
             })}
@@ -123,14 +123,14 @@ function MegaPanel({ menu, onNavigate, onPin, controls }: { menu: NavMenu; onNav
           <div className="grid gap-x-2 p-2.5" style={{ gridTemplateColumns: `repeat(${menu.groups.length}, minmax(0, 1fr))` }}>
             {menu.groups.map((x) => (
               <div key={x.title}>
-                <p className="flex items-center gap-1.5 px-2 pb-0.5 pt-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--acc)]"><span className="h-1 w-1 rounded-full bg-[var(--acc)]" />{x.title}</p>
+                <p className="flex items-center gap-1.5 px-2 pb-0.5 pt-1.5 text-[13.5px] font-semibold uppercase whitespace-nowrap tracking-[0.12em] max-xl:tracking-[0.05em] text-[var(--acc)]"><span className="h-1 w-1 rounded-full bg-[var(--acc)]" />{x.title}</p>
                 {x.links.map((it) => <Item key={it.href + it.label} it={it} />)}
               </div>
             ))}
           </div>
         )}
       </div>
-      <div className="flex items-center justify-between gap-4 border-t border-line bg-acc-tint px-4 py-1.5 text-[11.5px] text-ink-3">
+      <div className="flex items-center justify-between gap-4 border-t border-line bg-acc-tint px-4 py-1.5 text-[14px] text-ink-3">
         <span>{links.length} {menu.key === "translations" ? "languages" : "sections"}{menu.key === "translations" && <> · <span className="inline-block h-1.5 w-1.5 rounded-full bg-ok" /> live <span className="ml-1 inline-block h-1.5 w-1.5 rounded-full bg-[#d99a1c]" /> in progress <span className="ml-1 inline-block h-1.5 w-1.5 rounded-full bg-line-strong" /> planned</>}</span>
         {controls || <span className="hidden sm:inline">Press <kbd className="rounded border border-line bg-surface px-1">Ctrl</kbd> <kbd className="rounded border border-line bg-surface px-1">K</kbd> to search everything</span>}
       </div>
@@ -147,7 +147,7 @@ function ModeSwitch({ mode, setMode, big = false, small = false }: { mode: Mode;
     <div role="radiogroup" aria-label="Menu style" className={`flex shrink-0 items-center rounded-full border border-line bg-band/60 p-0.5 ${big ? "w-full" : ""}`}>
       {(["simple", "advanced"] as Mode[]).map((m) => (
         <button key={m} role="radio" aria-checked={mode === m} onClick={() => setMode(m)}
-          className={`rounded-full font-medium transition ${big ? "flex-1 py-2.5 text-[14.5px]" : small ? "px-3 py-1 text-[12.5px]" : "px-3 py-1 text-[12px]"} ${mode === m ? "bg-white text-ink shadow-[0_1px_3px_rgba(0,0,0,.12)]" : "text-ink-2 hover:text-ink"}`}>
+          className={`rounded-full font-medium transition ${big ? "flex-1 py-2.5 text-[16.5px]" : small ? "px-3 py-1 text-[14.5px]" : "px-3 py-1 text-[14px]"} ${mode === m ? "bg-white text-ink shadow-[0_1px_3px_rgba(0,0,0,.12)]" : "text-ink-2 hover:text-ink"}`}>
           {m === "simple" ? "Simple" : "Advanced"}
         </button>
       ))}
@@ -174,8 +174,8 @@ function FeatureCard({ f, onClick, here, compact = false }: { f: SimpleMenu["fea
       className={`group flex h-full items-center rounded-2xl border bg-white transition duration-200 ${compact ? "gap-3 p-2.5" : "gap-3.5 p-3"} hover:-translate-y-0.5 hover:border-[var(--acc)]/50 hover:shadow-[0_10px_24px_-14px_rgba(0,0,0,.3)] ${on ? "border-[var(--acc)]" : "border-line"}`}>
       <SIc it={f} size={compact ? 23 : 26} box={`${compact ? "size-12" : "size-14"} transition duration-300 group-hover:scale-105`} />
       <span className="min-w-0">
-        <span className={`block font-semibold leading-snug text-ink group-hover:text-[var(--acc)] ${compact ? "text-[14.5px]" : "text-[14px]"}`}>{f.label}</span>
-        {f.note && <span className={`mt-0.5 block leading-snug ${compact ? "text-[13px] text-ink-2" : "text-[12px] text-ink-3"}`}>{f.note}</span>}
+        <span className={`block font-semibold leading-snug text-ink group-hover:text-[var(--acc)] ${compact ? "text-[16.5px]" : "text-[16px]"}`}>{f.label}</span>
+        {f.note && <span className={`mt-0.5 block leading-snug ${compact ? "text-[15px] text-ink-2" : "text-[14px] text-ink-3"}`}>{f.note}</span>}
       </span>
     </Link>
   );
@@ -208,15 +208,15 @@ function SimplePanel({ menu, onNavigate, onEverything }: { menu: SimpleMenu; onN
               <span className="flex size-[72px] items-center justify-center overflow-hidden rounded-full bg-white text-[var(--acc)] shadow-[0_4px_14px_-6px_rgba(0,0,0,.25)] ring-4 ring-white transition duration-300 group-hover:scale-105">
                 {x.img ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={x.img} alt="" className="h-full w-full object-cover" style={x.pos ? { objectPosition: x.pos } : undefined} /> : <x.icon size={30} strokeWidth={1.5} />}
               </span>
-              <span className="text-[16px] font-semibold leading-snug text-ink group-hover:text-[var(--acc)]">{x.title}</span>
-              <span className="-mt-2 flex items-center gap-1 text-[13px] text-ink-2">{x.items.length === 1 ? "Open" : `${x.items.length} pages`}<ChevronRight size={13} className="transition group-hover:translate-x-0.5" /></span>
+              <span className="text-[18.5px] font-semibold leading-snug text-ink group-hover:text-[var(--acc)]">{x.title}</span>
+              <span className="-mt-2 flex items-center gap-1 text-[15px] text-ink-2">{x.items.length === 1 ? "Open" : `${x.items.length} pages`}<ChevronRight size={13} className="transition group-hover:translate-x-0.5" /></span>
             </button>))}
         </div>
       ) : (
         <div key={t.title} className={`acc-${t.acc}`}>
           <div className="flex items-center gap-3 border-b border-line bg-acc-tint px-4 py-2.5">
-            <button onClick={() => setTi(-1)} className="flex items-center gap-1 rounded-full bg-white px-3.5 py-1.5 text-[14px] font-medium text-ink shadow-[0_1px_3px_rgba(0,0,0,.08)] hover:text-[var(--acc)]"><ChevronLeft size={17} />Back</button>
-            <span className="h-5 w-1 rounded-full bg-[var(--acc)]" /><span className="text-[16px] font-semibold text-[var(--acc)]">{t.title}</span>
+            <button onClick={() => setTi(-1)} className="flex items-center gap-1 rounded-full bg-white px-3.5 py-1.5 text-[16px] font-medium text-ink shadow-[0_1px_3px_rgba(0,0,0,.08)] hover:text-[var(--acc)]"><ChevronLeft size={17} />Back</button>
+            <span className="h-5 w-1 rounded-full bg-[var(--acc)]" /><span className="text-[18.5px] font-semibold text-[var(--acc)]">{t.title}</span>
           </div>
           <div className="grid gap-2.5 p-4" style={{ gridTemplateColumns: `repeat(${t.items.length <= 4 ? 2 : 3}, minmax(0, 1fr))` }}>
             {t.items.map((f, k) => <div key={f.href} className="sm-card" style={{ animationDelay: `${k * 35}ms` }}><FeatureCard f={f} onClick={onNavigate} here={here} compact /></div>)}
@@ -224,7 +224,7 @@ function SimplePanel({ menu, onNavigate, onEverything }: { menu: SimpleMenu; onN
         </div>
       )}
       <div className="flex items-center justify-center border-t border-line px-4 py-2">
-        <button onClick={onEverything} className="group flex items-center gap-1.5 rounded-full px-3 py-1 text-[13px] font-medium text-ink-2 hover:bg-band hover:text-ink">Use Advanced view for {menu.label}<ArrowRight size={14} className="transition group-hover:translate-x-0.5" /></button>
+        <button onClick={onEverything} className="group flex items-center gap-1.5 rounded-full px-3 py-1 text-[15px] font-medium text-ink-2 hover:bg-band hover:text-ink">Use Advanced view for {menu.label}<ArrowRight size={14} className="transition group-hover:translate-x-0.5" /></button>
       </div>
     </div>{bridge > 0 && <div aria-hidden style={{ height: bridge }} />}</div>
   );
@@ -242,7 +242,7 @@ function MobileTabs({ menu, onClose }: { menu: SimpleMenu; onClose: () => void }
         <div key={t.title} className={`acc-${t.acc} overflow-hidden rounded-2xl ${k === o ? "bg-acc-tint" : "border border-line bg-white"}`}>
           <button onClick={() => { if (t.items.length === 1) { router.push(t.items[0].href); onClose(); } else setO(k === o ? -1 : k); }} aria-expanded={k === o} className="flex w-full items-center gap-3 px-3 py-3 text-left">
             <span className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white text-[var(--acc)] ring-1 ring-line">{t.img ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={t.img} alt="" className="h-full w-full object-cover" style={t.pos ? { objectPosition: t.pos } : undefined} /> : <t.icon size={20} strokeWidth={1.6} />}</span>
-            <span className="flex-1 text-[16px] font-semibold leading-snug text-ink">{t.title}</span>
+            <span className="flex-1 text-[18.5px] font-semibold leading-snug text-ink">{t.title}</span>
             <ChevronDown size={22} className={`text-ink-2 transition ${k === o ? "rotate-180" : ""}`} />
           </button>
           {k === o && <div className="space-y-2 px-2.5 pb-2.5">{t.items.map((f, n) => <div key={f.href} className="sm-card" style={{ animationDelay: `${n * 30}ms` }}><FeatureCard f={f} onClick={onClose} here={here} compact /></div>)}</div>}
@@ -259,7 +259,7 @@ function SimpleMobile({ menus, onClose, open, setOpen, onEverything }: { menus: 
       {menus.map((m, k) => (
         <button key={m.key} onClick={() => setOpen(m)} className={`acc-${m.accent} sm-card flex w-full items-center gap-3.5 rounded-2xl border border-line bg-white p-3 text-left transition active:scale-[.98]`} style={{ animationDelay: `${k * 50}ms` }}>
           <SIc it={m} size={25} box="size-12" />
-          <span className="min-w-0 flex-1 text-[16.5px] font-semibold text-ink">{m.label}</span>
+          <span className="min-w-0 flex-1 text-[19px] font-semibold text-ink">{m.label}</span>
           <ChevronRight size={19} className="shrink-0 text-ink-2" />
         </button>))}
     </div>
@@ -267,7 +267,7 @@ function SimpleMobile({ menus, onClose, open, setOpen, onEverything }: { menus: 
   return (
     <div className={`acc-${open.accent}`}>
       <MobileTabs menu={open} onClose={onClose} />
-      <button onClick={() => onEverything(open)} className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-2xl border border-dashed border-[var(--acc)]/40 px-4 py-3.5 text-[14px] font-medium text-[var(--acc)] active:bg-acc-tint">Use Advanced view for {open.label}<ArrowRight size={15} /></button>
+      <button onClick={() => onEverything(open)} className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-2xl border border-dashed border-[var(--acc)]/40 px-4 py-3.5 text-[16px] font-medium text-[var(--acc)] active:bg-acc-tint">Use Advanced view for {open.label}<ArrowRight size={15} /></button>
     </div>
   );
 }
@@ -277,14 +277,14 @@ function PeekList({ menu, onBack, onClose }: { menu: NavMenu; onBack: () => void
   const path = usePathname();
   return (
     <div className={`acc-${ACCENT[menu.key]}`}>
-      <div className="mb-2 flex items-center gap-2"><button onClick={onBack} className="flex items-center gap-1 rounded-full px-1 py-2 text-[14px] text-ink-2"><ChevronLeft size={17} />Back</button><span className="ml-auto text-[15px] font-semibold text-ink">Everything in {menu.label}</span></div>
+      <div className="mb-2 flex items-center gap-2"><button onClick={onBack} className="flex items-center gap-1 rounded-full px-1 py-2 text-[17px] text-ink-2"><ChevronLeft size={17} />Back</button><span className="ml-auto text-[18.5px] font-semibold text-ink">Everything in {menu.label}</span></div>
       {menu.groups.map((g) => (
         <div key={g.title} className="mb-2">
-          <p className="px-2 pb-1 pt-3 text-[11.5px] font-semibold uppercase tracking-[0.12em] text-[var(--acc)]">{g.title}</p>
+          <p className="px-2 pb-1 pt-3 text-[14px] font-semibold uppercase tracking-[0.12em] text-[var(--acc)]">{g.title}</p>
           {g.links.map((it) => { const I = it.icon; return (
             <Link key={it.href + it.label} href={it.href} onClick={onClose} className={`flex items-center gap-3 rounded-xl px-2 py-2 hover:bg-acc-tint ${hit(path, it.href) ? "bg-acc-soft font-semibold" : ""}`}>
               <span className="mega-ic"><I size={15} strokeWidth={1.8} /></span>
-              <span><span className="block text-[14px] font-medium">{it.label}</span><span className="block text-[12px] leading-snug text-ink-3">{it.desc}</span></span>
+              <span><span className="block text-[17px] font-medium">{it.label}</span><span className="block text-[15px] leading-snug text-ink-3">{it.desc}</span></span>
             </Link>); })}
         </div>))}
     </div>
@@ -301,7 +301,7 @@ function MobileMenu({ onClose, mode, setMode }: { onClose: () => void; mode: Mod
   const simpleCfg = useSimpleCfg();
   const { setSearch } = usePrefs();
   return createPortal(
-    <div className="fixed inset-0 z-[100] flex flex-col bg-surface lg:hidden">
+    <div className="nav-face fixed inset-0 z-[100] flex flex-col bg-surface lg:hidden">
       <div className="relative flex h-14 shrink-0 items-center justify-between border-b border-line px-4">
         <Logo />
         <button onClick={onClose} aria-label="Close menu" className="relative rounded-full p-2 text-ink hover:bg-band"><X size={22} strokeWidth={1.8} /></button>
@@ -310,9 +310,9 @@ function MobileMenu({ onClose, mode, setMode }: { onClose: () => void; mode: Mod
         {mode === "simple" ? (
           <nav className="absolute inset-0 overflow-y-auto px-4 pb-8 pt-4">
             {peek ? <PeekList menu={peek} onBack={() => setPeek(null)} onClose={onClose} /> : <>
-            {sOpen ? <div className="mb-3 flex items-center gap-2"><button onClick={() => setSOpen(null)} className="flex min-h-11 items-center gap-1 rounded-full px-1 py-2 text-[14.5px] font-medium text-ink"><ChevronLeft size={18} />Back</button><span className="ml-auto text-[16px] font-semibold text-ink">{sOpen.label}</span></div> : <>
+            {sOpen ? <div className="mb-3 flex items-center gap-2"><button onClick={() => setSOpen(null)} className="flex min-h-11 items-center gap-1 rounded-full px-1 py-2 text-[16.5px] font-medium text-ink"><ChevronLeft size={18} />Back</button><span className="ml-auto text-[18.5px] font-semibold text-ink">{sOpen.label}</span></div> : <>
               <ModeSwitch mode={mode} setMode={setMode} big />
-              <button onClick={() => { onClose(); setSearch(true); }} className="my-3 flex w-full items-center gap-3 rounded-xl border border-line bg-page px-4 py-3 text-left text-[14.5px] text-ink-2">
+              <button onClick={() => { onClose(); setSearch(true); }} className="my-3 flex w-full items-center gap-3 rounded-xl border border-line bg-page px-4 py-3 text-left text-[16.5px] text-ink-2">
                 <Search size={18} /> Search
               </button></>}
             <SimpleMobile menus={simpleMenus(MENUS, simpleCfg)} onClose={onClose} open={sOpen} setOpen={setSOpen} onEverything={(m) => setPeek(MENUS.find((x) => x.key === ADV_KEY[m.key]) || null)} /></>}
@@ -320,7 +320,7 @@ function MobileMenu({ onClose, mode, setMode }: { onClose: () => void; mode: Mod
         ) : <>
         <nav className={`absolute inset-0 overflow-y-auto px-4 py-4 transition-transform duration-300 ${open ? "-translate-x-full" : "translate-x-0"}`}>
           <div className="mb-3"><ModeSwitch mode={mode} setMode={setMode} big /></div>
-          <button onClick={() => { onClose(); setSearch(true); }} className="mb-4 flex w-full items-center gap-3 rounded-xl border border-line bg-page px-4 py-3 text-left text-[14px] text-ink-3">
+          <button onClick={() => { onClose(); setSearch(true); }} className="mb-4 flex w-full items-center gap-3 rounded-xl border border-line bg-page px-4 py-3 text-left text-[17px] text-ink-3">
             <Search size={17} /> Search lectures, quotes, verses…
           </button>
           {MENUS.map((m) => {
@@ -328,7 +328,7 @@ function MobileMenu({ onClose, mode, setMode }: { onClose: () => void; mode: Mod
             return (
               <button key={m.key} onClick={() => setOpen(m)} className={`acc-${ACCENT[m.key]} flex w-full items-center gap-3.5 rounded-xl px-2.5 py-3 text-left hover:bg-acc-tint`}>
                 <span className="mega-ic !h-10 !w-10 !rounded-xl"><I size={19} strokeWidth={1.7} /></span>
-                <span className="flex-1"><span className="block text-[15px] font-semibold">{m.label}</span><span className="block text-[12.5px] leading-snug text-ink-3">{m.intro}</span></span>
+                <span className="flex-1"><span className="block text-[18.5px] font-semibold">{m.label}</span><span className="block text-[15.5px] leading-snug text-ink-3">{m.intro}</span></span>
                 <ChevronRight size={17} className="text-ink-3" />
               </button>
             );
@@ -337,27 +337,27 @@ function MobileMenu({ onClose, mode, setMode }: { onClose: () => void; mode: Mod
         <nav className={`absolute inset-0 overflow-y-auto px-4 py-4 transition-transform duration-300 ${open ? "translate-x-0" : "translate-x-full"}`}>
           {open && (
             <div className={`acc-${ACCENT[open.key]}`}>
-              <button onClick={() => setOpen(null)} className="mb-2 flex items-center gap-1 rounded-lg px-1 py-2 text-[13.5px] text-ink-2"><ChevronLeft size={16} />All menus</button>
+              <button onClick={() => setOpen(null)} className="mb-2 flex items-center gap-1 rounded-lg px-1 py-2 text-[16.5px] text-ink-2"><ChevronLeft size={16} />All menus</button>
               <Link href={open.href} onClick={onClose} className="mb-3 flex items-center justify-between rounded-xl px-4 py-3.5 text-white" style={{ background: "linear-gradient(135deg, var(--acc), color-mix(in srgb, var(--acc) 55%, #000))" }}>
-                <span className="text-[16.5px] font-semibold">{open.label}</span><span className="flex items-center gap-1 text-[13.5px] opacity-90">{open.allLabel ?? "Overview"}<ArrowRight size={14} /></span>
+                <span className="text-[20.5px] font-semibold">{open.label}</span><span className="flex items-center gap-1 text-[16.5px] opacity-90">{open.allLabel ?? "Overview"}<ArrowRight size={14} /></span>
               </Link>
               {open.layout === "flyout" ? open.groups.map((g) => (
                 <div key={g.title} className="border-b border-line">
                   <button onClick={() => setOg(og === g.title ? null : g.title)} className="flex w-full items-center justify-between px-2 py-3 text-left">
-                    <span className="text-[14px] font-semibold">{g.title}</span>
-                    <span className="flex items-center gap-1.5 text-[12.5px] text-ink-3">{g.links.length}<ChevronDown size={15} className={`transition-transform ${og === g.title ? "rotate-180" : ""}`} /></span>
+                    <span className="text-[17px] font-semibold">{g.title}</span>
+                    <span className="flex items-center gap-1.5 text-[15.5px] text-ink-3">{g.links.length}<ChevronDown size={15} className={`transition-transform ${og === g.title ? "rotate-180" : ""}`} /></span>
                   </button>
                   {og === g.title && (
                     <div className={`pb-3 ${open.dense ? "grid grid-cols-2 gap-1" : ""}`}>
                       {g.links.map((it) => open.dense ? (
                         <Link key={it.href + it.label} href={it.href} onClick={onClose} className={`flex items-center gap-2 rounded-lg px-2 py-2 hover:bg-acc-tint ${hit(path, it.href) ? "bg-acc-soft font-semibold" : ""}`}>
                           <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${dot(it.desc, it.soon)}`} />
-                          <span className="min-w-0 leading-tight"><span className="block truncate text-[13.5px] font-medium">{it.label}</span><span className="block truncate text-[12px] text-ink-3">{it.desc.split(" · ")[0]}</span></span>
+                          <span className="min-w-0 leading-tight"><span className="block truncate text-[16.5px] font-medium">{it.label}</span><span className="block truncate text-[15px] text-ink-3">{it.desc.split(" · ")[0]}</span></span>
                         </Link>
                       ) : (
                         <Link key={it.href + it.label} href={it.href} onClick={onClose} className={`flex items-center gap-3 rounded-xl px-2 py-2 hover:bg-acc-tint ${hit(path, it.href) ? "bg-acc-soft font-semibold" : ""}`}>
                           <span className="mega-ic"><it.icon size={15} strokeWidth={1.8} /></span>
-                          <span><span className="block text-[14px] font-medium">{it.label}</span><span className="block text-[12px] leading-snug text-ink-3">{it.desc}</span></span>
+                          <span><span className="block text-[17px] font-medium">{it.label}</span><span className="block text-[15px] leading-snug text-ink-3">{it.desc}</span></span>
                         </Link>
                       ))}
                     </div>
@@ -365,11 +365,11 @@ function MobileMenu({ onClose, mode, setMode }: { onClose: () => void; mode: Mod
                 </div>
               )) : open.groups.map((g) => (
                 <div key={g.title} className="mb-2">
-                  <p className="px-2 pb-1 pt-3 text-[11.5px] font-semibold uppercase tracking-[0.12em] text-[var(--acc)]">{g.title}</p>
+                  <p className="px-2 pb-1 pt-3 text-[14px] font-semibold uppercase tracking-[0.12em] text-[var(--acc)]">{g.title}</p>
                   {g.links.map((it) => { const I = it.icon; return (
                     <Link key={it.href + it.label} href={it.href} onClick={onClose} className={`flex items-center gap-3 rounded-xl px-2 py-2 hover:bg-acc-tint ${hit(path, it.href) ? "bg-acc-soft font-semibold" : ""}`}>
                       <span className="mega-ic"><I size={15} strokeWidth={1.8} /></span>
-                      <span><span className="block text-[14px] font-medium">{it.label}</span><span className="block text-[12px] leading-snug text-ink-3">{it.desc}</span></span>
+                      <span><span className="block text-[17px] font-medium">{it.label}</span><span className="block text-[15px] leading-snug text-ink-3">{it.desc}</span></span>
                     </Link>
                   ); })}
                 </div>
@@ -420,7 +420,7 @@ export function Header() {
   const wide = menu && (menu.layout === "flyout" ? 1080 : menu.layout === "tiles" ? 880 : menu.groups.length >= 4 ? 1240 : menu.groups.length === 3 ? 980 : menu.key === "about" ? 860 : 780);
 
   return (
-    <header className="site-header sticky top-0 z-50">
+    <header className="site-header nav-face sticky top-0 z-50">
       <div className={`relative isolate border-b border-line/70 transition-shadow ${scrolled ? "shadow-[0_6px_24px_-14px_rgba(60,30,10,0.45)]" : ""}`}>
         {/* a translucent glass bar: the page shows softly through it (the blur sits on its own layer, so menus inside are not affected) */}
         <span aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[var(--header-bg,#ffffff)]/[0.94] backdrop-blur-xl backdrop-saturate-150" />
@@ -430,7 +430,7 @@ export function Header() {
           <nav className="hidden items-center justify-center gap-1 lg:flex" aria-label="Main" onMouseLeave={hide}>
             {SIMPLE.map((m) => { const on = active === m.key; const current = m.featured.concat(m.all).some((a) => hit(path, a.href)); return (
               <button key={m.key} onMouseEnter={() => show(m.key)} onFocus={() => show(m.key)} onClick={() => setActive(on ? null : m.key)} aria-expanded={on} aria-haspopup="true"
-                className={`acc-${m.accent} relative flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-[13.5px] font-medium text-ink transition xl:px-3.5 ${on ? "bg-acc-soft" : "hover:bg-acc-tint"}`}>
+                className={`acc-${m.accent} relative flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-[15.5px] font-medium text-ink transition xl:px-3.5 ${on ? "bg-acc-soft" : "hover:bg-acc-tint"}`}>
                 <m.icon size={15} strokeWidth={1.9} className="text-[var(--acc)]" />{m.label}<ChevronDown size={13} className={`-ml-0.5 opacity-50 transition-transform ${on ? "rotate-180" : ""}`} />
                 {current && <span className="absolute inset-x-4 -bottom-[5px] h-[2px] rounded-full bg-[var(--acc)]" />}
               </button>); })}
@@ -444,7 +444,7 @@ export function Header() {
               return (
                 <button key={m.key} onMouseEnter={() => show(m.key)} onFocus={() => show(m.key)} onClick={() => setActive(on ? null : m.key)}
                   aria-expanded={on} aria-haspopup="true"
-                  className={`acc-${ACCENT[m.key]} group relative flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-1 text-[12.5px] font-medium text-ink transition ${on ? "bg-acc-soft" : "hover:bg-acc-tint"}`}>
+                  className={`acc-${ACCENT[m.key]} group relative flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-1 text-[15.5px] font-medium text-ink transition ${on ? "bg-acc-soft" : "hover:bg-acc-tint"}`}>
                   <I size={14} strokeWidth={1.9} className="hidden text-[var(--acc)] opacity-90 xl:block" />
                   {m.label}
                   <ChevronDown size={12} className={`-ml-0.5 opacity-60 transition-transform ${on ? "rotate-180" : ""}`} />
@@ -457,11 +457,11 @@ export function Header() {
           <div className="col-start-3 ml-auto flex items-center gap-1.5">
             <button onClick={() => setSearch(true)} aria-label="Search" title="Search (Ctrl K)"
               className="flex h-8 items-center gap-2 rounded-full border border-line bg-band/60 px-2.5 sm:h-9 sm:px-3 text-ink-2 transition hover:border-saffron hover:bg-white hover:text-saffron xl:w-40">
-              <Search size={15} /><span className="hidden flex-1 whitespace-nowrap text-left text-[12px] text-ink-3 xl:inline">Search…</span>
+              <Search size={15} /><span className="hidden flex-1 whitespace-nowrap text-left text-[14px] text-ink-3 xl:inline">Search…</span>
               <kbd className="hidden whitespace-nowrap rounded border border-line bg-surface px-1.5 text-[10px] text-ink-3 xl:inline">Ctrl K</kbd>
             </button>
             <div className="hidden lg:block"><ModeSwitch mode={mode} setMode={setMode} small /></div>
-            <button onClick={() => setMobile(true)} aria-label="Open menu" className="flex h-8 items-center gap-1.5 rounded-full bg-[linear-gradient(135deg,#6b2c03,#592300)] px-3 text-[12.5px] font-semibold text-[#fff1df] shadow-[0_6px_14px_-8px_rgba(89,35,0,.8)] ring-1 ring-[#e8b872]/35 transition hover:brightness-125 sm:h-9 lg:hidden"><Menu size={16} />Menu</button>
+            <button onClick={() => setMobile(true)} aria-label="Open menu" className="flex h-8 items-center gap-1.5 rounded-full bg-[linear-gradient(135deg,#6b2c03,#592300)] px-3 text-[14.5px] font-semibold text-[#fff1df] shadow-[0_6px_14px_-8px_rgba(89,35,0,.8)] ring-1 ring-[#e8b872]/35 transition hover:brightness-125 sm:h-9 lg:hidden"><Menu size={16} />Menu</button>
           </div>
         </div>
       </div>
