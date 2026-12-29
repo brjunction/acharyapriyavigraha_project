@@ -27,30 +27,32 @@ export const MENUS: NavMenu[] = [
     intro: "His life, his diaries, his lineage, his disciples and his mission.",
     feature: { title: "Śrī Śrīmad Gour Govinda Swāmī Gurudeva", text: "A dear disciple of Śrīla Prabhupāda, born in 1929 near Purī into a family devoted to Śrī Gopāl Jiu.", image: "/photos/menu-garland.webp", href: "/gurudeva", cta: "Overview" },
     groups: [
-      g("His life", [
+      g("His Life", [
         l("/gurudeva/who-is-srila-gurudeva", "Who is Śrīla Gurudeva?", "His biographies", UserRound),
-        l("/gurudeva/radha-gopal-jiu", "His beloved Deity", "Śrī Śrī Rādhā-Gopāl Jiu", Sparkles),
-        l("/gurudeva/timeline", "Life timeline", "His life, year by year", Clock),
+        l("/gurudeva/radha-gopal-jiu", "His Beloved Deity", "Śrī Śrī Rādhā-Gopāl Jiu", Sparkles),
+        l("/gurudeva/diaries", "His Diary", "His prayers to Śrī Gopāl Jiu", NotebookPen),
+        l("/gurudeva/timeline", "Life Timeline", "His life, year by year", Clock),
+        l("/gurudeva/pastimes-and-glorifications", "Pastimes & Glorifications", "Those who knew him remember and glorify him", HandHeart),
         l("/gurudeva/on-this-day", "On this day", "His life, lectures and diary on today’s date", CalendarHeart),
-        l("/gurudeva/diaries", "His diary", "His prayers to Śrī Gopāl Jiu", NotebookPen),
-        l("/gurudeva/memories", "Memories & pastimes", "Disciples remembering him", HandHeart),
-        l("/gurudeva/glorifications", "Glorifications", "Vyāsa-pūjā offerings and poems", Gift),
       ]),
-      g("Remembrance", [
+      g("Meditation", [
         l("/gurudeva/gallery", "Gallery", "Portraits, deities, festivals, travels", Image),
-        l("/gurudeva/places-of-remembrance", "Smṛti Bhavan", "Everything related to Śrīla Gurudeva", Landmark),
-        l("/gurudeva/personal-belongings", "Personal belongings", "Items he used, and their stories", Package),
+        l("/gurudeva/places-of-remembrance", "Smṛti Bhavan", "His belongings, his places and everything related to him", Landmark),
       ]),
-      g("Lineage & disciples", [
+      g("Lineage & Disciples", [
+        l("/gurudeva/guru-parampara", "Guru Paramparā", "The disciplic succession", GitBranch),
         l("/gurudeva/srila-prabhupada", "Śrīla Prabhupāda", "His beloved spiritual master", Crown),
+        l("/gurudeva/disciples", "Disciples", "His initiated disciples", IdCard),
         l("/gurudeva/letters", "Letters", "With Śrīla Prabhupāda, disciples and others", Mail),
-        l("/gurudeva/disciples", "His disciples", "Every initiated disciple, searchable", IdCard),
       ]),
       g("Projects", [
         l("/gurudeva/iskcon-bhubaneswar", "ISKCON Bhubaneswar", "From a mud hut to Śrī Śrī Kṛṣṇa-Balarāma", Landmark),
-        l("/gurudeva/temples", "Subsidiary temples & initiatives", "Temples and āśramas he established", Building2),
-        l("/gurudeva/projects-in-his-relation", "Projects in his relation", "Work connected with him", Handshake),
-        l("/gurudeva/taptajivanam-projects", "Taptajīvanam projects", "The archive and its services", Library),
+        l("/gurudeva/iskcon-gadei-giri", "ISKCON Gadei Giri", "", Landmark),
+        l("/gurudeva/iskcon-pattamundai", "ISKCON Pattamundai", "", Landmark),
+        l("/gurudeva/iskcon-vrajapali", "ISKCON Vrajapali", "", Landmark),
+        l("/gurudeva/iskcon-jantaribol", "ISKCON Jantaribol", "", Landmark),
+        l("/gurudeva/iskcon-jagannath-singpur", "ISKCON Jagannath Singpur", "", Landmark),
+        l("/gurudeva/atala-goshala", "Atala Goshala", "", Flower2),
       ]),
     ],
   },
@@ -107,21 +109,17 @@ export const MENUS: NavMenu[] = [
     intro: "Tools, downloads, news and updates.",
     groups: [
       g("Tools", [
-        l("/resources/script-converter", "Script converter", "IAST, Devanāgarī, Bengali, Odia and the Balaram font", Languages),
         l("/resources/vaishnava-calendar", "Gurudeva calendar", "Festivals and fasting days", CalendarDays),
         l("/webfolio", "WebFolio", "The whole archive as one searchable document", BookOpen),
-        l("https://www.harinamamrta-vyakaranam.com", "Gauḍīya glossary", "Harināmāmṛta-vyākaraṇam", BookA),
-        l("https://www.harinamamrta-vyakaranam.com/tools/dictionary/search", "Sanskrit dictionary", "Harināmāmṛta-vyākaraṇam", GraduationCap),
       ]),
       g("Downloads", [
         l("/resources/windows-app", "Windows app", "The WebFolio, installed on your computer", Download),
         l("/resources/mobile-app", "Android / iOS app", "Coming soon — use the WebFolio meanwhile", Smartphone),
       ]),
-      g("News & updates", [
-        l("/resources/updates", "Taptajīvanam updates", "What’s new on the site", Megaphone),
+      g("News & Updates", [
+        l("/resources/updates", "Taptajīvanam Updates", "What’s new on the site", Megaphone),
         l("/resources/announcements", "Announcements", "Notices for everyone", Megaphone),
-        l("/resources/programmes", "Programmes & schedules", "Festivals and events", CalendarRange),
-        l("/resources/news", "News & information", "From the mission", Info),
+        l("/resources/programmes", "Programmes & Schedules", "Festivals and events", CalendarRange),
       ]),
     ],
   },
@@ -134,7 +132,7 @@ export const MENUS: NavMenu[] = [
     })))),
   },
   {
-    key: "about", label: "About", href: "/about", icon: Info, layout: "flyout", allLabel: "About overview",
+    key: "about", label: "About", href: "/about", icon: Info, allLabel: "About overview",
     intro: "The archive, its founder and how to reach us.",
     feature: { title: "About the archive", text: "Why and how this archive exists.", image: "/photos/menu-marigold.webp", href: "/about", cta: "About overview" },
     groups: [

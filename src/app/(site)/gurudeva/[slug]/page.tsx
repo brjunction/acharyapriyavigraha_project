@@ -6,6 +6,7 @@ import { ArchiveIndex, ArchiveItem } from "@/components/archive/views";
 import { ARCHIVE_SLUGS, PROJECT_PAGES } from "@/lib/archive/routes";
 import { listItems } from "@/lib/archive/server";
 import { COLLECTIONS } from "@/lib/archive/config";
+import { InsideSmritiBhavan } from "@/components/gurudeva/inside-smriti-bhavan";
 import { WhoIsGurudeva } from "@/components/gurudeva/who-is";
 export const revalidate = 300;
 
@@ -20,7 +21,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const { slug } = await params; const sp = await searchParams;
   if (await hasCms(["gurudeva", slug])) return <CmsPage segments={["gurudeva", slug]} />;
   if (slug === "who-is-srila-gurudeva") return <WhoIsGurudeva />;
-  if (ARCHIVE_SLUGS[slug]) return <ArchiveIndex coll={ARCHIVE_SLUGS[slug]} section={sp.section} q={sp.q} />;
+  if (ARCHIVE_SLUGS[slug]) return <><ArchiveIndex coll={ARCHIVE_SLUGS[slug]} section={sp.section} q={sp.q} />{slug === "places-of-remembrance" && !sp.section && !sp.q && <InsideSmritiBhavan />}</>;
   if (PROJECT_PAGES[slug]) {
     const [sec, title, intro] = PROJECT_PAGES[slug]; const xs = await listItems("projects", { section: sec });
     if (xs.length === 1) return <ArchiveItem coll="projects" slug={xs[0].slug} crumbs={[{ href: "/gurudeva", label: "Śrīla Gurudeva" }, { href: COLLECTIONS.projects.base, label: "Projects" }, { label: title }]} />;
