@@ -94,13 +94,6 @@ export function Hero() {
             <span className="hx-name text-[10.5px] font-semibold uppercase tracking-[0.1em] min-[400px]:text-[11px] sm:text-[13px] sm:tracking-[0.16em]">Śrī Śrīmad Gour Govinda Swāmī Gurudeva</span>
             <span aria-hidden className="h-px w-4 shrink-0 bg-gradient-to-l from-transparent to-[#f3c77a] sm:w-10 lg:hidden" />
           </p>
-          {/* a dock of quick ways in, above the headline: still by itself, an icon lifts only when pointed at, pressed or focused */}
-          <nav aria-label="Quick links" className="mx-auto mt-5 grid max-w-xl grid-cols-6 divide-x divide-[#ecd3ae] overflow-hidden rounded-2xl bg-[#fffaf2] shadow-[0_18px_40px_-18px_rgba(20,6,0,.7)] ring-1 ring-[#f3c77a]/50 lg:mx-0">
-            {([["/teachings/audio", Headphones, "Audio"], ["/teachings/videos", PlayCircle, "Videos"], ["/teachings/books", BookOpen, "Books"], ["/teachings/quotes", QuoteIcon, "Quotes"], ["/gurudeva/diaries", NotebookPen, "Diary"], ["/gurudeva/gallery", ImageIcon, "Gallery"]] as const).map(([h, I, l]) => (
-              <Link key={h} href={h} className="group/d flex flex-col items-center gap-1.5 px-1 py-3 text-[11px] font-semibold text-[#5c2401] transition hover:bg-[#fdebd0] hover:text-[#853500] sm:text-[11.5px]">
-                <I size={19} strokeWidth={1.8} className="text-[#c2621d] transition duration-300 group-hover/d:-translate-y-0.5 group-hover/d:scale-110 group-focus-visible/d:-translate-y-0.5 group-active/d:scale-95" />{l}
-              </Link>))}
-          </nav>
           <h1 className="hx-title mt-3 text-[25px] font-semibold leading-[1.15] tracking-[-0.03em] sm:mt-5 sm:text-[34px] lg:mt-5 lg:text-[42px]">
             {/* the motto of Taptajīvanam: tapta-jīvanam, life for those who suffer */}
             {["Life", "for", "Those", "Aggrieved"].map((w, i) => <span key={w} className="hero-word hx-shine mr-[0.24em]" style={{ animationDelay: `${0.15 + i * 0.12}s, ${2 + i * 0.12}s` }}>{w}</span>)}<br />
@@ -109,6 +102,13 @@ export function Hero() {
           <p className="mx-auto mt-3 max-w-[34rem] text-[13px] leading-relaxed text-white [text-shadow:0_1px_2px_rgba(30,8,0,.5)] sm:mt-4 sm:text-[14.5px] lg:mx-0 lg:mt-5 lg:max-w-xl">
             One digital home for the whole legacy of Śrīla Gurudeva: his words, his writings, his life and the memories of those who loved him, preserved with care for every searching heart.
           </p>
+          {/* a dock of quick ways in: still by itself, an icon lifts only when pointed at, pressed or focused */}
+          <nav aria-label="Quick links" className="mx-auto mt-6 grid max-w-xl grid-cols-6 divide-x divide-[#ecd3ae] overflow-hidden rounded-2xl bg-[#fffaf2] shadow-[0_18px_40px_-18px_rgba(20,6,0,.7)] ring-1 ring-[#f3c77a]/50 lg:mx-0">
+            {([["/teachings/audio", Headphones, "Audio"], ["/teachings/videos", PlayCircle, "Videos"], ["/teachings/books", BookOpen, "Books"], ["/teachings/quotes", QuoteIcon, "Quotes"], ["/gurudeva/diaries", NotebookPen, "Diary"], ["/gurudeva/gallery", ImageIcon, "Gallery"]] as const).map(([h, I, l]) => (
+              <Link key={h} href={h} className="group/d flex flex-col items-center gap-1.5 px-1 py-3 text-[11px] font-semibold text-[#5c2401] transition hover:bg-[#fdebd0] hover:text-[#853500] sm:text-[11.5px]">
+                <I size={19} strokeWidth={1.8} className="text-[#c2621d] transition duration-300 group-hover/d:-translate-y-0.5 group-hover/d:scale-110 group-focus-visible/d:-translate-y-0.5 group-active/d:scale-95" />{l}
+              </Link>))}
+          </nav>
           <div className="hx-in mx-auto mt-5 grid max-w-xl grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:justify-center lg:mx-0 lg:justify-start" style={{ animationDelay: ".7s" }}>
             <Link href="/teachings/audio" className="hx-sweep relative inline-flex h-10 items-center justify-center overflow-hidden gap-2 sm:justify-start rounded-full bg-[linear-gradient(135deg,#ffd76a,#f0a23c)] pl-1.5 pr-5 text-[12.5px] font-semibold text-[#4a1a00] shadow-[0_14px_30px_-12px_rgba(240,162,60,.65)] ring-1 ring-[#ffe7a8]/60 transition hover:-translate-y-0.5"><span className="flex size-8 items-center justify-center rounded-full bg-[#4a1a00]/12"><Headphones size={15} /></span><span className="sm:hidden">Listen</span><span className="max-sm:hidden">Listen to His Lectures</span></Link>
             <Link href="/teachings/books" className="hx-border relative inline-flex h-10 items-center justify-center sm:justify-start gap-2 rounded-full border border-white/60 bg-white/[0.14] pl-1.5 pr-5 text-[12.5px] font-semibold text-[#fff6ea] backdrop-blur transition hover:-translate-y-0.5 hover:border-[#f3c35e]/60"><span className="flex size-8 items-center justify-center rounded-full bg-white/15"><BookOpen size={15} /></span><span className="sm:hidden">Read</span><span className="max-sm:hidden">Read His Books</span></Link>
