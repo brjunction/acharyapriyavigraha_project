@@ -35,11 +35,10 @@ const stageKey = (e: LifeEvent) => (e.image ? e.image : quoted(e) ? `q-${e.id}` 
 type Chapter = { era: Era | null; items: { e: LifeEvent; i: number }[] };
 type Props = { eras: Era[]; events: LifeEvent[]; recordings: Record<number, number>; countries: Countries };
 
-/** Simple (reading his life) or Advanced (the record, with search and filters). The choice is remembered. */
+/** Simple (reading his life) or Advanced (the record, with search and filters). It opens in Simple every time; Advanced is not remembered. */
 export function LifeTimeline(p: Props) {
   const [adv, setAdv] = useState(false);
-  useEffect(() => { try { setAdv(localStorage.getItem("tj_tl_adv") === "1" && !location.hash.startsWith("#m-")); } catch {} }, []);
-  const mode = (v: boolean) => { setAdv(v); window.scrollTo({ top: 0 }); try { localStorage.setItem("tj_tl_adv", v ? "1" : "0"); } catch {} };
+  const mode = (v: boolean) => { setAdv(v); window.scrollTo({ top: 0 }); };
   const all = useMemo(() => [...p.events].sort((a, b) => tOf(a) - tOf(b) || a.position - b.position), [p.events]);
   if (!all.length) return <p className="py-20 text-center text-[15px] text-ink-3">The moments of his life are being added.</p>;
   const head = (find?: () => void) => (
