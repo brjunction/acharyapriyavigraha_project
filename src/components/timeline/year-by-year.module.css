@@ -22,11 +22,9 @@
 .search { display: flex; flex: 1 1 240px; align-items: center; gap: 9px; max-width: 330px; height: 36px; padding: 0 13px; border-radius: 99px; background: #fff; color: #777; box-shadow: 0 0 0 1px #ecdcc6; }
 .search:focus-within { box-shadow: 0 0 0 2px #d9904a; }
 .search input { min-width: 0; flex: 1; background: none; font-size: 14px; color: #1a1a1a; outline: none !important; }
-.choice { position: relative; display: inline-flex; align-items: center; border-radius: 99px; background: #fff; box-shadow: 0 0 0 1px #ecdcc6; color: #525252; }
-.choice select { appearance: none; height: 36px; max-width: 190px; padding: 0 32px 0 14px; border-radius: 99px; background: none; font-size: 13.5px; cursor: pointer; text-overflow: ellipsis; }
-.choice svg { position: absolute; right: 12px; pointer-events: none; }
-.choice[data-on] { background: #853500; color: #fff; box-shadow: none; }
-.choice option { color: #1a1a1a; background: #fff; }
+.choice { height: 36px; max-width: 200px; padding: 0 13px 0 15px; border-radius: 99px; background: #fff; box-shadow: 0 0 0 1px #ecdcc6; color: #525252; font-size: 13.5px; transition: box-shadow .2s, color .2s; }
+.choice:hover, .choice[aria-expanded="true"] { box-shadow: 0 0 0 1px #c9a77f; color: #2b1a10; }
+.choice.chosen { background: #853500; color: #fff; box-shadow: none; }
 .count { margin-left: auto; font-size: 13px; color: #6b6b6b; font-variant-numeric: tabular-nums; }
 .count button { margin-right: 12px; font-weight: 500; color: #853500; text-decoration: underline; text-underline-offset: 3px; }
 
@@ -71,7 +69,7 @@
   .eras { display: none; } .axis { margin-top: 5px; }
   .axis span:nth-child(even) { display: none; }
   .search { flex-basis: 100%; max-width: none; }
-  .tools > div { flex-wrap: wrap; } .choice { flex: 1; min-width: 0; } .choice select { width: 100%; padding-left: 12px; padding-right: 26px; font-size: 13px; }
+  .tools > div { flex-wrap: wrap; } .choice { flex: 1; min-width: 0; height: 40px; padding: 0 11px 0 13px; font-size: 13px; }
   .count { width: 100%; }
   .head { flex-wrap: wrap; column-gap: 11px; padding-right: 26px; position: relative; } .title { flex: 1; } .meta { width: 100%; margin: 0; padding-left: 19px; text-align: left; line-height: 18px; } .chev { position: absolute; right: 6px; top: 11px; }
   .full { flex-direction: column; gap: 12px; } .full figure { width: 100%; }

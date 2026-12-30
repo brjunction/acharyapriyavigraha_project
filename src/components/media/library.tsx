@@ -83,8 +83,9 @@ function FilterButton({ f, label, items, value, onChange }: { f: Facet; label: s
   );
 }
 
+import { OptionList } from "@/components/ui/option-list";
 function Pick({ icon: I, value, onChange, options }: { icon: typeof Rows3; value: string; onChange: (v: string) => void; options: readonly (readonly [string, string])[] }) {
-  return <label className="relative flex items-center"><I size={13} className="pointer-events-none absolute left-2.5 text-ink-3" /><select value={value} onChange={(e) => onChange(e.target.value)} className="h-8 appearance-none rounded-lg border border-line bg-white pl-7 pr-7 text-[12.5px] text-ink-2 outline-none hover:border-line-strong">{options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select><ChevronDown size={13} className="pointer-events-none absolute right-2 text-ink-3" /></label>;
+  return <OptionList label={options === SORTS ? "Order" : "Group"} value={value} onChange={onChange} options={options.map(([v, label]) => ({ value: v, label }))} icon={<I size={13} className="shrink-0 text-ink-3" />} className="h-8 shrink-0 !gap-2 whitespace-nowrap rounded-lg border border-line bg-white px-2.5 text-[12.5px] text-ink-2 hover:border-line-strong" />;
 }
 
 /** One filter: a header that opens and closes, then its options as a tree with counts. */

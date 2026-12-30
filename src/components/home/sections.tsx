@@ -95,7 +95,7 @@ export function NumbersSection({ items }: { items: { n: number; label: string; s
     <section className="reveal mx-auto max-w-6xl px-5 py-16">
       <Kicker center>All in one place</Kicker>
       <h2 className="mx-auto mb-10 max-w-3xl text-center text-[20px] font-semibold leading-snug tracking-[-0.015em] text-ink sm:text-[30px]">The teachings of Śrīla Gurudeva — heard, read and searched in one place</h2>
-      <LiveNumbers items={items} />
+      <LiveNumbers items={items.filter((x) => x.n > 0)} />
     </section>
   );
 }

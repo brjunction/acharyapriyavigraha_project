@@ -1,5 +1,6 @@
 import { cmsOverride } from "@/lib/cms/render";
-import { FileText } from "lucide-react";
+import { Headphones, BookOpen, Quote, Radio } from "lucide-react";
+import { Rows } from "@/components/hub/door";
 import { PageHero } from "@/components/ui";
 import { TranscriptionBrowser, type TItem } from "./browser";
 import { sql, hasDb } from "@/lib/db";
@@ -19,9 +20,22 @@ export default async function Page() {
 function Original({ items }: { items: TItem[] }) {
   return (
     <>
-      <PageHero crumbs={[{ href: "/teachings", label: "His Teachings" }, { label: "Transcriptions" }]} icon={FileText} title="Transcriptions"
-        intro={`${items.length ? `${items.length.toLocaleString()} ${items.length === 1 ? "lecture is" : "lectures are"} available as text so far.` : "Lectures will appear here as their transcriptions are published."} Choose a year and month, or narrow by type, topic, place and language.`} bg="cream-mandala" flip />
-      <TranscriptionBrowser items={items} />
+      <PageHero crumbs={[{ href: "/teachings", label: "His Teachings" }, { label: "Transcriptions" }]} title="Transcriptions"
+        intro={`${items.length ? `${items.length.toLocaleString()} ${items.length === 1 ? "lecture is" : "lectures are"} available as text so far.` : "His lectures, written down word for word, will appear here one by one as each is checked."}${items.length ? " Choose a year and month, or narrow by type, topic, place and language." : ""}`} />
+      {items.length ? <TranscriptionBrowser items={items} /> : <Meanwhile />}
     </>
+  );
+}
+
+/** Until the first transcription is published: where his words can be heard and read already. */
+function Meanwhile() {
+  return (
+    <div className="mx-auto max-w-[1240px] px-5 pb-24 pt-12 sm:px-8">
+      <h2 className="mb-3 text-[20px] text-ink sm:text-[22px]">Hear and read him now</h2>
+      <Rows items={[
+        { href: "/teachings/audio", label: "Audio lectures", desc: "Every recorded lecture, by year, place and verse", icon: Headphones }, { href: "/teachings/books", label: "Books", desc: "His lectures as books, to read online", icon: BookOpen },
+        { href: "/teachings/quotes", label: "Quotes", desc: "By subject, each with its source", icon: Quote }, { href: "/teachings/radio", label: "24-hour Radio", desc: "His lectures and bhajanas, day and night", icon: Radio },
+      ]} />
+    </div>
   );
 }

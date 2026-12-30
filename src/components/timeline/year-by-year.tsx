@@ -3,6 +3,7 @@
    bars and every moment as a dot; below, one row for each year: the moments, the countries, the recordings.
    Search, and three choices (kind, country, place), narrow both. */
 import Link from "next/link";
+import { OptionList } from "@/components/ui/option-list";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ArrowRight, ArrowUpRight, ChevronDown, Globe2, Headphones, Search, X } from "lucide-react";
 import { KINDS, eraOf, kindOf, when, type Countries, type Era, type LifeEvent } from "@/lib/content/timeline-shared";
@@ -59,9 +60,9 @@ export function YearByYear({ eras, events, recordings, countries, head }: { eras
 
       <div className={s.tools}><div className="mx-auto flex max-w-[1320px] flex-wrap items-center gap-2 px-4 py-2.5 sm:px-6">
         <label className={s.search}><Search size={15} aria-hidden /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search a year, a place, a name" aria-label="Search his life" />{q && <button onClick={() => setQ("")} aria-label="Clear the search"><X size={14} /></button>}</label>
-        <Choice label="Kind" value={kind} set={setKind} options={kinds.map(([k, l]) => [k, l])} />
-        <Choice label="Country" value={land} set={setLand} options={lands.map((c) => [c, c])} />
-        <Choice label="Place" value={place} set={setPlace} options={places.map((p) => [p, p])} />
+        <Choice label="Kind" every="All kinds" value={kind} set={setKind} options={kinds.map(([k, l]) => [k, l])} />
+        <Choice label="Country" every="All countries" value={land} set={setLand} options={lands.map((c) => [c, c])} />
+        <Choice label="Place" every="All places" value={place} set={setPlace} options={places.map((p) => [p, p])} />
         <p className={s.count} aria-live="polite">{on ? <><button onClick={clear}>Clear</button>{found.size} {found.size === 1 ? "moment" : "moments"} in {rows.length} {rows.length === 1 ? "year" : "years"}</> : `${events.length} moments, ${rows.length} years`}</p>
       </div></div>
 
@@ -87,9 +88,9 @@ export function YearByYear({ eras, events, recordings, countries, head }: { eras
   );
 }
 
-function Choice({ label, value, set, options }: { label: string; value: string; set: (v: string) => void; options: [string, string][] }) {
+function Choice({ label, every, value, set, options }: { label: string; every: string; value: string; set: (v: string) => void; options: [string, string][] }) {
   if (options.length < 2) return null;
-  return <label className={s.choice} data-on={value ? "" : undefined}><select value={value} onChange={(e) => set(e.target.value)} aria-label={label}><option value="">{label}</option>{options.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select><ChevronDown size={14} aria-hidden /></label>;
+  return <OptionList label={label} empty={label} all={every} value={value} onChange={set} options={options.map(([k, l]) => ({ value: k, label: l }))} className={`${s.choice} ${value ? s.chosen : ""}`} />;
 }
 
 function Entry({ e, open, toggle }: { e: LifeEvent; open: boolean; toggle: () => void }) {

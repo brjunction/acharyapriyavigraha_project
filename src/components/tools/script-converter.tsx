@@ -1,14 +1,14 @@
 "use client";
 /* Resources › Tools › Script converter: paste text in any script or old font, read it in any other. */
 import { useEffect, useMemo, useState } from "react";
+import { OptionList } from "@/components/ui/option-list";
 import { ArrowLeftRight, Check, Copy, ScanText, Eraser } from "lucide-react";
 import { SCHEMES, checkText, convertText, detectScheme, type Scheme } from "@/lib/script/convert";
 
 type Mode = "auto" | "sanskrit" | "text";
 const name = (s: Scheme) => SCHEMES.find((x) => x.value === s)?.label ?? s;
 const EXAMPLES: [string, string][] = [["IAST", "dharma-kṣetre kuru-kṣetre samavetā yuyutsavaḥ"], ["Balaram font", "Çré Kåñëa Caitanya Prabhu Nityänanda"], ["Devanāgarī", "हरे कृष्ण हरे कृष्ण कृष्ण कृष्ण हरे हरे"]];
-const SEL = "h-10 max-w-full appearance-none rounded-full border border-line bg-white bg-[length:12px] bg-[right_14px_center] bg-no-repeat pl-4 pr-9 text-[13.5px] text-ink outline-none transition hover:border-line-strong focus:border-ink/40";
-const ARROW = { backgroundImage: "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2'><path d='m6 9 6 6 6-6'/></svg>\")" };
+const CHOICES = SCHEMES.map((s) => ({ value: s.value, label: s.label, note: s.sub.split(" — ")[0] }));
 
 export function ScriptConverter() {
   const [from, setFrom] = useState<Scheme | "auto">("auto"); const [to, setTo] = useState<Scheme>("devanagari"); const [mode, setMode] = useState<Mode>("auto");
@@ -22,9 +22,9 @@ export function ScriptConverter() {
   return (
     <div className="grid gap-5">
       <div className="flex flex-wrap items-center gap-2">
-        <select value={from} onChange={(e) => setFrom(e.target.value as Scheme | "auto")} className={SEL} style={ARROW} aria-label="From"><option value="auto">{detected ? `Recognised: ${name(detected)}` : "Recognise the script"}</option>{SCHEMES.map((s) => <option key={s.value} value={s.value}>{s.label} — {s.sub}</option>)}</select>
+        <OptionList label="From" value={from} onChange={(v) => setFrom(v as Scheme | "auto")} options={[{ value: "auto", label: detected ? `Recognised: ${name(detected)}` : "Recognise the script" }, ...CHOICES]} className="h-10 max-w-full rounded-full border border-line bg-white px-4 text-[13.5px] text-ink transition hover:border-line-strong max-sm:w-full" />
         <button type="button" onClick={() => { setFrom(to); setTo(src); setText(out); }} className="flex size-10 items-center justify-center rounded-full border border-line text-ink-2 transition duration-300 hover:rotate-180 hover:border-saffron/40 hover:text-saffron" title="Swap" aria-label="Swap"><ArrowLeftRight size={16} /></button>
-        <select value={to} onChange={(e) => setTo(e.target.value as Scheme)} className={SEL} style={ARROW} aria-label="To">{SCHEMES.map((s) => <option key={s.value} value={s.value}>{s.label} — {s.sub}</option>)}</select>
+        <OptionList label="To" value={to} onChange={(v) => setTo(v as Scheme)} options={CHOICES} className="h-10 max-w-full rounded-full border border-line bg-white px-4 text-[13.5px] text-ink transition hover:border-line-strong max-sm:w-full" />
         <span className="inline-flex rounded-full bg-band p-1 text-[12.5px] sm:ml-auto">{([["auto", "Recognise"], ["sanskrit", "Sanskrit"], ["text", "Ordinary text"]] as [Mode, string][]).map(([m, l]) => <button key={m} onClick={() => setMode(m)} className={`rounded-full px-3 py-1.5 transition ${mode === m ? "bg-white font-medium text-ink shadow-sm" : "text-ink-2"}`}>{l}</button>)}</span>
       </div>
       <div className="grid gap-4 lg:grid-cols-2">

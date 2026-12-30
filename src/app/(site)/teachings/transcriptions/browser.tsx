@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { OptionList } from "@/components/ui/option-list";
 import { useEffect, useMemo, useState } from "react";
 import { Search, X, FileText, ArrowRight } from "lucide-react";
 import { fmtDate } from "@/lib/data";
@@ -14,13 +15,10 @@ const kind = (l: { type: string; scripture?: string }) => {
 
 function Select({ label, value, onChange, options }: { label: string; value: string; onChange: (v: string) => void; options: [string, number][] }) {
   return (
-    <label className="block">
+    <div>
       <span className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-3">{label}</span>
-      <select value={value} onChange={(e) => onChange(e.target.value)} className="h-10 w-full rounded-xl border border-line bg-surface px-3 text-[13px] text-ink outline-none focus:border-saffron">
-        <option value="">All</option>
-        {options.map(([v, n]) => <option key={v} value={v}>{v} ({n})</option>)}
-      </select>
-    </label>
+      <OptionList label={label} all="All" value={value} onChange={onChange} options={options.map(([v, note]) => ({ value: v, label: v, note }))} className="h-10 w-full rounded-xl border border-line bg-surface px-3.5 text-[13px] text-ink transition hover:border-line-strong" />
+    </div>
   );
 }
 
