@@ -1,0 +1,37 @@
+/* The Videos pages: a dark stage lit by the picture that is on it, and the rows below that take turns. */
+.stage { position: relative; isolation: isolate; overflow: hidden; border-radius: 26px; color: #fff; background: #15100e; }
+@media (max-width: 639.98px) { .stage { border-radius: 0; margin-inline: -16px; } }
+/* the light of the film falls on the room */
+.light { position: absolute; inset: -22%; z-index: -1; filter: blur(64px) saturate(1.5); pointer-events: none; }
+.light img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.4s ease; }
+.light img.on { opacity: .62; }
+.stage::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(100deg, rgb(18 12 10 / .18), rgb(18 12 10 / .62) 62%, rgb(18 12 10 / .76)); }
+.cols { display: grid; gap: 18px; }
+@media (min-width: 1024px) { .cols { grid-template-columns: minmax(0, min(68%, calc((100svh - 326px) * 16 / 9))) minmax(320px, 1fr); gap: 22px; } }
+.frame { position: relative; overflow: hidden; aspect-ratio: 16 / 9; border-radius: 16px; background: #000; box-shadow: 0 30px 60px -30px rgb(0 0 0 / .8); }
+.frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; }
+.show { animation: show .8s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes show { from { opacity: 0; transform: scale(1.025); } }
+.words { animation: words .7s cubic-bezier(.2,.7,.2,1) .12s both; }
+@keyframes words { from { opacity: 0; transform: translateY(10px); } }
+.go { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 58px; height: 58px; border-radius: 99px; background: rgb(255 255 255 / .96); color: #1b110c; transition: transform .25s, box-shadow .25s; box-shadow: 0 0 0 0 rgb(255 255 255 / .2); }
+.frame:hover .go { transform: scale(1.05); box-shadow: 0 0 0 9px rgb(255 255 255 / .16); }
+.item { position: relative; display: flex; gap: 12px; align-items: center; width: 100%; padding: 7px; border-radius: 13px; text-align: left; transition: background .25s; }
+.item:hover { background: rgb(255 255 255 / .07); }
+.item.on { background: rgb(255 255 255 / .13); }
+/* how long this one still stays: the thin line under its picture */
+.wait { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgb(0 0 0 / .4); }
+.wait span { display: block; height: 100%; background: #fff; transform-origin: 0 50%; animation: wait 9s linear both; }
+.still .wait span { animation-play-state: paused; }
+@keyframes wait { from { transform: scaleX(0); } }
+.stage :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+/* the next few arrive one after another */
+.in > * { animation: arrive .55s cubic-bezier(.2,.7,.2,1) both; }
+.in > :nth-child(2) { animation-delay: .04s; } .in > :nth-child(3) { animation-delay: .08s; } .in > :nth-child(4) { animation-delay: .12s; } .in > :nth-child(5) { animation-delay: .16s; } .in > :nth-child(6) { animation-delay: .2s; } .in > :nth-child(n+7) { animation-delay: .24s; }
+@keyframes arrive { from { opacity: 0; transform: translateY(12px); } }
+.spin { animation: spin .7s cubic-bezier(.4,.1,.2,1); }
+@keyframes spin { from { transform: rotate(-180deg); } }
+/* the next film, five seconds before it begins */
+.ring { stroke-dasharray: 100; animation: ring 5s linear both; }
+@keyframes ring { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .show, .words, .in > *, .spin { animation: none; } .light img { transition: none; } }

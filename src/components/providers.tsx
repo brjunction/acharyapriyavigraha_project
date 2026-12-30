@@ -42,6 +42,8 @@ type PlayerCtx = {
   volume: number; setVolume: (v: number) => void; muted: boolean; toggleMute: () => void; speed: number; setSpeed: (v: number) => void;
   mode: PlayerMode; setMode: (m: PlayerMode) => void; text: boolean; setText: (b: boolean) => void; sleep: number | null; setSleep: (min: number | null) => void;
   /** the 24-hour radio: on while the player is tuned to it */
+  /** a list of songs that follow one another; null when a single recording plays */
+  queue: Track[] | null; playList: (list: Track[], i?: number) => void; step: (d: number) => void;
   radio: boolean; slot: Slot | null; next: Slot | null; tuneIn: () => void; programme: Programme | null; loadProgramme: () => Promise<Programme | null>; stationTime: () => number;
 };
 const PlayerContext = createContext<PlayerCtx | null>(null);
@@ -117,7 +119,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
   }, []);
   /** Puts one recording of the programme on. Done at once, without waiting for a redraw, so a phone with its screen off carries on too. */
   const air = useCallback((x: Slot, at: number) => {
-    onAir.current = x; tuned.current = true; setRadio(true); setSlot(x); setBuffered(0); setTime(at); setPlaying(true);
+    line.current = null; setQueue(null); onAir.current = x; tuned.current = true; setRadio(true); setSlot(x); setBuffered(0); setTime(at); setPlaying(true);
     setTrack({ slug: x.slug, title: x.title, subtitle: x.sub, duration: x.e - x.s + x.from, url: x.url, href: x.href, transcript: x.text });
     const a = getAudio(); a.playbackRate = 1; if (a.src !== new URL(x.url, location.href).href || a.error) { stopWarm(); a.src = x.url; } a.currentTime = at; a.play().catch(() => {});
     const p = prog.current; const n = p?.slots[p.slots.findIndex((y) => y.s === x.s) + 1]; preconnect(n?.url);
@@ -135,13 +137,20 @@ export function Providers({ children }: { children: React.ReactNode }) {
     if (!x || i <= k) { const n = p.slots[k + 1]; if (n) air(n, n.from); else { got.current = 0; loadProgramme().then(() => tuneIn()); } return; }
     const late = t - x.s; air(x, x.from + (late > 8 ? late : 0));
   }, [air, loadProgramme, stationTime, tuneIn]);
+  /* ---- a list of songs, one after another. Started at once at the end of each, so a phone with its screen off carries on too. ---- */
+  const [queue, setQueue] = useState<Track[] | null>(null); const line = useRef<{ list: Track[]; i: number } | null>(null);
+  const cue = useCallback((list: Track[], i: number) => {
+    const t = list[i]; if (!t) return; tuned.current = false; setRadio(false); setSlot(null); line.current = { list, i }; setQueue(list); setTrack(t); setTime(0); setBuffered(0); setPlaying(true);
+    const a = getAudio(); if (t.url) { stopWarm(); if (a.src !== new URL(t.url, location.href).href || a.error) a.src = t.url; a.currentTime = 0; a.play().catch(() => {}); } preconnect(list[i + 1]?.url);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const step = useCallback((d: number) => { const l = line.current; if (l) cue(l.list, (l.i + d + l.list.length) % l.list.length); }, [cue]);
   const followRef = useRef(follow); followRef.current = follow; const sleepRef = useRef(sleep); sleepRef.current = sleep;
   function getAudio() {
     let a = audio.current; if (a) return a;
     a = new Audio(); a.preload = "metadata"; audio.current = a;
     a.addEventListener("timeupdate", () => setTime(a!.currentTime));
     a.addEventListener("progress", () => { try { setBuffered(a!.buffered.length ? a!.buffered.end(a!.buffered.length - 1) : 0); } catch {} });
-    a.addEventListener("ended", () => { if (tuned.current && sleepRef.current !== -1) followRef.current(); else { setPlaying(false); if (tuned.current) setSleepS(null); } });
+    a.addEventListener("ended", () => { if (tuned.current && sleepRef.current !== -1) followRef.current(); else if (line.current && line.current.i + 1 < line.current.list.length && sleepRef.current !== -1) cue(line.current.list, line.current.i + 1); else { setPlaying(false); if (tuned.current) setSleepS(null); } });
     // a direct Archive.org address that no longer works: ask the fetcher for the current one and carry on; on the radio, if that fails too, the next recording follows
     a.addEventListener("error", () => { const fb = archiveFallback(a!.src); if (!fb) { if (tuned.current && a!.getAttribute("src")) followRef.current(true); return; } const at = tuned.current && onAir.current ? Math.max(0, stationTime() - onAir.current.s + onAir.current.from) : a!.currentTime; a!.src = fb; a!.currentTime = at; a!.play().catch(() => {}); });
     a.addEventListener("loadedmetadata", () => { if (!tuned.current) setTrack((t) => (t && (!t.duration || Math.abs(t.duration - a!.duration) > 5) && a!.duration ? { ...t, duration: a!.duration } : t)); });
@@ -181,11 +190,12 @@ export function Providers({ children }: { children: React.ReactNode }) {
   const seek = useCallback((s: number) => { if (tuned.current) return; const v = Math.max(0, track?.duration ? Math.min(s, track.duration) : s); setTime(v); if (audio.current && track?.url) audio.current.currentTime = v; }, [track]);
   const player: PlayerCtx = {
     track, playing, time, buffered,
-    play: (t, at) => { tuned.current = false; setRadio(false); setSlot(null); let start = at ?? 0; if (at === undefined) { try { start = JSON.parse(localStorage.getItem("tj-resume") || "{}")[t.slug] || 0; if (t.duration && start > t.duration - 10) start = 0; } catch {} } setTrack(t); setTime(start); setPlaying(true); const a = audio.current; if (a && t.url) { if (a.src !== t.url) { a.src = t.url; } a.currentTime = start; } },
+    queue, playList: (list, i = 0) => cue(list, i), step,
+    play: (t, at) => { tuned.current = false; line.current = null; setQueue(null); setRadio(false); setSlot(null); let start = at ?? 0; if (at === undefined) { try { start = JSON.parse(localStorage.getItem("tj-resume") || "{}")[t.slug] || 0; if (t.duration && start > t.duration - 10) start = 0; } catch {} } setTrack(t); setTime(start); setPlaying(true); const a = audio.current; if (a && t.url) { if (a.src !== t.url) { a.src = t.url; } a.currentTime = start; } },
     // live radio cannot wait: after a pause it joins again at what is on the air now
     toggle: () => { if (tuned.current && !playing) tuneIn(); else setPlaying((p) => !p); },
     seek, skip: (d) => seek(time + d),
-    close: () => { tuned.current = false; setRadio(false); setSlot(null); setTrack(null); setPlaying(false); audio.current?.pause(); setModeS((m) => (m === "full" ? "dock" : m)); },
+    close: () => { tuned.current = false; line.current = null; setQueue(null); setRadio(false); setSlot(null); setTrack(null); setPlaying(false); audio.current?.pause(); setModeS((m) => (m === "full" ? "dock" : m)); },
     volume, setVolume: (v) => { const x = Math.max(0, Math.min(1, v)); setVol(x); setMuted(x === 0); persist({ volume: x }); }, muted, toggleMute: () => setMuted((m) => !m),
     speed: prefs.speed, setSpeed: (v) => setPrefs((p) => ({ ...p, speed: Math.max(0.5, Math.min(2.5, Math.round(v * 100) / 100)) })),
     mode, setMode: (m) => { setModeS(m); if (m !== "full") persist({ mode: m }); }, text, setText, sleep, setSleep: setSleepS,
@@ -197,7 +207,8 @@ export function Providers({ children }: { children: React.ReactNode }) {
     navigator.mediaSession.metadata = new MediaMetadata({ title: track.title, artist: "Śrī Śrīmad Gour Govinda Swāmī Gurudeva", album: track.subtitle || "Taptajīvanam" });
     navigator.mediaSession.setActionHandler("play", () => { if (tuned.current) tuneIn(); else setPlaying(true); }); navigator.mediaSession.setActionHandler("pause", () => setPlaying(false));
     navigator.mediaSession.setActionHandler("seekbackward", radio ? null : () => seek((audio.current?.currentTime || 0) - 10)); navigator.mediaSession.setActionHandler("seekforward", radio ? null : () => seek((audio.current?.currentTime || 0) + 10));
-  }, [track, seek, radio, tuneIn]);
+    navigator.mediaSession.setActionHandler("nexttrack", queue ? () => step(1) : null); navigator.mediaSession.setActionHandler("previoustrack", queue ? () => step(-1) : null);
+  }, [track, seek, radio, tuneIn, queue, step]);
 
   return (
     <PrefsContext.Provider value={{ prefs, set, reset: () => setPrefs(save(DEFAULT)), search, setSearch }}>

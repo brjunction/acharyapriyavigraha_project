@@ -123,6 +123,8 @@ export function AudioPlayer() {
   const { info, busy } = useInfo(track?.slug);
   const [help, setHelp] = useState(false);
   const go = useCallback((n: Near | null) => { if (n) p.play(toTrack(n)); }, [p]);
+  // in a list of songs, Next and Previous go through that list; otherwise to the next lecture by date
+  const near = (d: 1 | -1) => (d > 0 ? info?.next : info?.prev) || null; const can = (d: 1 | -1) => !!p.queue || !!near(d); const move = (d: 1 | -1) => (p.queue ? p.step(d) : go(near(d)));
 
   // keyboard
   useEffect(() => {
@@ -134,7 +136,7 @@ export function AudioPlayer() {
         k: p.toggle, K: p.toggle, " ": p.toggle, j: () => p.skip(-10), l: () => p.skip(10), ArrowLeft: () => p.skip(-5), ArrowRight: () => p.skip(5),
         m: p.toggleMute, "<": () => p.setSpeed(p.speed - 0.25), ">": () => p.setSpeed(p.speed + 0.25), ",": () => p.setSpeed(p.speed - 0.25), ".": () => p.setSpeed(p.speed + 0.25),
         t: () => { if (!p.radio || track.transcript) setText(!text); }, p: () => setMode(mode === "float" ? "dock" : "float"), f: () => setMode(mode === "full" ? "dock" : "full"),
-        n: () => go(info?.next || null), b: () => go(info?.prev || null), "?": () => setHelp((x) => !x), Escape: () => { if (help) setHelp(false); else if (mode === "full") setMode("dock"); },
+        n: () => move(1), b: () => move(-1), "?": () => setHelp((x) => !x), Escape: () => { if (help) setHelp(false); else if (mode === "full") setMode("dock"); },
       };
       if (e.shiftKey && k === "ArrowUp") { e.preventDefault(); p.setVolume(p.volume + 0.1); return; }
       if (e.shiftKey && k === "ArrowDown") { e.preventDefault(); p.setVolume(p.volume - 0.1); return; }
@@ -181,17 +183,17 @@ export function AudioPlayer() {
         <p className="text-[18px] font-semibold leading-snug tracking-[-0.01em] text-ink">{track.title}</p>{sub}
         <div className="mt-4"><Scrubber big /></div>
         <div className="mt-3 flex items-center justify-center gap-2">
-          <Btn onClick={() => go(info?.prev || null)} title="Previous lecture (B)" className={info?.prev ? "" : "opacity-30"}><SkipBack size={16} /></Btn>
+          <Btn onClick={() => move(-1)} title={p.queue ? "Previous song (B)" : "Previous lecture (B)"} className={can(-1) ? "" : "opacity-30"}><SkipBack size={16} /></Btn>
           <Btn onClick={() => p.skip(-10)} title="Back 10 seconds (J)"><RotateCcw size={17} /></Btn>
           <PlayPause size={52} />
           <Btn onClick={() => p.skip(10)} title="Forward 10 seconds (L)"><RotateCw size={17} /></Btn>
-          <Btn onClick={() => go(info?.next || null)} title="Next lecture (N)" className={info?.next ? "" : "opacity-30"}><SkipForward size={16} /></Btn>
+          <Btn onClick={() => move(1)} title={p.queue ? "Next song (N)" : "Next lecture (N)"} className={can(1) ? "" : "opacity-30"}><SkipForward size={16} /></Btn>
         </div>
         <div className="mt-3 flex items-center justify-center gap-1"><Volume /><SpeedMenu /><SleepMenu /><MoreMenu /></div>
       </div>
       <div className="flex items-center gap-2 px-6 pb-1 pt-3"><FileText size={14} className="text-ink-3" /><p className="text-[12.5px] font-medium text-ink">Transcription</p></div>
       <Transcript info={info} busy={busy} />
-      <div className="grid grid-cols-2 gap-px border-t border-line bg-line">{([["Previous", info?.prev], ["Next", info?.next]] as [string, Near | null | undefined][]).map(([l, n]) => <button key={l} disabled={!n} onClick={() => go(n || null)} className={`bg-white px-4 py-3 text-left hover:bg-band disabled:opacity-40 ${l === "Next" ? "text-right" : ""}`}><span className="block text-[11px] text-ink-3">{l} lecture</span><span className="block truncate text-[13px] font-medium text-ink">{n?.title || "—"}</span></button>)}</div>
+      <div className={`grid grid-cols-2 gap-px border-t border-line bg-line ${p.queue ? "hidden" : ""}`}>{([["Previous", info?.prev], ["Next", info?.next]] as [string, Near | null | undefined][]).map(([l, n]) => <button key={l} disabled={!n} onClick={() => go(n || null)} className={`bg-white px-4 py-3 text-left hover:bg-band disabled:opacity-40 ${l === "Next" ? "text-right" : ""}`}><span className="block text-[11px] text-ink-3">{l} lecture</span><span className="block truncate text-[13px] font-medium text-ink">{n?.title || "—"}</span></button>)}</div>
     </aside>
     {helpBox}
   </>);
@@ -221,11 +223,11 @@ export function AudioPlayer() {
     <div className="fixed inset-x-0 bottom-0 z-[75] border-t border-line bg-white/95 backdrop-blur-xl">
       <div className="mx-auto flex h-[68px] max-w-[1400px] items-center gap-3 px-3 sm:px-5">
         <div className="flex items-center gap-0.5">
-          <Btn onClick={() => go(info?.prev || null)} title="Previous lecture (B)" className={`hidden md:flex ${info?.prev ? "" : "opacity-30"}`}><SkipBack size={15} /></Btn>
+          <Btn onClick={() => move(-1)} title={p.queue ? "Previous song (B)" : "Previous lecture (B)"} className={`hidden md:flex ${can(-1) ? "" : "opacity-30"}`}><SkipBack size={15} /></Btn>
           <Btn onClick={() => p.skip(-10)} title="Back 10 seconds (J)" className="hidden sm:flex"><RotateCcw size={16} /></Btn>
           <PlayPause size={40} />
           <Btn onClick={() => p.skip(10)} title="Forward 10 seconds (L)" className="hidden sm:flex"><RotateCw size={16} /></Btn>
-          <Btn onClick={() => go(info?.next || null)} title="Next lecture (N)" className={`hidden md:flex ${info?.next ? "" : "opacity-30"}`}><SkipForward size={15} /></Btn>
+          <Btn onClick={() => move(1)} title={p.queue ? "Next song (N)" : "Next lecture (N)"} className={`hidden md:flex ${can(1) ? "" : "opacity-30"}`}><SkipForward size={15} /></Btn>
         </div>
         <div className="w-[180px] min-w-0 shrink-0 max-sm:flex-1 lg:w-[260px]">{title}{sub}</div>
         <div className="hidden flex-1 sm:block"><Scrubber /></div>

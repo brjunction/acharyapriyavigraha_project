@@ -25,7 +25,7 @@ export const SIMPLE_DEFAULTS: { key: string; label: string; intro: string; icon:
     { group: "His Life", href: "/gurudeva/timeline", label: "Life Timeline", note: "His life, year by year", icon: "Timeline" },
     { group: "His Life", href: "/gurudeva/on-this-day", label: "On this day", note: "His life and lectures on today’s date", icon: "CalendarHeart" },
     { group: "Meditation", href: "/gurudeva/gallery", label: "Gallery", note: "Portraits, festivals, travels", icon: "/photos/menu-gallery.webp" },
-    { group: "Meditation", href: "/gurudeva/smriti-bhavan", label: "Smṛti Bhavan", note: "Everything related to him", icon: "/photos/menu/smriti.webp" },
+    { group: "Meditation", href: "/gurudeva/smriti-bhavan", label: "Smṛti Bhavan", note: "Everything related to him", icon: "Landmark" },
     { group: "Meditation", href: "/gurudeva/pastimes-and-glorifications", label: "Pastimes & Glorifications", note: "Those who knew him remember him", icon: "/photos/menu-glorified.webp" },
     { group: "Lineage & Disciples", href: "/gurudeva/guru-parampara", label: "Guru Paramparā", note: "The disciplic succession", icon: "GitBranch" },
     { group: "Lineage & Disciples", href: "/gurudeva/srila-prabhupada", label: "Śrīla Prabhupāda", note: "His beloved spiritual master", icon: "/photos/menu-prabhupada.webp" },
@@ -52,29 +52,16 @@ export const SIMPLE_DEFAULTS: { key: string; label: string; intro: string; icon:
     { group: "Taptajīvanam", href: "/thank-list", label: "Our Thank List", note: "Everyone who built this archive", icon: "HeartHandshake" },
     { group: "Taptajīvanam", href: "/about/contact", label: "Contact", note: "Write to us or call", icon: "Phone" }] },
 ];
+/** Where to centre each photo, so no head is cut. */
 /** The picture or icon of each group in the Simple menu. */
 const TAB_ICON: Record<string, LucideIcon> = { Tools: Wrench, Downloads: Download, "Paramparā protection": GitBranch, "Elsewhere online": Globe,  "Apps & links": Smartphone, "His Life": UserRound, Meditation: Image, "Lineage & Disciples": GitBranch, Projects: Building2, Read: BookOpen, "His words": Quote, Listen: Headphones, Watch: Clapperboard, About: Info, "Taptajīvanam": Info, "Tools & downloads": Wrench, "News & Updates": Megaphone };
-/** Where to centre each photo, so no head is cut. */
 const POS: Record<string, string> = { "/photos/gurudeva-writing.webp": "18% 22%", "/photos/menu-seated-1.webp": "50% 30%", "/photos/menu-garland.webp": "50% 25%", "/photos/gurudeva-portrait.webp": "50% 30%" };
 /** A group’s own picture, where it is not that of its first page. */
 const TAB_IMG: Record<string, string> = { Meditation: "/photos/menu-garland.webp" };
 /** A group’s own colour, where it does not follow the order below. */
 const TAB_ACC: Record<string, string> = { "News & Updates": "leaf", Downloads: "saffron" };
-/** The picture of every other page in the menus, by address (files in public/photos/menu). Both views use them. */
-const PIC: Record<string, string> = {
-  "/gurudeva/timeline": "timeline", "/gurudeva/on-this-day": "on-this-day", "/gurudeva/smriti-bhavan": "smriti", "/gurudeva/guru-parampara": "parampara", "/gurudeva/disciples": "disciples", "/gurudeva/letters": "letters",
-  "/gurudeva/iskcon-gadei-giri": "gadei-giri", "/gurudeva/iskcon-pattamundai": "pattamundai", "/gurudeva/iskcon-vrajapali": "vrajapali", "/gurudeva/iskcon-jantaribol": "jantaribol", "/gurudeva/iskcon-jagatsinghpur": "jagatsinghpur", "/gurudeva/atala-goshala": "goshala",
-  "/teachings/audio": "audio", "/teachings/videos": "videos", "/teachings/kirtans": "kirtans", "/teachings/radio": "radio", "/teachings/books": "books", "/teachings/magazines": "magazines", "/teachings/articles": "articles",
-  "/teachings/desires": "desires", "/teachings/instructions": "instructions", "/teachings/quotes": "quotes", "/teachings/verses": "verses", "/teachings/nectar-drops": "nectar", "/teachings/stories": "stories",
-  "/tattva": "tattva", "/tattva/guru-tattva": "guru", "/tattva/bhakti": "bhakti", "/tattva/krsna-tattva": "krsna", "/tattva/gaura-tattva": "gaura", "/tattva/jiva-tattva": "jiva", "/tattva/obstacles-on-the-path": "obstacles",
-  "/tattva/index/verses": "verse-index", "/tattva/index/people": "people", "/tattva/index/places": "places", "/tattva/index/years": "years", "/tattva/index/glossary": "glossary", "/tattva/index/a-z": "az",
-  "/resources/updates": "updates", "/resources/announcements": "announcements", "/resources/programmes": "programmes", "/resources/vaishnava-calendar": "calendar",
-  "/resources/mobile-app": "android", "/resources/downloads#android": "android", "/resources/downloads#windows": "windows", "/resources/downloads#ios": "ios",
-  "/about": "about", "/thank-list": "thanks", "/about/contact": "contact",
-};
 /** The picture of a page, if it has one; the opened Advanced menus use the same ones. */
 export function pictureOf(href: string): { img: string; pos?: string } | undefined {
-  if (PIC[href]) return { img: `/photos/menu/${PIC[href]}.webp` };
   for (const m of SIMPLE_DEFAULTS) { const f = m.featured.find((x) => x.href === href); if (f && isImgIcon(f.icon)) return { img: f.icon!, pos: POS[f.icon!] }; }
 }
 /** Colours for the groups inside a Simple menu, in order. */
@@ -112,7 +99,7 @@ export function simpleMenus(menus: NavMenu[], cfg?: SimpleCfg | null): SimpleMen
     const c = cfg?.[d.key] || {};
     const iconOf = (href: string) => GROUPS[d.key].flatMap((g) => g.links).find((a) => a.href === href)?.icon;
     const feat = (c.featured?.length ? c.featured : d.featured).filter((f) => f.href && f.label && f.href !== "/teachings/transcriptions");
-    const featured: SimpleLink[] = feat.map((f) => { const ic = pick(f.icon, iconOf(f.href) ?? (f.href === "/tattva" ? Network : f.href === "/translations" ? Languages : LayoutGrid)); return { href: f.href, label: f.label, note: f.note || undefined, group: f.group || undefined, ...ic, ...(ic.img ? { pos: POS[ic.img] } : pictureOf(f.href)) }; });
+    const featured: SimpleLink[] = feat.map((f) => { const ic = pick(f.icon, iconOf(f.href) ?? (f.href === "/tattva" ? Network : f.href === "/translations" ? Languages : LayoutGrid)); return { href: f.href, label: f.label, note: f.note || undefined, group: f.group || undefined, ...ic, pos: ic.img ? POS[ic.img] : undefined }; });
     const fh = new Set(featured.map((f) => f.href)); const seen = new Set<string>(fh);
     const groups: SimpleGroup[] = GROUPS[d.key].map((g) => ({ title: g.title, links: g.links.filter((l) => !seen.has(l.href) && seen.add(l.href)).map((l) => ({ href: l.href, label: l.label, icon: l.icon })) })).filter((g) => g.links.length);
     const href = d.key === "gurudeva" ? m("gurudeva")?.href || "/gurudeva" : d.key === "about" ? "/about" : "/teachings";
@@ -124,7 +111,7 @@ export function simpleMenus(menus: NavMenu[], cfg?: SimpleCfg | null): SimpleMen
       if (fh.has(l.href)) continue; fh.add(l.href);
       const mates = new Set(g.links.map((x) => x.href)); let best: SimpleTab | null = null; let n = 0;
       for (const t of tabs) { const k = t.items.filter((i) => mates.has(i.href)).length; if (k > n) { n = k; best = t; } }
-      (best || tabOf(g.title)).items.push({ href: l.href, label: l.label, note: l.desc ? l.desc.split(" · ")[0] : undefined, icon: l.icon, ...pictureOf(l.href) });
+      (best || tabOf(g.title)).items.push({ href: l.href, label: l.label, note: l.desc ? l.desc.split(" · ")[0] : undefined, icon: l.icon });
     }
     // A group shows the photo of its first page when there is one (e.g. His life → Śrīla Gurudeva's portrait).
     for (const t of tabs) { const ph = t.items.find((x) => x.img); if (TAB_IMG[t.title]) { t.img = TAB_IMG[t.title]; t.pos = POS[t.img]; } else if (ph && t.items[0] === ph) { t.img = ph.img; t.pos = ph.pos; } }

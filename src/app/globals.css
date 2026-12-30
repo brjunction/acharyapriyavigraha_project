@@ -879,17 +879,16 @@ html.tj-immersive body { overflow: hidden; }
 /* a soft shade around him, so that he stands clearly before the bright moon */
 .hm-him { filter: drop-shadow(0 0 12px rgba(104,44,8,.42)) drop-shadow(0 0 2px rgba(90,36,6,.35)); }
 /* clouds: pictures drawn from real volumes, drifting without end */
-.hm-strip { position: absolute; left: 0; bottom: 0; background: 0 100% / 16.6667% 100% repeat-x; clip-path: inset(2px 0 0); animation: hm-strip 170s linear infinite; }
+.hm-strip { position: absolute; left: 0; bottom: 0; background: 0 100% / 16.6667% 100% repeat-x; clip-path: inset(2px 0 0); animation: hm-strip 420s linear infinite; }
 @keyframes hm-strip { from { transform: translateX(-16.6667%); } }
 .hm-far, .hm-near { position: absolute; pointer-events: none; left: 50%; translate: -50% 0; width: 100vw; overflow: hidden; }
 .hm-far .hm-strip { height: 100%; aspect-ratio: 14400 / 420; background-image: url(/home/dusk-far.webp); }
-.hm-near .hm-strip { height: 100%; aspect-ratio: 14400 / 377; background-image: url(/home/dusk-near.webp); animation-duration: 110s; animation-delay: -30s; }
-.hm-far { z-index: -1; bottom: -18px; height: 132px; -webkit-mask: linear-gradient(#000 62%, transparent); mask: linear-gradient(#000 62%, transparent); }
-.hm-near { bottom: -52px; height: 112px; -webkit-mask: linear-gradient(#000 46%, transparent 96%); mask: linear-gradient(#000 46%, transparent 96%); }
+.hm-near .hm-strip { height: 100%; aspect-ratio: 14400 / 377; background-image: url(/home/dusk-near.webp); animation: none; }
+.hm-far { z-index: -1; bottom: -18px; height: 168px; -webkit-mask: linear-gradient(#000 62%, transparent); mask: linear-gradient(#000 62%, transparent); }
+.hm-near { --fade: linear-gradient(#000 26%, rgba(0,0,0,.86) 38%, rgba(0,0,0,.6) 52%, rgba(0,0,0,.32) 67%, rgba(0,0,0,.12) 82%, transparent 98%); bottom: -118px; height: 186px; -webkit-mask: var(--fade); mask: var(--fade); }
 .hm-wide { display: none; }
 /* now and then a thin cloud passes before the moon, behind him */
-.hm-veil { position: absolute; z-index: -1; left: -24%; top: 50%; width: 78%; aspect-ratio: 1037 / 376; background: url(/home/dusk-veil.webp) center / 100% 100% no-repeat; animation: hm-veil 64s linear infinite; }
-@keyframes hm-veil { 0% { transform: translateX(-22%); opacity: 0; } 14% { opacity: .62; } 78% { opacity: .62; } 100% { transform: translateX(125%); opacity: 0; } }
+.hm-veil { position: absolute; z-index: -1; left: -24%; top: 50%; width: 78%; aspect-ratio: 1037 / 376; background: url(/home/dusk-veil.webp) center / 100% 100% no-repeat; opacity: .55; }
 @media (min-width: 1024px) {
   .hm-ground { background: linear-gradient(180deg, #260d04 0%, #431806 28%, #6d2a08 60%, #9d4c11 86%, #c67526 100%); }
   .hm-moon { width: 124%; left: 51%; top: 43%; margin: -62% 0 0 -62%; } .hm-moon::before { background-image: url(/home/moon-ivory.webp); }
@@ -898,6 +897,7 @@ html.tj-immersive body { overflow: hidden; }
   .hm-slim { display: none; } .hm-wide { display: block; }
   .hm-ground::after { content: ""; position: absolute; z-index: 1; inset: auto 0 0; height: 30px; background: linear-gradient(transparent, #fff 88%); pointer-events: none; }
   .hm-wide.hm-far { bottom: 0; height: clamp(120px, 24%, 210px); -webkit-mask: none; mask: none; }
+  .hm-wide.hm-far .hm-strip { animation-direction: reverse; }
   .hm-wide.hm-near { z-index: 1; bottom: 0; height: clamp(88px, 16.5%, 142px); -webkit-mask: none; mask: none; }
 }
 @media (min-width: 1536px) and (min-height: 830px) { .hm-moon { width: 114%; left: 55%; margin: -57% 0 0 -57%; } .hm-night, .hm-light { left: 55%; } .hm-light { width: 204%; } }

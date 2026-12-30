@@ -31,7 +31,7 @@ const dot = (desc: string, soon?: boolean) => (soon ? "bg-line-strong" : desc.in
 function MenuIc({ it, size }: { it: { href: string; icon: NavMenu["icon"] }; size: number }) {
   const I = it.icon; const pic = pictureOf(it.href);
   return pic
-    ? <span className="mega-ic overflow-hidden !h-10 !w-10 !rounded-[11px] !border-0">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={pic.img} alt="" className="h-full w-full object-cover" style={pic.pos ? { objectPosition: pic.pos } : undefined} /></span>
+    ? <span className="mega-ic overflow-hidden !h-8 !w-8 !rounded-[9px] !border-0">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={pic.img} alt="" className="h-full w-full object-cover" style={pic.pos ? { objectPosition: pic.pos } : undefined} /></span>
     : <span className="mega-ic !h-8 !w-8 !rounded-[9px]"><I size={size + 1} strokeWidth={1.7} /></span>;
 }
 
