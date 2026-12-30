@@ -48,15 +48,6 @@ export async function getTurn(o: { sec?: string; list?: string; turn: unknown })
   const s = (await sql`select id, layout from video_sections where slug = ${o.sec || ""} and not hidden`)[0] as any; if (!s) return null;
   return { turn, items: once((await sectionTurns([{ id: s.id, n: HOME_N[s.layout] || 6 }], turn)).map(card)) };
 }
-/** A few videos of one kind, taking turns in the same way. */
-export async function getKind(kind: string, turn: number, n: number): Promise<VCard[]> {
-  if (!hasDb()) return [];
-  try {
-    return once(((await sql`with r as (select id, row_number() over (order by md5(id::text)) - 1 as k, count(*) over () as c from videos where status = 'published' and youtube_id is not null and kind = ${kind}),
-      t as (select id, mod(k - mod(${turn}::bigint * ${n}::int, c) + c, c) as at from r)
-      select v.slug, v.title, v.youtube_id, v.duration_sec, v.date, v.year, v.published_at from t join videos v on v.id = t.id where t.at < ${n} order by t.at`) as any[]).map(card));
-  } catch { return []; }
-}
 /* A film in which Śrīla Gurudeva himself is seen speaking opens the stage. The pictures of the complete lectures are pages of
    text, so they come last there (the section itself stands further down on Home). Sections are known by their address. */
 const STAGE_FIRST = "sg-videos", STAGE_LAST = "complete-lectures-with-transcriptions";
