@@ -39,7 +39,7 @@ export function Stat({ n, label, suffix = "" }: { n: number; label: string; suff
 const QUICK = [["/teachings/audio", Headphones, "Audio"], ["/teachings/videos", PlayCircle, "Videos"], ["/teachings/books", BookOpen, "Books"], ["/teachings/quotes", QuoteIcon, "Quotes"], ["/gurudeva/diaries", NotebookPen, "Diary"], ["/gurudeva/gallery", ImageIcon, "Gallery"], ["/tattva", Sparkles, "Tattva"], ["/teachings/radio", RadioTower, "Radio"]] as const;
 
 /* small stars, here and there: [x %, y %, size, twinkle s] */
-const STARS: [number, number, number, number?][] = [[3, 12, 1.2, 5], [8, 38, .9], [12, 6, 1.6, 7], [17, 24, .9], [22, 9, 1.1, 4.5], [28, 52, .8], [32, 4, 1.3, 6], [37, 18, .9], [42, 8, 1.7, 5.5], [46, 31, .9, 4], [50, 14, 1.1], [54, 4, .9, 6.5], [57, 27, 1.2, 5], [59, 46, .9], [5, 70, .8], [62, 10, 1, 7.5], [68, 5, .8], [90, 7, 1.3, 4.8], [94, 19, .9], [97, 33, 1.4, 6.2], [98.5, 52, 1, 5.2], [86, 3, .9], [99, 9, .8], [35, 72, .8], [53, 62, 1, 6.8]];
+const STARS: [number, number, number, number?][] = [[3, 12, 1.2, 5], [8, 38, .9], [12, 6, 1.6, 7], [17, 24, .9], [22, 9, 1.1, 4.5], [28, 52, .8], [32, 4, 1.3, 6], [37, 18, .9], [42, 8, 1.7, 5.5], [46, 31, .9, 4], [50, 14, 1.1], [54, 4, .9, 6.5], [57, 27, 1.2, 5], [59, 46, .9], [5, 70, .8], [62, 10, 1, 7.5], [68, 5, .8], [90, 7, 1.3, 4.8], [94, 19, .9], [97, 33, 1.4, 6.2], [98.5, 52, 1, 5.2], [86, 3, 1.5, 3.4], [66, 6, 1.6, 2.8], [71, 16, 1.2, 3.6], [74, 4, 1.4, 4.2], [79, 9, 1, 3], [83, 14, 1.3, 3.8], [88, 22, 1.7, 3.1], [92, 12, 1.2, 2.7], [93, 40, 1.5, 3.9], [96, 6, 1.7, 3.3], [96, 58, 1.2, 4.4], [70, 36, 1.1, 3.2], [99, 9, .8], [35, 72, .8], [53, 62, 1, 6.8]];
 
 /** The first screen. The ācārya is likened to the bright moon, who brings light into this dark world: so a great moon stands
     behind Śrīla Gurudeva in a dark saffron night, and its light grows and fades like a breath. The words stand on clean cream. A very little cloud beneath him hides where the photograph ends. His picture itself never moves. */
@@ -88,11 +88,11 @@ export function Hero() {
         {/* the whole photograph of his body, never cropped; his seat rests in the clouds */}
         <div className="order-1 flex justify-center self-end lg:order-2 lg:justify-end"><div className="relative w-fit lg:mb-[clamp(64px,11svh,110px)]">
           <span aria-hidden className="hm-light" /><span aria-hidden className="hm-moon" />
-          <span aria-hidden className="hm-far" />
+          <span aria-hidden className="hm-one hm-one-a" /><span aria-hidden className="hm-one hm-one-b" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/photos/gurudeva-harikatha-3.webp" srcSet="/photos/gurudeva-harikatha-3-sm.webp 850w, /photos/gurudeva-harikatha-3.webp 1700w" sizes="(min-width: 1024px) 520px, 70vw" alt="Śrīla Gurudeva speaking hari-kathā, his finger raised, the open book before him" width={1700} height={2295} fetchPriority="high" className="hm-him relative h-auto w-auto max-w-full max-h-[47svh] lg:max-h-[min(calc(100svh-206px),660px)]" />
           {/* the cloud he rests in hides where the photograph ends */}
-          <span aria-hidden className="hm-near" />
+          <span aria-hidden className="hm-seat" />
         </div></div>
       </div>
     </section>
