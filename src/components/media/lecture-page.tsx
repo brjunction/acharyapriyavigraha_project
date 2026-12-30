@@ -15,6 +15,7 @@ import { LecturePlayer } from "@/components/media/player";
 import { SuggestButton, SelectToSuggest } from "@/components/media/suggest";
 import { TranscriptSwitch } from "@/components/media/transcript-switch";
 import { sql } from "@/lib/db";
+import { ArticlesFrom } from "@/components/articles/provenance";
 
 
 /** A lecture: its details, a slim player, the transcription as a reading page, and what is related. */
@@ -65,6 +66,7 @@ export async function RealLecture({ a }: { a: any }) {
             <div className="sm:col-span-2 lg:col-span-3"><SuggestButton slug={a.slug} about="info" label="Know more about this recording? Tell us" /></div>
           </>}
         />
+        <ArticlesFrom kind="lecture" slug={a.slug} className="mt-14" />
         {related.length > 0 && <section className="mt-14"><h2 className="mb-2 border-b border-line pb-2 text-[15px] font-semibold text-ink">Related {song ? "recordings" : "lectures"}</h2><div className="divide-y divide-line">{related.map((r: any) => <LectureRow key={r.slug} l={toLecture(r)} />)}</div></section>}
       </div>
     </div>

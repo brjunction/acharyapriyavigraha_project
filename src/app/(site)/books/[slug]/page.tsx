@@ -10,6 +10,7 @@ import { sql } from "@/lib/db";
 import { pic } from "@/lib/pic";
 import { BookActions } from "@/components/books/book-actions";
 import { SITE } from "@/lib/cms/render";
+import { ArticlesFrom } from "@/components/articles/provenance";
 import { langName, langNative } from "@/lib/content/book-langs";
 import type { Node } from "@/lib/content/books";
 import { CARITA } from "@/lib/content/ananda-articles";
@@ -64,6 +65,7 @@ export default async function BookHome({ params }: { params: Promise<{ slug: str
           </aside>
           {top.length > 0 && <ContentsList slug={slug} rows={rows(null)} total={flat.length} />}
         </div>
+        <ArticlesFrom kind="book" slug={slug} className="mt-20" />
         {more.length > 0 && <section className="mt-20 border-t border-line pt-8">
           <div className="flex items-baseline justify-between"><h2 className="text-[17px] font-semibold text-ink">More books</h2><Link href="/teachings/books" className="text-[13px] text-ink-2 underline-offset-4 hover:text-ink hover:underline">All books</Link></div>
           <div className="mt-6 grid grid-cols-2 gap-x-6 gap-y-9 sm:grid-cols-3 md:grid-cols-5 md:gap-x-9">{more.map((b, i) => <Link key={b.slug} href={`/books/${b.slug}`} className={`group block ${i === 4 ? "max-md:hidden" : ""}`}><BookFace src={b.cover_url} title={b.title} sizes="180px" lift /><span className="mt-3.5 block text-[13.5px] font-medium leading-snug text-ink underline-offset-2 group-hover:underline">{b.title}</span></Link>)}</div>

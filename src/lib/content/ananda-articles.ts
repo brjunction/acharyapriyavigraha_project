@@ -254,7 +254,7 @@ The books that can be read in this archive stand on the page [Books](/teachings/
 type Full = ACard & { body: any[]; source: string; source_url: string; source_label: string; day: null };
 const full = (seeds: Seed[], series: string): Full[] => seeds.map((s, i) => ({
   slug: s.slug, title: s.title, subtitle: null, author: AUTHOR, series, series_part: i + 1, section: s.section, date: null, day: null, summary: s.summary, cover: s.cover, topics: s.topics || null,
-  minutes: Math.max(1, Math.round(s.text.replace(/\]\([^)]+\)/g, "]").length / 1100)), mag: null, mag_slug: null, issue: null, issue_slug: null, origin: "taptajivanam", body: doc(s.text),
+  minutes: Math.max(1, Math.round(s.text.replace(/\]\([^)]+\)/g, "]").length / 1100)), mag: null, mag_slug: null, issue: null, issue_slug: null, origin: "taptajivanam", made: "accounts", compiler: null, from: [], added: null, body: doc(s.text),
   source: s.source || "Ananda Sambada", source_url: s.url || `${AS}/${s.path}`, source_label: "Told in our own words. Main source:" }));
 /** Every article kept in the code, both series. */
 export const AS_ARTICLES: Full[] = [...full(SEEDS, SERIES), ...full(LIFE_SEEDS, LIFE_SERIES)];

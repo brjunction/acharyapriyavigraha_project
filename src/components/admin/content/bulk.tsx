@@ -14,7 +14,7 @@ export function useTicks() {
 
 const run = async (body: object) => api<{ n: number }>("/api/admin/bulk", "POST", body);
 
-export function TickBar({ kind, word, ids, total, onAll, onClear, onDone, note }: { kind: string; word: [string, string]; ids: string[]; total: number; onAll: () => void; onClear: () => void; onDone: () => void; note?: string }) {
+export function TickBar({ kind, word, ids, total, onAll, onClear, onDone, note, children }: { kind: string; word: [string, string]; ids: string[]; total: number; onAll: () => void; onClear: () => void; onDone: () => void; note?: string; children?: React.ReactNode }) {
   const [busy, setBusy] = useState("");
   if (!ids.length) return null;
   const w = (n: number) => (n === 1 ? word[0] : word[1]);
@@ -30,6 +30,7 @@ export function TickBar({ kind, word, ids, total, onAll, onClear, onDone, note }
       <Btn size="sm" kind="primary" busy={busy === "publish"} onClick={() => go("publish", (n) => `${n} ${w(n)} published.`)}><Eye />Publish</Btn>
       <Btn size="sm" busy={busy === "hide"} onClick={() => go("hide", (n) => `${n} ${w(n)} made drafts.`)}><EyeOff />Unpublish</Btn>
       <Btn size="sm" busy={busy === "delete"} className="text-red-700 hover:bg-red-50" onClick={() => { if (!confirm(`Delete ${ids.length} ${w(ids.length)}? This cannot be undone.`)) return; go("delete", (n) => `${n} ${w(n)} deleted.`); }}><Trash2 />Delete</Btn>
+      {children}
       {note && <span className="text-[12px] text-zinc-500">{note}</span>}
       <button onClick={onClear} aria-label="Untick all" title="Untick all" className="ml-auto rounded-md p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-800"><X className="size-4" /></button>
     </div>);

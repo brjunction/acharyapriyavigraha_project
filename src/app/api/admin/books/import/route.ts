@@ -53,7 +53,7 @@ export async function POST(req: Request) {
     const iss = (await sql`insert into magazine_issues (magazine_id, slug, number, title, date, year, cover, position, status) values (${m.id}, ${slug}, ${x.number || null}, ${x.title || null}, ${day}, ${day ? Number(day.slice(0, 4)) : x.year ? Number(x.year) || null : null}, ${x.cover || null}, ${pos}, ${status}) returning id, slug`)[0] as any;
     const arts: any[] = Array.isArray(b.articles) ? b.articles.slice(0, 200) : [];
     for (const [i, a] of arts.entries()) { const t = String(a.title || "").trim().slice(0, 300) || `Article ${i + 1}`; const body = Array.isArray(a.blocks) ? a.blocks : [];
-      const row = { title: t, author: a.author || null, body, date: day, status }; await sql`insert into articles (slug, search, title, author, body, date, status, issue_id, issue_position, section) values (${await articleSlug(t)}, ${articleSearch(row)}, ${t}, ${a.author || null}, ${JSON.stringify(body)}::jsonb, ${day}, ${status}, ${iss.id}, ${i + 1}, ${a.section || null})`; }
+      const row = { title: t, author: a.author || null, body, date: day, status }; await sql`insert into articles (origin, slug, search, title, author, body, date, status, issue_id, issue_position, section) values ('devotees', ${await articleSlug(t)}, ${articleSearch(row)}, ${t}, ${a.author || null}, ${JSON.stringify(body)}::jsonb, ${day}, ${status}, ${iss.id}, ${i + 1}, ${a.section || null})`; }
     revalidatePath("/teachings/magazines", "layout"); revalidatePath("/teachings/articles", "layout"); return json({ id: iss.id, slug: iss.slug, articles: arts.length });
   }
   if (b.op === "finish") { revalidatePath("/books", "layout"); revalidatePath("/", "layout"); return json({ ok: true }); }
