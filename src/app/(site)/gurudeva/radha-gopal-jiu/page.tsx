@@ -1,40 +1,146 @@
 import Link from "next/link";
-import { BookOpen, NotebookPen, MapPin, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { cmsOverride } from "@/lib/cms/render";
 import { sql, hasDb } from "@/lib/db";
+import { langName, langNative } from "@/lib/content/book-langs";
+import { BookFace } from "@/components/books/book-face";
+import { OpenBook } from "@/components/books/open-link";
+import { Hero } from "@/components/gopal/hero";
+import { SectionNav } from "@/components/gopal/section-nav";
+import { Journey } from "@/components/gopal/journey";
+import { Family } from "@/components/gopal/family";
+import { Darsana } from "@/components/gopal/darsana";
+import { Seen } from "@/components/gopal/seen";
+import { BOOK, FESTIVALS, LIFE, NIGHT, SLOKA } from "@/components/gopal/content";
+import s from "@/components/gopal/gopal.module.css";
 
-export const metadata = { title: "His beloved Deity — Śrī Gopāl Jiu", description: "Śrī Gopāl Jiu of Gaḍeigiri, the beloved Deity of Śrī Śrīmad Gour Govinda Swāmī Gurudeva, and the book that tells His story." };
+export const metadata = { title: "Śrī Gopāl Jiu, his beloved Deity", description: "Śrī Gopāl Jiu of Gaḍeigiri, the beloved Deity of Śrī Śrīmad Gour Govinda Swāmī Gurudeva: how He came from Vṛndāvana, who served Him, His temple, His festivals and the books about Him.", alternates: { canonical: "/gurudeva/radha-gopal-jiu" }, openGraph: { images: ["/photos/gallery/large/218.webp"] } };
 export const revalidate = 300;
 
-/** His beloved Deity: who Śrī Gopāl Jiu is, the book about Him, His home in Gaḍeigiri, and the diary written to Him. */
+type Book = { slug: string; title: string; cover_url: string | null; language: string };
+const G = "/photos/gallery/large";
+/* eslint-disable @next/next/no-img-element */
+
+/** One of the two dreams: the hour, the place, and what was said. */
+function Dream({ d, className = "" }: { d: { time: string; place: string; scene: string; lines: string[][] }; className?: string }) {
+  let n = 0;
+  return <div className={`${s.dream} ${className}`}>
+    <p className={s.hour}>{d.time}<small>in the morning</small></p><h3>{d.place}</h3><p className={s.scene}>{d.scene}</p>
+    {d.lines.map(([who, t, by]) => <blockquote key={t} className={who === "h" ? s.answer : ""} style={{ "--n": n++ } as React.CSSProperties}><p>“{t}”</p>{by && <footer>{by}</footer>}</blockquote>)}
+  </div>;
+}
+
+/** Śrī Gopāl Jiu, the beloved Deity of Śrīla Gurudeva: the śloka, His story, those who served Him, and the books about Him. */
 export default async function Page() {
   const cms = await cmsOverride("/gurudeva/radha-gopal-jiu"); if (cms) return cms;
-  let books: { slug: string; title: string; cover_url: string | null; language: string }[] = [];
-  if (hasDb()) { try { books = (await sql`select slug, title, cover_url, language from books where status = 'published' and library = 'main' and (title ilike '%gopal jiu%' or title ilike '%gopāl jiu%') order by language = 'en' desc, title`) as any[]; } catch {} }
-  const book = books[0];
+  let books: Book[] = [{ slug: BOOK.split("/").pop()!, title: "Gopal Jiu - English", cover_url: null, language: "en" }, { slug: "gopal-jiu", title: "Gopal Jiu - नेपाली", cover_url: null, language: "ne" }];
+  if (hasDb()) { try { books = (await sql`select slug, title, cover_url, language from books where status = 'published' and library = 'main' and (title ilike '%gopal jiu%' or title ilike '%gopāl jiu%') order by language = 'en' desc, title`) as Book[]; } catch {} }
+  let w = 0;
   return (
-    <div className="bg-white">
-      <section className="border-b border-[#efe4cf] bg-[#fbf7ef]">
-        <div className="mx-auto grid max-w-[1240px] items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1.2fr_1fr]">
-          <div>
-            <p className="mb-3 text-[11.5px] font-medium uppercase tracking-[0.3em] text-saffron">His beloved Deity</p>
-            <h1 className="text-[30px] leading-[1.15] text-ink sm:text-[40px]">Śrī Gopāl Jiu of Gaḍeigiri</h1>
-            <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-ink-2">Gopāl came from Vṛndāvana to the village of Gaḍeigiri in Odisha, where the Giri family — Śrīla Gurudeva’s mother’s family — served Him for generations with kīrtana and Bhāgavatam. From childhood Śrīla Gurudeva lived for Gopāl, and throughout his life he wrote to Him in his diary.</p>
-            <div className="mt-7 flex flex-wrap gap-2">
-              {book && <Link href={`/books/${book.slug}`} className="inline-flex h-10 items-center gap-2 rounded-md bg-ink px-4 text-[13.5px] font-medium text-white hover:bg-ink/90"><BookOpen size={15} />Read the book “Gopāl Jiu”</Link>}
-              <Link href="/gurudeva/diaries" className="inline-flex h-10 items-center gap-2 rounded-md border border-line-strong bg-white px-4 text-[13.5px] text-ink hover:bg-band"><NotebookPen size={15} />His prayers to Gopāl</Link>
-            </div>
+    <div className={s.page}>
+      <Hero book={books[0] || null} />
+      <SectionNav />
+
+      <section id="sloka" className={s.sloka}>
+        <Seen className={s.slokaIn} at={0.3}>
+          <figure className={s.side}><span><img src={`${G}/42.webp`} width={1307} height={2000} alt="Śrīla Gurudeva after taking sannyāsa" loading="lazy" /></span><figcaption>Śrīla Gurudeva</figcaption></figure>
+          <div className={s.verse}>
+            <h2 className={s.verseName}>The first words of His book</h2>
+            <p lang="sa" className={s.deva}>{SLOKA.deva.map((l, i) => <span key={i}>{l.map((x) => <span key={x} className={s.word} style={{ "--n": w++ } as React.CSSProperties}>{x} </span>)}</span>)}</p>
+            <p lang="sa-Latn" className={s.roman}>{SLOKA.roman.map((l) => <span key={l}>{l}</span>)}</p>
+            <span aria-hidden className={s.thin} />
+            <p className={s.meaning}>{SLOKA.first}</p>
+            <p className={s.meaning2}>{SLOKA.second}</p>
+            <p className={s.src}><Link href={`${BOOK}/invocation`}>Gopal Jiu, Invocation</Link></p>
           </div>
-          {book && <Link href={`/books/${book.slug}`} className="group mx-auto w-[220px]"><span className="relative block aspect-[3/4] overflow-hidden rounded-[3px_8px_8px_3px] bg-gradient-to-br from-[#7a3a10] to-[#3f1a05] shadow-[0_30px_60px_-25px_rgba(60,20,0,0.6)] transition group-hover:-translate-y-1">{book.cover_url ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={book.cover_url} alt={book.title} className="h-full w-full object-cover" /> : <span className="flex h-full items-center justify-center p-4 text-center text-[18px] text-[#f3d9a4]">{book.title}</span>}<span className="absolute inset-y-0 left-0 w-2 bg-gradient-to-r from-black/30 to-transparent" /></span><span className="mt-3 block text-center text-[13px] text-ink-2">{book.title}</span></Link>}
+          <figure className={s.side}><span><img src={`${G}/16.webp`} width={1163} height={2000} alt="Śrī Gopāl Jiu" loading="lazy" /></span><figcaption>Śrī Gopāl Jiu</figcaption></figure>
+        </Seen>
+      </section>
+
+      <section id="journey" className={s.journeyBand}>
+        <div className={s.wrap}>
+          <header className={s.head}><h2>How Gopāl came from Vṛndāvana</h2><p>Śrīla Gurudeva told this story himself. Gopāl chose the house where He wished to live.</p></header>
+          <Journey />
         </div>
       </section>
-      <div className="mx-auto grid max-w-[1240px] gap-4 px-4 py-12 sm:grid-cols-3 sm:px-6">
-        {[
-          [BookOpen, "The book", book ? `${books.length > 1 ? `${books.length} languages · ` : ""}Read it chapter by chapter, from the founding of Gaḍeigiri to the temple for Gopāl.` : "The book about Gopāl Jiu will be here.", book ? `/books/${book.slug}` : "/teachings/books"],
-          [MapPin, "Gaḍeigiri, Odisha", "The village where Gopāl is served — Śrī Śrī Rādhā-Gopāl Jiu Mandira, Gaḍeigiri.", "https://www.google.com/maps/search/?api=1&query=Gadeigiri%20Gopal%20Jiu%20Temple%20Odisha"],
-          [NotebookPen, "His diary", "Prayers Śrīla Gurudeva wrote to Gopāl, day after day — read them by year and month.", "/gurudeva/diaries"],
-        ].map(([I, t, d, h]: any) => <Link key={t} href={h} target={String(h).startsWith("http") ? "_blank" : undefined} className="group rounded-2xl border border-line p-5 transition hover:border-line-strong"><span className="mb-3 flex size-10 items-center justify-center rounded-full border border-[#eadcc0] bg-[#fbf7ef] text-saffron"><I size={17} /></span><span className="block text-[15px] font-medium text-ink group-hover:underline">{t}</span><span className="mt-1 block text-[13px] leading-snug text-ink-2">{d}</span><ArrowRight size={14} className="mt-3 text-ink-3" /></Link>)}
-      </div>
+
+      <section className={s.nama}>
+        <Seen className={s.namaIn}>
+          <p className={s.namaQ}>“He came all the way from Vrindavan only to hear <em>nāma-saṅkīrtana</em>. He did not come to take food. He has no deficiency. He came here only for hearing <em>nāma</em>.”</p>
+          <p className={s.namaBy}>What Śrīla Gurudeva told Ghanashyam Giri. Gopāl is <em>nāmapriya-ṭhākura</em>, the Lord who is always eager to hear the holy name.</p>
+          <Link href="/teachings/kirtans" className={s.more}>Hear Śrīla Gurudeva’s kīrtanas<ArrowRight size={15} /></Link>
+        </Seen>
+      </section>
+
+      <section id="family" className={s.wrap + " " + s.pad}>
+        <header className={s.head}><h2>The family that served Him</h2><p>From father to son for ten generations, until He was placed in the care of Śrīla Gurudeva.</p></header>
+        <Family />
+        <p className={s.note}>The early dates are approximate, as given in the book’s first appendix.</p>
+      </section>
+
+      <section id="life" className={s.lifeBand}>
+        <div className={`${s.wrap} ${s.life}`}>
+          <div className={s.lifeSide}>
+            <h2>Śrīla Gurudeva and Gopāl</h2><p>From the beginning of his life until his last breath.</p>
+            <figure><img src={`${G}/114.webp`} width={1418} height={2000} alt="Śrīla Gurudeva writing at his desk" loading="lazy" /><figcaption>Writing at his desk</figcaption></figure>
+          </div>
+          <ol className={s.lifeList}>{LIFE.map((x) => <li key={x.title}><Seen>
+            <p className={s.where}>{x.when}</p><h3>{x.title}</h3><p>{x.text}</p>
+            {x.quote && <blockquote>“{x.quote}”</blockquote>}
+            {x.href && <Link href={x.href} className={s.more}>{x.link}<ArrowRight size={15} /></Link>}
+          </Seen></li>)}</ol>
+        </div>
+      </section>
+
+      <section id="night" className={s.night}>
+        <div className={s.wrap}>
+          <header className={s.head}><h2>One night, two dreams</h2><p>Ghanashyam Giri had little help in serving Gopāl, yet he hesitated to give Him to Śrīla Gurudeva. Then Gopāl spoke to them both, on the same morning.</p></header>
+          <Seen className={s.dreams} at={0.15}><Dream d={NIGHT.gurudeva} /><span aria-hidden className={s.between} /><Dream d={NIGHT.ghanashyam} className={s.dream2} /></Seen>
+          <Seen className={s.gift}><p>When they met twelve days later, they found that He had come to both of them. Tulasī and water were brought, and Ghanashyam Giri placed his gift in Śrīla Gurudeva’s hand three times, as Bali Mahārāja gave to Lord Vāmanadeva.</p><blockquote>“First I donate to you Sri Radha Gopal Jiu.”</blockquote></Seen>
+        </div>
+      </section>
+
+      <section id="temple" className={s.wrap + " " + s.pad}>
+        <header className={s.head}><h2>A temple for Gopāl</h2></header>
+        <div className={s.temple}>
+          <figure className={s.big}><img src={`${G}/64.webp`} width={2000} height={1750} alt="The new temple of Gopāl in Gaḍeigiri" loading="lazy" /><figcaption>The new temple of Gopāl</figcaption></figure>
+          <div className={s.templeText}>
+            <blockquote><p>“I have this desire that here in Gopal’s place something be built. That will make me happy.”</p><footer>Śrīla Gurudeva, 18 March 1991</footer></blockquote>
+            <dl>
+              <div><dt>15 November 1993</dt><dd>Śrīla Gurudeva records everything in the name of ISKCON, the institution of his spiritual master.</dd></div>
+              <div><dt>17 January 1994</dt><dd>He lays the foundation stone and installs Anantaśeṣa.</dd></div>
+              <div><dt>Vasanta-pañcamī</dt><dd>The temple of Śrī Śrī Rādhā-Gopāl Jiu opens. The day is celebrated every year.</dd></div>
+            </dl>
+            <figure className={s.old}><img src={`${G}/62.webp`} width={356} height={207} alt="The old temple of Gopāl in 1980" loading="lazy" /><figcaption>The same place in 1980, a small temple among the trees</figcaption></figure>
+            <Link href="/gurudeva/iskcon-gadei-giri" className={s.more}>Visit ISKCON Gaḍeigiri<ArrowRight size={15} /></Link>
+          </div>
+        </div>
+      </section>
+
+      <section id="darsana" className={s.darsana}>
+        <div className={s.wrap}>
+          <header className={s.head}><h2>Darśana</h2><p>Choose a photograph to see Him larger.</p></header>
+          <Darsana />
+        </div>
+      </section>
+
+      <section id="festivals" className={s.wrap + " " + s.pad}>
+        <header className={s.head}><h2>His festivals in Gaḍeigiri</h2><p>Some of these are not usually observed so fully in other ISKCON centres. For exact dates, see the ISKCON calendar.</p></header>
+        <ol className={s.fest}>{FESTIVALS.map(([m, t, d]) => <li key={t}><p className={s.where}>{m}</p><h3>{t}</h3><p>{d}</p></li>)}</ol>
+      </section>
+
+      <section id="books" className={s.booksBand}>
+        <div className={`${s.wrap} ${s.books}`}>
+          <div className={s.booksText}>
+            <h2>The books about Him</h2>
+            <p>“Gopal Jiu, the Beloved Deity of Srila Gour Govinda Swami” gives the whole story: the village, the Giri family, and the life of Śrīla Gurudeva. The story on this page is taken from it.</p>
+            <Link href="/teachings/books" className={s.more}>All books<ArrowRight size={15} /></Link>
+          </div>
+          <div className={s.shelf}>{books.map((b) => <OpenBook key={b.slug} slug={b.slug} href={`/books/${b.slug}`} label={`Read ${b.title}`} className={`group ${s.book}`}>
+            <BookFace src={b.cover_url} title={b.title} sizes="220px" lift /><span className={s.bookName}>{langNative(b.language)}{langNative(b.language) !== langName(b.language) && <small>{langName(b.language)}</small>}</span><span className={s.bookGo}>Open the book<ArrowRight size={14} /></span>
+          </OpenBook>)}</div>
+        </div>
+      </section>
     </div>
   );
 }

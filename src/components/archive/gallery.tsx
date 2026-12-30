@@ -130,14 +130,14 @@ async function save(x: Img, name: string) {
 }
 
 /** One photo, large, on a dark ground: its details below, arrows, keyboard, swipe and download. */
-function Viewer({ images, at, setAt, about }: { images: Img[]; at: number; setAt: (n: number | null) => void; about?: About }) {
+export function Viewer({ images, at, setAt, about, name: fileName = "srila-gurudeva" }: { images: Img[]; at: number; setAt: (n: number | null) => void; about?: About; name?: string }) {
   const n = images.length; const m = images[at]; const x0 = useRef<number | null>(null); const close = useRef<HTMLButtonElement>(null);
   const [zoom, setZoom] = useState(false); const [spot, setSpot] = useState("50% 30%");
   const go = useCallback((d: number) => { setZoom(false); setAt((at + d + n) % n); }, [at, n, setAt]);
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === "Escape") setAt(null); if (e.key === "ArrowRight") go(1); if (e.key === "ArrowLeft") go(-1); }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [go, setAt]);
   useEffect(() => { const o = document.body.style.overflow; const f = document.activeElement as HTMLElement | null; document.body.style.overflow = "hidden"; const t = setTimeout(() => close.current?.focus({ preventScroll: true }), 30); return () => { clearTimeout(t); document.body.style.overflow = o; f?.focus?.({ preventScroll: true }); }; }, []);
   useEffect(() => { [1, -1].forEach((d) => { const i = new Image(); i.src = images[(at + d + n) % n].url; }); }, [at, images, n]);
-  const words = line(m, about); const name = `srila-gurudeva-${/large\/([\w-]+)\./.exec(m.url)?.[1] || at + 1}`;
+  const words = line(m, about); const name = `${fileName}-${/large\/([\w-]+)\./.exec(m.url)?.[1] || at + 1}`;
   const btn = "flex size-11 shrink-0 items-center justify-center rounded-full text-white/85 transition hover:bg-white/15 hover:text-white";
   return (
     <Portal><div role="dialog" aria-modal="true" aria-label={about?.title || "Photograph"} className="pv fixed inset-0 z-[140] flex flex-col bg-[#0e0b09] text-white">

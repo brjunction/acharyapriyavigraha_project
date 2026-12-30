@@ -1,0 +1,212 @@
+/* Śrī Gopāl Jiu. The Sanskrit face is Tiro Devanagari Sanskrit (SIL Open Font License), cut down to the letters of the śloka. */
+@font-face { font-family: "Tiro Sanskrit"; src: url("./tiro-sanskrit.woff2") format("woff2"); font-display: swap; }
+@property --lamp { syntax: "<percentage>"; inherits: false; initial-value: 130%; }
+
+.page { --gold: #b98a45; --ease: cubic-bezier(.2,.7,.2,1); --read: var(--font-reading-serif); background: var(--page); color: var(--ink); font-size: 15px; line-height: 1.7; }
+.page h2 { font-size: 26px; line-height: 1.2; }
+.page h3 { font-size: 17px; line-height: 1.35; letter-spacing: -.012em; font-weight: 600; }
+.page section[id] { scroll-margin-top: 101px; }
+.wrap { max-width: 1160px; margin: 0 auto; padding-inline: 24px; }
+.pad { padding-block: 96px; }
+.head { max-width: 600px; margin-bottom: 44px; }
+.head p { margin-top: 10px; color: var(--ink-2); }
+.where { font-size: 12.5px; font-weight: 500; color: var(--saffron); }
+.more { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; font-size: 14px; font-weight: 500; color: var(--saffron); text-underline-offset: 4px; }
+.more svg { transition: transform .3s var(--ease); } .more:hover { text-decoration: underline; } .more:hover svg { transform: translateX(3px); }
+.page blockquote { font-family: var(--read); }
+.page figcaption { margin-top: 9px; font-size: 12.5px; line-height: 1.45; color: var(--ink-3); }
+
+/* ---------- first screen ---------- */
+.hero { position: relative; overflow: hidden; background: #1a0d07; color: #fff; }
+.air { position: absolute; inset: 0; background: radial-gradient(46% 62% at 70% 66%, rgba(176,98,34,.5), rgba(110,52,16,.24) 48%, transparent 76%), linear-gradient(100deg, #1a0d07 20%, #26130a); animation: glow 3.2s ease-out both; }
+.heroIn { position: relative; display: grid; grid-template: 100% / minmax(0, 1fr) auto; align-items: center; gap: 24px clamp(40px, 7vw, 110px); max-width: 1160px; margin: 0 auto; padding: 0 24px; height: clamp(540px, calc(100svh - 58px), 800px); }
+.eyebrow { font-size: 14px; color: #e6bf80; }
+.name { margin-top: 10px; font-size: clamp(40px, 4.300vw, 56px); line-height: 1.06; letter-spacing: -.03em; color: #fff; }
+.of { margin-top: 12px; font-size: 16px; color: #dcc7b3; }
+.heroQuote { margin-top: 34px; max-width: 470px; padding-left: 20px; border-left: 1px solid rgba(230,191,128,.5); }
+.heroQuote p { font-size: 22px; line-height: 1.5; color: #fbeedd; text-wrap: pretty; }
+.heroQuote footer { margin-top: 10px; font-family: var(--font-sans); font-size: 13px; color: #c3ab95; }
+.heroGo { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 34px; }
+.btn, .btn2 { display: inline-flex; align-items: center; gap: 9px; height: 44px; padding: 0 20px; border-radius: 99px; font-size: 14px; font-weight: 500; transition: background .25s, border-color .25s; }
+.btn { background: #fff; color: #3b1a08; } .btn:hover { background: #fbeedd; }
+.btn2 { border: 1px solid rgba(255,255,255,.34); color: #fff; } .btn2:hover { border-color: #fff; background: rgba(255,255,255,.06); }
+.heroText > * { animation: rise .9s var(--ease) both; }
+.heroText > :nth-child(2) { animation-delay: .1s; } .heroText > :nth-child(3) { animation-delay: .2s; } .heroText > :nth-child(4) { animation-delay: .4s; } .heroText > :nth-child(5) { animation-delay: .55s; }
+.altar { position: relative; display: block; align-self: end; height: calc(100% - 56px); aspect-ratio: 987 / 1172; }
+.altar:focus-visible { outline-offset: 12px; }
+.him { width: 100%; height: 100%; clip-path: url(#gj-arch); -webkit-mask-image: linear-gradient(to top, #000 calc(var(--lamp) - 30%), transparent var(--lamp)); mask-image: linear-gradient(to top, #000 calc(var(--lamp) - 30%), transparent var(--lamp)); animation: lamp 2.8s .15s cubic-bezier(.35,.1,.25,1) both; }
+.arch { position: absolute; left: -6%; top: -5.900%; width: 112%; height: auto; overflow: visible; pointer-events: none; }
+.line { stroke-dasharray: 1; animation: up 2.8s .3s cubic-bezier(.35,.1,.25,1) both; }
+.line2 { animation-delay: .6s; }
+.rays { stroke-dasharray: .16 1.500; opacity: .6; animation: rays 1.6s 2.6s ease both; }
+@keyframes rays { from { opacity: 0; } }
+/* the paths begin at the top, so they are drawn from their far end: from His feet upwards */
+@keyframes up { from { stroke-dashoffset: -1; } to { stroke-dashoffset: 0; } }
+@keyframes lamp { from { --lamp: 0%; filter: brightness(.55); } to { --lamp: 130%; filter: none; } }
+@keyframes glow { from { opacity: .25; } }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+
+/* ---------- names of the parts ---------- */
+.nav { position: sticky; top: 58px; z-index: 30; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--page) 94%, transparent); backdrop-filter: blur(10px); }
+.navIn { position: relative; display: flex; justify-content: space-between; max-width: 1160px; margin: 0 auto; padding: 0 24px; overflow-x: auto; scrollbar-width: none; }
+.navIn::-webkit-scrollbar { display: none; }
+.navIn a { position: relative; flex: none; line-height: 42px; font-size: 13px; color: var(--ink-2); white-space: nowrap; transition: color .2s; }
+.navIn a::after { content: ""; position: absolute; inset: auto 0 0; height: 2px; background: var(--saffron); transform: scaleX(0); transition: transform .35s var(--ease); }
+.navIn a:hover, .navIn a[aria-current] { color: var(--saffron); } .navIn a[aria-current]::after { transform: none; }
+
+/* ---------- the śloka ---------- */
+.sloka { background: radial-gradient(44% 60% at 50% 40%, color-mix(in srgb, #ffdf9e 42%, transparent), transparent), var(--saffron-tint); }
+.slokaIn { display: grid; grid-template-columns: 210px minmax(0, 1fr) 210px; align-items: center; gap: 32px; max-width: 1160px; margin: 0 auto; padding: 40px 24px 48px; }
+.side { text-align: center; }
+/* the arch of the first screen again: the one who is pleased by the topics of the other stands on each side of the verse */
+.side > span { position: relative; display: block; width: 194px; aspect-ratio: .6; margin: 0 auto; }
+.side > span::before { content: ""; position: absolute; inset: -7px -7px 0; border: 1px solid var(--gold); border-bottom: 0; border-radius: 104px 104px 0 0 / 116px 116px 0 0; transition: clip-path 2.2s .6s var(--ease); clip-path: inset(0); }
+[data-seen="0"] .side > span::before { clip-path: inset(100% 0 0); }
+.side img { width: 100%; height: 100%; object-fit: cover; border-radius: 97px 97px 0 0 / 109px 109px 0 0; }
+.verse { text-align: center; }
+.verseName { font-size: 14px !important; font-weight: 500; letter-spacing: 0; color: var(--ink-2); }
+.deva { margin-top: 16px; font-family: "Tiro Sanskrit", "Noto Serif Devanagari", serif; font-size: clamp(24px, 2.300vw, 31px); line-height: 1.52; color: var(--saffron); }
+.deva > span, .roman > span { display: block; }
+.word { transition: color 1s ease, opacity 1s ease; transition-delay: calc(.25s + var(--n) * .26s); }
+[data-seen="0"] .word { color: #e2b06a; opacity: .22; }
+.roman { margin-top: 14px; font-family: var(--read); font-style: italic; font-size: 16.5px; line-height: 1.55; color: var(--ink-2); }
+.thin { display: block; width: 100%; max-width: 380px; height: 1px; margin: 20px auto; background: linear-gradient(90deg, transparent, var(--gold), transparent); transition: transform 1.6s 1.4s var(--ease); }
+[data-seen="0"] .thin { transform: scaleX(0); }
+.meaning { max-width: 560px; margin: 0 auto; font-family: var(--read); font-size: 21px; line-height: 1.5; color: var(--ink); text-wrap: balance; }
+.meaning2 { max-width: 480px; margin: 12px auto 0; font-family: var(--read); font-size: 17px; line-height: 1.55; color: var(--ink-2); text-wrap: balance; }
+.src { margin-top: 14px; font-size: 13px; } .src a { color: var(--saffron); text-underline-offset: 4px; } .src a:hover { text-decoration: underline; }
+
+/* ---------- how He came ---------- */
+.journeyBand { padding-top: 96px; }
+.journeyBand .head { margin-bottom: 0; }
+.journey { display: grid; grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr); gap: 0 64px; }
+.mapSide { position: sticky; top: 101px; height: calc(100svh - 101px); display: flex; align-items: center; }
+.map { position: relative; width: 100%; aspect-ratio: 827 / 684; overflow: hidden; border-radius: 14px; background: #e3e9e6; }
+.map svg { width: 100%; height: 100%; }
+.mapMove { transform-origin: 0 0; transition: transform 1.7s cubic-bezier(.5,.05,.2,1); }
+.map path { fill: none; stroke-linecap: round; stroke-linejoin: round; transition: stroke-width 1.7s cubic-bezier(.5,.05,.2,1), stroke-dashoffset 1.7s cubic-bezier(.5,.05,.2,1); }
+.map .land { fill: #faf3e6; } .rivers { stroke: #b9ccc9; } .coast { stroke: #c3a985; } .roadAll { stroke: #a5673a; opacity: .6; } .road { stroke: #9a4208; }
+.pin { position: absolute; width: 0; height: 0; transition: left 1.7s cubic-bezier(.5,.05,.2,1), top 1.7s cubic-bezier(.5,.05,.2,1); }
+.pin::before, .pin::after { content: ""; position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; border-radius: 50%; background: #fff; border: 2.500px solid #9a4208; transition: background .4s; }
+.pin::after { border: 0; background: rgba(154,66,8,.35); opacity: 0; }
+.pinOn::before { background: #9a4208; } .pinOn::after { animation: ring 2.6s ease-out infinite; }
+.pin b { position: absolute; left: 13px; top: -11px; white-space: nowrap; font-size: 13.5px; line-height: 22px; font-weight: 500; color: #5f4a37; text-shadow: 0 0 3px #faf3e6, 0 0 3px #faf3e6, 0 0 6px #faf3e6; transition: color .4s; } .pinOn b { color: #7a3000; font-weight: 600; }
+.pinLeft b { left: auto; right: 13px; top: -3px; } .pinUp b { top: -20px; }
+.sea { position: absolute; font-family: var(--read); font-size: 15px; color: #7f938f; white-space: nowrap; transform: translate(-50%, -50%); transition: left 1.7s cubic-bezier(.5,.05,.2,1), top 1.7s cubic-bezier(.5,.05,.2,1); }
+@keyframes ring { from { transform: scale(1); opacity: .8; } to { transform: scale(3.600); opacity: 0; } }
+.steps { padding: 26svh 0 24svh; }
+.steps li { min-height: 58svh; display: flex; flex-direction: column; justify-content: center; opacity: .3; transition: opacity .6s; } .steps li.stepOn { opacity: 1; }
+.steps h3 { margin-top: 6px; font-size: 22px; }
+.steps blockquote { margin-top: 16px; font-size: 21px; line-height: 1.45; color: var(--saffron); text-wrap: pretty; } .steps footer { margin-top: 5px; font-family: var(--font-sans); font-size: 13px; color: var(--ink-3); }
+.steps li > img { width: 100%; max-width: 340px; height: auto; margin-top: 20px; border-radius: 10px; } .steps h3 ~ p { margin-top: 14px; color: var(--ink-2); }
+
+/* ---------- why He came ---------- */
+.nama { background: #5a2300; color: #fff; }
+.namaIn { max-width: 860px; margin: 0 auto; padding: 88px 24px; text-align: center; transition: opacity 1s, transform 1s var(--ease); }
+.namaIn[data-seen="0"], .gift[data-seen="0"] { opacity: 0; transform: translateY(14px); }
+.namaQ { font-family: var(--read); font-size: clamp(23px, 2.500vw, 31px); line-height: 1.45; color: #ffecd2; text-wrap: balance; }
+.namaBy { max-width: 540px; margin: 22px auto 0; font-size: 14.5px; color: #e5c7ad; text-wrap: balance; }
+.nama .more { color: #ffd694; margin-top: 22px; }
+
+/* ---------- those who served Him ---------- */
+.family { display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: 72px; align-items: center; }
+.thread { position: relative; }
+.thread::before, .thread::after { content: ""; position: absolute; left: 15px; top: 22px; width: 1px; height: 440px; background: var(--line-strong); }
+.thread::after { background: var(--saffron); transform-origin: top; transform: scaleY(calc(var(--at) / 10)); transition: transform .7s var(--ease); }
+.thread button { position: relative; z-index: 1; display: flex; align-items: center; width: 100%; height: 44px; padding: 0 14px 0 10px; border-radius: 10px; text-align: left; transition: background .25s; } .thread button:hover { background: var(--saffron-tint); }
+.bead { flex: none; width: 11px; height: 11px; margin-right: 18px; border-radius: 50%; background: var(--page); border: 1.500px solid var(--ink-3); transition: all .4s var(--ease); }
+.kPast .bead { border-color: var(--saffron); background: var(--saffron); transform: scale(.62); } .kOn .bead { border-color: var(--saffron); background: var(--saffron); box-shadow: 0 0 0 5px color-mix(in srgb, var(--saffron) 16%, var(--page)); }
+.kName { flex: 1; font-size: 15px; } .kOn .kName { font-weight: 600; color: var(--saffron); }
+.kYears { font-size: 12.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.inline { display: none; }
+.panel { min-height: 484px; display: grid; align-items: center; }
+.fade { animation: rise .55s var(--ease) both; }
+.story img { width: 100%; height: auto; max-height: 300px; border-radius: 10px; object-fit: contain; object-position: 0 50%; }
+.story figure { margin-bottom: 24px; } .story figure:not(.tall):not(.small) img { width: auto; max-width: 100%; }
+.story .small img { max-width: 420px; }
+.story:has(.tall) { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 32px; align-items: center; } .story .tall { margin: 0; } .story .tall img { max-height: none; }
+.story h3 { font-size: 22px; } .years { font-size: 13px; color: var(--ink-3); } .years + p { margin-top: 12px; color: var(--ink-2); max-width: 540px; }
+.story blockquote { margin-top: 14px; max-width: 540px; font-size: 20px; line-height: 1.45; color: var(--saffron); }
+.storyBare h3 { font-size: 28px; } .storyBare .years + p { font-size: 17px; line-height: 1.7; } .storyBare blockquote { font-size: 24px; }
+.note { margin-top: 28px; font-size: 12.5px; color: var(--ink-3); }
+
+/* ---------- his life with Him ---------- */
+.lifeBand { background: var(--saffron-tint); padding-block: 96px; }
+.life { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 96px; }
+.lifeSide > p { margin-top: 10px; color: var(--ink-2); } .lifeSide figure { margin-top: 30px; } .lifeSide img { width: 100%; height: auto; border-radius: 10px; }
+.lifeList li + li { margin-top: 32px; padding-top: 32px; border-top: 1px solid color-mix(in srgb, var(--gold) 32%, transparent); }
+.lifeList h3 { margin-top: 3px; } .lifeList h3 + p { margin-top: 7px; color: var(--ink-2); max-width: 600px; }
+.lifeList blockquote { margin-top: 12px; font-size: 24px; line-height: 1.4; color: var(--saffron); }
+.lifeList [data-seen] { transition: opacity .8s, transform .8s var(--ease); } .lifeList [data-seen="0"] { opacity: 0; transform: translateY(14px); }
+
+/* ---------- the two dreams ---------- */
+.night { padding-block: 96px; background: radial-gradient(70% 60% at 50% 0%, #1d2742, transparent 80%), #0d1222; color: #e8eaf3; }
+.night .head p { color: #a9b0c8; } .night .head h2 { color: #fff; }
+.dreams { display: grid; grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr); gap: 0 56px; }
+.between { background: linear-gradient(transparent, rgba(226,190,128,.55) 12% 88%, transparent); transform-origin: top; transition: transform 2.4s .3s var(--ease); } [data-seen="0"] .between { transform: scaleY(0); }
+.hour { font-size: 48px; line-height: 1; font-weight: 300; letter-spacing: -.03em; color: #eccf97; font-variant-numeric: tabular-nums; } .hour small { margin-left: 10px; font-size: 14px; font-weight: 400; letter-spacing: 0; color: #a9b0c8; }
+.dream h3 { margin-top: 16px; color: #fff; } .scene { margin-top: 5px; color: #a9b0c8; max-width: 430px; }
+.dream blockquote { margin-top: 20px; font-size: 20px; line-height: 1.5; color: #f1e6d2; transition: opacity .9s, transform .9s var(--ease); transition-delay: calc(.4s + var(--n) * .5s); } .dream2 blockquote { transition-delay: calc(1.1s + var(--n) * .5s); }
+[data-seen="0"] .dream blockquote, [data-seen="0"].dream blockquote { opacity: 0; transform: translateY(10px); }
+.dream .answer { padding-left: 18px; border-left: 2px solid #d5a760; color: #eccf97; font-size: 24px; } .answer footer { font-family: var(--font-sans); font-size: 13px; color: #a9b0c8; }
+.gift { max-width: 640px; margin: 72px auto 0; text-align: center; color: #a9b0c8; transition: opacity 1s, transform 1s var(--ease); text-wrap: pretty; } .gift blockquote { margin-top: 18px; font-size: 27px; line-height: 1.35; color: #fff; }
+
+/* ---------- temple ---------- */
+.temple { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 64px; align-items: center; }
+.temple img { width: 100%; height: auto; border-radius: 12px; }
+.templeText blockquote p { font-size: 23px; line-height: 1.42; color: var(--saffron); text-wrap: pretty; } .templeText blockquote footer { margin-top: 8px; font-family: var(--font-sans); font-size: 13px; color: var(--ink-3); }
+.templeText dl { margin-top: 26px; } .templeText dl div { padding: 13px 0; border-top: 1px solid var(--line); } .templeText dt { font-weight: 600; font-size: 14px; } .templeText dd { font-size: 14px; line-height: 1.6; color: var(--ink-2); }
+.old { display: grid; grid-template-columns: 170px 1fr; gap: 16px; align-items: center; padding-top: 16px; border-top: 1px solid var(--line); } .old img { border-radius: 8px; } .old figcaption { margin: 0; }
+
+/* ---------- darśana ---------- */
+.darsana { background: #1a0d07; padding-block: 88px; } .darsana h2 { color: #fff; } .darsana .head { margin-bottom: 30px; } .darsana .head p { color: #c3ab95; }
+.wall { display: flex; gap: 10px; } .wall button { min-width: 0; overflow: hidden; border-radius: 8px; } .wall img { width: 100%; height: 100%; transition: opacity .35s; } .wall:hover img { opacity: .62; } .wall button:hover img, .wall button:focus-visible img { opacity: 1; }
+.wall button:focus-visible { outline-color: #ffd694; }
+
+/* ---------- festivals ---------- */
+.fest { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px 32px; } .fest li { padding-top: 16px; border-top: 1px solid color-mix(in srgb, var(--gold) 55%, transparent); }
+.fest h3 { margin-top: 4px; } .fest h3 + p { margin-top: 6px; font-size: 14px; line-height: 1.62; color: var(--ink-2); }
+
+/* ---------- books ---------- */
+.booksBand { background: var(--saffron-tint); padding-block: 88px; }
+.books { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 72px; align-items: center; } .booksText p { margin-top: 14px; max-width: 460px; color: var(--ink-2); }
+.shelf { display: flex; gap: 44px; } .book { display: block; width: 200px; } .bookName { display: block; margin-top: 16px; font-size: 15px; font-weight: 600; } .bookName small { margin-left: 8px; font-size: 13px; font-weight: 400; color: var(--ink-3); }
+.bookGo { display: inline-flex; align-items: center; gap: 5px; font-size: 13.5px; color: var(--saffron); } .book:hover .bookGo { text-decoration: underline; text-underline-offset: 4px; }
+
+/* ---------- tablets ---------- */
+@media (max-width: 1099px) {
+  .navIn { justify-content: flex-start; gap: 26px; }
+  .slokaIn { grid-template-columns: 1fr 1fr; gap: 36px 20px; } .verse { grid-column: 1 / -1; order: -1; }
+  .family { grid-template-columns: 340px minmax(0, 1fr); gap: 40px; } .story:has(.tall) { grid-template-columns: 150px minmax(0, 1fr); gap: 22px; }
+  .life { grid-template-columns: 240px minmax(0, 1fr); gap: 48px; } .fest { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .temple { gap: 40px; } .books { gap: 40px; } .shelf { gap: 24px; } .book { width: 150px; } .journey { gap: 0 36px; }
+}
+/* ---------- phones ---------- */
+@media (max-width: 899px) {
+  .page h2 { font-size: 23px; } .page section[id] { scroll-margin-top: 94px; } .wrap { padding-inline: 20px; } .pad, .lifeBand, .night { padding-block: 64px; } .head { margin-bottom: 30px; }
+  .heroIn { display: flex; flex-direction: column; height: auto; gap: 0; padding: 40px 20px 48px; } .altar { order: -1; align-self: center; width: min(82vw, 400px); height: auto; }
+  .air { background: radial-gradient(90% 44% at 50% 34%, rgba(176,98,34,.5), rgba(110,52,16,.2) 55%, transparent 82%), #1a0d07; }
+  .heroText { display: flex; flex-direction: column; align-items: center; margin-top: 28px; text-align: center; } .name { margin-top: 4px; font-size: 38px; } .of { margin-top: 8px; font-size: 15px; }
+  .heroQuote { margin-top: 24px; padding: 22px 0 0; border: 0; position: relative; } .heroQuote::before { content: ""; position: absolute; top: 0; left: 50%; width: 120px; height: 1px; margin-left: -60px; background: linear-gradient(90deg, transparent, #e6bf80, transparent); } .heroQuote p { font-size: 20px; text-wrap: balance; }
+  .heroGo { justify-content: center; margin-top: 26px; }
+  .nav { top: 52px; } .navIn { padding: 0 20px; gap: 22px; }
+  .slokaIn { padding: 56px 20px 60px; gap: 40px 14px; } .deva { font-size: clamp(20px, 5.900vw, 27px); line-height: 1.7; } .roman { font-size: 15.5px; } .meaning { font-size: 19px; } .side > span { width: min(40vw, 170px); }
+  .journeyBand { padding-top: 64px; } .journeyBand .head { margin-bottom: 20px; } .journey { display: block; }
+  .mapSide { top: 94px; z-index: 2; height: auto; margin-inline: -20px; } .map { border-radius: 0; aspect-ratio: 827 / 640; max-height: 40svh; box-shadow: 0 14px 22px -8px var(--page); } .pin b { font-size: 12.5px; } .sea { font-size: 13px; }
+  .steps { padding: 0 0 16svh; } .steps li { min-height: 52svh; padding-top: 24px; } .steps h3 { font-size: 20px; } .steps blockquote { font-size: 19px; }
+  .namaIn { padding-block: 64px; }
+  .family { display: block; } .panel { display: none; } .thread::before { height: auto; bottom: 22px; } .thread::after { display: none; } .thread button { height: 46px; padding-inline: 10px 4px; } .kYears { font-size: 12px; }
+  .inline { display: grid; grid-template-rows: 0fr; padding-left: 40px; transition: grid-template-rows .45s var(--ease); } .inline > div { overflow: hidden; } .inline[data-open="true"] { grid-template-rows: 1fr; }
+  .inline .story { padding: 6px 0 22px; } .inline .story, .inline .story:has(.tall) { display: block; } .inline h3, .inline .years { display: none; } .inline .years + p { margin: 0; font-size: 15px; line-height: 1.7; } .inline .story figure { margin: 0 0 14px; } .inline .tall img { width: 62%; } .inline blockquote, .inline .storyBare blockquote { font-size: 19px; }
+  .life { display: block; } .lifeSide figure { margin: 24px 0 40px; } .lifeSide img { width: 74%; } .lifeList li + li { margin-top: 26px; padding-top: 26px; } .lifeList blockquote { font-size: 22px; }
+  .dreams { display: block; } .between { display: block; width: 100%; height: 1px; margin: 44px 0; background: linear-gradient(90deg, transparent, rgba(226,190,128,.55), transparent); } [data-seen="0"] .between { transform: scaleX(0); } .hour { font-size: 42px; } .dream blockquote { font-size: 19px; } .gift { margin-top: 52px; } .gift blockquote { font-size: 23px; }
+  .temple { display: block; } .templeText { margin-top: 30px; } .templeText blockquote p { font-size: 21px; } .old { grid-template-columns: 140px 1fr; }
+  .darsana { padding-block: 60px; } .wall { flex-wrap: wrap; gap: 8px; } .wall button { flex-basis: 40% !important; } .wall button:first-child { flex-basis: 100% !important; }
+  .fest { grid-template-columns: 1fr; gap: 0; } .fest li { padding: 18px 0; } .booksBand { padding-block: 60px; } .books { display: block; } .shelf { margin-top: 32px; gap: 20px; } .book { width: calc(50% - 10px); max-width: 190px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .air, .heroText > *, .him, .line, .rays, .fade, .pinOn::after { animation: none; }
+  .side > span::before, .mapMove, .map path, .pin, .sea, .word, .thin, .between, .dream blockquote, .namaIn, .gift, .lifeList [data-seen], .steps li, .thread::after, .inline { transition: none; }
+  [data-seen="0"] .side > span::before { clip-path: none; }
+  [data-seen="0"] .word { color: inherit; opacity: 1; } [data-seen="0"] .thin, [data-seen="0"] .between, .namaIn[data-seen="0"], .gift[data-seen="0"], .lifeList [data-seen="0"], [data-seen="0"] .dream blockquote { opacity: 1; transform: none; }
+}
