@@ -1,0 +1,25 @@
+/* News and updates: the green of the News & Updates menu, in the same family as the About pages. */
+.head { position: relative; isolation: isolate; overflow: hidden; color: #fff; background: radial-gradient(56% 120% at 82% 40%, #2f7d4c 0%, rgb(38 104 64 / .6) 40%, transparent 78%), linear-gradient(110deg, #0f3a26, #17502f 60%, #11412a); }
+.mandala { position: absolute; z-index: -1; right: -70px; top: -190px; width: 470px; height: 470px; color: #e9d79a; opacity: .17; animation: turn 240s linear infinite; }
+@keyframes turn { to { rotate: 360deg; } }
+.tabs { display: flex; gap: 26px; overflow-x: auto; scrollbar-width: none; }
+.tab { position: relative; flex-shrink: 0; padding: 14px 0 15px; font-size: 14px; font-weight: 500; color: #cfe3d4; transition: color .25s; }
+.tab::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: #f3d98b; scale: 0 1; transition: scale .35s cubic-bezier(.2, .8, .2, 1); }
+.tab:hover, .tab[aria-current] { color: #fff; }
+.tab[aria-current]::after { scale: 1; }
+
+.lead { display: grid; overflow: hidden; border-radius: 20px; background: #f1f6ee; }
+.leadPic { overflow: hidden; aspect-ratio: 16 / 10; }
+.leadPic img, .thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform .9s cubic-bezier(.2, .8, .2, 1); }
+a.lead:hover .leadPic img, .row:hover .thumb:not([data-phone]) img { transform: scale(1.035); }
+@media (min-width: 860px) { .lead:has(.leadPic) { grid-template-columns: 1.25fr 1fr; } .leadPic { aspect-ratio: auto; min-height: 340px; } }
+
+.month { display: grid; gap: 4px 40px; }
+@media (min-width: 860px) { .month { grid-template-columns: 170px minmax(0, 1fr); } .monthName { position: sticky; top: 104px; align-self: start; } }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) 96px; align-items: center; gap: 16px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.thumb { overflow: hidden; width: 96px; aspect-ratio: 4 / 3; border-radius: 12px; background: #e6efe2; }
+.thumb[data-phone] { background: linear-gradient(150deg, #d5e6d3, #b9d4bb); padding: 9px 0 0; }
+.thumb[data-phone] img { display: block; width: 52%; height: auto; margin: 0 auto; border-radius: 6px 6px 0 0; box-shadow: 0 6px 14px -6px rgb(15 58 38 / .6); }
+@media (min-width: 640px) { .row { grid-template-columns: minmax(0, 1fr) 172px; gap: 32px; padding: 24px 0; } .thumb { width: 172px; border-radius: 14px; } }
+
+@media (prefers-reduced-motion: reduce) { .mandala { animation: none; } .leadPic img, .thumb img { transition: none; } }

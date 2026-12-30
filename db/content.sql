@@ -202,3 +202,7 @@ alter table books add column if not exists subject text;
 
 -- pictures of an issue's pages, made in the Studio when its PDF is uploaded: {pdf, w, h, pages: [addresses]}
 alter table if exists magazine_issues add column if not exists pages jsonb;
+
+-- Articles: what each one is made from, { "from": "lecture" | "book" | "accounts" | "original", "compiler": "…", "sources": [{ "kind": "lecture" | "book", "id", "node", "title", "place" }] }.
+-- Whose words they are stays in articles.origin: gurudeva | guru-maharaja | taptajivanam | devotees (other writers).
+alter table articles add column if not exists made jsonb not null default '{}';

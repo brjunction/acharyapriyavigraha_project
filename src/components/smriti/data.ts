@@ -1,3 +1,4 @@
+import { withLife } from "@/lib/content/life-book";
 import { sql, hasDb } from "@/lib/db";
 import { listItems, sectionsOf } from "@/lib/archive/server";
 import { coverOf, thumb, whenOf, youtubeThumb, type Img, type Item } from "@/lib/archive/config";
@@ -21,7 +22,7 @@ async function library() {
       sql`select slug, title, cover_url from books where status = 'published' and library = 'main' order by position, title`,
       sql`select count(*)::int as c from videos where status = 'published'`,
     ])) as [Audio[], typeof z.books, { c: number }[]];
-    return { audio: a, books: b, videos: v[0].c };
+    return { audio: a, books: withLife(b), videos: v[0].c };
   } catch { return z; }
 }
 /** Titles that are still tape labels ("EP ZIM", "SP — Part 2") stay in the lists, but are not hung on the wall. */

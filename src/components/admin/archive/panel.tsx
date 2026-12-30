@@ -164,7 +164,7 @@ function ItemEditor({ c, id, sections, defSection, onClose }: { c: Collection; i
 }
 
 function ImagesEditor({ c, images, cover, onChange, onCover, onAdd }: { c: Collection; images: Img[]; cover: string | null; onChange: (v: Img[]) => void; onCover: (u: string) => void; onAdd: () => void }) {
-  const [paste, setPaste] = useState(""); const [all, setAll] = useState({ place: "", year: "", occasion: "" });
+  const [paste, setPaste] = useState(""); const [all, setAll] = useState({ place: "", country: "", year: "", occasion: "" });
   const up = (i: number, k: keyof Img, v: string) => onChange(images.map((x, j) => (j === i ? { ...x, [k]: v } : x)));
   const mv = (i: number, d: number) => { const n = [...images]; const j = i + d; if (j < 0 || j >= n.length) return; [n[i], n[j]] = [n[j], n[i]]; onChange(n); };
   return (
@@ -177,11 +177,11 @@ function ImagesEditor({ c, images, cover, onChange, onCover, onAdd }: { c: Colle
             {has(c, "cover") && <button onClick={() => onCover(m.url)} className={cn("absolute bottom-1 left-1 rounded px-1.5 py-0.5 text-[10.5px]", cover === m.url ? "bg-zinc-900 text-white" : "bg-white/90 opacity-0 group-hover:opacity-100")}>{cover === m.url ? "Cover" : "Make cover"}</button>}
           </div>
           <input value={m.caption || ""} onChange={(e) => up(i, "caption", e.target.value)} placeholder="Caption" className="w-full border-t border-zinc-100 px-2 py-1.5 text-[12px] outline-none" />
-          {([["place", "Place"], ["year", "Year"], ["occasion", "Occasion"]] as const).map(([k, l]) => <label key={k} className="flex items-center border-t border-zinc-100 px-2 text-[12px]"><span className="w-[58px] shrink-0 text-zinc-400">{l}</span><input value={m[k] || ""} onChange={(e) => up(i, k, e.target.value)} className="min-w-0 flex-1 py-1.5 outline-none" /></label>)}
+          {([["place", "Place"], ["country", "Country"], ["year", "Year"], ["occasion", "Occasion"]] as const).map(([k, l]) => <label key={k} className="flex items-center border-t border-zinc-100 px-2 text-[12px]"><span className="w-[58px] shrink-0 text-zinc-400">{l}</span><input value={m[k] || ""} onChange={(e) => up(i, k, e.target.value)} className="min-w-0 flex-1 py-1.5 outline-none" /></label>)}
         </div>))}</div>}
       {images.length > 1 && <div className="mt-3 flex flex-wrap items-center gap-2 rounded-lg bg-zinc-50 p-2 text-[12px] text-zinc-600"><span>Same for every photo that has none yet:</span>
-        {([["place", "Place"], ["year", "Year"], ["occasion", "Occasion"]] as const).map(([k, l]) => <Input key={k} value={all[k]} onChange={(e) => setAll({ ...all, [k]: e.target.value })} placeholder={l} className="!h-8 !w-32" />)}
-        <Btn size="sm" disabled={!all.place && !all.year && !all.occasion} onClick={() => { onChange(images.map((x) => ({ ...x, place: x.place || all.place, year: x.year || all.year, occasion: x.occasion || all.occasion }))); setAll({ place: "", year: "", occasion: "" }); }}>Fill in</Btn></div>}
+        {([["place", "Place"], ["country", "Country"], ["year", "Year"], ["occasion", "Occasion"]] as const).map(([k, l]) => <Input key={k} value={all[k]} onChange={(e) => setAll({ ...all, [k]: e.target.value })} placeholder={l} className="!h-8 !w-32" />)}
+        <Btn size="sm" disabled={!all.place && !all.country && !all.year && !all.occasion} onClick={() => { onChange(images.map((x) => ({ ...x, place: x.place || all.place, country: x.country || all.country, year: x.year || all.year, occasion: x.occasion || all.occasion }))); setAll({ place: "", country: "", year: "", occasion: "" }); }}>Fill in</Btn></div>}
       <div className="mt-2 flex gap-2"><Input value={paste} onChange={(e) => setPaste(e.target.value)} placeholder="…or paste picture links (one per line or separated by spaces)" /><Btn size="sm" disabled={!paste.trim()} onClick={() => { onChange([...images, ...paste.split(/\s+/).filter((u) => /^https?:\/\/|^\//.test(u)).map((url) => ({ url, caption: "" }))]); setPaste(""); }}><Link2 />Add</Btn></div>
     </div>
   );

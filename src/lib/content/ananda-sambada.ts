@@ -29,16 +29,14 @@ export const ACCOUNTS: { title: string; items: Account[] }[] = [
   ] },
   { title: "His life", items: [
     { title: "His early life", by: "Taptajīvanam, from Ananda Sambada", text: "From his childhood in the service of Gopāl to the night he left home.", url: "/teachings/articles/his-early-life" },
-    { title: "Śrīla Gour Govinda Swami Carita", by: "Kalakantha Das", text: "His life told as a carita, chapter by chapter.", url: "/books/srila-gour-govinda-swami-carita" },
+    { title: "The Life of Śrīla Gurudeva", by: "Taptajīvanam", text: "A whole book, from Gaḍeigiri to Māyāpur. It draws on the Carita of Kalakantha Das, Ananda Sambada and many others.", url: "/books/the-life-of-srila-gurudeva" },
     { title: "Gopal Jiu, his beloved Deity", by: "Ananda Sambada", text: "The Deity of Gadei Giri to whom he wrote and prayed all his life.", url: "/gurudeva/radha-gopal-jiu" },
   ] },
   { title: "His disappearance pastimes", items: [
     { title: "His last days", by: "Taptajīvanam, from Ananda Sambada", text: "January and February 1996, told from the accounts of those who were there.", url: "/teachings/articles/his-last-days" },
-    { title: "Lila Avatar Prabhu remembers", by: "Lila Avatar Das", text: "A disciple’s account of the last days and of 9 February 1996.", url: `${AS}/the-disappearance-pastimes/lila-avatar-prabhu-remembers` },
-    { title: "Remembrances of Madanalasa Devi Dasi", by: "Madanalasa Devi Dasi", text: "Her memories, and her thoughts on why Śrīla Gurudeva left.", url: `${AS}/the-disappearance-pastimes/remembrances-of-srimati-madanalasa-devi-dasi` },
-    { title: "Recollections of Vaijayanti-mala Dasi", by: "Vaijayanti-mala Dasi", text: "What she saw and heard at Māyāpur.", url: `${AS}/the-disappearance-pastimes/recollections-by-vaijayanti-mala-dasi` },
-    { title: "From “When Good Fortune Arises”", by: "Gopal Jiu Publications", text: "The passage of the book that tells of his departure.", url: `${AS}/the-disappearance-pastimes/from-when-good-fortune-arises` },
-    { title: "From “A Life Sketch”", by: "Parantapa, Raghava Pandit and Gokuldas Prabhus", text: "Three devotees on the same days.", url: `${AS}/the-disappearance-pastimes/from-a-life-sketch-by-parantapa-raghava-pandit-and-gokuldas-prabhus` },
+    { title: "Those who were with him in Māyāpur", by: "Taptajīvanam, from Ananda Sambada", text: "What Lila Avatar Das, Madanalasa Devi Dasi, Vaijayanti-mala Dasi and HH Bhakti Svarupa Damodara Swami saw and remembered.", url: "/teachings/articles/those-who-were-with-him" },
+    { title: "The last evening", by: "From the book “The Life of Śrīla Gurudeva”", text: "9 February 1996, hour by hour.", url: "/books/the-life-of-srila-gurudeva/the-last-evening" },
+    { title: "He is brought home", by: "From the book “The Life of Śrīla Gurudeva”", text: "The night in Māyāpur, his samādhi in Bhubaneswar, and what came after.", url: "/books/the-life-of-srila-gurudeva/he-is-brought-home" },
   ] },
   { title: "Prayers to him", items: [
     { title: "Śrī Gour Govinda Svāmyaṣṭakam", by: "Kalakantha Das", text: "Eight verses in his praise, and what each of them says.", url: "/gurudeva/glorifications/sri-gour-govinda-svamyastakam" },

@@ -1,4 +1,5 @@
 import { GopalJiu } from "@/components/gopal-icon";
+import { TimelineIcon } from "@/components/timeline-icon";
 import { Lotus } from "@/components/lotus-icon";
 import type { LucideIcon } from "lucide-react";
 import {
@@ -33,7 +34,7 @@ export const MENUS: NavMenu[] = [
         l("/gurudeva/who-is-srila-gurudeva", "Who is Śrīla Gurudeva?", "His biographies", UserRound),
         l("/gurudeva/radha-gopal-jiu", "His Beloved Deity", "Śrī Śrī Rādhā-Gopāl Jiu", GopalJiu as unknown as LucideIcon),
         l("/gurudeva/diaries", "His Diary", "His prayers to Śrī Gopāl Jiu", NotebookPen),
-        l("/gurudeva/timeline", "Life Timeline", "His life, year by year", Clock),
+        l("/gurudeva/timeline", "Life Timeline", "His life, year by year", TimelineIcon as unknown as LucideIcon),
         l("/gurudeva/on-this-day", "On this day", "His life, lectures and diary on today’s date", CalendarHeart),
       ]),
       g("Meditation", [
@@ -110,16 +111,15 @@ export const MENUS: NavMenu[] = [
   },
   {
     key: "resources", label: "Resources", href: "/resources", icon: Download, allLabel: "All resources",
-    intro: "Downloads, news and updates.",
+    intro: "News, updates and downloads.",
     groups: [
-      g("Downloads", [
-        ...(WEBFOLIO ? [l("/resources/windows-app", "Windows app", "The WebFolio, installed on your computer", Download)] : []),
-        l("/resources/mobile-app", "Android / iOS app", "Download for Android; iPhone comes later", Smartphone),
-      ]),
       g("News & Updates", [
         l("/resources/updates", "Taptajīvanam Updates", "What’s new on the site", Megaphone),
         l("/resources/announcements", "Announcements", "Notices for everyone", Megaphone),
         l("/resources/programmes", "Programmes & Schedules", "Festivals and events", CalendarRange),
+      ]),
+      g("Downloads", [
+        l("/resources/mobile-app", "Android app", "Download and install; iPhone comes later", Smartphone),
         l("/resources/vaishnava-calendar", "Gurudeva calendar", "Festivals and fasting days", CalendarDays),
       ]),
     ],
@@ -157,5 +157,5 @@ export function findLink(href: string): { menu: NavMenu; group: NavGroup; link: 
 
 /** Each menu has its own festival colour (see .acc-* in globals.css). */
 export const ACCENT: Record<string, "saffron" | "teal" | "indigo" | "rose" | "leaf" | "gold" | "plum"> = {
-  gurudeva: "saffron", teachings: "teal", tattva: "indigo", resources: "plum", translations: "rose", about: "leaf",
+  gurudeva: "saffron", teachings: "teal", tattva: "indigo", resources: "plum", translations: "rose", about: "rose",
 };

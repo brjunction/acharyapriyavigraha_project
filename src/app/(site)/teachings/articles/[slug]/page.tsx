@@ -7,6 +7,10 @@ import { docText } from "@/components/cms/doc-text";
 import { getArticle, related, allAuthors } from "@/lib/content/articles-public";
 import { ArticleBar } from "@/components/articles/article-bar";
 import { Avatar } from "@/components/articles/header";
+import { ShelfPic } from "@/components/articles/marks";
+import { ORIGIN_AUTHOR, isOrigin, type Origin } from "@/lib/content/article-origin";
+import { Provenance } from "@/components/articles/provenance";
+import { SITE } from "@/lib/cms/render";
 import { slugify } from "@/lib/content/text";
 import { topics } from "@/lib/content/topics";
 
@@ -25,7 +29,7 @@ export default async function Article({ params }: { params: Promise<{ slug: stri
   const k = r.series.findIndex((x: any) => x.slug === a.slug); const prev = k > 0 ? r.series[k - 1] : null; const next = k >= 0 && k < r.series.length - 1 ? r.series[k + 1] : null;
   const h = heads(Array.isArray(a.body) ? a.body : []);
   const date = a.day ? new Date(a.day).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : null;
-  const ld = { "@context": "https://schema.org", "@type": "Article", headline: a.title, author: a.author ? { "@type": "Person", name: a.author } : undefined, datePublished: a.day || undefined, image: a.cover || undefined, isPartOf: a.mag ? { "@type": "PublicationIssue", name: `${a.mag}${a.issue ? `, ${a.issue}` : ""}` } : undefined };
+  const ld = { "@context": "https://schema.org", "@type": "Article", headline: a.title, author: a.author ? { "@type": "Person", name: a.author } : undefined, datePublished: a.day || undefined, image: a.cover || undefined, isBasedOn: a.from?.length ? a.from.map((s: any) => ({ "@type": s.kind === "book" ? "Book" : "AudioObject", name: s.title, url: s.href ? SITE + s.href : undefined })) : undefined, isPartOf: a.mag ? { "@type": "PublicationIssue", name: `${a.mag}${a.issue ? `, ${a.issue}` : ""}` } : undefined };
   return (
     <div id="article-page" className="bg-page text-ink">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
@@ -33,13 +37,14 @@ export default async function Article({ params }: { params: Promise<{ slug: stri
       <div className="mx-auto grid max-w-[1100px] gap-12 px-4 pb-20 pt-10 sm:px-6 lg:grid-cols-[minmax(0,1fr)_250px]">
         <article className="min-w-0">
           <div id="article-col" className="mx-auto max-w-[700px]">
-            {(a.section || a.series) && <p className="text-[12px] font-medium text-ink-3">{a.section && <Link href={`/teachings/articles?section=${encodeURIComponent(a.section)}`} className="hover:text-ink">{a.section}</Link>}{a.section && a.series && " · "}{a.series && <Link href={`/teachings/articles?series=${encodeURIComponent(a.series)}`} className="hover:text-ink">{a.series}{a.series_part ? `, part ${a.series_part}` : ""}</Link>}</p>}
+            {(a.section || a.series) && <p className="text-[12px] font-medium text-ink-3">{a.section && <Link href={`/teachings/articles?subject=${encodeURIComponent(a.section)}`} className="hover:text-ink">{a.section}</Link>}{a.section && a.series && " · "}{a.series && <Link href={`/teachings/articles?series=${encodeURIComponent(a.series)}`} className="hover:text-ink">{a.series}{a.series_part ? `, part ${a.series_part}` : ""}</Link>}</p>}
             <h1 className="mt-2 text-[30px] leading-[1.15] tracking-[-0.01em] text-ink sm:text-[38px]">{a.title}</h1>
             {a.subtitle && <p className="mt-3 text-[17px] leading-relaxed text-ink-2">{a.subtitle}</p>}
             <div className="mt-6 flex flex-wrap items-center gap-3 border-y border-line py-3">
-              {a.author && <Link href={`/teachings/articles/authors/${slugify(a.author)}`} className="flex items-center gap-2.5"><Avatar name={a.author} photo={au?.photo} size={36} /><span><span className="block text-[13.5px] font-medium text-ink hover:underline">{a.author}</span>{au?.role && <span className="block text-[12px] text-ink-3">{au.role}</span>}</span></Link>}
+              {a.author && <Link href={`/teachings/articles/authors/${slugify(a.author)}`} className="flex items-center gap-2.5">{!au?.photo && isOrigin(a.origin) && a.author === ORIGIN_AUTHOR[a.origin as Origin] ? <ShelfPic origin={a.origin} size={40} /> : <Avatar name={a.author} photo={au?.photo} size={36} />}<span><span className="block text-[13.5px] font-medium text-ink hover:underline">{a.author}</span>{au?.role && <span className="block text-[12px] text-ink-3">{au.role}</span>}</span></Link>}
               <span className="ml-auto flex flex-wrap items-center gap-3 text-[12.5px] text-ink-3">{date && <span>{date}</span>}<span className="flex items-center gap-1"><Clock size={13} />{a.minutes} min read</span></span>
             </div>
+            <Provenance a={a} />
             {a.mag && <Link href={`/teachings/magazines/${a.mag_slug}/${a.issue_slug}`} className="mt-4 flex items-center gap-3 rounded-lg border border-line p-3 hover:bg-band/50">{(a.issue_cover || a.mag_cover) ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={a.issue_cover || a.mag_cover} alt="" className="h-12 w-9 rounded-sm object-cover" /> : <Newspaper size={18} className="text-ink-3" />}<span className="text-[13px] text-ink-2">Published in <span className="font-medium text-ink">{a.mag}</span>{a.issue ? `, ${a.issue}` : ""}</span><ChevronRight size={14} className="ml-auto text-ink-3" /></Link>}
             {a.cover && /* eslint-disable-next-line @next/next/no-img-element */ <img src={a.cover} alt="" className="mt-8 w-full rounded-lg object-cover" />}
             <div id="article-text" className="book-body rd-article mt-8" style={{ fontSize: 18, lineHeight: 1.8 }}><Render doc={a.body || []} /></div>

@@ -1,47 +1,183 @@
-import { ArrowUpRight } from "lucide-react";
-import { CutOut } from "@/components/motifs";
+/* eslint-disable @next/next/no-img-element */
+import Link from "next/link";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { CutOut, VMask } from "@/components/motifs";
 import { PrabhupadaWords } from "@/components/gurudeva/prabhupada-words";
+import { Seen } from "@/components/gurudeva/seen";
+import { Voyage } from "@/components/prabhupada/voyage";
+import g from "@/components/gurudeva/who-is.module.css";
+import s from "@/components/prabhupada/prabhupada.module.css";
 
-export const metadata = { title: "Śrīla Prabhupāda", description: "Śrī Śrīmad A.C. Bhaktivedanta Swami Prabhupāda, the beloved spiritual master of Śrī Śrīmad Gour Govinda Swāmī Gurudeva — and what he said about him." };
+export const metadata = { title: "Śrīla Prabhupāda", description: "His Divine Grace A.C. Bhaktivedanta Swami Prabhupāda, founder-ācārya of ISKCON and the beloved spiritual master of Śrīla Gurudeva: his life, his voyage to America, ISKCON, his books, and what he said about Śrīla Gurudeva." };
 
+type Year = [string, string, string];
+const BEFORE: Year[] = [
+  ["1896", "Born in Calcutta", "He is born on 1 September, the day after Janmāṣṭamī, and named Abhay Charan De. His father, Gour Mohan De, is a devotee of Kṛṣṇa. At six the boy holds a Ratha-yātrā of his own."],
+  ["1922", "He meets his Guru", "At their first meeting Śrīla Bhaktisiddhānta Sarasvatī Ṭhākura asks him to carry the message of Śrī Caitanya Mahāprabhu to the world in English."],
+  ["1933", "Initiation", "He is initiated by Śrīla Bhaktisiddhānta Sarasvatī Ṭhākura at Allahabad."],
+  ["1935", "“If you ever get money, print books”", "His Guru Mahārāja tells him this at Rādhā-kuṇḍa. It becomes the order of his life."],
+  ["1944", "Back to Godhead", "He begins the magazine alone in Calcutta, writing it, editing it and selling it himself."],
+  ["1959", "Sannyāsa", "On 17 September, at Mathurā, he accepts sannyāsa from Śrīla Bhakti Prajñāna Keśava Gosvāmī."],
+  ["1962", "The Rādhā-Dāmodara temple", "In a small room at Vṛndāvana he translates the Śrīmad-Bhāgavatam. By 1965 the First Canto is printed in three volumes, and he is ready to go."],
+];
+const WORLD: Year[] = [
+  ["1966", "New York", "In a small storefront at 26 Second Avenue he teaches the Bhagavad-gītā, and he leads kīrtana under a tree in Tompkins Square Park. In July he founds the International Society for Krishna Consciousness."],
+  ["1967", "San Francisco", "A second temple opens. On 9 July Lord Jagannātha rides through the city in the first Ratha-yātrā of the West."],
+  ["1968", "Bhagavad-gītā As It Is", "Macmillan publishes his translation and commentary. In West Virginia the farm community of New Vrindaban begins."],
+  ["1969", "London", "On 14 December the Deities of Śrī Śrī Rādhā-Londonīśvara are installed. The Hare Kṛṣṇa mantra, sung by his disciples, is released by Apple Records."],
+  ["1970", "The Governing Body Commission", "On 28 July he forms the GBC, so that his disciples learn to care for the Society together. He then returns to India with them."],
+  ["1971", "Moscow", "In June he spends five days in the Soviet Union, and plants a seed there too."],
+  ["1972", "Śrīdhāma Māyāpur", "The foundation of the Māyāpur temple is laid on 29 February. On 29 May he establishes the Bhaktivedanta Book Trust to publish his books."],
+  ["1975", "Vṛndāvana", "On 20 April the temple of Śrī Śrī Kṛṣṇa-Balarāma is opened. At this festival Śrīla Gurudeva accepts sannyāsa."],
+  ["1977", "Bhubaneswar, and Vṛndāvana", "On 2 February he lays the foundation stone of the temple that Śrīla Gurudeva will build. On 14 November, at the Kṛṣṇa-Balarāma temple in Vṛndāvana, he leaves this world, aged 81. His samādhi stands there."],
+];
+const SUMS: [string, string][] = [["69", "years old when he sailed for America"], ["14", "times around the world"], ["100+", "temples, āśramas and centres"], ["70+", "volumes written and translated"]];
+/** The seven purposes in short, in our words; the full text is linked. */
+const SEVEN = ["To give spiritual knowledge to all people, for real unity and peace in the world.", "To make Kṛṣṇa known, as He is revealed in the Bhagavad-gītā and Śrīmad-Bhāgavatam.", "To bring the members closer to one another and to Kṛṣṇa.", "To teach and encourage saṅkīrtana, the chanting of the holy name together.", "To build holy places dedicated to Kṛṣṇa.", "To teach a simpler and more natural way of life.", "To publish and distribute books and magazines for all these purposes."];
+const GIFTS: [string, string][] = [
+  ["The holy name", "He asked his disciples to chant at least sixteen rounds of the mahā-mantra on beads every day."],
+  ["A pure life", "No meat, fish or eggs, no intoxication, no gambling, and no illicit sex: four rules that make devotion steady."],
+  ["The Deity", "Regular worship of Rādhā and Kṛṣṇa, Gaura-Nitāi and Jagannātha, in temples where it had never been known."],
+  ["Prasādam", "Food offered to Kṛṣṇa and given freely to everyone, from the first Sunday feasts in New York onwards."],
+  ["The festivals", "Ratha-yātrā, Janmāṣṭamī and Gaura-pūrṇimā in the streets of the great cities of the world."],
+  ["The books", "The Bhāgavatam, the Gītā and the Caitanya-caritāmṛta in clear English, with every verse explained."],
+];
+const BOOKS: [string, string, string][] = [
+  ["Bhagavad-gītā As It Is", "The words of Kṛṣṇa to Arjuna, with his commentary", "bg"],
+  ["Śrīmad-Bhāgavatam", "In thirty volumes; the work he translated until his last days", "sb"],
+  ["Śrī Caitanya-caritāmṛta", "The life and teachings of Śrī Caitanya Mahāprabhu, in seventeen volumes", "cc"],
+  ["Kṛṣṇa, the Supreme Personality of Godhead", "The pastimes of the Tenth Canto, told as a story", "kb"],
+  ["The Nectar of Devotion", "A summary study of Śrīla Rūpa Gosvāmī’s Bhakti-rasāmṛta-sindhu", "nod"],
+];
 const STEPS: [string, string, string][] = [
   ["September 1974", "Vṛndāvana", "Śrīla Gurudeva met Śrīla Prabhupāda at ISKCON’s centre in Vṛndāvana, and was soon initiated as Gour Govinda Dāsa."],
   ["20 April 1975", "Vṛndāvana", "At the opening of the Śrī Śrī Kṛṣṇa-Balarāma temple he accepted sannyāsa."],
   ["1975 onwards", "Bhubaneswar", "On Śrīla Prabhupāda’s order he began ISKCON’s centre in Bhubaneswar, living in a mud hut."],
   ["12 February 1976", "Māyāpur", "Śrīla Prabhupāda wrote to him: “Krishna is with you and there is no need of disappointment.”"],
-  ["January 1977", "Bhubaneswar", "Śrīla Prabhupāda came to Bhubaneswar and laid the foundation stone of the temple."],
+  ["January and February 1977", "Bhubaneswar", "Śrīla Prabhupāda came and stayed in a mud hut there. On 2 February, the appearance day of Lord Nityānanda, he laid the foundation stone of the temple."],
 ];
-const LINKS: [string, string, string][] = [
-  ["Śrīla Prabhupāda’s books", "https://vedabase.io/en/library/", "Bhagavad-gītā As It Is, Śrīmad-Bhāgavatam, Caitanya-caritāmṛta and more, on Vedabase"],
-  ["Śrīla Prabhupāda-līlāmṛta", "https://vedabase.io/en/library/spl/", "His biography by Satsvarūpa dāsa Goswami"],
-  ["Lectures, conversations and letters", "https://prabhupadavani.org", "Prabhupāda Vāṇī"],
-];
+const Out = ({ href, children }: { href: string; children: React.ReactNode }) => <a href={href} target="_blank" rel="noreferrer" className={g.quiet}><span>{children}</span><ArrowUpRight size={15} /></a>;
+const Years = ({ list, two }: { list: Year[]; two?: boolean }) => <ol className={`${s.years} ${two ? s.two : ""}`}>{list.map(([y, t, d]) => <li key={y}><span className={s.y}>{y}</span><div><h3>{t}</h3><p>{d}</p></div></li>)}</ol>;
 
-/** Śrīla Prabhupāda: who he is to Śrīla Gurudeva, the moments they shared, his own words about him, and where to read him. */
+/** Śrīla Prabhupāda: who he is, his life and voyage, ISKCON, his gifts and books, and what he is to Śrīla Gurudeva. */
 export default function Page() {
   return (
-    <div className="bg-white">
-      <section className="border-b border-[#efe4cf] bg-[#fbf6ec]">
-        <div className="mx-auto grid max-w-[1100px] items-end gap-8 px-4 pt-10 sm:px-6 lg:grid-cols-[1.3fr_1fr]">
-          <div className="pb-10 lg:pb-16">
-            <p className="mb-2.5 text-[17px] font-medium text-saffron sm:text-[21px]">His beloved spiritual master</p>
-            <h1 className="text-[28px] leading-[1.15] text-ink sm:text-[38px]">Śrī Śrīmad A.C. Bhaktivedanta Swami Prabhupāda</h1>
-            <p className="mt-4 max-w-xl text-[14px] leading-relaxed text-ink-2 sm:text-[15px]"><strong className="font-bold text-ink">The founder-ācārya of ISKCON</strong>, who carried Śrī Caitanya Mahāprabhu’s message to every part of the world. Śrīla Gurudeva gave him his whole life, and Śrīla Prabhupāda said of him, “Kṛṣṇa sent him.”</p>
+    <div className={g.page}>
+      <section className={s.hero}>
+        <VMask name="mandala-saffron" className={g.mandala} />
+        <div className={`${g.wrap} ${s.heroIn}`}>
+          <div className={s.words}>
+            <h1><small>His Divine Grace</small>A.C. Bhaktivedanta Swami Prabhupāda</h1>
+            <p className={s.role}>Founder-ācārya of the International Society for Krishna Consciousness</p>
+            <p className={g.lead}>At the age of sixty-nine he crossed the ocean alone, on the order of his Guru, and gave Kṛṣṇa to the whole world. He is the beloved spiritual master of Śrīla Gurudeva, who gave him his whole life.</p>
+            <div className={g.actions}><a href="#life" className={g.primary}>Read his life</a><a href="#words" className={g.quiet}><span>His words about Śrīla Gurudeva</span><ArrowRight size={15} /></a></div>
           </div>
-          <CutOut src="/legacy/prabhupada.webp" alt="Śrī Śrīmad A.C. Bhaktivedanta Swami Prabhupāda" fade={0} className="mx-auto w-[240px] sm:w-[300px]" />
+          <CutOut src="/legacy/prabhupada.webp" alt="Śrī Śrīmad A.C. Bhaktivedanta Swami Prabhupāda" fade={0} className={s.portrait} />
         </div>
       </section>
-      <div className="mx-auto grid max-w-[1100px] gap-12 px-4 py-12 sm:px-6 lg:grid-cols-[350px_minmax(0,1fr)]">
-        <aside className="space-y-10 lg:sticky lg:top-24 lg:self-start">
-          <section><h2 className="mb-5 text-[17px] font-semibold text-ink">Śrīla Prabhupāda and Śrīla Gurudeva</h2>
-            <ol className="relative border-l border-[#e6d6b8]">{STEPS.map(([d, p, t]) => <li key={d} className="relative mb-6 pl-5 last:mb-0"><span className="absolute -left-[5px] top-[7px] size-[9px] rounded-full bg-saffron" /><p className="text-[15px] font-semibold text-saffron">{d}<span className="font-medium text-ink-3"> · {p}</span></p><p className="mt-1 text-[15.5px] leading-[1.6] text-ink-2">{t}</p></li>)}</ol>
-          </section>
-          <section><h2 className="mb-3 text-[14px] font-semibold text-ink">Read Śrīla Prabhupāda</h2>
-            <div className="space-y-2">{LINKS.map(([t, u, d]) => <a key={u} href={u} target="_blank" rel="noreferrer" className="group flex items-start gap-3 rounded-xl border border-line p-3 hover:border-line-strong"><span className="min-w-0 flex-1"><span className="block text-[13.5px] font-medium text-ink group-hover:underline">{t}</span><span className="block text-[12px] leading-snug text-ink-3">{d}</span></span><ArrowUpRight size={14} className="mt-0.5 text-ink-3" /></a>)}</div>
-          </section>
-        </aside>
-        <section><p className="mb-2 text-[10.5px] font-medium uppercase tracking-[0.25em] text-saffron sm:text-[11.5px]">In his own words</p><h2 className="mb-4 text-[22px] text-ink sm:text-[26px]">Śrīla Prabhupāda on Śrīla Gurudeva</h2><PrabhupadaWords /></section>
-      </div>
+
+      <section className={s.prayer}>
+        <div className={g.wrap}>
+          <p className={s.verse}>nama oṁ viṣṇu-pādāya kṛṣṇa-preṣṭhāya bhū-tale<br />śrīmate bhaktivedānta-svāmin iti nāmine</p>
+          <p className={s.verse}>namas te sārasvate deve gaura-vāṇī-pracāriṇe<br />nirviśeṣa-śūnyavādi-pāścātya-deśa-tāriṇe</p>
+          <p className={s.meaning}>We bow down to Śrīla Prabhupāda, who is very dear to Kṛṣṇa and has taken shelter at His lotus feet. He is the servant of Śrīla Bhaktisiddhānta Sarasvatī Ṭhākura. He preaches the message of Śrī Caitanya Mahāprabhu and delivers the Western countries, which are filled with impersonalism and voidism.</p>
+        </div>
+      </section>
+
+      <section id="life" className={`${g.part} ${g.tint}`}>
+        <div className={g.wrap}>
+          <h2 className={g.h2}>A lifetime of preparation</h2>
+          <p className={g.sub}>For more than forty years he carried one instruction in his heart, and waited for the day when he could fulfil it.</p>
+          <Years list={BEFORE} two />
+        </div>
+      </section>
+
+      <section className={s.dark}>
+        <div className={g.wrap}>
+          <div className={s.top}>
+            <Seen className={g.rise}>
+              <h2 className={g.h2}>The voyage of the Jaladuta</h2>
+              <p className={s.say}>On 13 August 1965 he boarded a cargo ship at Calcutta. He had about forty rupees, an umbrella and a suitcase. Two hundred sets of his Śrīmad-Bhāgavatam came on board at Cochin. At sea he suffered two heart attacks. In his diary he wrote that if the Atlantic had shown its usual face he might have died, but that Lord Kṛṣṇa had taken charge of the ship.</p>
+            </Seen>
+            <Seen className={g.rise}><figure className={s.photo}><img src="/photos/jaladuta-1961.webp" width={1600} height={933} alt="The cargo ship Jaladuta, seen from the side with two small boats" loading="lazy" /><figcaption>The Jaladuta, photographed in 1961</figcaption></figure></Seen>
+          </div>
+          <Voyage />
+          <blockquote className={s.sung}>“O Lord, I am just like a puppet in Your hands. So if You have brought me here to dance, then make me dance.”<cite>From the prayer he wrote on board the ship at Boston, 18 September 1965</cite></blockquote>
+        </div>
+      </section>
+
+      <section className={g.part}>
+        <div className={g.wrap}>
+          <div className={s.world}>
+            <h2 className={`${g.h2} self-start min-[900px]:sticky min-[900px]:top-28`}>Twelve years that changed the world</h2>
+            <div>
+              <dl className={s.sums}>{SUMS.map(([n, t]) => <div key={n}><dt className="sr-only">{t}</dt><dd><b>{n}</b><span>{t}</span></dd></div>)}</dl>
+              <Years list={WORLD} />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="iskcon" className={`${g.part} ${g.tint}`}>
+        <div className={`${g.wrap} ${s.iskcon}`}>
+          <Seen className={g.rise}>
+            <h2 className={g.h2}>He founded ISKCON</h2>
+            <p className={g.text}>In July 1966, in New York, with a few young people around him and hardly any money, Śrīla Prabhupāda registered the International Society for Krishna Consciousness. Its purpose is not new: it is to spread the saṅkīrtana movement of Śrī Caitanya Mahāprabhu.</p>
+            <p className={g.text}>He is its founder-ācārya, the teacher whose instructions guide every member, now and in the future. Today ISKCON has about five hundred major centres, temples and rural communities, with thousands of local groups and millions of members.</p>
+            <figure className={s.photo} style={{ marginTop: 28 }}><img src="/photos/prabhupada-golden-gate-1967.webp" width={1252} height={845} alt="Śrīla Prabhupāda singing into a microphone in a park, Lord Jagannātha beside him" loading="lazy" /><figcaption>With Lord Jagannātha in Golden Gate Park, San Francisco, February 1967</figcaption></figure>
+          </Seen>
+          <div>
+            <h3 style={{ fontSize: 17, fontWeight: 600, color: "#2e1204" }}>The seven purposes of ISKCON, in short</h3>
+            <ol className={s.seven}>{SEVEN.map((t, i) => <li key={t}><i>{i + 1}</i>{t}</li>)}</ol>
+            <div className={g.more}><Out href="https://iskcon.org/about-us/mission.php">Read them in full on iskcon.org</Out></div>
+          </div>
+        </div>
+      </section>
+
+      <section className={g.part}>
+        <div className={`${g.wrap} ${s.name16}`}>
+          <h2 className={g.h2}>What he gave</h2>
+          <p className={s.mantra} lang="sa-Latn"><span>Hare Kṛṣṇa Hare Kṛṣṇa</span> <span>Kṛṣṇa Kṛṣṇa Hare Hare</span><br /><span>Hare Rāma Hare Rāma</span> <span>Rāma Rāma Hare Hare</span></p>
+          <div className={s.gifts}>{GIFTS.map(([t, d]) => <div key={t}><h3>{t}</h3><p>{d}</p></div>)}</div>
+        </div>
+      </section>
+
+      <section id="books" className={`${g.part} ${g.tint}`}>
+        <div className={`${g.wrap} ${s.iskcon}`}>
+          <Seen className={g.rise}>
+            <figure className={`${s.photo} ${g.tall}`} style={{ margin: 0 }}><img src="/photos/prabhupada-kirtana-1974.webp" width={1000} height={1524} alt="Śrīla Prabhupāda singing with karatālas, disciples behind him" loading="lazy" /><figcaption>In kīrtana, Germany, June 1974</figcaption></figure>
+          </Seen>
+          <div>
+            <blockquote className={s.quote}>“I will never die. I shall live for my books, and you will utilize.”</blockquote>
+            <cite className="block text-[13px] not-italic leading-relaxed text-ink-2" style={{ marginTop: 12 }}>Śrīla Prabhupāda to the press, San Francisco, 16 July 1975</cite>
+            <h2 className={g.h2} style={{ marginTop: 44 }}>His books</h2>
+            <div className={s.shelf}>{BOOKS.map(([t, d, k]) => <a key={k} href={`https://vedabase.io/en/library/${k}/`} target="_blank" rel="noreferrer"><b>{t}</b><ArrowUpRight size={17} /><span>{d}</span></a>)}</div>
+            <div className={g.more}><Out href="https://vedabase.io/en/library/">All his books on Vedabase</Out><Out href="https://vedabase.io/en/library/spl/">His biography, Śrīla Prabhupāda-līlāmṛta</Out><Out href="https://prabhupadavani.org">His recorded lectures and conversations</Out></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="words" className={g.part} style={{ scrollMarginTop: 40 }}>
+        <div className={g.wrap}>
+          <h2 className={g.h2}>Śrīla Prabhupāda and Śrīla Gurudeva</h2>
+          <div className={s.bond} style={{ marginTop: 36 }}>
+            <div>
+              <figure className={s.photo}><img src="/photos/gallery/large/40.webp" width={522} height={783} alt="Śrīla Prabhupāda walking with his cane, Śrīla Gurudeva behind him" loading="lazy" /><figcaption>Śrīla Prabhupāda in Bhubaneswar, Śrīla Gurudeva behind him</figcaption></figure>
+              <ol className={s.steps}>{STEPS.map(([d, p, t]) => <li key={d}><b>{d}</b> <i>{p}</i><p>{t}</p></li>)}</ol>
+              <div className={g.more} style={{ marginTop: 0 }}><Link href="/teachings/articles/letters-from-his-guru" className={g.quiet}><span>All his letters to Śrīla Gurudeva</span><ArrowRight size={15} /></Link><Link href="/teachings/articles/seventeen-days-in-the-hut" className={g.quiet}><span>Seventeen days in the hut</span><ArrowRight size={15} /></Link></div>
+            </div>
+            <div><PrabhupadaWords /></div>
+          </div>
+        </div>
+      </section>
+
+      <section className={g.tint} style={{ paddingTop: 48 }}>
+        <div className={g.wrap}>
+          <nav className={g.next} aria-label="Continue" style={{ marginTop: 0 }}><Link href="/gurudeva/who-is-srila-gurudeva"><span><b>Who is Śrīla Gurudeva?</b><i>The life of his dear disciple</i></span><ArrowRight size={17} /></Link><Link href="/gurudeva/timeline"><span><b>Life timeline</b><i>Śrīla Gurudeva’s life, year by year</i></span><ArrowRight size={17} /></Link></nav>
+          <p className={g.source}>Sources: <a href="https://gbc.iskcon.org/srila-prabhupada/">the GBC of ISKCON</a>, <a href="https://iskcon.org/about-us/mission.php">iskcon.org</a>, <a href="https://vedabase.io/en/library/spl/">Śrīla Prabhupāda-līlāmṛta</a>, <a href="https://vanipedia.org/wiki/Timeline_of_Srila_Prabhupada's_Life_-_1965">Vanipedia</a> and <a href="https://en.wikipedia.org/wiki/A._C._Bhaktivedanta_Swami_Prabhupada">Wikipedia</a>. Śrīla Prabhupāda’s words are © the Bhaktivedanta Book Trust.<br />
+            Photographs, from Wikimedia Commons: Germany 1974, Christian Jansen (<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>), in one of them the background was removed; Golden Gate Park, Mukunda Goswami (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>), edges trimmed; the Jaladuta, Walter E. Frost, City of Vancouver Archives (<a href="https://commons.wikimedia.org/wiki/File:MS_Jaladuta,_1961.jpg">details</a>).</p>
+        </div>
+      </section>
     </div>
   );
 }

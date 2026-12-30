@@ -41,6 +41,8 @@ export async function POST(req: Request) {
         where = "status <> 'published'";
         if (b.kind === "issues" && isId(b.magazine_id)) { where += " and magazine_id = $2"; params.push(b.magazine_id); }
       } else return fail("Tick the items first.");
+      // his own words go live only with a named source (see lib/content/article-origin.ts)
+      if (op === "publish" && b.kind === "articles") where = `(${where}) and not (origin = 'gurudeva' and source is null and coalesce(jsonb_array_length(to_jsonb(articles) -> 'made' -> 'sources'), 0) = 0)`;
       const rows = await sql.query(`update ${k.table} set status = $1 where ${where} returning id`, params) as { id: string }[];
       n = rows.length;
       if (b.kind === "issues" && rows.length) await sql`update articles set status = ${status} where issue_id = any(${rows.map((r) => r.id)}::uuid[])`;

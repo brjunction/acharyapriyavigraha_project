@@ -33,11 +33,18 @@ export const RESOURCES: Record<string, RPage> = {
 };
 
 /** What has changed on the website. New updates are added from Studio › Announcements. */
-export const SITE_UPDATES: { date: string; title: string; text: string; href?: string }[] = [
-  { date: "2026-12-29", title: "The Taptajīvanam app for Android", text: "Lectures and bhajans with your own playlists, books, the diary, the gallery and Smṛti Bhavan, on your phone.", href: "/resources/mobile-app" },
-  { date: "2026-10-31", title: "Articles and magazines", text: "Articles by author, section and series, and magazines with every issue, its cover, the whole issue and its contents.", href: "/teachings/articles" },
-  { date: "2026-10-31", title: "His Diary, newly arranged", text: "Volumes by year, months and days, “On this day”, search, and the original beside the translation.", href: "/gurudeva/diaries" },
+export type SiteUpdate = { date: string; title: string; text: string; href?: string; img?: string; pos?: string; phone?: boolean };
+export const SITE_UPDATES: SiteUpdate[] = [
+  { date: "2026-12-30", title: "Smṛti Bhavan, in three views", text: "Walk through the house of remembrance in 3D, look at it from above in 2D, or open everything on one simple page.", href: "/gurudeva/smriti-bhavan", img: "/smriti/front.webp", pos: "78% 50%" },
+  { date: "2026-12-30", title: "A 24-hour radio", text: "Śrīla Gurudeva’s lectures and bhajanas, playing day and night.", href: "/teachings/radio", img: "/photos/radio-studio-sm.webp", pos: "50% 0%" },
+  { date: "2026-12-30", title: "Nearly 700 more lectures", text: "Recordings of many more years and places, with scripture, date and place.", href: "/teachings/audio", img: "/photos/gallery/small/222.webp", pos: "50% 0%" },
+  { date: "2026-12-30", title: "His life, year by year", text: "The life timeline is new, with a map of the countries where he preached.", href: "/gurudeva/timeline", img: "/photos/gallery/small/226.webp", pos: "50% 34%" },
+  { date: "2026-12-30", title: "Pastimes, glorifications and Vyāsa-pūjā", text: "Those who knew him remember him, and the offerings written to him over the years.", href: "/gurudeva/pastimes-and-glorifications", img: "/photos/gallery/small/191.webp", pos: "50% 28%" },
+  { date: "2026-12-29", title: "The Taptajīvanam app for Android", text: "Lectures and bhajans with your own playlists, books, the diary, the gallery and Smṛti Bhavan, on your phone.", href: "/resources/mobile-app", img: "/app/listen.webp", phone: true },
+  { date: "2026-12-29", title: "The gallery of his photographs", text: "More than two hundred photographs in fourteen albums, to see at once or one by one, and to download.", href: "/gurudeva/gallery", img: "/app/gallery.webp", phone: true },
+  { date: "2026-10-31", title: "Articles and magazines", text: "Articles by author, section and series, and magazines with every issue, its cover, the whole issue and its contents.", href: "/teachings/articles", img: "/photos/gallery/small/114.webp", pos: "50% 38%" },
+  { date: "2026-10-31", title: "His Diary, newly arranged", text: "Volumes by year, months and days, “On this day”, search, and the original beside the translation.", href: "/gurudeva/diaries", img: "/app/diary.webp", phone: true },
   { date: "2026-10-31", title: "A new audio player", text: "Pop it out, read the transcription while you listen, change speed and volume, and use keyboard shortcuts.", href: "/teachings/audio" },
-  { date: "2026-10-31", title: "Books, with four readers", text: "Classic, Focus, Pages and Side by side, with night colours, fonts, bookmarks, search and translations.", href: "/teachings/books" },
+  { date: "2026-10-31", title: "Books, with four readers", text: "Classic, Focus, Pages and Side by side, with night colours, fonts, bookmarks, search and translations.", href: "/teachings/books", img: "/app/read.webp", phone: true },
   { date: "2026-10-30", title: "Tattva and quotes", text: "Every subject with its quotes, lectures, videos and articles, and the quotes by topic, A to Z.", href: "/tattva" },
 ];

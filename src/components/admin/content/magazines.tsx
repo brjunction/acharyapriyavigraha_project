@@ -3,6 +3,7 @@ import { uploadPdf, pagesFromPdf, coverFromPdf, guessIssue, fetchLinked, linkNam
 import { useCallback, useEffect, useState } from "react";
 import { Newspaper, Plus, Trash2, ExternalLink, Image as ImageIcon, ArrowUp, ArrowDown, ArrowLeft, Upload, FileText, X, Search, ListPlus, FileUp } from "lucide-react";
 import { Btn, Badge, Card, Field, Input, Select, Textarea, PageHeader, Sheet, Empty, Modal, api, toast } from "../ui";
+import { PublicationSelect } from "./publications";
 import { useTicks, TickBar, DraftsButton, Tick } from "./bulk";
 import { MediaPicker } from "../media-picker";
 import { CoverCropper } from "./book-editor";
@@ -61,7 +62,7 @@ function MagazineView({ id, onBack }: { id: string; onBack: () => void }) {
         <Card className="space-y-4 self-start p-4">
           <div className="flex gap-3"><span className="block aspect-[3/4] w-24 shrink-0 overflow-hidden rounded bg-zinc-100">{m.cover ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={m.cover} alt="" className="h-full w-full object-cover" /> : <span className="flex h-full items-center justify-center text-zinc-300"><Newspaper className="size-6" /></span>}</span><div className="grid content-start gap-2"><Btn size="sm" onClick={() => setCrop(true)}><Upload />{m.cover ? "Change cover" : "Add cover"}</Btn>{m.cover && <Btn size="sm" onClick={() => set("cover", null)}>Remove</Btn>}</div></div>
           <Field label="Name"><Input value={m.title} onChange={(e) => set("title", e.target.value)} /></Field>
-          <Field label="Published by"><Input value={m.publisher || ""} onChange={(e) => set("publisher", e.target.value)} /></Field>
+          <Field label="Published by"><PublicationSelect value={m.publisher} onChange={(v) => set("publisher", v)} /></Field>
           <Field label="About it"><Textarea rows={3} value={m.description || ""} onChange={(e) => set("description", e.target.value)} /></Field>
           <Field label="Magazine website (optional)"><Input value={m.url || ""} onChange={(e) => set("url", e.target.value)} placeholder="https://…" /></Field>
           <Field label="Subscribe page (optional)" hint="Where readers sign up — a “Subscribe” button appears on the magazine and in the reader."><Input value={m.subscribe_url || ""} onChange={(e) => set("subscribe_url", e.target.value)} placeholder="https://…" /></Field>

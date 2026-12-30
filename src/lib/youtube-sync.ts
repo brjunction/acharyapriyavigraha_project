@@ -1,7 +1,7 @@
 /* Bringing whole YouTube channels and playlists into Videos, and sorting each video by date, place, scripture and type from its title. */
 import { sql } from "@/lib/db";
-import { fold } from "@/lib/content/text";
-import { VIDEO, insertRow } from "@/lib/content/generic";
+import { fold, slugify } from "@/lib/content/text";
+import { VIDEO, insertRow, cleanBy } from "@/lib/content/generic";
 
 export type Source = { id: string; url: string; name: string | null; kind: string; ref: string | null; default_kind?: string | null; show_as?: string | null; avatar?: string | null; description?: string | null; section_id?: string | null; new_on_top?: boolean | null };
 export type YtVideo = { id: string; title: string; seconds: number; published?: string; description?: string };
@@ -13,9 +13,12 @@ const TO = (ms = 15000) => AbortSignal.timeout(ms);
 const page = async (url: string) => { const r = await fetch(url, { headers: UA, signal: TO() }); if (!r.ok) throw new Error("YouTube could not find that page."); return r.text(); };
 const titleOf = (html: string) => (/<meta property="og:title" content="([^"]+)"/.exec(html)?.[1] || "").replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/&quot;/g, '"') || null;
 /** Channel link (/@handle, /channel/UC…, /c/…, /user/…), playlist link or ID → what to read. */
-export async function resolve(input: string): Promise<{ kind: "channel" | "playlist"; ref: string; name: string | null }> {
+export async function resolve(input: string, key?: string | null): Promise<{ kind: "channel" | "playlist"; ref: string; name: string | null }> {
   const s = input.trim();
-  const list = /[?&]list=([\w-]+)/.exec(s)?.[1] || (/^(PL|UU|OL|FL|RD)[\w-]{10,}$/.test(s) ? s : null);
+  // also a playlist opened in YouTube Studio: studio.youtube.com/playlist/PL…/videos
+  const list = /[?&]list=([\w-]+)/.exec(s)?.[1] || /youtube\.com\/playlist\/([\w-]{10,})/.exec(s)?.[1] || (/^(PL|UU|OL|FL|RD)[\w-]{10,}$/.test(s) ? s : null);
+  if (list && /^(WL|LL|LM|HL|RD)/.test(list)) throw new Error("This is a private or automatic YouTube list, so it cannot be brought in. Open your own playlist on YouTube and copy its link.");
+  if (list && key) { const m = await sourceMeta({ kind: "playlist", ref: list }, key).catch(() => null); if (m?.name) return { kind: "playlist", ref: list, name: m.name }; }
   if (list) { let name: string | null = null; try { name = titleOf(await page(`https://www.youtube.com/playlist?list=${list}&hl=en`)); } catch {} return { kind: "playlist", ref: list, name }; }
   const uc = /(UC[\w-]{22})/.exec(s)?.[1];
   if (uc) { let name: string | null = null; try { name = titleOf(await page(`https://www.youtube.com/channel/${uc}`)); } catch {} return { kind: "channel", ref: uc, name }; }
@@ -29,6 +32,8 @@ export async function resolve(input: string): Promise<{ kind: "channel" | "playl
 /** Add one video from its link, with its title from YouTube. Returns false when it is already here. */
 export async function addVideo(link: string, kind?: string | null) {
   const id = videoId(link); if (!id) throw new Error("Not a video link.");
+  // a channel's video that was put away in bulk is shown once somebody gives its link
+  if ((await sql`update videos set status = 'published', updated_at = now() where youtube_id = ${id} and status = 'hidden' returning 1`).length) return true;
   if ((await sql`select 1 from videos where youtube_id = ${id}`).length) return false;
   let title = "", author = "";
   try { const j = await (await fetch(`https://www.youtube.com/oembed?url=${encodeURIComponent(`https://www.youtube.com/watch?v=${id}`)}&format=json`, { signal: TO(8000) })).json(); title = j.title || ""; author = j.author_name || ""; } catch {}
@@ -36,7 +41,6 @@ export async function addVideo(link: string, kind?: string | null) {
   await insertRow(VIDEO, { youtube_id: id, title: title || `YouTube video ${id}`, channel: author || null, series: author || null, kind: kind || (c.type === "Kīrtana" ? "kirtan" : c.type === "Festival" ? "festival" : c.type === "Memories" ? "memory" : "lecture"), ...c });
   return true;
 }
-const playlistOf = (src: { kind: string; ref: string }) => (src.kind === "channel" ? `UU${src.ref.slice(2)}` : src.ref);
 /** YouTube's official access. A slow or failing answer is asked for again; a refusal says why (`reason`). */
 export class YtError extends Error { constructor(message: string, public reason: string) { super(message); } }
 async function yt(path: string, q: Record<string, string>, key: string): Promise<any> {
@@ -57,28 +61,23 @@ async function yt(path: string, q: Record<string, string>, key: string): Promise
 }
 const iso = (d: string) => { const m = /P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(d || ""); return m ? (+(m[1] || 0)) * 86400 + (+(m[2] || 0)) * 3600 + (+(m[3] || 0)) * 60 + (+(m[4] || 0)) : 0; };
 
-/** Every video in the list. With an API key: full details. Without: titles and lengths from the public playlist page. */
-export async function listVideos(src: { kind: string; ref: string }, key?: string | null, max = 5000): Promise<YtVideo[]> {
-  const pl = playlistOf(src); const out: YtVideo[] = [];
-  if (key) {
-    // A playlist may hold the same video twice: it is listed once, at its first place.
-    let token = ""; const seen = new Set<string>();
-    do {
-      const j = await yt("playlistItems", { part: "snippet,contentDetails", maxResults: "50", playlistId: pl, ...(token && { pageToken: token }) }, key);
-      for (const it of j.items || []) { const id = it.contentDetails?.videoId; if (!id || seen.has(id)) continue; seen.add(id); out.push({ id, title: it.snippet?.title || "", seconds: 0, published: it.contentDetails.videoPublishedAt || it.snippet?.publishedAt, description: it.snippet?.description }); }
-      token = j.nextPageToken || "";
-    } while (token && out.length < max);
-    const at = new Map(out.map((v) => [v.id, v]));
-    for (let i = 0; i < out.length; i += 50) {
-      // lengths are a nicety: without them the videos still come in, and the next night fills them
-      try { const j = await yt("videos", { part: "contentDetails", id: out.slice(i, i + 50).map((v) => v.id).join(",") }, key); for (const it of j.items || []) { const v = at.get(it.id); if (v) v.seconds = iso(it.contentDetails?.duration); } } catch { break; }
-    }
-    return out.filter((v) => v.title !== "Private video" && v.title !== "Deleted video");
-  }
-  // Without a key: read YouTube's own pages. Channels: the Videos and Live tabs; playlists: the playlist page. Each follows its “more” pages.
-  const pages = src.kind === "channel" ? [`https://www.youtube.com/channel/${src.ref}/videos?hl=en`, `https://www.youtube.com/channel/${src.ref}/streams?hl=en`] : [`https://www.youtube.com/playlist?list=${pl}&hl=en`];
-  for (const url of pages) { try { await scrape(url, out, max); } catch (e) { if (url === pages[0]) throw e; } }
-  if (!out.length) throw new Error("No videos found. The playlist may be private, or YouTube changed its page — add an API key to use YouTube’s official access.");
+type Official = { items: YtVideo[]; read: number; total: number; next: string | null };
+/** One page (up to 50 videos) of a playlist through the official access. `read` counts private and deleted ones too. */
+async function officialPage(ref: string, key: string, token: string | null): Promise<Official> {
+  const j = await yt("playlistItems", { part: "snippet,contentDetails", maxResults: "50", playlistId: ref, ...(token && { pageToken: token }) }, key);
+  const all = (j.items || []).filter((it: any) => it.contentDetails?.videoId);
+  const items: YtVideo[] = all.map((it: any) => ({ id: it.contentDetails.videoId, title: it.snippet?.title || "", seconds: 0, published: it.contentDetails.videoPublishedAt || it.snippet?.publishedAt })).filter((v: YtVideo) => v.title !== "Private video" && v.title !== "Deleted video");
+  // lengths are a nicety: without them the videos still come in, and the next night fills them
+  if (items.length) try { const at = new Map<string, any>(((await yt("videos", { part: "contentDetails", id: [...new Set(items.map((v) => v.id))].join(",") }, key)).items || []).map((it: any) => [it.id, it])); for (const v of items) v.seconds = iso(at.get(v.id)?.contentDetails?.duration); } catch {}
+  return { items, read: all.length, total: j.pageInfo?.totalResults || 0, next: j.nextPageToken || null };
+}
+/** The public playlists of a channel, to choose from. */
+export async function playlistsOf(channel: string, key: string): Promise<{ ref: string; name: string; count: number; image: string | null }[]> {
+  const out: { ref: string; name: string; count: number; image: string | null }[] = []; let token = "";
+  do { const j = await yt("playlists", { part: "snippet,contentDetails", maxResults: "50", channelId: channel, ...(token && { pageToken: token }) }, key);
+    for (const it of j.items || []) out.push({ ref: it.id, name: it.snippet?.title || it.id, count: it.contentDetails?.itemCount || 0, image: it.snippet?.thumbnails?.medium?.url || it.snippet?.thumbnails?.default?.url || null });
+    token = j.nextPageToken || "";
+  } while (token && out.length < 1000);
   return out;
 }
 const clockOf = (o: any): number => { let n = 0; const w = (x: any) => { if (n || !x || typeof x !== "object") return; for (const k in x) { const v = x[k]; if (typeof v === "string" && /^\d{1,2}(:\d{2}){1,2}$/.test(v)) { n = v.split(":").map(Number).reduce((a, b) => a * 60 + b, 0); return; } w(v); } }; w(o); return n; };
@@ -89,13 +88,14 @@ function take(node: any, out: YtVideo[]): string | null {
     if (o.lockupViewModel) { const v = o.lockupViewModel; const id = v.contentId; if (/VIDEO|^$/.test(v.contentType || "") || /^[\w-]{11}$/.test(id || "")) { const title = v.metadata?.lockupMetadataViewModel?.title?.content || ""; if (id && /^[\w-]{11}$/.test(id) && !out.some((x) => x.id === id)) out.push({ id, title, seconds: clockOf(v.contentImage) }); } return; }
     if (o.richItemRenderer?.content?.videoRenderer || o.videoRenderer || o.gridVideoRenderer) { const v = o.richItemRenderer?.content?.videoRenderer || o.videoRenderer || o.gridVideoRenderer; if (v.videoId && !out.some((x) => x.id === v.videoId)) out.push({ id: v.videoId, title: v.title?.runs?.map((x: any) => x.text).join("") || v.title?.simpleText || "", seconds: clockOf(v.lengthText || v.thumbnailOverlays) }); return; }
     if (o.playlistVideoRenderer) { const v = o.playlistVideoRenderer; if (v.videoId && v.isPlayable !== false && !out.some((x) => x.id === v.videoId)) out.push({ id: v.videoId, title: v.title?.runs?.map((x: any) => x.text).join("") || v.title?.simpleText || "", seconds: Number(v.lengthSeconds) || 0 }); return; }
-    if (o.continuationItemRenderer) { const m = /"continuationCommand":\{"token":"([^"]+)"/.exec(JSON.stringify(o.continuationItemRenderer)); if (m) next = m[1]; return; }
+    // The first “more” belongs to the list of videos; later ones on the page ask for suggestions instead.
+    const more = o.continuationItemRenderer || o.continuationItemViewModel; if (more) { next ||= /"continuationCommand":\{"token":"([^"]+)"/.exec(JSON.stringify(more))?.[1] || null; return; }
     for (const k in o) walk(o[k]); };
   walk(node);
-  if (!next) { const t = JSON.stringify(node); const last = t.lastIndexOf("lockupViewModel"); const re = /"continuationCommand":\{"token":"([^"]+)"/g; let m: RegExpExecArray | null; while ((m = re.exec(t))) if (m.index > last) next = m[1]; }
+  if (!next) { const t = JSON.stringify(node); const last = t.lastIndexOf("lockupViewModel"); const re = /"continuationCommand":\{"token":"([^"]+)"/g; let m: RegExpExecArray | null; while (!next && (m = re.exec(t))) if (m.index > last) next = m[1]; }
   return next;
 }
-type Pg = { items: YtVideo[]; token: string | null; k?: string; v?: string };
+type Pg = { items: YtVideo[]; token: string | null; k?: string; v?: string; total?: number };
 /** The first page of a playlist or channel tab: its videos, the token for “more”, and the keys to ask for more. */
 async function firstPage(url: string): Promise<Pg> {
   const r = await fetch(url, { headers: UA, signal: TO(20000) }); if (!r.ok) throw new Error("YouTube did not answer. Check the link.");
@@ -107,7 +107,9 @@ async function firstPage(url: string): Promise<Pg> {
   const tabs = data?.contents?.twoColumnBrowseResultsRenderer?.tabs; const sel = Array.isArray(tabs) ? tabs.find((t: any) => t.tabRenderer?.selected)?.tabRenderer?.content : null;
   const items: YtVideo[] = []; const token = take(sel || data, items);
   if (/"alerts":\[[^\]]*"text":"This playlist (?:does not exist|is private)/.test(html) && !items.length) throw new Error("This playlist is private or does not exist.");
-  return { items, token, k, v };
+  // how many videos YouTube itself says the playlist has, to know whether all of them were read
+  const total = Number((/"([\d,]+) videos?"/.exec(JSON.stringify(data?.header || {})) || /"([\d,]+) videos?"/.exec(JSON.stringify(data?.sidebar || {})))?.[1]?.replace(/,/g, "")) || undefined;
+  return { items, token, k, v, total };
 }
 /** The next “more” page. */
 async function nextPage(token: string, k: string, v: string): Promise<Pg> {
@@ -117,16 +119,12 @@ async function nextPage(token: string, k: string, v: string): Promise<Pg> {
   const next = take(j.onResponseReceivedActions || j.onResponseReceivedEndpoints || j, items);
   return { items, token: next };
 }
-async function scrape(url: string, out: YtVideo[], max: number) {
-  let p = await firstPage(url); const seen = new Set<string>(); let rounds = 0;
-  const push = (xs: YtVideo[]) => { for (const x of xs) if (!out.some((o) => o.id === x.id)) out.push(x); };
-  push(p.items);
-  while (p.token && p.k && out.length < max && !seen.has(p.token) && rounds++ < 400) { seen.add(p.token); const b = out.length; const n = await nextPage(p.token, p.k, p.v!); push(n.items); p = { ...p, token: n.token }; if (out.length === b && !n.token) break; }
-}
 
 /* ---------- Fetching in steps: a big playlist or channel is read a few pages at a time and carries on where it stopped,
    so nothing times out, every video is counted, and a fetch can be repeated safely. */
-type St = { phase: "list" | "finish" | "add" | "done"; urls: string[]; t: string | null; k: string | null; v: string | null; pos: number; gen: number; tries?: number };
+type St = { phase: "list" | "finish" | "add" | "done"; urls: string[]; t: string | null; k: string | null; v: string | null; pos: number; gen: number; tries?: number;
+  /** when it last moved (so another visitor's browser or the night can take over a fetch that stopped) */ beat?: number;
+  page?: string | null; total?: number; read?: number; added?: number; exact?: boolean; open?: boolean; short?: string; /** bring back videos once taken out of the section */ restore?: boolean };
 const pagesFor = (s: { kind: string; ref: string }) => (s.kind === "channel" ? [`https://www.youtube.com/channel/${s.ref}/videos?hl=en`, `https://www.youtube.com/channel/${s.ref}/streams?hl=en`, `https://www.youtube.com/channel/${s.ref}/shorts?hl=en`] : [`https://www.youtube.com/playlist?list=${s.ref}&hl=en`]);
 export type StepResult = { state: "working" | "done" | "error"; found: number; added: number; left: number; error?: string };
 async function keepItems(id: string, all: YtVideo[], from: number, gen: number) {
@@ -151,25 +149,54 @@ async function leaveSection(src: Source, gone: string[]) {
     and not exists (select 1 from video_source_items i join video_sources o on o.id = i.source_id where o.section_id = x.section_id and i.youtube_id = x.youtube_id)
     and not exists (select 1 from videos v where v.youtube_id = x.youtube_id and v.kind = any(s.kinds))`;
 }
+/** What YouTube says about a playlist beside what could be brought in: its own count, and how many are private, deleted or listed twice. */
+async function noteList(id: string, st: St) {
+  const n = ((await sql`select count(*)::int as n from video_source_items where source_id = ${id}`)[0] as any).n as number; const total = st.total ? Math.max(st.total, st.read || 0) : null;
+  const twice = Math.max(0, st.pos - n); const note = { total, twice, gone: total === null ? 0 : Math.max(0, total - st.pos), added: st.added || 0, at: new Date().toISOString() };
+  await sql`insert into settings (key, value) values ('youtube_lists', jsonb_build_object(${id}::text, ${JSON.stringify(note)}::jsonb)) on conflict (key) do update set value = settings.value || excluded.value, updated_at = now()`;
+}
+/** Save many new videos in one go (one by one only when a batch is refused, to find the one at fault). */
+async function addMany(rows: Record<string, any>[]): Promise<{ added: number; failed: string[] }> {
+  const all = rows.map((x) => cleanBy(VIDEO, x)); const base = all.map((a) => { const b = slugify(VIDEO.slug(a)); return b === "untitled" ? `video-${a.youtube_id}`.toLowerCase() : b; });
+  const used = new Set(((await sql`select slug from videos where slug = any(${base}::text[]) or regexp_replace(slug, '-[0-9]+$', '') = any(${base}::text[])`) as any[]).map((x) => x.slug));
+  const full = all.map((a, i) => { let x = base[i]; for (let n = 2; used.has(x); n++) x = `${base[i]}-${n}`; used.add(x); return { ...a, slug: x, search: VIDEO.search(a) }; });
+  try {
+    const done = await sql`insert into videos (slug, search, youtube_id, title, duration_sec, published_at, channel, series, source_id, kind, date, year, type, place, country, scripture)
+      select slug, search, youtube_id, title, duration_sec, published_at, channel, series, source_id, kind, date, year, type, place, country, scripture
+      from jsonb_to_recordset(${JSON.stringify(full)}::jsonb) as x(slug text, search text, youtube_id text, title text, duration_sec int, published_at timestamptz, channel text, series text, source_id uuid, kind text, date date, year int, type text, place text, country text, scripture text)
+      on conflict do nothing returning youtube_id`;
+    if (done.length) return { added: done.length, failed: [] };
+  } catch {}
+  let added = 0; const failed: string[] = [];
+  for (const x of rows) { try { if (!(await sql`select 1 from videos where youtube_id = ${x.youtube_id}`).length) { await insertRow(VIDEO, x); added++; } } catch { failed.push(x.youtube_id); } }
+  return { added, failed };
+}
 /** One step of fetching a source, within about `budget` ms. Call again until it says done. */
 export async function syncStep(src: Source & { sync_state?: string | null; sync_gen?: number | null }, key?: string | null, budget = 40000): Promise<StepResult> {
-  const t0 = Date.now(); const left = () => budget - (Date.now() - t0); let added = 0; let exact = false; const failed: string[] = [];
+  const t0 = Date.now(); const left = () => budget - (Date.now() - t0); let added = 0; const failed: string[] = [];
   let st: St | null = null; try { st = src.sync_state ? JSON.parse(src.sync_state) : null; } catch { st = null; }
   // A channel is only a link for visitors to open and subscribe on YouTube: its videos are never fetched.
   if (src.kind === "channel") { await sql`update video_sources set sync_state = null, sync_error = null, last_synced_at = now() where id = ${src.id}`; return { state: "done", found: 0, added: 0, left: 0 }; }
-  const save = async () => { await sql`update video_sources set sync_state = ${st && st.phase !== "done" ? JSON.stringify(st) : null} where id = ${src.id}`; };
+  const save = async () => { if (st) st.beat = Date.now(); await sql`update video_sources set sync_state = ${st && st.phase !== "done" ? JSON.stringify(st) : null} where id = ${src.id}`; };
   try {
-    if (!st || st.phase === "done") { st = { phase: "list", urls: pagesFor({ kind: src.kind, ref: src.ref! }), t: null, k: null, v: null, pos: 0, gen: 0 }; st.gen = ((await sql`update video_sources set sync_gen = sync_gen + 1 where id = ${src.id} returning sync_gen`)[0] as any).sync_gen; }
-    if (st.phase === "list" && key && st.pos === 0) { 
-      // The official access first. When it refuses (a key that ran out or was removed), the public page is read instead.
-      let all: YtVideo[] | null = null;
-      try { all = await listVideos({ kind: src.kind, ref: src.ref! }, key); } catch (e) { if (!(e instanceof YtError && /quota|key|forbidden|accessNotConfigured|rateLimit|badRequest/i.test(e.reason))) throw e; }
-      if (all) { await keepItems(src.id, all, 0, st.gen); st.pos = all.length; st.phase = "finish"; exact = true; }
+    if (!st?.phase || st.phase === "done") { st = { restore: st?.restore, phase: "list", urls: pagesFor({ kind: src.kind, ref: src.ref! }), t: null, k: null, v: null, pos: 0, gen: 0 }; st.gen = ((await sql`update video_sources set sync_gen = sync_gen + 1 where id = ${src.id} returning sync_gen`)[0] as any).sync_gen; await save(); }
+    // The official access first, page by page, saved as it goes. When it refuses (a key that ran out or was removed), the public page is read instead.
+    while (st.phase === "list" && key && !st.open && left() > 8000) {
+      let p: Official;
+      try { p = await officialPage(src.ref!, key, st.page || null); }
+      catch (e) {
+        if (e instanceof YtError && /PageToken/i.test(e.reason)) { st = null; throw new Error("YouTube moved on while the list was being read. It starts again from the beginning."); }
+        if (!st.page && e instanceof YtError && /quota|key|forbidden|accessNotConfigured|rateLimit|badRequest/i.test(e.reason)) { st.open = true; break; }
+        throw e;
+      }
+      await keepItems(src.id, p.items, st.pos, st.gen); st.pos += p.items.length; st.read = (st.read || 0) + p.read; st.total = p.total; st.page = p.next;
+      if (!p.next) { st.exact = true; st.phase = "finish"; }
+      await save();
     }
-    while (st.phase === "list" && left() > 10000) {
+    while (st.phase === "list" && (st.open || !key) && left() > 10000) {
       let pg: Pg;
       if (st.t && st.k) pg = await nextPage(st.t, st.k, st.v || "2.20241001.00.00");
-      else if (st.urls.length) { const first = st.urls.length === pagesFor({ kind: src.kind, ref: src.ref! }).length; try { pg = await firstPage(st.urls[0]); st.k = pg.k || null; st.v = pg.v || null; } catch (e) { if (first) throw e; pg = { items: [], token: null }; } }
+      else if (st.urls.length) { const first = st.urls.length === pagesFor({ kind: src.kind, ref: src.ref! }).length; try { pg = await firstPage(st.urls[0]); st.k = pg.k || null; st.v = pg.v || null; if (src.kind === "playlist" && pg.total) st.total = pg.total; } catch (e) { if (first) throw e; pg = { items: [], token: null }; } }
       else { st.phase = "finish"; break; }
       await keepItems(src.id, pg.items, st.pos, st.gen); st.pos += pg.items.length;
       st.t = pg.items.length || pg.token !== st.t ? pg.token : null;
@@ -180,12 +207,14 @@ export async function syncStep(src: Source & { sync_state?: string | null; sync_
       const n = ((await sql`select count(*)::int as n from video_source_items where source_id = ${src.id} and gen >= ${st.gen}`)[0] as any).n;
       if (!n) throw new Error("No videos found. The playlist may be private or empty, or YouTube changed its page — an API key in Settings uses YouTube’s official access.");
       // Read from the public page, a list that is suddenly much shorter is more likely a half answer: the old list is kept until the same number is seen again.
-      if (!exact) {
+      if (!st.exact || (st.read || 0) < (st.total || 0) * 0.8) {
         const was = ((await sql`select count(*)::int as n from video_source_items where source_id = ${src.id}`)[0] as any).n; const last = ((await sql`select last_count from video_sources where id = ${src.id}`)[0] as any)?.last_count;
-        if (was >= 10 && n < was * 0.7 && last !== n) { await sql`update video_sources set last_count = ${n} where id = ${src.id}`; st = null; await save(); throw new Error(`YouTube showed only ${n} of ${was} videos. The list was kept as it was and will be checked again.`); }
+        if (was >= 10 && n < was * 0.7 && last !== n) { await sql`update video_sources set last_count = ${n} where id = ${src.id}`; st = null; throw new Error(`YouTube showed only ${n} of ${was} videos. The list was kept as it was and will be checked again.`); }
       }
       // what is no longer in the playlist leaves it; the order is the playlist's own
-      const gone = ((await sql`delete from video_source_items where source_id = ${src.id} and gen < ${st.gen} returning youtube_id`) as any[]).map((x) => x.youtube_id);
+      // A list read only in part takes nothing away, and says so.
+      if (!st.exact && st.total && st.total - n > Math.max(5, st.total * 0.1)) st.short = `YouTube says this playlist has ${st.total} videos, but only ${n} could be read. The rest will be tried again.`;
+      const gone = st.short ? [] : ((await sql`delete from video_source_items where source_id = ${src.id} and gen < ${st.gen} returning youtube_id`) as any[]).map((x) => x.youtube_id);
       await leaveSection(src, gone);
       await sql`update video_source_items i set position = r.n - 1 from (select youtube_id, row_number() over (order by position) as n from video_source_items where source_id = ${src.id}) r where i.source_id = ${src.id} and i.youtube_id = r.youtube_id`;
       await sql`update video_sources set last_count = ${n} where id = ${src.id}`;
@@ -197,32 +226,27 @@ export async function syncStep(src: Source & { sync_state?: string | null; sync_
     }
     if (st.phase === "add") {
       const known = await knownPlaces();
-      while (left() > 6000) {
-        const todo = (await sql`select i.youtube_id, i.title, i.seconds, i.published from video_source_items i where i.source_id = ${src.id} and not (i.youtube_id = any(${failed}::text[])) and not exists (select 1 from videos v where v.youtube_id = i.youtube_id) order by i.position limit 40`) as any[];
+      while (left() > 5000) {
+        const todo = (await sql`select i.youtube_id, i.title, i.seconds, i.published from video_source_items i where i.source_id = ${src.id} and not (i.youtube_id = any(${failed}::text[])) and not exists (select 1 from videos v where v.youtube_id = i.youtube_id) order by i.position limit 300`) as any[];
         if (!todo.length) { st.phase = "done"; break; }
-        for (let i = 0; i < todo.length; i += 8) {
-          await Promise.all(todo.slice(i, i + 8).map(async (v) => {
-            const c = classify(v.title || "", "", known);
-            const row = { youtube_id: v.youtube_id, title: v.title || `YouTube video ${v.youtube_id}`, duration_sec: v.seconds || null, published_at: v.published || null, channel: src.name, series: src.name, source_id: src.id, kind: src.default_kind || (src.show_as === "shorts" ? "short" : null) || (c.type === "Kīrtana" ? "kirtan" : c.type === "Festival" ? "festival" : c.type === "Memories" ? "memory" : (v.seconds && v.seconds <= 60 ? "short" : "lecture")), ...c };
-            // each YouTube video is kept once (the database refuses a second copy); a video in several playlists is listed by each of them
-            if (!(await sql`select 1 from videos where youtube_id = ${v.youtube_id}`).length) {
-              // a second try, because two videos of the same name saved together can ask for the same address
-              try { await insertRow(VIDEO, row).catch(() => new Promise((res) => setTimeout(res, 150 + Math.random() * 400)).then(() => insertRow(VIDEO, row))); added++; } catch { failed.push(v.youtube_id); }
-            }
-          }));
-        }
+        const r = await addMany(todo.map((v) => {
+          const c = classify(v.title || "", "", known);
+          return { youtube_id: v.youtube_id, title: v.title || `YouTube video ${v.youtube_id}`, duration_sec: v.seconds || null, published_at: v.published || null, channel: src.name, series: src.name, source_id: src.id, kind: src.default_kind || (src.show_as === "shorts" ? "short" : null) || (c.type === "Kīrtana" ? "kirtan" : c.type === "Festival" ? "festival" : c.type === "Memories" ? "memory" : (v.seconds && v.seconds <= 60 ? "short" : "lecture")), ...c };
+        }));
+        added += r.added; failed.push(...r.failed); st.added = (st.added || 0) + r.added; await save();
       }
     }
     if (st.phase === "done") {
-      await sql`update video_sources set last_synced_at = now(), sync_state = null, sync_error = ${failed.length ? `${failed.length} ${failed.length === 1 ? "video" : "videos"} could not be saved. It will be tried again tonight.` : null} where id = ${src.id}`;
-      if (src.section_id) { const sec = (await sql`select layout from video_sections where id = ${src.section_id}`)[0] as any; if (sec && !["playlists", "channels", "folder", "tabs"].includes(sec.layout)) { const ids = ((await sql`select youtube_id from video_source_items where source_id = ${src.id} order by position`) as any[]).map((r) => r.youtube_id); const { addToSection } = await import("./video-home"); await addToSection(src.section_id, ids, src.new_on_top ?? src.kind === "channel"); } }
+      if (src.section_id) { const sec = (await sql`select layout from video_sections where id = ${src.section_id}`)[0] as any; if (sec && !["playlists", "channels", "folder", "tabs"].includes(sec.layout)) { const ids = ((await sql`select youtube_id from video_source_items where source_id = ${src.id} order by position`) as any[]).map((r) => r.youtube_id); const { addToSection } = await import("./video-home"); if (st.restore) await sql`update video_section_items set removed = false where section_id = ${src.section_id} and youtube_id = any(${ids}::text[])`; await addToSection(src.section_id, ids, src.new_on_top ?? false); } }
+      await noteList(src.id, st);
+      await sql`update video_sources set last_synced_at = now(), sync_state = null, sync_error = ${failed.length ? `${failed.length} ${failed.length === 1 ? "video" : "videos"} could not be saved. It will be tried again tonight.` : st.short || null} where id = ${src.id}`;
     } else await save();
     const missing = ((await sql`select count(*)::int as n from video_source_items i where i.source_id = ${src.id} and not exists (select 1 from videos v where v.youtube_id = i.youtube_id)`)[0] as any).n;
     return { state: st.phase === "done" ? "done" : "working", found: st.pos, added, left: missing };
   } catch (e: any) {
     const msg = e?.name === "TimeoutError" ? "YouTube was slow to answer. Fetch again — it carries on where it stopped." : e?.message || "Fetching failed.";
     // Carry on from the same place next time; after three failures there, begin again from the start.
-    const tries = (st?.tries || 0) + 1; const keep = st && st.phase !== "done" && st.pos > 0 && tries < 3 ? JSON.stringify({ ...st, tries }) : null;
+    const tries = (st?.tries || 0) + 1; const keep = st && st.phase !== "done" && st.pos > 0 && tries < 3 ? JSON.stringify({ ...st, tries, beat: 0 }) : null;
     await sql`update video_sources set sync_error = ${msg}, sync_state = ${keep} where id = ${src.id}`.catch(() => {});
     return { state: "error", found: st?.pos || 0, added, left: 0, error: msg };
   }
@@ -292,11 +316,34 @@ export async function checkAvailable(key: string | null): Promise<{ hidden: numb
   return { hidden: gone.length, back: back.length };
 }
 
-/** Fetch one source completely (steps until done, within `budget` ms in all). */
-export async function syncSource(s: Source, key?: string | null, budget = 250000) {
-  const t0 = Date.now(); let r: StepResult = { state: "working", found: 0, added: 0, left: 0 }; let added = 0;
-  while (Date.now() - t0 < budget - 15000) { const cur = (await sql`select * from video_sources where id = ${s.id}`)[0] as any; r = await syncStep(cur, key, Math.min(45000, budget - (Date.now() - t0) - 5000)); added += r.added; if (r.state !== "working") break; }
-  if (r.state === "error") throw new Error(r.error);
-  return { seen: r.found, added, left: r.left };
+/** Put sources in line to be fetched. `restore` brings back videos once taken out of the section (when a playlist is linked anew). */
+export async function queueSources(ids: string[], restore = false) {
+  if (!ids.length) return;
+  const st = JSON.stringify({ beat: 0, ...(restore && { restore }) });
+  await sql`update video_sources set sync_error = null, sync_state = case when sync_state is null then ${st} else (sync_state::jsonb || ${JSON.stringify(restore ? { restore } : {})}::jsonb)::text end where id = any(${ids}::uuid[]) and kind = 'playlist'`;
+}
+/** Fetch the sources in line, three at a time, until done or out of time. Runs after the answer is sent, so nobody waits for it.
+    One that is already moving elsewhere is left alone; what is not finished stays in line for the Studio or the night. */
+export async function runSources(ids: string[], budget = 270000) {
+  const t0 = Date.now(); const left = () => budget - (Date.now() - t0); const key = await apiKey(); const line = [...ids]; let added = 0;
+  const work = async () => {
+    for (let id = line.shift(); id && left() > 15000; id = line.shift()) {
+      const mine = await sql`update video_sources set sync_state = (coalesce(sync_state, '{}')::jsonb || jsonb_build_object('beat', ${Date.now()}::bigint))::text where id = ${id} and coalesce((sync_state::jsonb->>'beat')::bigint, 0) < ${Date.now() - 45000}::bigint returning id`;
+      if (!mine.length) continue;
+      while (left() > 15000) { const cur = (await sql`select * from video_sources where id = ${id}`)[0] as any; if (!cur) break; const r = await syncStep(cur, key, Math.min(30000, left() - 5000)); added += r.added; if (r.state !== "working") break; }
+    }
+  };
+  await Promise.all([work(), work(), work()]);
+  return added;
+}
+/** How far the sources in line (and the ones asked about) have come. */
+export async function progress(ids: string[] = []) {
+  const rows = (await sql`select s.id, s.name, s.url, s.sync_state, s.sync_error, (select value->(s.id::text) from settings where key = 'youtube_lists') as note, (select count(*)::int from video_source_items i where i.source_id = s.id) as videos
+    from video_sources s where s.id = any(${ids}::uuid[]) or (s.sync_state is not null and s.sync_error is null) order by s.position, s.created_at`) as any[];
+  return rows.map((s) => {
+    let st: Partial<St> | null = null; try { st = s.sync_state ? JSON.parse(s.sync_state) : null; } catch {}
+    const state = s.sync_error && !(st?.beat && Date.now() - st.beat < 45000) ? "error" : !st ? "done" : !st.phase ? "waiting" : "working";
+    return { id: s.id as string, name: (s.name || s.url) as string, state, phase: st?.phase || null, found: st ? st.pos || 0 : (s.videos as number), total: (st ? st.total : s.note?.total) || null, added: (st ? st.added : s.note?.added) || 0, gone: s.note?.gone || 0, twice: s.note?.twice || 0, error: s.sync_error as string | null, stalled: !!st && !s.sync_error && Date.now() - (st.beat || 0) > 60000 };
+  });
 }
 export async function apiKey(): Promise<string | null> { if (process.env.YOUTUBE_API_KEY) return process.env.YOUTUBE_API_KEY; try { return ((await sql`select value from settings where key = 'youtube_api_key'`)[0]?.value as string) || null; } catch { return null; } }

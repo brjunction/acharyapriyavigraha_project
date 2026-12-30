@@ -1,0 +1,126 @@
+/* Who is Śrīla Gurudeva, and Śrīla Prabhupāda: one family of styles, so that disciple and master stand in the same light. */
+.page { --read: var(--font-reading-serif); --brown: #3f1704; --gold: #e8b872; background: #fff; color: var(--ink); }
+.wrap { max-width: 1160px; margin: 0 auto; padding: 0 20px; }
+@media (min-width: 640px) { .wrap { padding: 0 32px; } }
+
+/* ---------- first screen ---------- */
+.hero { position: relative; isolation: isolate; overflow: hidden; background: linear-gradient(180deg, #fdf8ef 0%, #f9ead2 62%, #f3d9b4 100%); }
+.hero::before { content: ""; position: absolute; z-index: -1; right: calc(50% - 760px); top: 50%; width: 900px; height: 900px; translate: 0 -46%; border-radius: 50%; background: radial-gradient(circle, #fffdf8 0%, rgba(255, 250, 238, .75) 30%, rgba(255, 250, 238, 0) 66%); }
+.mandala { position: absolute; z-index: -1; right: calc(50% - 640px); top: 50%; width: 660px; height: 660px; translate: 0 -50%; color: #b7702c; opacity: .1; }
+.heroIn { display: grid; gap: 8px; }
+.heroText { padding: 44px 0 8px; }
+.kicker { font-size: 12.5px; font-weight: 600; color: var(--saffron); }
+.hero h1 { margin-top: 12px; font-family: var(--read); font-weight: 400; font-size: 38px; line-height: 1.08; letter-spacing: -.015em; color: #2e1204; }
+.lead { margin-top: 18px; max-width: 34em; font-size: 15.5px; line-height: 1.7; color: #55402f; }
+.actions { margin-top: 26px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+.primary { display: inline-flex; height: 42px; align-items: center; gap: 8px; border-radius: 8px; background: var(--saffron); padding: 0 20px; font-size: 13.5px; font-weight: 600; color: #fff; transition: background-color .2s; }
+.primary:hover { background: #6b2a00; }
+.quiet { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 600; color: var(--saffron); }
+.quiet span { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .3s; }
+.quiet:hover span { background-size: 100% 1px; }
+.figure { display: block; width: 100%; max-width: 440px; height: auto; margin: 0 auto; align-self: end; }
+@media (min-width: 900px) {
+  .heroIn { grid-template-columns: minmax(0, 1fr) minmax(0, 600px); gap: 24px; min-height: 520px; }
+  .heroText { align-self: center; padding: 56px 0 64px; }
+  .hero h1 { font-size: 54px; }
+  .lead { font-size: 16.5px; }
+  .figure { max-width: 640px; width: 108%; margin: 32px 0 0 -2%; }
+}
+
+/* ---------- four facts under the first screen ---------- */
+.facts { border-bottom: 1px solid #efe3cf; background: #fff; }
+.facts dl { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 20px; padding: 26px 0; }
+.facts dt { font-size: 12.5px; color: var(--ink-2); }
+.facts dd { margin-top: 3px; font-family: var(--read); font-size: 21px; line-height: 1.25; color: #2e1204; }
+.facts dd + dd { margin-top: 2px; font-family: var(--font-sans); font-size: 13px; line-height: 1.5; color: var(--ink-2); }
+@media (min-width: 900px) { .facts dl { grid-template-columns: repeat(4, 1fr); gap: 0; padding: 30px 0; } .facts dl > div { padding-right: 16px; } .facts dl > div + div { border-left: 1px solid #efe3cf; padding-left: 28px; } .facts dd { font-size: 23px; } }
+
+/* ---------- headings of the parts ---------- */
+.part { padding: 64px 0; }
+@media (min-width: 900px) { .part { padding: 104px 0; } }
+.h2 { font-family: var(--read); font-weight: 400; font-size: 29px; line-height: 1.18; letter-spacing: -.01em; color: #2e1204; }
+@media (min-width: 900px) { .h2 { font-size: 38px; } }
+.sub { margin-top: 10px; max-width: 40em; font-size: 15px; line-height: 1.65; color: var(--ink-2); }
+.tint { background: #fbf6ed; }
+
+/* ---------- his life ---------- */
+.chapter { display: grid; gap: 24px; scroll-margin-top: 90px; padding-top: 56px; }
+.chapter h3 { margin-top: 6px; font-family: var(--read); font-weight: 400; font-size: 25px; line-height: 1.2; letter-spacing: -.005em; color: #2e1204; }
+.years { font-family: var(--read); font-size: 17px; font-variant-numeric: lining-nums; color: var(--saffron); }
+.text { margin-top: 14px; font-size: 15.5px; line-height: 1.8; color: #453a31; }
+.more { margin-top: 18px; display: grid; gap: 8px; justify-items: start; }
+.shot { margin: 0; }
+.shot img { display: block; width: 100%; height: auto; border-radius: 6px; background: #f1e8da; }
+.shot figcaption { margin-top: 9px; font-size: 12.5px; line-height: 1.5; color: var(--ink-2); }
+.tall { max-width: 340px; }
+.pair { display: grid; gap: 20px; }
+@media (min-width: 900px) {
+  .chapter { grid-template-columns: repeat(12, 1fr); gap: 0 32px; align-items: center; padding-top: 104px; }
+  .chapter > .words { grid-column: 1 / 6; }
+  .chapter > .pics { grid-column: 7 / 13; }
+  .chapter:nth-child(even) > .words { grid-column: 8 / 13; order: 2; }
+  .chapter:nth-child(even) > .pics { grid-column: 1 / 7; }
+  .chapter h3 { font-size: 31px; }
+  .text { font-size: 16px; }
+  .tall { max-width: 390px; margin: 0 auto; }
+  .pair { grid-template-columns: 1.35fr 1fr; align-items: end; gap: 20px; }
+}
+
+/* ---------- the dark band: his master’s words ---------- */
+.band { position: relative; isolation: isolate; overflow: hidden; background: radial-gradient(90% 130% at 74% 46%, #7a3510 0%, #55210a 42%, var(--brown) 100%); color: #f7e6cf; }
+.band .mandala { right: calc(50% - 600px); color: #f0c078; opacity: .09; width: 720px; height: 720px; }
+.bandIn { display: grid; gap: 36px; padding-top: 60px; }
+.band blockquote { font-family: var(--read); font-size: 36px; line-height: 1.12; letter-spacing: -.01em; color: #fff3df; }
+.cite { margin-top: 12px; font-size: 13px; line-height: 1.6; color: #e3c4a0; }
+.letter { margin-top: 34px; max-width: 33em; border-top: 1px solid rgba(240, 192, 120, .28); padding-top: 26px; font-family: var(--read); font-size: 19px; line-height: 1.6; color: #f7e6cf; }
+.band .quiet { color: #ffd38c; }
+.standing { display: block; width: auto; height: 460px; margin: 0 auto; }
+@media (min-width: 900px) { .bandIn { grid-template-columns: minmax(0, 1fr) 440px; align-items: center; padding-top: 0; } .bandWords { padding: 88px 0; } .band blockquote { font-size: 58px; } .letter { font-size: 21px; } .standing { height: 620px; margin: 56px auto 0; align-self: end; } }
+
+/* ---------- pictures side by side ---------- */
+.row { margin-top: 30px; display: grid; grid-auto-flow: column; grid-auto-columns: 62%; gap: 12px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; margin-inline: -20px; padding-inline: 20px; }
+.row::-webkit-scrollbar { display: none; }
+.row a { scroll-snap-align: center; display: block; overflow: hidden; border-radius: 6px; }
+.row img { display: block; width: 100%; height: 100%; object-fit: cover; transition: scale .7s cubic-bezier(.2, .7, .2, 1); }
+.row a:hover img { scale: 1.025; }
+@media (min-width: 640px) { .row { grid-auto-columns: 34%; } }
+@media (min-width: 900px) { .row { grid-auto-flow: row; grid-template-columns: repeat(5, 1fr); gap: 14px; overflow: visible; margin-inline: 0; padding-inline: 0; } }
+
+/* ---------- what he taught ---------- */
+.lessons { margin-top: 32px; display: grid; gap: 28px 32px; }
+.lesson { display: grid; grid-template-columns: 104px 1fr; gap: 18px; align-items: center; }
+.lesson img { width: 104px; aspect-ratio: .7; border-radius: 6px; object-fit: cover; object-position: 50% 0; }
+.lesson b { display: block; font-family: var(--read); font-weight: 400; font-size: 20px; line-height: 1.25; color: #2e1204; transition: color .2s; }
+.lesson:hover b { color: var(--saffron); }
+.lesson p { margin-top: 6px; font-size: 14px; line-height: 1.6; color: var(--ink-2); }
+@media (min-width: 900px) { .lessons { grid-template-columns: 1fr 1fr; gap: 36px 56px; } .lesson { grid-template-columns: 132px 1fr; gap: 22px; } .lesson img { width: 132px; } }
+
+/* ---------- books ---------- */
+.books { margin-top: 32px; display: grid; gap: 24px 32px; }
+.book { display: grid; grid-template-columns: 92px 1fr; gap: 20px; align-items: center; }
+.cover { display: flex; aspect-ratio: 3 / 4; align-items: center; justify-content: center; overflow: hidden; border-radius: 3px; background: linear-gradient(160deg, #8d3d0c, #5a2206); color: #f1cf9a; box-shadow: 0 10px 22px -12px rgba(63, 23, 4, .55); transition: translate .3s; }
+.cover img { width: 100%; height: 100%; object-fit: cover; }
+a.book:hover .cover { translate: 0 -3px; }
+.book h3 { font-family: var(--read); font-weight: 400; font-size: 20px; line-height: 1.25; letter-spacing: 0; color: #2e1204; }
+.book p { margin-top: 5px; display: -webkit-box; overflow: hidden; -webkit-line-clamp: 3; -webkit-box-orient: vertical; font-size: 13.5px; line-height: 1.55; color: var(--ink-2); }
+.book small { margin-top: 9px; display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 600; color: var(--saffron); }
+.book small[data-soon] { font-weight: 400; color: var(--ink-2); }
+@media (min-width: 640px) { .books { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 900px) { .books { grid-template-columns: repeat(3, 1fr); } }
+
+/* ---------- where to go next ---------- */
+.next { display: grid; margin-top: 24px; border-top: 1px solid #e9dcc6; }
+.next a { display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid #e9dcc6; padding: 17px 2px; transition: padding .3s, color .2s; }
+.next a:hover { padding-left: 10px; color: var(--saffron); }
+.next b { font-family: var(--read); font-weight: 400; font-size: 20px; }
+.next i { font-style: normal; font-size: 13.5px; color: var(--ink-2); }
+.next span { display: grid; gap: 2px; }
+@media (min-width: 900px) { .next { grid-template-columns: 1fr 1fr; column-gap: 56px; } }
+.source { padding: 22px 0 40px; font-size: 12.5px; line-height: 1.7; color: var(--ink-2); }
+.source a { text-decoration: underline; text-underline-offset: 2px; color: var(--ink); }
+
+/* ---------- arriving ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  [data-seen].rise { transition: opacity .9s ease, translate .9s cubic-bezier(.2, .7, .2, 1); }
+  [data-seen="0"].rise { opacity: 0; translate: 0 22px; }
+}

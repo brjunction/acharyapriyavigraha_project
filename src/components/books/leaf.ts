@@ -31,16 +31,3 @@ export function turnLeaf(book: HTMLElement, pages: HTMLElement, copy: () => HTML
   cast.animate([{ opacity: 0 }, { opacity: 0, offset: 0.45 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }], o);
   const end = () => { clearTimeout(t); pages.style.clipPath = ""; stage.remove(); running.delete(book); }; const t = setTimeout(end, ms); running.set(book, end);
 }
-
-/** The first opening: the cover lies closed in the middle, then opens over the spine. */
-export function openCover(book: HTMLElement, pages: HTMLElement, copy: () => HTMLElement, cover: string, ms = 1000) {
-  const w = book.clientWidth; const stage = document.createElement("div"); stage.setAttribute("aria-hidden", "true"); stage.style.cssText = "position:absolute;inset:0;z-index:20;pointer-events:none;perspective:3600px;";
-  const leaf = document.createElement("div"); leaf.style.cssText = "position:absolute;top:0;bottom:0;right:0;width:50%;transform-origin:left center;transform-style:preserve-3d;will-change:transform;";
-  const front = document.createElement("div"); front.style.cssText = `position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;border-radius:2px 5px 5px 2px;box-shadow:0 30px 60px -24px rgba(64,38,10,.6),0 3px 12px rgba(64,38,10,.18);background:#5b3a1e url("${cover}") center/100% 100%;`; front.appendChild(shade("background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(255,255,255,.12) 2.2%,transparent 5%);"));
-  const back = document.createElement("div"); back.style.cssText = "position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:rotateY(180deg);"; back.appendChild(half(copy(), "left", w));
-  leaf.append(front, back); stage.appendChild(leaf); book.appendChild(stage); pages.style.clipPath = "inset(0 0 0 50%)";
-  const o = { duration: ms, delay: 420, easing: "cubic-bezier(.5,.02,.2,1)", fill: "both" as const };
-  book.animate([{ transform: "translateX(-25%)" }, { transform: "none" }], o); leaf.animate([{ transform: "rotateY(0deg)" }, { transform: "rotateY(-180deg)" }], o);
-  book.querySelectorAll<HTMLElement>(":scope > .pr-cast").forEach((x) => x.animate([{ opacity: 0 }, { opacity: 0, offset: 0.55 }, { opacity: 1 }], o));
-  const end = () => { clearTimeout(t); pages.style.clipPath = ""; stage.remove(); running.delete(book); [book, ...Array.from(book.querySelectorAll(":scope > .pr-cast"))].flatMap((x) => x.getAnimations()).forEach((a) => a.cancel()); }; const t = setTimeout(end, ms + 440); running.set(book, end);
-}

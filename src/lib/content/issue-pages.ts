@@ -2,7 +2,11 @@
    - Issues already on the site when this was made: files under public/issues/<first 8 letters of the file id>/.
    - Issues added in the Studio since: kept with the pictures (media), their list in magazine_issues.pages.
    An issue without them still opens, straight from its PDF. */
-export type IssuePages = { w: number; h: number; pages: string[]; thumbs: string[] };
+export type IssuePages = { w: number; h: number; pages: string[]; thumbs: string[]; mids?: string[] };
+/** The first page alone, for a link to the issue: it is fetched when the pointer comes to the link, so the issue opens on a finished page. */
+export type FirstPage = { src: string; srcSet: string };
+export function firstPage(pdfUrl: string | null, kept: any): FirstPage | null { const x = issuePages(pdfUrl, kept); return x?.mids ? { src: x.pages[0], srcSet: srcSetOf(x, 0) } : null; }
+export const srcSetOf = (x: IssuePages, i: number) => `${x.mids![i]} ${x.mids![i].endsWith("w=960") ? 960 : 800}w, ${x.pages[i]} ${x.w}w`;
 /** What the Studio sends, checked: only pictures kept on this site. */
 export function cleanPages(x: any) { return x && typeof x.pdf === "string" && Array.isArray(x.pages) && x.pages.length <= 80 && x.pages.every((p: any) => /^\/api\/media\/[0-9a-f-]{36}$/.test(p)) ? { pdf: x.pdf, w: Number(x.w) || 1200, h: Number(x.h) || 1600, pages: x.pages } : null; }
 const MADE: Record<string, [n: number, w: number, h: number]> = {
@@ -17,7 +21,7 @@ const MADE: Record<string, [n: number, w: number, h: number]> = {
 export function issuePages(pdfUrl: string | null, kept: any): IssuePages | null {
   const id = /^\/api\/files\/([0-9a-f-]{36})$/.exec(pdfUrl || "")?.[1];
   // pictures belong to one file: when the PDF is replaced, the old ones are no longer used
-  if (kept && kept.pdf === pdfUrl && Array.isArray(kept.pages) && kept.pages.length) return { w: Number(kept.w) || 1200, h: Number(kept.h) || 1600, pages: kept.pages, thumbs: kept.pages.map((p: string) => `${p}?w=160`) };
+  if (kept && kept.pdf === pdfUrl && Array.isArray(kept.pages) && kept.pages.length) return { w: Number(kept.w) || 1200, h: Number(kept.h) || 1600, pages: kept.pages, thumbs: kept.pages.map((p: string) => `${p}?w=160`), mids: kept.pages.map((p: string) => `${p}?w=960`) };
   const m = id ? MADE[id] : undefined; if (!m) return null; const dir = `/issues/${id!.slice(0, 8)}`;
-  return { w: m[1], h: m[2], pages: Array.from({ length: m[0] }, (_, i) => `${dir}/${i + 1}.webp`), thumbs: Array.from({ length: m[0] }, (_, i) => `${dir}/t${i + 1}.webp`) };
+  return { w: m[1], h: m[2], pages: Array.from({ length: m[0] }, (_, i) => `${dir}/${i + 1}.webp`), thumbs: Array.from({ length: m[0] }, (_, i) => `${dir}/t${i + 1}.webp`), mids: Array.from({ length: m[0] }, (_, i) => `${dir}/m${i + 1}.webp`) };
 }

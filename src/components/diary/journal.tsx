@@ -7,9 +7,10 @@
 import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Bookmark, ChevronDown, ChevronLeft, ChevronRight, List, X, Search, LayoutTemplate, Check, Languages, SlidersHorizontal } from "lucide-react";
+import { ArrowLeft, Bookmark, ChevronDown, ChevronLeft, ChevronRight, List, X, Search, LayoutTemplate, Check, Globe, Languages, SlidersHorizontal } from "lucide-react";
 
-import { langName, langNative } from "@/lib/content/book-langs";
+import { langName } from "@/lib/content/book-langs";
+import { LanguagePicker } from "./language";
 import { DatePicker } from "./calendar";
 import { GOPAL, GOPAL_ALT, MON, plural, store, weekday, when } from "./dates";
 import type { DiaryTr } from "@/lib/content/diary-translations";
@@ -60,7 +61,9 @@ export function DiaryJournal({ e, list, startLang, image }: { e: JPage; list: JE
   const T = THEMES[s.theme] || THEMES.ivory; const F = FONTS[s.font]?.[1] || FONTS.inter[1];
   const size = (d: number) => { const k = SIZES.findIndex((x) => x >= s.size); set({ size: SIZES[Math.max(0, Math.min(SIZES.length - 1, (k < 0 ? SIZES.length - 1 : k) + d))] }); };
   // the translation being read: English, or another language of this page; the choice is remembered from page to page
-  const others = e.others || []; const english = paras(e.translation);
+  const english = paras(e.translation);
+  // his own words can be chosen like any other language, unless a typed-out version in that language is kept as a translation
+  const own = e.original_lang || "or"; const others: (DiaryTr & { own?: boolean })[] = [...(e.others || []), ...(paras(e.original).length && !(e.others || []).some((t) => t.lang === own) ? [{ lang: own, title: null, text: e.original!, translator: null, status: "published", own: true }] : [])];
   const langs = [...(english.length ? ["en"] : []), ...others.map((t) => t.lang)];
   const [want, setWant] = useState(startLang || "en"); const lang = langs.includes(want) ? want : langs[0] || "en"; const other = others.find((t) => t.lang === lang);
   useEffect(() => { if (startLang) return; try { const l = localStorage.getItem("tj_diary_lang"); if (l) setWant(l); } catch {} }, [startLang]);
@@ -77,7 +80,7 @@ export function DiaryJournal({ e, list, startLang, image }: { e: JPage; list: JE
     const to = d > 0 ? next : prev; if (to) router.push(`/gurudeva/diaries/${to.slug}`);
   }, [s.view, spread, spreads, next, prev, router]);
   const turnDay = (d: number) => { const to = d > 0 ? next : prev; if (to) router.push(`/gurudeva/diaries/${to.slug}`); };
-  useEffect(() => { const k = (ev: KeyboardEvent) => { if ((ev.target as HTMLElement).closest("input,textarea,select")) return; if (ev.key === "ArrowRight" || ev.key === "PageDown") { ev.preventDefault(); turn(1); } if (ev.key === "ArrowLeft" || ev.key === "PageUp") { ev.preventDefault(); turn(-1); } if (ev.key === "Escape") setPanel(""); }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [turn]);
+  useEffect(() => { const k = (ev: KeyboardEvent) => { if ((ev.target as HTMLElement).closest("input,textarea,select,dialog")) return; if (ev.key === "ArrowRight" || ev.key === "PageDown") { ev.preventDefault(); turn(1); } if (ev.key === "ArrowLeft" || ev.key === "PageUp") { ev.preventDefault(); turn(-1); } if (ev.key === "Escape") setPanel(""); }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [turn]);
   useEffect(() => { [prev, next].forEach((x) => x && router.prefetch(`/gurudeva/diaries/${x.slug}`)); }, [prev, next, router]);
   const touch = useRef<number | null>(null);
 
@@ -89,12 +92,16 @@ export function DiaryJournal({ e, list, startLang, image }: { e: JPage; list: JE
   // Calendar view: a full calendar beside the page (days, months, years); and the same day in other years.
   const sameDay = e.date ? list.filter((x) => x.slug !== e.slug && x.date?.slice(5) === e.date!.slice(5)) : [];
   const beside = s.view === "page" || s.view === "calendar";
+  const picker = (cls: string, compact = false) => <LanguagePicker value={want} ready={langs.map((l) => ({ lang: l, note: others.find((t) => t.lang === l)?.own ? "his own words" : undefined }))} heading="Read this page in your language" onPick={read} className={cls} compact={compact} />;
+  // the date is written in the language being read
+  const local = (o: Intl.DateTimeFormatOptions, plain: string) => { if (lang === "en" || !e.date || !Intl.DateTimeFormat.supportedLocalesOf(lang).length) return plain; try { return new Intl.DateTimeFormat(lang, { ...o, timeZone: "UTC" }).format(new Date(`${e.date}T12:00:00Z`)); } catch { return plain; } };
   const head = (
     <header className={beside ? "mb-[1.9em]" : "mb-[1.6em] text-center"} style={{ breakInside: "avoid" }}>
-      <p className="text-[0.86em]" style={{ color: T.soft }}>{[weekday(e), e.place].filter(Boolean).join(", ")}</p>
-      <h1 className={`mt-[0.2em] font-semibold leading-[1.12] tracking-[-0.022em] ${beside ? "text-[1.75em] sm:text-[2.3em]" : "text-[1.6em]"}`}>{when(e)}</h1>
+      <p suppressHydrationWarning className="text-[0.86em]" style={{ color: T.soft }}>{[local({ weekday: "long" }, weekday(e)), e.place].filter(Boolean).join(", ")}</p>
+      <h1 suppressHydrationWarning lang={lang} className={`mt-[0.2em] font-semibold leading-[1.12] tracking-[-0.022em] ${beside ? "text-[1.75em] sm:text-[2.3em]" : "text-[1.6em]"}`}>{local({ day: "numeric", month: "long", year: "numeric" }, when(e))}</h1>
       {(other?.title || e.title) && <p className="mt-[0.4em] text-[1.05em]" style={{ color: T.soft }}>{other?.title || e.title}</p>}
-      {langs.length > 1 && <div role="group" aria-label="Read in" className={`mt-[1.1em] flex flex-wrap gap-1.5 text-[13.5px] ${beside ? "" : "justify-center"}`}>{langs.map((l) => <button key={l} lang={l} title={langName(l)} aria-pressed={l === lang} onClick={() => read(l)} className="min-h-9 rounded-full px-4 transition" style={l === lang ? { background: T.ink, color: T.dark ? "#141414" : "#fff" } : { boxShadow: `inset 0 0 0 1px ${T.soft}66` }}>{langNative(l)}</button>)}</div>}
+      <div className="mt-[14px] sm:hidden">{picker(`-ml-3 inline-flex h-10 items-center gap-2 rounded-full px-3 font-sans text-[14px] ${T.dark ? "hover:bg-white/10" : "hover:bg-black/[0.05]"}`)}</div>
+      {want !== lang && <p role="status" className={`mt-[14px] flex items-start gap-2.5 rounded-xl px-4 py-3 text-left font-sans text-[14px] leading-relaxed ${T.dark ? "bg-white/10" : "bg-[#853500]/[0.07]"}`}><Globe size={16} className="mt-[3px] shrink-0 opacity-70" /><span>This page is not translated into {langName(want)} yet. You are reading {lang === "en" ? "the English" : langName(lang)}.</span></p>}
     </header>);
   const ps = (xs: string[], lang?: string | null, dim = false) => <div lang={lang || undefined} style={{ opacity: dim ? .88 : 1 }}>{xs.map((p, k) => <p key={k} className="mb-[1.05em] whitespace-pre-line" style={{ orphans: 2, widows: 2 }}>{p}</p>)}</div>;
   const tail = <>{other?.translator && <p className="mt-[1.5em] border-t pt-[0.8em] text-[0.8em]" style={{ borderColor: `${T.soft}55`, color: T.soft }}>Translated into {langName(other.lang)} by {other.translator}</p>}
@@ -129,7 +136,8 @@ export function DiaryJournal({ e, list, startLang, image }: { e: JPage; list: JE
               <button onClick={() => setPanel("toc")} className="mt-3 flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[#f6f1ea] text-[13px] font-medium hover:bg-[#efe7db]"><List size={15} />All pages in order</button>
             </div></>}
         </div>
-        <div className="flex justify-end">
+        <div className="flex items-center justify-end sm:[&>button]:min-w-9 sm:[&>button]:px-2">
+          <span className="mr-1 max-sm:hidden">{picker(`flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-[13px] transition ${T.dark ? "border-white/20 hover:bg-white/10" : "border-black/15 hover:border-[#853500]"}`, true)}</span>
           <button onClick={save} aria-pressed={saved} title={saved ? "Saved" : "Save this page"} aria-label="Save this page" className={bar}><Bookmark size={17} fill={saved ? "currentColor" : "none"} /></button>
           {orig.length > 0 && <button onClick={() => set({ orig: s.orig === "off" ? "side" : "off" })} className={`${bar} max-sm:hidden`} title="The original" aria-label="The original"><Languages size={17} /></button>}
           <button onClick={() => size(-1)} className={`${bar} max-md:hidden`} title="Smaller text" aria-label="Smaller text"><span className="text-[13px] font-semibold">A−</span></button>

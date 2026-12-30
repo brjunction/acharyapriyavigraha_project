@@ -5,7 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ChevronDown, ChevronRight, ChevronLeft, Search, Menu, X, ArrowRight } from "lucide-react";
 import { ACCENT, type NavMenu } from "@/lib/nav";
-import { simpleMenus, ADV_KEY, type SimpleMenu, type SimpleTab } from "@/lib/simple-nav";
+import { pictureOf, simpleMenus, ADV_KEY, type SimpleMenu, type SimpleTab } from "@/lib/simple-nav";
 import { useMenus, useSimpleCfg } from "./menus-context";
 import { Rosette } from "./motifs";
 import { NameMark, SwanMark } from "./logo";
@@ -27,6 +27,14 @@ const isIn = (path: string, m: NavMenu) => hit(path, m.href) || m.groups.some((g
 
 const dot = (desc: string, soon?: boolean) => (soon ? "bg-line-strong" : desc.includes("In progress") ? "bg-[#d99a1c]" : "bg-ok");
 
+/** The sign of a page inside an opened Advanced menu: its picture where the Simple menu has one, otherwise its icon. */
+function MenuIc({ it, size }: { it: { href: string; icon: NavMenu["icon"] }; size: number }) {
+  const I = it.icon; const pic = pictureOf(it.href);
+  return pic
+    ? <span className="mega-ic overflow-hidden !h-8 !w-8 !rounded-[9px] !border-0">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={pic.img} alt="" className="h-full w-full object-cover" style={pic.pos ? { objectPosition: pic.pos } : undefined} /></span>
+    : <span className="mega-ic !h-8 !w-8 !rounded-[9px]"><I size={size + 1} strokeWidth={1.7} /></span>;
+}
+
 function MegaPanel({ menu, onNavigate, onPin, controls }: { menu: NavMenu; onNavigate: () => void; onPin: (b: boolean) => void; controls?: React.ReactNode }) {
   const tiles = menu.layout === "tiles";
   const fly = menu.layout === "flyout";
@@ -42,8 +50,8 @@ function MegaPanel({ menu, onNavigate, onPin, controls }: { menu: NavMenu; onNav
   const Item = ({ it }: { it: (typeof links)[number] }) => {
     const T = it.icon;
     return (
-      <Link href={it.href} {...(it.href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})} onClick={onNavigate} aria-current={sel(it.href) ? "page" : undefined} className={`mega-item ${sel(it.href) ? "!border-[var(--acc)] bg-acc-soft" : ""}`} title={it.desc}>
-        <span className="mega-ic"><T size={14} strokeWidth={1.8} /></span>
+      <Link href={it.href} {...(it.href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})} onClick={onNavigate} aria-current={sel(it.href) ? "page" : undefined} className={`mega-item ${it.desc ? "" : "!items-center"} ${sel(it.href) ? "!border-[var(--acc)] bg-acc-soft" : ""}`} title={it.desc}>
+        <MenuIc it={it} size={14} />
         <span className="min-w-0">
           <span className="flex items-center gap-1.5 text-[11.5px] font-semibold leading-snug text-ink">{it.label}{it.soon && <span className="rounded-full bg-band px-1.5 text-[9px] font-medium text-ink-3">soon</span>}</span>
           <span className="line-clamp-2 text-[10.5px] leading-snug text-ink-3">{it.desc}</span>
@@ -113,7 +121,7 @@ function MegaPanel({ menu, onNavigate, onPin, controls }: { menu: NavMenu; onNav
               const T = it.icon;
               return (
                 <Link key={it.href + it.label} href={it.href} onClick={onNavigate} className="rounded-xl border border-line p-3 transition hover:border-[var(--acc)] hover:bg-acc-tint">
-                  <span className="mega-ic"><T size={14} strokeWidth={1.8} /></span>
+                  <MenuIc it={it} size={14} />
                   <span className="mt-1.5 block text-[11.5px] font-semibold text-ink">{it.label}</span>
                   <span className="mt-0.5 block text-[10.5px] leading-snug text-ink-3">{it.desc}</span>
                 </Link>
@@ -279,7 +287,7 @@ function PeekList({ menu, onBack, onClose }: { menu: NavMenu; onBack: () => void
           <p className="px-2 pb-1 pt-3 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[var(--acc)]">{g.title}</p>
           {g.links.map((it) => { const I = it.icon; return (
             <Link key={it.href + it.label} href={it.href} onClick={onClose} className={`flex items-center gap-3 rounded-xl px-2 py-2 hover:bg-acc-tint ${hit(path, it.href) ? "bg-acc-soft font-semibold" : ""}`}>
-              <span className="mega-ic"><I size={15} strokeWidth={1.8} /></span>
+              <MenuIc it={it} size={15} />
               <span><span className="block text-[13px] font-medium">{it.label}</span><span className="block text-[11px] leading-snug text-ink-3">{it.desc}</span></span>
             </Link>); })}
         </div>))}
@@ -352,7 +360,7 @@ function MobileMenu({ onClose, mode, setMode }: { onClose: () => void; mode: Mod
                         </Link>
                       ) : (
                         <Link key={it.href + it.label} href={it.href} onClick={onClose} className={`flex items-center gap-3 rounded-xl px-2 py-2 hover:bg-acc-tint ${hit(path, it.href) ? "bg-acc-soft font-semibold" : ""}`}>
-                          <span className="mega-ic"><it.icon size={15} strokeWidth={1.8} /></span>
+                          <MenuIc it={it} size={15} />
                           <span><span className="block text-[13px] font-medium">{it.label}</span><span className="block text-[11px] leading-snug text-ink-3">{it.desc}</span></span>
                         </Link>
                       ))}
@@ -364,7 +372,7 @@ function MobileMenu({ onClose, mode, setMode }: { onClose: () => void; mode: Mod
                   <p className="px-2 pb-1 pt-3 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[var(--acc)]">{g.title}</p>
                   {g.links.map((it) => { const I = it.icon; return (
                     <Link key={it.href + it.label} href={it.href} onClick={onClose} className={`flex items-center gap-3 rounded-xl px-2 py-2 hover:bg-acc-tint ${hit(path, it.href) ? "bg-acc-soft font-semibold" : ""}`}>
-                      <span className="mega-ic"><I size={15} strokeWidth={1.8} /></span>
+                      <MenuIc it={it} size={15} />
                       <span><span className="block text-[13px] font-medium">{it.label}</span><span className="block text-[11px] leading-snug text-ink-3">{it.desc}</span></span>
                     </Link>
                   ); })}

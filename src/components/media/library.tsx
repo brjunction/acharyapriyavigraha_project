@@ -187,13 +187,14 @@ function VideoCard({ l }: { l: MediaItem }) {
 
 /* ---------- Basic search: big, plain and few taps, for elderly listeners. The default for audio. ---------- */
 type View = "basic" | "advanced";
-const VIEW_KEY = "tj_audio_view";
+/** What the address can ask for that the Basic search shows itself; anything finer needs the Advanced one. */
+const plain = (u: URLSearchParams) => [...u].every(([k, v]) => k === "q" || k === "page" || (k === "year" && /^\d{4}$/.test(v)));
 
-/** Audio lectures: Basic (default) or Advanced, remembered on this device, with the site's text-size control. Other media use the advanced library. */
+/** Audio lectures: always open in Basic; Advanced is one tap away and is not remembered. Only a link that carries finer filters opens Advanced, with its results. With the site's text-size control. Other media use the advanced library. */
 export function MediaLibrary({ items, mode }: { items: MediaItem[]; mode: Mode }) {
   const [view, setViewS] = useState<View>("basic");
-  useEffect(() => { try { const u = new URLSearchParams(location.search); const any = [...u.keys()].some((k) => k !== "q"); if (localStorage.getItem(VIEW_KEY) === "advanced" || any) setViewS("advanced"); } catch {} }, []);
-  const setView = (v: View) => { setViewS(v); try { localStorage.setItem(VIEW_KEY, v); } catch {} if (v === "basic") history.replaceState(null, "", location.pathname); };
+  useEffect(() => { if (!plain(new URLSearchParams(location.search))) setViewS("advanced"); }, []);
+  const setView = (v: View) => { setViewS(v); if (v === "basic") history.replaceState(null, "", location.pathname); };
   if (mode !== "audio") return <AdvancedLibrary items={items} mode={mode} />;
   return (
     <>
@@ -223,6 +224,7 @@ function BasicAudio({ items }: { items: MediaItem[] }) {
   const [q, setQ] = useState(""); const [typed, setTyped] = useState("");
   const [pick, setPick] = useState<Partial<Record<BKey, string>>>({});
   const [open, setOpen] = useState<BKey | null>(null);
+  useEffect(() => { const u = new URLSearchParams(location.search); const w = u.get("q"), y = u.get("year"); if (w) { setQ(w); setTyped(w); } if (y) setPick({ year: y }); }, []);
   const match = (l: MediaItem, skip?: BKey) => (!q || fold(`${l.title} ${l.place} ${l.country} ${l.scripture ?? ""} ${l.topics.join(" ")} ${l.date} ${l.series ?? ""} ${l.type}`).includes(fold(q)))
     && BASIC.every((b) => b.k === skip || !pick[b.k] || b.get(l).includes(pick[b.k]!));
   const list = useMemo(() => items.filter((l) => match(l)).sort((a, b) => b.date.localeCompare(a.date) || num(a.title, b.title)), [items, q, pick]); // eslint-disable-line

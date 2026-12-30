@@ -1,4 +1,5 @@
 "use client";
+import { arrived } from "@/lib/opening";
 /* The issue reader. An issue opens at once from pictures of its pages: on a computer as an open magazine whose leaves turn
    over the spine, on a phone one page at a time. The PDF itself follows quietly behind, for sharp zoom, search and
    selecting text, fetched in ranges. Also: scroll through, one page, fit, zoom (buttons, Ctrl+wheel, pinch), contents,
@@ -13,7 +14,7 @@ import { pdfjs } from "@/lib/fetcher";
 import { leaveReader } from "@/lib/reader-exit";
 import { pic } from "@/lib/pic";
 import { calm, turnLeaf } from "@/components/books/leaf";
-import type { IssuePages } from "@/lib/content/issue-pages";
+import { srcSetOf, type IssuePages } from "@/lib/content/issue-pages";
 import type { Shelf } from "@/lib/content/articles-public";
 
 type Mode = "scroll" | "page" | "spread";
@@ -27,7 +28,7 @@ export function PdfReader({ src, title, sub, back, download, storeKey, poster, t
   const [doc, setDoc] = useState<any>(null); const [err, setErr] = useState(""); const [loadPct, setLoadPct] = useState(0);
   const [sizes, setSizes] = useState<Size[]>(() => (pics ? pics.pages.map(() => ({ w: PT, h: (PT * pics.h) / pics.w })) : [])); const [n, setN] = useState(pics?.pages.length || 0);
   const [want, setWant] = useState(!pics); const ready = !!doc || !!pics; const router = useRouter(); const [fin, setFin] = useState(false); const [dir, setDir] = useState(0);
-  const book = useRef<HTMLDivElement>(null); const sheet = useRef<HTMLDivElement>(null);
+  const first = useRef(true); const book = useRef<HTMLDivElement>(null); const sheet = useRef<HTMLDivElement>(null);
   const [page, setPage] = useState(1); const [mode, setMode] = useState<Mode>("spread"); const [fit, setFit] = useState<Fit>("page"); const [zoom, setZoom] = useState(1);
   const [tone, setTone] = useState<Tone>("light"); const [side, setSide] = useState<null | "pages" | "contents" | "search" | "library">(null); const [full, setFull] = useState(false);
   const [box, setBox] = useState({ w: 0, h: 0 }); const [outline, setOutline] = useState<{ title: string; page: number; depth: number }[]>(() => (toc || []).map((t) => ({ ...t, depth: 0 }))); const [tocState, setTocState] = useState<"" | "reading" | "done">(toc?.length ? "done" : "");
@@ -43,9 +44,6 @@ export function PdfReader({ src, title, sub, back, download, storeKey, poster, t
     if (pics) { let start = Number(new URLSearchParams(location.search).get("p")) || 0; if (!start) try { start = Number(localStorage.getItem(`tj_pdf_${storeKey}`)) || 1; } catch {} if (start > 1 && start <= pics.pages.length) { setPage(start); if (m === "scroll") setTimeout(() => document.getElementById(`pdfp-${start}`)?.scrollIntoView(), 60); }
       const t = (navigator as any).connection?.saveData ? 0 : setTimeout(() => setWant(true), 2500); return () => clearTimeout(t); }
   }, []); // eslint-disable-line
-  // The pages before and after the open ones are fetched ahead, so a leaf never turns to an empty page.
-  useEffect(() => { if (!pics) return; for (const k of [page + 1, page + 2, page + 3, page + 4, page - 1, page - 2, page - 3]) if (pics.pages[k - 1]) { const i = new Image(); i.src = pics.pages[k - 1]; } }, [page, pics]);
-
   // Open the document (ranges: only the parts needed are fetched).
   useEffect(() => {
     if (!want) return; let dead = false; let task: any;
@@ -81,6 +79,11 @@ export function PdfReader({ src, title, sub, back, download, storeKey, poster, t
   const wideRoom = box.w >= 900; const edge = two ? 144 : wideRoom && mode === "page" ? 144 : box.w < 600 ? 16 : 40;
   const fitW = (box.w - edge) / (two ? 2 * base.w : base.w); const fitP = Math.min(fitW, (box.h - (wideRoom ? 40 : 20)) / base.h, 1120 / base.h);
   const scale = Math.max(0.25, Math.min(6, fit === "width" ? Math.min(fitW, 1.55) : fit === "page" ? fitP : zoom));
+  // The pages before and after the open ones are fetched ahead, so a leaf never turns to an empty page.
+  useEffect(() => { if (!pics) return; if (!box.w) return;
+    const t = setTimeout(() => { for (const k of [page + 1, page + 2, page + 3, page - 1, page - 2, page + 4, page - 3]) if (pics.pages[k - 1]) { const i = new Image(); i.fetchPriority = "low"; const x = picOf(pics, k)!; i.sizes = `${Math.floor(base.w * scale)}px`; if (x.srcSet) i.srcset = x.srcSet; i.src = x.src; } }, first.current ? 900 : 0); first.current = false; return () => clearTimeout(t); }, [page, pics, !!box.w]); // eslint-disable-line
+  // The cover that rose at the click gives way as soon as there is a page to see.
+  useEffect(() => { if (ready && box.w) return arrivedWith(area.current); }, [ready, !!box.w]); // eslint-disable-line
   const zoomBy = (f: number) => { setZoom(Math.max(0.25, Math.min(6, scale * f))); setFit("custom"); };
   useEffect(() => { if (pics && box.w && base.w * scale * Math.min(2, window.devicePixelRatio || 1) > pics.w * 1.1) setWant(true); }, [pics, scale, box.w, base.w]);
   const setView = (k: Mode) => { const f: Fit = k === "scroll" ? "width" : "page"; setMode(k); setFit(f); setFin(false); savePref({ mode: k, fit: f }); if (k === "scroll") setTimeout(() => document.getElementById(`pdfp-${page}`)?.scrollIntoView(), 30); };
@@ -203,13 +206,13 @@ export function PdfReader({ src, title, sub, back, download, storeKey, poster, t
           {ready && box.w > 0 && <div className={`flex min-w-fit flex-col items-center ${mode === "scroll" ? "gap-3 py-3" : "min-h-full justify-center py-2.5"}`} style={{ transform: pinch !== 1 ? `scale(${pinch})` : undefined, transformOrigin: "center top" }}>
             {mode === "spread" ? <div ref={book} className="relative shrink-0" style={{ width: 2 * Math.floor(base.w * scale), height: Math.floor(base.h * scale), transform: left && right ? "none" : left ? "translateX(25%)" : "translateX(-25%)", transition: "transform .64s cubic-bezier(.42,.02,.24,1)" }}>
                 <div ref={sheet} className="absolute inset-0">
-                  {left && <div className="absolute left-0 top-0"><PageView key={left} doc={doc} p={left} pic={pics?.pages[left - 1]} size={sizes[left - 1] || base} scale={scale} filter={C.filter} hl={hl} eager /></div>}
-                  {right && <div className="absolute right-0 top-0"><PageView key={right} doc={doc} p={right} pic={pics?.pages[right - 1]} size={sizes[right - 1] || base} scale={scale} filter={C.filter} hl={hl} eager poster={right === 1 ? poster : null} /></div>}
+                  {left && <div className="absolute left-0 top-0"><PageView key={left} doc={doc} p={left} pic={picOf(pics, left)} size={sizes[left - 1] || base} scale={scale} filter={C.filter} hl={hl} eager /></div>}
+                  {right && <div className="absolute right-0 top-0"><PageView key={right} doc={doc} p={right} pic={picOf(pics, right)} size={sizes[right - 1] || base} scale={scale} filter={C.filter} hl={hl} eager poster={right === 1 ? poster : null} /></div>}
                   {left && <span aria-hidden className="pointer-events-none absolute inset-y-0 right-1/2 w-[9%]" style={{ background: "linear-gradient(270deg,rgba(40,24,8,.34),rgba(40,24,8,.1) 22%,transparent)" }} />}
                   {right && <span aria-hidden className="pointer-events-none absolute inset-y-0 left-1/2 w-[9%]" style={{ background: left ? "linear-gradient(90deg,rgba(40,24,8,.3),rgba(40,24,8,.08) 22%,transparent)" : "linear-gradient(90deg,rgba(0,0,0,.24),rgba(255,255,255,.14) 14%,transparent 34%)" }} />}
                 </div></div>
-              : mode === "page" ? <div key={page} className={dir > 0 ? "pg-next" : dir < 0 ? "pg-prev" : ""}><PageView doc={doc} p={page} pic={pics?.pages[page - 1]} size={sizes[page - 1] || base} scale={scale} filter={C.filter} hl={hl} eager poster={page === 1 ? poster : null} /></div>
-              : all.map((p) => <PageView key={p} doc={doc} p={p} pic={pics?.pages[p - 1]} size={sizes[p - 1] || base} scale={scale} filter={C.filter} hl={hl} eager={p === 1} poster={p === 1 ? poster : null} />)}
+              : mode === "page" ? <div key={page} className={dir > 0 ? "pg-next" : dir < 0 ? "pg-prev" : ""}><PageView doc={doc} p={page} pic={picOf(pics, page)} size={sizes[page - 1] || base} scale={scale} filter={C.filter} hl={hl} eager poster={page === 1 ? poster : null} /></div>
+              : all.map((p) => <PageView key={p} doc={doc} p={p} pic={picOf(pics, p)} size={sizes[p - 1] || base} scale={scale} filter={C.filter} hl={hl} eager={p === 1} poster={p === 1 ? poster : null} />)}
             {mode === "scroll" && (prevIssue || nextIssue) && <div className="mt-6 mb-10 grid w-full max-w-[640px] gap-3 px-3 sm:grid-cols-2">{[[prevIssue, "Older issue"], [nextIssue, "Newer issue"]].map(([x, l]: any) => x ? <Link key={l} href={`/teachings/magazines/${here!.mag}/${x.slug}`} className="flex items-center gap-3 rounded-xl border p-3 transition hover:shadow-md" style={{ background: C.bar, borderColor: C.line }}>
               <span className="h-[64px] w-[48px] shrink-0 overflow-hidden rounded-[2px] bg-black/[0.06] shadow-sm">{x.cover && /* eslint-disable-next-line @next/next/no-img-element */ <img src={pic(x.cover, 160)} alt="" className="h-full w-full object-cover" />}</span>
               <span className="min-w-0"><span className="block text-[11px] font-semibold uppercase tracking-[0.12em]" style={{ color: C.muted }}>{l}</span><span className="line-clamp-2 block text-[13.5px] font-medium leading-snug">{x.label}</span></span></Link> : <span key={l} className="max-sm:hidden" />)}</div>}
@@ -255,9 +258,18 @@ function Strip({ thumbs, now, pairs, go, filter }: { thumbs: string[]; now: (num
       {/* eslint-disable-next-line @next/next/no-img-element */}<img src={t} alt="" loading="lazy" className="h-full w-auto" style={{ filter }} /></button>); })}</div></div>;
 }
 
+type Pic = { src: string; srcSet?: string; small: string };
+/** The pictures of one page: a tiny one that is there at once, and a middle and a large one for the screen to choose from. */
+const picOf = (x: IssuePages | null | undefined, p: number): Pic | undefined => (x?.pages[p - 1] ? { src: x.pages[p - 1], srcSet: x.mids ? srcSetOf(x, p - 1) : undefined, small: x.thumbs[p - 1] } : undefined);
+/** Waits for the first page picture, but never longer than a moment: its small picture is already there. */
+function arrivedWith(area: HTMLElement | null) {
+  const i = area?.querySelector<HTMLImageElement>("img[data-page]"); if (!i || i.complete) { arrived(); return; }
+  const go = () => { clearTimeout(t); arrived(); }; const t = setTimeout(go, 900); i.addEventListener("load", go, { once: true }); return () => clearTimeout(t);
+}
+
 /** One page: drawn only when near the screen (scroll mode), sharp on high-density screens, with a text layer for
     selecting and for showing search matches. */
-function PageView({ doc, p, size, scale, filter, eager, hl: mark, poster, pic: img }: { pic?: string; doc: any; p: number; size: Size; scale: number; filter: string; eager?: boolean; hl: string; poster?: string | null }) {
+function PageView({ doc, p, size, scale, filter, eager, hl: mark, poster, pic: img }: { pic?: Pic; doc: any; p: number; size: Size; scale: number; filter: string; eager?: boolean; hl: string; poster?: string | null }) {
   const host = useRef<HTMLDivElement>(null); const canvas = useRef<HTMLCanvasElement>(null); const tl = useRef<HTMLDivElement>(null);
   const markRef = useRef(mark); markRef.current = mark; const [near, setNear] = useState(!!eager); const [drawn, setDrawn] = useState(false);
   const w = Math.floor(size.w * scale), h = Math.floor(size.h * scale);
@@ -279,7 +291,7 @@ function PageView({ doc, p, size, scale, filter, eager, hl: mark, poster, pic: i
   useEffect(() => { if (tl.current) markIn(tl.current, mark); }, [mark]);
   return (
     <div ref={host} id={`pdfp-${p}`} data-p={p} className="relative shrink-0 bg-white shadow-[0_1px_3px_rgba(0,0,0,.18),0_8px_24px_-12px_rgba(0,0,0,.25)]" style={{ width: w, height: h, filter }}>
-      {img && near && /* eslint-disable-next-line @next/next/no-img-element */ <img src={img} alt={`Page ${p}`} decoding="sync" draggable={false} className="absolute inset-0 h-full w-full" />}
+      {img && near && /* eslint-disable-next-line @next/next/no-img-element */ <img src={img.src} srcSet={img.srcSet} sizes={`${w}px`} alt={`Page ${p}`} data-page decoding="sync" fetchPriority={eager ? "high" : "auto"} draggable={false} className="absolute inset-0 h-full w-full bg-cover" style={{ backgroundImage: `url("${img.small}")` }} />}
       <canvas ref={canvas} className={`relative block ${img && !sharp ? "hidden" : ""} transition-opacity duration-200 ${drawn ? "opacity-100" : "opacity-0"}`} aria-label={`Page ${p}`} />
       <div ref={tl} className="textLayer absolute inset-0" />
       {!drawn && !img && poster && /* eslint-disable-next-line @next/next/no-img-element */ <img src={poster} alt="" className="absolute inset-0 h-full w-full object-fill" />}

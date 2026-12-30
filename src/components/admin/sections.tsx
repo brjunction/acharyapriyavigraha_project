@@ -53,7 +53,7 @@ export function Announcements() {
         <div className="grid grid-cols-2 gap-3"><Field label="Kind"><Select value={ed.kind} onChange={(e) => set("kind", e.target.value)}>{KINDS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</Select></Field>
           <Field label="Showing"><Select value={ed.active ? "1" : "0"} onChange={(e) => set("active", e.target.value === "1")}><option value="1">On</option><option value="0">Off</option></Select></Field></div>
         <div className="grid grid-cols-2 gap-3"><Field label="Button words (optional)"><Input value={ed.cta_label || ""} onChange={(e) => set("cta_label", e.target.value)} /></Field><Field label="Button goes to"><Input value={ed.cta_url || ""} onChange={(e) => set("cta_url", e.target.value)} placeholder="/page or https://" /></Field></div>
-        <div className="grid grid-cols-2 gap-3"><Field label="Show from"><Input type="date" value={ed.starts_at || ""} onChange={(e) => set("starts_at", e.target.value)} /></Field><Field label="Show until"><Input type="date" value={ed.ends_at || ""} onChange={(e) => set("ends_at", e.target.value)} /></Field></div>
+        <div className="grid grid-cols-2 gap-3"><Field label={ed.kind === "event" ? "The day it begins" : "Show from"}><Input type="date" value={ed.starts_at || ""} onChange={(e) => set("starts_at", e.target.value)} /></Field><Field label={ed.kind === "event" ? "The day it ends (optional)" : "Show until"}><Input type="date" value={ed.ends_at || ""} onChange={(e) => set("ends_at", e.target.value)} /></Field></div>
         <div className="flex justify-end gap-2"><Btn onClick={() => setEd(null)}>Cancel</Btn><Btn kind="primary" onClick={save}>Save</Btn></div></div></Modal>}
     </div>
   );

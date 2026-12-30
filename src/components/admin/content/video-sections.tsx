@@ -1,9 +1,9 @@
 "use client";
 /* Studio → Videos → Page sections: how the Videos page is organised. Each section has a design and a colour,
    is fed by playlists or channels, and every video in it can be reordered, moved to another section or removed. */
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowUp, ArrowDown, Plus, Trash2, Eye, EyeOff, Home, ChevronsUp, ChevronsDown, Youtube, Unlink, Check, LayoutGrid, GripVertical, X, Copy, FolderInput, ChevronRight, Search, Folder, CornerDownRight, RefreshCw } from "lucide-react";
-import { fetchSources, FetchPanel } from "./fetch-runner";
+import { fetchSources, watchSources, FetchPanel } from "./fetch-runner";
 import { Btn, Badge, Card, Input, Select, Textarea, Empty, api, toast, cn } from "../ui";
 import { LAYOUTS, COLORS, FOLDS } from "@/lib/video-layouts";
 
@@ -43,18 +43,33 @@ export function VideoSections({ onSources }: { onSources: () => void }) {
   const [cur, setCur] = useState<string | null>(null); const [name, setName] = useState(""); const [links, setLinks] = useState(""); const [busy, setBusy] = useState(""); const [log, setLog] = useState<{ ok: boolean; note: string }[]>([]); const [show, setShow] = useState(100);
   const [sel, setSel] = useState<Set<string>>(new Set()); const [last, setLast] = useState(-1); const [drag, setDrag] = useState<number | null>(null); const [over, setOver] = useState<number | null>(null);
   const API = "/api/admin/videos/sections";
+  // The videos each section held on the website when it was opened: only what is taken out of these by hand is removed on publishing.
+  const known = useRef<Record<string, Set<string>>>({}); const open = useRef({ dirty: false, cur: null as string | null, items: {} as Record<string, It[]> });
   const loadAll = useCallback(async (keepCur?: string | null) => {
-    try { const r = await api<any>(API); setD(r); setSecs(r.sections); setDeleted([]); setItemsOf({}); setTouched(new Set()); setAdds({}); setDirty(false); setCur((c) => keepCur ?? c ?? r.sections[0]?.id ?? null); } catch (e: any) { toast(e.message, true); }
+    try { const r = await api<any>(API); setD(r); setSecs(r.sections); setDeleted([]); known.current = {}; setItemsOf({}); setTouched(new Set()); setAdds({}); setDirty(false); setCur((c) => keepCur ?? c ?? r.sections[0]?.id ?? null); } catch (e: any) { toast(e.message, true); }
   }, []);
   useEffect(() => { loadAll(); }, [loadAll]);
   // A section's videos are fetched once, when it is first opened.
-  useEffect(() => { if (!cur || itemsOf[cur]) return; api<any>(`${API}?id=${cur}`).then((r) => setItemsOf((m) => (m[cur] ? m : { ...m, [cur]: r.items }))).catch((e) => toast(e.message, true)); }, [cur, itemsOf]);
+  useEffect(() => { if (!cur || itemsOf[cur]) return; api<any>(`${API}?id=${cur}`).then((r) => { known.current[cur] ||= new Set(r.items.map((x: It) => x.youtube_id)); setItemsOf((m) => (m[cur] ? m : { ...m, [cur]: r.items })); }).catch((e) => toast(e.message, true)); }, [cur, itemsOf]);
+  useEffect(() => { open.current = { dirty, cur, items: itemsOf }; }, [dirty, cur, itemsOf]);
+  /** After a playlist came in: the new videos join what is on the screen, and unpublished changes stay as they are. */
+  const refresh = useCallback(async () => {
+    const o = open.current; if (!o.dirty) return loadAll(o.cur);
+    try {
+      const r = await api<any>(API); setD(r); setSecs((xs) => xs.map((x) => ({ ...x, videos: r.sections.find((y: Sec) => y.id === x.id)?.videos ?? x.videos })));
+      for (const id of Object.keys(o.items)) {
+        const now: It[] = (await api<any>(`${API}?id=${id}`)).items; const was = known.current[id] || new Set<string>(); const fresh = now.filter((x) => !was.has(x.youtube_id)); if (!fresh.length) continue;
+        fresh.forEach((x) => was.add(x.youtube_id)); known.current[id] = was; const top = fresh[0].youtube_id === now[0].youtube_id;
+        setItemsOf((m) => { const have = new Set((m[id] || []).map((x) => x.youtube_id)); const add = fresh.filter((x) => !have.has(x.youtube_id)); return { ...m, [id]: top ? [...add, ...(m[id] || [])] : [...(m[id] || []), ...add] }; });
+      }
+    } catch (e: any) { toast(e.message, true); }
+  }, [loadAll]);
   useEffect(() => { if (!dirty) return; const h = (e: BeforeUnloadEvent) => { e.preventDefault(); }; window.addEventListener("beforeunload", h); return () => window.removeEventListener("beforeunload", h); }, [dirty]);
   const post = async (body: any) => { try { return await api<any>(API, "POST", body); } catch (e: any) { toast(e.message, true); } };
   const publish = async () => {
     setPublishing(true);
-    const items: Record<string, string[]> = {}; touched.forEach((id) => { if (itemsOf[id] && !deleted.includes(id)) items[id] = itemsOf[id].map((x) => x.youtube_id); });
-    const r = await post({ publish: { sections: secs.map((x, i) => ({ id: x.id, name: x.name, intro: x.intro, layout: x.layout, color: x.color, on_home: x.on_home, hidden: x.hidden, kinds: x.kinds, position: i, on_tabs: x.on_tabs, parent_id: x.parent_id || null, fold: x.fold || "none" })), deleted, items, adds } });
+    const items: Record<string, string[]> = {}; const gone: Record<string, string[]> = {}; touched.forEach((id) => { if (itemsOf[id] && !deleted.includes(id)) { items[id] = itemsOf[id].map((x) => x.youtube_id); const kept = new Set(items[id]); gone[id] = [...(known.current[id] || [])].filter((y) => !kept.has(y)); } });
+    const r = await post({ publish: { sections: secs.map((x, i) => ({ id: x.id, name: x.name, intro: x.intro, layout: x.layout, color: x.color, on_home: x.on_home, hidden: x.hidden, kinds: x.kinds, position: i, on_tabs: x.on_tabs, parent_id: x.parent_id || null, fold: x.fold || "none" })), deleted, items, gone, adds } });
     setPublishing(false); if (r) { toast("Published — the website shows it now."); await loadAll(cur); }
   };
   /** Server actions that read YouTube publish pending changes first, then reload. */
@@ -96,7 +111,7 @@ export function VideoSections({ onSources }: { onSources: () => void }) {
       {dirty && <Btn size="sm" disabled={publishing} onClick={() => confirm("Throw away the changes made since the last publish?") && loadAll(cur)}>Discard</Btn>}
       <Btn kind="primary" busy={publishing} disabled={!dirty} onClick={publish}><Check />Publish</Btn>
     </div>
-    <FetchPanel />
+    <FetchPanel onDone={refresh} />
     <div className="grid gap-6 lg:grid-cols-[290px_minmax(0,1fr)]">
       <aside className="space-y-3">
         <Card className="p-3">
@@ -172,20 +187,20 @@ export function VideoSections({ onSources }: { onSources: () => void }) {
               {attached.map((x) => (
                 <div key={x.id} className="flex items-center gap-2.5 rounded-lg border border-zinc-100 px-2.5 py-2">
                   {x.avatar ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={x.avatar} alt="" className={cn("shrink-0 object-cover", x.kind === "channel" ? "size-8 rounded-full" : "h-8 w-12 rounded")} /> : <Youtube className="size-5 text-red-600" />}
-                  <span className="min-w-0 flex-1"><span className="block truncate text-[13px]">{x.name || x.url} <span className="text-zinc-400">· {x.kind} · {x.videos ?? 0} videos{x.sync_state ? " · unfinished" : !x.last_synced_at ? " · not fetched" : ""}</span></span>{x.sync_error && <span className="block truncate text-[11.5px] text-red-600" title={x.sync_error}>✕ {x.sync_error}</span>}</span>
-                  <button onClick={() => fetchSources([{ id: x.id, name: x.name }], () => loadAll(cur))} title="Fetch now" className="flex items-center gap-1 rounded px-1.5 py-1 text-[12px] text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900"><RefreshCw className="size-3.5" />{x.sync_state ? "Continue" : "Fetch"}</button>
+                  <span className="min-w-0 flex-1"><span className="block truncate text-[13px]">{x.name || x.url} <span className="text-zinc-400">· {x.kind} · {x.videos ?? 0} videos{x.sync_state ? " · being fetched" : !x.last_synced_at ? " · not fetched" : ""}</span></span>{x.sync_error && <span className="block truncate text-[11.5px] text-red-600" title={x.sync_error}>✕ {x.sync_error}</span>}</span>
+                  <button onClick={() => fetchSources([{ id: x.id, name: x.name }], refresh)} title="Fetch now" className="flex items-center gap-1 rounded px-1.5 py-1 text-[12px] text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900"><RefreshCw className="size-3.5" />Fetch</button>
                   {s.layout !== "playlists" && s.layout !== "channels" && <label className="flex items-center gap-1.5 text-[12px] text-zinc-600"><input type="checkbox" checked={x.new_on_top ?? x.kind === "channel"} onChange={(e) => server({ newOnTop: { source: x.id, on: e.target.checked } })} />New at top</label>}
                   <button onClick={() => server({ detach: { source: x.id } })} title="Take this playlist out of the section — its videos stay" className="flex items-center gap-1 rounded px-1.5 py-1 text-[12px] text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900"><Unlink className="size-3.5" />Unlink</button>
                   <button onClick={() => confirm("Take this playlist out of the section, and remove its videos from the section too?") && server({ detach: { source: x.id, purge: true } })} title="Take it out with its videos" className="flex items-center gap-1 rounded px-1.5 py-1 text-[12px] text-zinc-500 hover:bg-red-50 hover:text-red-600"><Trash2 className="size-3.5" />Remove with videos</button>
                 </div>))}
               {!attached.length && <p className="text-[12.5px] text-zinc-500">Nothing yet. Paste a playlist or channel link below, or choose one already added.</p>}
             </div>
-            {free.length > 0 && <Select value="" onChange={(e) => { const v = e.target.value; if (!v) return; server({ attach: { id: s.id, source: v } }).then(() => { const f = free.find((x) => x.id === v); if (f && !f.last_synced_at) fetchSources([{ id: v, name: f.name }], () => loadAll(cur)); }); }} className="mt-2 !h-8 !w-auto text-[12.5px]"><option value="">Add a playlist or channel already in the Studio…</option>{free.map((x) => <option key={x.id} value={x.id}>{x.name || x.url}</option>)}</Select>}
+            {free.length > 0 && <Select value="" onChange={(e) => { const v = e.target.value; if (!v) return; const f = free.find((x) => x.id === v); server({ attach: { id: s.id, source: v } }).then((r) => { if (r && f?.kind === "playlist") watchSources([{ id: v, name: f.name }], refresh); }); }} className="mt-2 !h-8 !w-auto text-[12.5px]"><option value="">Add a playlist or channel already in the Studio…</option>{free.map((x) => <option key={x.id} value={x.id}>{x.name || x.url}</option>)}</Select>}
             <p className="mt-4 text-[13.5px] font-semibold">Add links</p>
             <p className="text-[12px] text-zinc-500">One per line: single videos are added to this section; a playlist or channel link brings in all its videos and keeps feeding this section.</p>
             <Textarea rows={3} value={links} onChange={(e) => setLinks(e.target.value)} placeholder={"https://youtu.be/…\nhttps://www.youtube.com/playlist?list=PL…"} className="mt-2 font-mono text-[12.5px]" />
             <div className="mt-2 flex flex-wrap gap-2">
-              {[["end", "Add to the end"], ["top", "Add to the top"]].map(([k, l]) => <Btn key={k} kind={k === "end" ? "primary" : undefined} busy={busy === k} disabled={!links.trim()} onClick={async () => { setBusy(k); const r = await server({ add: { id: s.id, top: k === "top", links: links.split(/[\n\s,]+/).filter(Boolean) } }); setBusy(""); if (r?.results) { setLog(r.results); setLinks(""); const src = r.results.filter((x: any) => x.source).map((x: any) => ({ id: x.source, name: x.note })); if (src.length) fetchSources(src, () => loadAll(cur)); } }}><Plus />{l}</Btn>)}
+              {[["end", "Add to the end"], ["top", "Add to the top"]].map(([k, l]) => <Btn key={k} kind={k === "end" ? "primary" : undefined} busy={busy === k} disabled={!links.trim()} onClick={async () => { setBusy(k); const r = await server({ add: { id: s.id, top: k === "top", links: links.split(/[\n\s,]+/).filter(Boolean) } }); setBusy(""); if (r?.results) { setLog(r.results); setLinks(""); const src = r.results.filter((x: any) => x.source).map((x: any) => ({ id: x.source, name: /“(.+)”/.exec(x.note)?.[1] || null })); watchSources(src, refresh); } }}><Plus />{l}</Btn>)}
               <Btn onClick={onSources}><Youtube />All channels & playlists</Btn>
             </div>
             {log.length > 0 && <ul className="mt-2 space-y-0.5 rounded-md bg-zinc-50 p-2.5 text-[12px]">{log.map((l, i) => <li key={i} className={l.ok ? "text-zinc-700" : "text-red-600"}>{l.ok ? "✓ " : "✕ "}{l.note}</li>)}</ul>}
@@ -227,7 +242,7 @@ export function VideoSections({ onSources }: { onSources: () => void }) {
             {items.length > show && <div className="p-3 text-center"><Btn size="sm" onClick={() => setShow((n) => n + 200)}>Show more ({items.length - show} left)</Btn></div>}
           </Card>}
           </>}
-          <p className="text-[12px] text-zinc-500"><Badge tone="outline">Tip</Badge> Videos are fetched every night; a big channel is fetched a part at a time and carries on where it stopped. Your order, moves and removals are kept.</p>
+          <p className="text-[12px] text-zinc-500"><Badge tone="outline">Tip</Badge> Every night the playlists are matched with YouTube by themselves. Your order, moves and removals are kept.</p>
         </div>)}
     </div>
     </div>

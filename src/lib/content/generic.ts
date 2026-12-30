@@ -10,7 +10,7 @@ export const VIDEO: Spec = {
   search: (r) => fold([r.title, r.date, r.year, r.place, r.country, r.scripture, r.type, r.series, (r.topics || []).join(" "), String(r.description || "").slice(0, 3000), r.channel].filter(Boolean).join(" ")), slug: (r) => [r.title, r.date?.slice?.(0, 4) || r.year].filter(Boolean).join(" "),
 };
 export const EXCERPT: Spec = {
-  table: "excerpts", cols: ["kind", "title", "text", "audio_id", "at_sec", "source", "verse_ref", "original", "transliteration", "translation", "author", "date", "day_of_year", "topics", "status", "position"], ints: ["at_sec", "day_of_year", "position"], arrays: ["topics"], dates: ["date"],
+  table: "excerpts", cols: ["kind", "title", "text", "audio_id", "at_sec", "source", "verse_ref", "original", "transliteration", "translation", "author", "date", "day_of_year", "topics", "status", "position", "source_url"], ints: ["at_sec", "day_of_year", "position"], arrays: ["topics"], dates: ["date"],
   search: (r) => fold([r.title, r.text, r.source, r.verse_ref, r.original, r.transliteration, r.translation, r.author, (r.topics || []).join(" ")].filter(Boolean).join(" ")), slug: (r) => r.title || String(r.text || r.verse_ref || "untitled").split(/\s+/).slice(0, 8).join(" "),
 };
 
@@ -26,6 +26,9 @@ export function cleanBy(s: Spec, b: Record<string, any>) {
     o[k] = v;
   }
   if (s.table === "videos" && (o.url || o.youtube_id)) o.youtube_id = yt(o.youtube_id || o.url) || o.youtube_id || null;
+  // the column source_url comes with the update of the database; without a link nothing is asked of it
+  if (s.table === "excerpts" && o.source_url && !/^(\/(?!\/)|https?:\/\/)/.test(o.source_url)) o.source_url = null;
+  if (s.table === "excerpts" && "source_url" in o && !o.source_url && !b.had_url) delete o.source_url;
   if (s.table === "excerpts" && "text" in o && o.text === null) o.text = "";
   if (s.table === "excerpts" && "title" in o && o.title === null) o.title = "";
   return o;
@@ -44,6 +47,8 @@ export async function updateRow(s: Spec, id: string, raw: Record<string, any>) {
   const cur = (await sql.query(`select * from ${s.table} where id = $1`, [id]))[0]; if (!cur) return null;
   const a = cleanBy(s, raw); const sets: string[] = []; const vals: any[] = [];
   for (const [k, v] of Object.entries(a)) { vals.push(v); sets.push(`${k} = $${vals.length}`); }
+  // a demo entry that is given real words becomes a real entry, so that removing the demo entries leaves it alone
+  if (s.table === "excerpts" && String(cur.slug).startsWith("sample-") && "text" in a && a.text !== cur.text) { vals.push(await slugFor(s, s.slug({ ...cur, ...a }).replace(/^sample\b/i, "entry"), id)); sets.push(`slug = $${vals.length}`); }
   vals.push(s.search({ ...cur, ...a })); sets.push(`search = $${vals.length}`); vals.push(id);
   await sql.query(`update ${s.table} set ${sets.join(", ")}, updated_at = now() where id = $${vals.length}`, vals);
   return cur;

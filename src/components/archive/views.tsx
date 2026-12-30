@@ -6,6 +6,7 @@ import { listItems, getItem, sectionsOf, itemsByIds } from "@/lib/archive/server
 import { Render } from "@/components/cms/doc";
 import { Relic } from "@/components/smriti/relic";
 import { Gallery } from "./gallery";
+import { GuruMaharaja, GURU_MAHARAJA } from "@/components/about/guru-maharaja";
 
 const serif = {} as const;
 const W = "mx-auto max-w-[1180px] px-4 sm:px-6";
@@ -139,6 +140,7 @@ export async function ArchiveItem({ coll, slug, crumbs }: { coll: string; slug: 
   const [sections, siblings, related] = await Promise.all([sectionsOf(coll), listItems(coll, { section: i.section }), itemsByIds(i.related || [])]);
   const sec = sections.find((s) => s.key === i.section);
   const k = siblings.findIndex((x) => x.id === i.id); const prev = k > 0 ? siblings[k - 1] : null; const next = k >= 0 && k < siblings.length - 1 ? siblings[k + 1] : null;
+  if (coll === "disciples" && slug === GURU_MAHARAJA) return <GuruMaharaja item={i} prev={prev} next={next} others={siblings.filter((x) => x.id !== i.id).slice(0, 8)} />;
   const yt = youtube(i.media); const mp3 = i.media && /\.(mp3|m4a|ogg|wav)(\?|$)/i.test(i.media) ? i.media : null;
   const facts: [any, string, string | null][] = [
     [User, c.layout === "letters" ? "From" : c.key === "glorifications" || c.key === "vyasapuja" ? "By" : c.layout === "quotes" ? "Remembered by" : "Person", i.person], [User, "To", i.recipient], [User, "Service", i.person_role],

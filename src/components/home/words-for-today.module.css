@@ -1,0 +1,22 @@
+/* Words for today: a leaf of the day, his words, and the week as beads on a golden thread. */
+.ground { position: relative; isolation: isolate; overflow: hidden; background: linear-gradient(180deg, #fff 0%, #fff6e9 26%, #ffeeda 70%, #fff 100%); }
+.ground::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(38% 52% at 16% 48%, rgb(255 208 164 / .55), transparent 72%), radial-gradient(42% 54% at 86% 44%, rgb(255 226 176 / .7), transparent 72%), radial-gradient(28% 34% at 54% 74%, rgb(255 204 184 / .34), transparent 74%); }
+.words { font-family: var(--font-reading-serif); color: #2a1c12; text-wrap: pretty; }
+.num { font-family: var(--font-reading-serif); font-size: 92px; line-height: .82; letter-spacing: -.03em; color: #b4540f; font-variant-numeric: lining-nums; }
+.leaf { animation: leaf .6s cubic-bezier(.2, .7, .2, 1); }
+.leaf > :nth-child(2) { animation: leaf .6s cubic-bezier(.2, .7, .2, 1) .09s backwards; }
+@keyframes leaf { from { opacity: 0; transform: translateY(10px); } }
+
+.week { position: relative; height: 104px; }
+.thread { position: absolute; left: 0; top: 0; width: 100%; height: 56px; overflow: visible; }
+.thread path { fill: none; stroke: url(#thread-gold); stroke-width: 1.4; vector-effect: non-scaling-stroke; }
+.day { position: absolute; top: 0; width: 14.2857%; height: 100%; translate: -50% 0; text-align: center; font-size: 12px; line-height: 1.35; color: #7d6a59; border-radius: 12px; transition: color .25s; }
+.day:hover, .day[aria-selected="true"] { color: #853500; }
+.day b { display: block; font-weight: 500; font-variant-numeric: tabular-nums; }
+.day[aria-selected="true"] b { font-weight: 600; }
+.day span { position: absolute; left: 0; right: 0; top: calc(var(--y) + 17px); }
+.day::before { content: ""; position: absolute; left: 50%; top: var(--y); width: 11px; height: 11px; margin: -5.5px; border-radius: 50%; background: radial-gradient(circle at 34% 30%, #f7d6a2, #cf8736 62%, #a5560f); box-shadow: 0 2px 4px -1px rgb(110 50 5 / .4); transition: scale .3s; }
+.day:hover::before { scale: 1.25; }
+.now { position: absolute; width: 27px; height: 27px; margin: -13.5px; border-radius: 50%; background: rgb(255 255 255 / .75); box-shadow: 0 0 0 1.4px #c2621d, 0 0 0 9px rgb(226 150 72 / .16); transition: left .6s cubic-bezier(.3, .8, .2, 1), top .6s cubic-bezier(.3, .8, .2, 1); pointer-events: none; }
+@media (max-width: 639px) { .num { font-size: 64px; } .day { font-size: 11.5px; } }
+@media (prefers-reduced-motion: reduce) { .leaf, .leaf > :nth-child(2) { animation: none; } .now { transition: none; } }

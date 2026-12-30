@@ -63,7 +63,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       const kids = (p: string | null) => all.filter((n) => n.parent_id === p).sort((a, c) => a.position - c.position);
       const deep = (p: string, d: number): any[] => kids(p).flatMap((n) => [headingBlock(cur(n).title, Math.min(3, d)), ...cur(n).blocks, ...deep(n.id, d + 1)]);
       let i = 0; for (const n of kids(null)) { const c = cur(n); const body = [...c.blocks, ...deep(n.id, 2)]; if (!body.length) continue; i++;
-        await sql`insert into articles (slug, search, title, author, body, date, status, issue_id, issue_position) values (${await articleSlug(c.title)}, ${articleSearch({ title: c.title, author: bk.author, body })}, ${c.title}, ${bk.author}, ${JSON.stringify(body)}::jsonb, ${day}, ${bk.status}, ${iss.id}, ${i})`; }
+        await sql`insert into articles (origin, slug, search, title, author, body, date, status, issue_id, issue_position) values ('devotees', ${await articleSlug(c.title)}, ${articleSearch({ title: c.title, author: bk.author, body })}, ${c.title}, ${bk.author}, ${JSON.stringify(body)}::jsonb, ${day}, ${bk.status}, ${iss.id}, ${i})`; }
       await sql`delete from books where id = ${book}`; revalidatePath("/teachings/magazines", "layout"); return done({ ok: true, n: i }); }
   }
   return fail("Unknown action.");
