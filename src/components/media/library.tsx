@@ -3,54 +3,13 @@ import { Pager, usePages } from "@/components/ui/pager";
 /* One library for audio lectures, kīrtanas and videos: filters on the left (each can open into its parts), dense rows on the right. */
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Timer, ArrowUp, ArrowDown, Search, X, ChevronDown, ChevronRight, SlidersHorizontal, FileText, PlayCircle, ArrowDownUp, Rows3, BookOpen, CalendarDays, MapPin, Tag, Mic, TableProperties } from "lucide-react";
-import type { Lecture } from "@/lib/data";
+import { Timer, ArrowUp, ArrowDown, Search, X, ChevronDown, ChevronRight, SlidersHorizontal, FileText, PlayCircle, ArrowDownUp, Rows3, BookOpen, CalendarDays, MapPin, Tag, Mic } from "lucide-react";
 import { PlayButton } from "@/components/lecture";
 import { TextSizeControl, TextScaler } from "@/components/text-scale";
+import { AudioCatalogue } from "./audio-catalogue";
+import { BOOK, GROUPS, LENGTHS, SORTS, date, dur, facetsFor, fold, lengthOf, num, paths, scrLabel, scripturePath, under, type Facet, type MediaItem, type Mode } from "./facets";
+export type { MediaItem, Mode } from "./facets";
 
-export type MediaItem = Lecture & { thumb?: string; singer?: string; author?: string; song?: string; video?: boolean };
-export type Mode = "audio" | "kirtan" | "video";
-const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-const BOOK: Record<string, string> = { SB: "Śrīmad-Bhāgavatam", BG: "Bhagavad-gītā", CC: "Caitanya-caritāmṛta", BS: "Brahma-saṁhitā", NOI: "Nectar of Instruction", ISO: "Śrī Īśopaniṣad" };
-const fold = (s: string) => s.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase();
-
-/** A filter is a tree: each item gives its path (e.g. India › Bhubaneswar). Choosing a branch keeps everything under it. */
-type Facet = { k: string; title: string; open?: boolean; get: (l: MediaItem) => string[] | null; label?: (path: string[]) => string; order?: (a: string, b: string, depth: number) => number };
-const num = (a: string, b: string) => a.localeCompare(b, undefined, { numeric: true });
-function scripturePath(s?: string): string[] | null {
-  if (!s) return null; const [b, a, c] = s.split(" ");
-  if (b === "CC") { const [ch] = (c || "").split("."); return ["CC", a || "—", ...(ch ? [ch] : [])]; }
-  if (!BOOK[b]) return ["Other"];
-  const [x, y] = (a || "").split("."); return b === "SB" ? ["SB", ...(x ? [x] : []), ...(y ? [y] : [])] : [b, ...(x ? [x] : [])];
-}
-const scrLabel = (p: string[]) => { const [b] = p; if (p.length === 1) return BOOK[b] || "Other scriptures"; if (b === "CC") return p.length === 2 ? `${p[1]}-līlā` : `Chapter ${p[2]}`; if (b === "SB") return p.length === 2 ? `Canto ${p[1]}` : `Chapter ${p[2]}`; return `Chapter ${p[1]}`; };
-const LILA = ["Ādi", "Adi", "Madhya", "Antya"];
-/** Length of a recording, in four plain groups. */
-const LENGTHS = ["Under 30 minutes", "30 minutes to 1 hour", "1 to 2 hours", "Over 2 hours"];
-const lengthOf = (sec: number): string[] | null => (!sec ? null : [sec < 1800 ? LENGTHS[0] : sec < 3600 ? LENGTHS[1] : sec < 7200 ? LENGTHS[2] : LENGTHS[3]]);
-
-function facetsFor(mode: Mode, items: MediaItem[]): Facet[] {
-  const f: Facet[] = [
-    { k: "year", title: "Year", open: true, get: (l) => (l.date ? [l.date.slice(0, 4), ...(l.date.length >= 7 ? [l.date.slice(5, 7)] : [])] : ["Undated"]), label: (p) => (p.length === 2 ? MONTHS[Number(p[1]) - 1] : p[0]), order: (a, b, d) => (d === 0 ? (a === "Undated" ? 1 : b === "Undated" ? -1 : b.localeCompare(a)) : a.localeCompare(b)) },
-    { k: "place", title: "Place", open: true, get: (l) => (l.place || l.country ? [l.country || "Unknown country", ...(l.place ? [l.place] : [])] : null), order: (a, b, d) => (d === 0 ? (a === "India" ? -1 : b === "India" ? 1 : a.localeCompare(b)) : a.localeCompare(b)) },
-    { k: "type", title: mode === "kirtan" ? "Kind of song" : "Type", open: true, get: (l) => (l.type ? [l.type] : null) },
-    ...(mode !== "kirtan" ? [{ k: "scripture", title: "Scripture", open: true, get: (l: MediaItem) => scripturePath(l.scripture), label: scrLabel, order: (a: string, b: string, d: number) => (d === 0 ? Object.keys(BOOK).concat("Other").indexOf(a) - Object.keys(BOOK).concat("Other").indexOf(b) : d === 1 && LILA.includes(a) ? LILA.indexOf(a) - LILA.indexOf(b) : num(a, b)) }] : []),
-    ...(mode === "kirtan" ? [{ k: "song", title: "Song", get: (l: MediaItem) => (l.song ? [l.song] : null) }, { k: "author", title: "Written by", get: (l: MediaItem) => (l.author ? [l.author] : null) }, { k: "singer", title: "Sung by", get: (l: MediaItem) => (l.singer ? [l.singer] : null) }] : []),
-    { k: "series", title: mode === "video" ? "Channel / series" : "Series", get: (l) => (l.series ? [l.series] : null) },
-    { k: "topic", title: "Topic", get: (l) => (l.topics?.length ? l.topics.map((t) => t) : null) },
-    { k: "language", title: "Language", get: (l) => (l.languages?.length ? [l.languages[0]] : null) },
-    { k: "length", title: "Length", open: true, get: (l) => lengthOf(l.duration), order: (a, b) => LENGTHS.indexOf(a) - LENGTHS.indexOf(b) },
-  ];
-  return f.filter((x) => items.some((l) => x.get(l)));
-}
-/** Topics are many values per item; every other facet is one path. */
-const paths = (fc: Facet, l: MediaItem): string[][] => { const v = fc.get(l); if (!v) return []; return fc.k === "topic" ? v.map((t) => [t]) : [v]; };
-const under = (p: string[], sel: string[]) => sel.every((s, i) => p[i] === s);
-
-const SORTS = [["new", "Newest first"], ["old", "Oldest first"], ["title", "Title A–Z"], ["long", "Longest first"], ["short", "Shortest first"]] as const;
-const GROUPS = [["none", "No grouping"], ["year", "By year"], ["place", "By place"], ["scripture", "By scripture"]] as const;
-const dur = (s: number) => (!s ? "" : s >= 3600 ? `${Math.floor(s / 3600)}:${String(Math.floor((s % 3600) / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`);
-const date = (d: string) => { if (!d) return "Undated"; const [y, m, dd] = d.split("-").map(Number); return dd ? `${dd} ${MONTHS[m - 1].slice(0, 3)} ${y}` : m ? `${MONTHS[m - 1].slice(0, 3)} ${y}` : String(y); };
 
 function AdvancedLibrary({ items, mode }: { items: MediaItem[]; mode: Mode }) {
   const facets = useMemo(() => facetsFor(mode, items), [mode, items]);
@@ -92,7 +51,7 @@ function AdvancedLibrary({ items, mode }: { items: MediaItem[]; mode: Mode }) {
       </div>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 pb-1">
         <p className="whitespace-nowrap text-[13px] text-ink-3"><b className="font-medium text-ink">{list.length.toLocaleString()}</b> {noun}</p>
-        <span className="flex max-w-full items-center gap-1.5 overflow-x-auto [scrollbar-width:none]">{mode === "audio" && <Link href="/teachings/audio/chart" title="Every recording on one page, year by year" className="flex h-8 items-center gap-1.5 rounded-lg border border-line bg-white px-2.5 text-[12.5px] text-ink-2 hover:border-line-strong hover:text-ink" aria-label="Systematic chart"><TableProperties size={14} /><span className="max-sm:hidden">Systematic chart</span></Link>}<Pick icon={Rows3} value={group} onChange={(v) => setGroup(v as any)} options={GROUPS.filter(([g]) => g !== "scripture" || mode !== "kirtan")} /><Pick icon={ArrowDownUp} value={sort} onChange={(v) => setSort(v as any)} options={SORTS} /></span>
+        <span className="flex max-w-full items-center gap-1.5 overflow-x-auto [scrollbar-width:none]"><Pick icon={Rows3} value={group} onChange={(v) => setGroup(v as any)} options={GROUPS.filter(([g]) => g !== "scripture" || mode !== "kirtan")} /><Pick icon={ArrowDownUp} value={sort} onChange={(v) => setSort(v as any)} options={SORTS} /></span>
       </div>
       <div ref={AP.top} />
       {mode !== "video" && list.length > 0 && <div className="hidden grid-cols-[32px_minmax(0,1fr)_110px_150px_110px_64px] gap-x-3 border-b border-line py-2 text-[12px] font-medium text-ink-3 md:grid"><span /><SortHead on={sort === "title"} onClick={() => setSort("title")}>Title</SortHead><SortHead on={sort === "new" || sort === "old"} dir={sort === "old" ? "up" : "down"} onClick={() => setSort(sort === "new" ? "old" : "new")}>Date</SortHead><span>Place</span><span>Verse</span><SortHead right on={sort === "long" || sort === "short"} dir={sort === "short" ? "up" : "down"} onClick={() => setSort(sort === "long" ? "short" : "long")}>Length</SortHead></div>}
@@ -204,7 +163,7 @@ export function MediaLibrary({ items, mode }: { items: MediaItem[]; mode: Mode }
         </div>
         <TextSizeControl big />
       </div>
-      <div id="audio-lib">{view === "basic" ? <BasicAudio items={items} /> : <AdvancedLibrary items={items} mode={mode} />}</div>
+      <div id="audio-lib">{view === "basic" ? <BasicAudio items={items} /> : <AudioCatalogue items={items} />}</div>
       <TextScaler selector="#audio-lib" />
     </>
   );

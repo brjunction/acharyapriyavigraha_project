@@ -1089,3 +1089,14 @@ html.tj-immersive body { overflow: hidden; }
 html:has(.dl[open]) { overflow: hidden; }
 @media (max-width: 639px) { .dl { margin: auto 0 0; width: 100vw; max-width: none; max-height: 86dvh; border-radius: 20px 20px 0 0; } }
 @media (prefers-reduced-motion: reduce) { .dl[open] { animation: none; } }
+
+/* Audio lectures, Advanced (media/audio-catalogue.tsx) */
+@keyframes ac-drop { from { opacity: 0; transform: translateY(-6px); } }
+@keyframes ac-rise { from { transform: translateY(100%); } }
+@keyframes ac-grow { from { transform: scaleY(0); } }
+@keyframes ac-fade { from { opacity: 0; } }
+.ac-panel { animation: ac-drop .2s cubic-bezier(.2,.7,.2,1); }
+.ac-sheet { animation: ac-rise .32s cubic-bezier(.2,.8,.2,1); }
+.ac-veil { animation: ac-fade .25s ease-out; }
+.ac-bar { transform-origin: bottom; animation: ac-grow .45s cubic-bezier(.2,.8,.2,1) backwards; }
+@media (prefers-reduced-motion: reduce) { .ac-panel, .ac-sheet, .ac-veil, .ac-bar { animation: none; } }
