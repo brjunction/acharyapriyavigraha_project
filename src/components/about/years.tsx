@@ -16,7 +16,7 @@ export function Years({ images, name }: { images: Img[]; name: string }) {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={x.url} alt={name} loading="lazy" />
         </button>))}</div>)}</div>
-      {at !== null && <Viewer images={images} at={at} setAt={setAt} about={{ title: name }} />}
+      {at !== null && <Viewer images={images} at={at} setAt={setAt} about={{ title: name }} name="haladhara-swami-guru-maharaja" />}
     </>
   );
 }
