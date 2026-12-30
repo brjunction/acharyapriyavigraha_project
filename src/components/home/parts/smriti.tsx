@@ -51,7 +51,6 @@ export function SmritiHome() {
             <span aria-hidden className={s.smSun}><svg viewBox="-100 -100 200 200"><circle r="98.5" fill="none" stroke="#e3a45c" strokeWidth="1.3" strokeLinecap="round" strokeDasharray=".1 5" /></svg></span>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/photos/gurudeva-cut-garland-sm.webp" srcSet="/photos/gurudeva-cut-garland-sm.webp 723w, /photos/gurudeva-cut-garland.webp 1446w" sizes="(min-width: 1024px) 500px, 330px" width={1446} height={1118} alt="Śrīla Gurudeva, smiling, with a flower garland" loading="lazy" />
-            <span aria-hidden className={s.smMist} />
           </div>
           {col(RIGHT, true)}
         </div>

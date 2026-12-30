@@ -14,10 +14,9 @@
 .smStage { position: relative; margin-top: 26px; }
 .smThreads { display: none; }
 .smHim { position: relative; width: min(88vw, 340px); margin: 0 auto 26px; padding-top: 34px; }
-.smHim img { position: relative; display: block; width: 100%; height: auto; -webkit-mask-image: linear-gradient(#000 74%, transparent 98%); mask-image: linear-gradient(#000 74%, transparent 98%); }
+.smHim img { position: relative; display: block; width: 100%; height: auto; -webkit-mask-image: linear-gradient(#000 62%, rgb(0 0 0 / .82) 72%, rgb(0 0 0 / .42) 84%, rgb(0 0 0 / .12) 93%, transparent 99%); mask-image: linear-gradient(#000 62%, rgb(0 0 0 / .82) 72%, rgb(0 0 0 / .42) 84%, rgb(0 0 0 / .12) 93%, transparent 99%); }
 .smSun { position: absolute; left: 50%; top: 0; width: 88%; aspect-ratio: 1; translate: -50% 0; border-radius: 50%; background: radial-gradient(circle at 50% 38%, #fffdf6 0%, #ffe6b4 46%, #f9c27c 84%, #f5b266 100%); box-shadow: 0 0 0 12px rgb(255 255 255 / .35), 0 30px 70px -20px rgb(214 122 34 / .45); }
 .smSun svg { position: absolute; inset: -22px; }
-.smMist { position: absolute; inset: auto -18% -16px; height: 34%; background: url(/home/cloud-sea.webp) 50% 100% / 190% auto no-repeat; filter: saturate(.5) brightness(1.06); -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); }
 .smStage { display: flex; flex-direction: column; } .smHim { order: -1; }
 .smCol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 10px; }
 .smCol + .smCol, .smHim + .smCol { margin-top: 20px; }
