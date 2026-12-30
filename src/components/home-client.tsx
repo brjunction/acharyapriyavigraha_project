@@ -42,52 +42,51 @@ const QUICK = [["/teachings/audio", Headphones, "Audio"], ["/teachings/videos", 
 const STARS: [number, number, number, number?][] = [[3, 12, 1.2, 5], [8, 38, .9], [12, 6, 1.6, 7], [17, 24, .9], [22, 9, 1.1, 4.5], [28, 52, .8], [32, 4, 1.3, 6], [37, 18, .9], [42, 8, 1.7, 5.5], [46, 31, .9, 4], [50, 14, 1.1], [54, 4, .9, 6.5], [57, 27, 1.2, 5], [59, 46, .9], [5, 70, .8], [62, 10, 1, 7.5], [68, 5, .8], [90, 7, 1.3, 4.8], [94, 19, .9], [97, 33, 1.4, 6.2], [98.5, 52, 1, 5.2], [86, 3, .9], [99, 9, .8], [35, 72, .8], [53, 62, 1, 6.8]];
 
 /** The first screen. The ācārya is likened to the bright moon, who brings light into this dark world: so a great moon stands
-    behind Śrīla Gurudeva in a dark saffron night, and its light grows and fades like a breath. The boxes with words are creamy,
-    as the clouds are. A very little cloud beneath him hides where the photograph ends. His picture itself never moves. */
+    behind Śrīla Gurudeva in a dark saffron night, and its light grows and fades like a breath. The words stand on clean cream. A very little cloud beneath him hides where the photograph ends. His picture itself never moves. */
 export function Hero() {
-  const line = "relative inline-flex h-9 items-center justify-center gap-2 rounded-full border border-[#ffe3b4] bg-[linear-gradient(180deg,#fffaf0,#ffefd6)] pl-1.5 pr-5 text-[12.5px] font-semibold text-[#4a1a00] transition hover:-translate-y-0.5 hover:border-[#ffd08a] sm:justify-start";
+  const line = "relative inline-flex h-9 items-center justify-center gap-2 rounded-full border border-[#f0d3a8] bg-[linear-gradient(180deg,#ffffff,#fffaf1)] pl-1.5 pr-5 text-[12.5px] font-semibold text-[#4a1a00] transition hover:-translate-y-0.5 hover:border-[#ffd08a] sm:justify-start";
   const word = (w: string, d: number, gold = "") => <span key={w} className="hm-word mr-[0.24em]" style={{ animationDelay: `${0.7 + d}s` }}><span className={`hm-lit ${gold}`} style={{ "--l": `${4.6 + d}s` } as React.CSSProperties}>{w}</span></span>;
   return (
     <section className="hm-ground relative isolate overflow-hidden">
-      <svg aria-hidden className="hm-stars h-[70%] w-full" fill="#ffeccb">{STARS.map(([x, y, r, t]) => <circle key={x} cx={`${x}%`} cy={`${y}%`} r={r} opacity={0.25 + r * 0.2} className={t ? "hm-tw" : undefined} style={t ? { "--t": `${t}s`, "--l": `-${x % 7}s` } as React.CSSProperties : undefined} />)}</svg>
+      <svg aria-hidden className="hm-stars w-full" fill="#ffeccb">{STARS.map(([x, y, r, t]) => <circle key={x} cx={`${x}%`} cy={`${y}%`} r={r} opacity={0.25 + r * 0.2} className={t ? "hm-tw" : undefined} style={t ? { "--t": `${t}s`, "--l": `-${x % 7}s` } as React.CSSProperties : undefined} />)}</svg>
       <div className="mx-auto grid max-w-[1240px] grid-cols-[minmax(0,1fr)] content-center items-center gap-16 px-7 pb-40 pt-16 min-h-0 lg:max-w-[1240px]  sm:gap-10 sm:px-10 lg:px-6 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)] lg:min-h-[min(calc(100svh-58px),900px)] lg:content-stretch lg:gap-16 lg:pb-0 lg:pt-0">
         <div className="relative z-10 order-2 hf-text text-center lg:order-1 lg:pb-[clamp(84px,16svh,160px)] lg:pt-8 lg:text-left">
-          <span aria-hidden className="hm-cream" />
-          <span className="hf-pill hm-clear hm-rim relative inline-flex items-center gap-2.5 rounded-full border border-[#ffe3b4] bg-[linear-gradient(180deg,#fffaf0,#ffefd6)] py-1 pl-2.5 pr-4 text-[11.5px] font-semibold leading-snug text-[#4a1a00] shadow-[0_10px_30px_-14px_rgba(20,6,0,.7)] sm:gap-3 sm:py-1.5 sm:pr-5 sm:text-[12px] lg:text-[12.5px]">
+          
+          <span className="hf-pill hm-clear hm-rim relative inline-flex items-center gap-2.5 rounded-full border border-[#f0d3a8] bg-[linear-gradient(180deg,#ffffff,#fffaf1)] py-1 pl-2.5 pr-4 text-[11.5px] font-semibold leading-snug text-[#4a1a00] shadow-[0_10px_26px_-16px_rgba(120,60,10,.5)] sm:gap-3 sm:py-1.5 sm:pr-5 sm:text-[12px] lg:text-[12.5px]">
             <span role="img" aria-label="ISKCON" className="block h-6 w-[30px] shrink-0 bg-[#a8480f] sm:h-7 sm:w-[34px]" style={{ WebkitMask: "url(/iskcon-mask.png) center / contain no-repeat", mask: "url(/iskcon-mask.png) center / contain no-repeat" }} />
             <span aria-hidden className="h-4 w-px shrink-0 bg-[#c98a4a]/50" />
             The Authorized Archive of Śrīla Gurudeva
           </span>
           {/* His name, set after a fine gold rule */}
           <p className="hm-clear mt-7 flex items-center justify-center gap-2.5 lg:justify-start" style={{ animationDelay: ".2s" }}>
-            <span aria-hidden className="hm-rule h-px w-4 shrink-0 origin-right bg-gradient-to-r from-transparent to-[#ffc65e] sm:w-10" />
-            <span className="text-[#ffc65e] text-[10px] font-semibold uppercase tracking-[0.08em] min-[400px]:text-[11px] sm:text-[12.5px] sm:tracking-[0.16em]">Śrī Śrīmad Gour Govinda Swāmī Gurudeva</span>
-            <span aria-hidden className="hm-rule h-px w-4 shrink-0 origin-left bg-gradient-to-l from-transparent to-[#ffc65e] sm:w-10 lg:hidden" />
+            <span aria-hidden className="hm-rule h-px w-4 shrink-0 origin-right bg-gradient-to-r from-transparent to-[#c2621d] sm:w-10" />
+            <span className="text-[#a8430a] text-[10px] font-semibold uppercase tracking-[0.08em] min-[400px]:text-[11px] sm:text-[12.5px] sm:tracking-[0.16em]">Śrī Śrīmad Gour Govinda Swāmī Gurudeva</span>
+            <span aria-hidden className="hm-rule h-px w-4 shrink-0 origin-left bg-gradient-to-l from-transparent to-[#c2621d] sm:w-10 lg:hidden" />
           </p>
           {/* the motto of Taptajīvanam: tapta-jīvanam, life for those who suffer */}
           <h1 className="relative mt-5 text-[26px] min-[400px]:text-[27px] font-semibold leading-[1.2] tracking-[-0.03em] text-ink sm:mt-5 sm:text-[34px] lg:text-[37px] 2xl:text-[41px] hf-title">
             {["Life", "for", "Those", "Aggrieved"].map((w, i) => word(w, i * 0.17))}<br className="max-sm:hidden" />
             {["Within", "This"].map((w, i) => word(w, 0.4 + i * 0.17))}<span className="whitespace-nowrap">{["Material", "World"].map((w, i) => word(w, 0.78 + i * 0.2, "hm-gold"))}</span>
           </h1>
-          <p className="hm-clear mx-auto mt-5 max-w-[32rem] text-[13.5px] leading-[1.75] text-[#fdeedb] sm:text-[14px] lg:mx-0 lg:mt-6 lg:text-[14.5px] 2xl:text-[15px]" style={{ animationDelay: "1.1s" }}>
+          <p className="hm-clear mx-auto mt-5 max-w-[32rem] text-[13.5px] leading-[1.75] text-[#5c4030] sm:text-[14px] lg:mx-0 lg:mt-6 lg:text-[14.5px] 2xl:text-[15px]" style={{ animationDelay: "1.1s" }}>
             One digital home for the whole legacy of Śrīla Gurudeva: his words, his writings, his life and the memories of those who loved him, preserved with care for every searching heart.
           </p>
           {/* a dock of quick ways in: still by itself, an icon lifts only when pointed at, pressed or focused */}
-          <nav aria-label="Quick links" style={{ animationDelay: "1.2s" }} className="hf-dock hm-clear mx-auto mt-8 grid max-w-[31rem] grid-cols-6 divide-x divide-[#e9cfa4]/70 overflow-hidden rounded-2xl bg-[linear-gradient(180deg,#fffaf0,#ffeed3)] shadow-[0_22px_44px_-22px_rgba(20,6,0,.8)] ring-1 ring-[#ffe3b4] lg:mx-0">
+          <nav aria-label="Quick links" style={{ animationDelay: "1.2s" }} className="hf-dock hm-clear mx-auto mt-8 grid max-w-[31rem] grid-cols-6 divide-x divide-[#e9cfa4]/70 overflow-hidden rounded-2xl bg-[linear-gradient(180deg,#ffffff,#fffaf1)] shadow-[0_20px_40px_-26px_rgba(120,60,10,.6)] ring-1 ring-[#f0d3a8] lg:mx-0">
             {QUICK.map(([h, I, l], i) => (
               <Link key={h} href={h} style={{ "--d": `${1.35 + i * 0.08}s` } as React.CSSProperties} className="hm-dock group/d flex flex-col items-center gap-1.5 px-1 py-2.5 text-[11px] font-semibold text-[#4a1a00] transition hover:bg-[#ffe2b5]/60 hover:text-[#2e1000] sm:text-[11.5px]">
                 <I size={17} strokeWidth={1.8} className="text-[#b0500f] transition duration-300 group-hover/d:-translate-y-0.5 group-hover/d:scale-110 group-focus-visible/d:-translate-y-0.5 group-active/d:scale-95" />{l}
               </Link>))}
           </nav>
           <div className="hf-ways hm-clear mx-auto mt-6 grid max-w-[31rem] grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:justify-center lg:mx-0 lg:justify-start" style={{ animationDelay: "1.45s" }}>
-            <Link href="/teachings/audio" className="hm-warm group/b relative inline-flex h-9 items-center justify-center gap-2 rounded-full bg-[linear-gradient(135deg,#ffd76a,#f0a23c)] pl-1.5 pr-5 text-[12.5px] font-semibold text-[#4a1a00] shadow-[0_14px_30px_-12px_rgba(240,162,60,.65)] ring-1 ring-[#f0b85a]/60 transition hover:-translate-y-0.5 sm:justify-start"><span className="flex size-7 items-center justify-center rounded-full bg-[#4a1a00]/12"><Headphones size={15} /></span><span className="sm:hidden">Listen</span><span className="max-sm:hidden">Listen to His Lectures</span></Link>
+            <Link href="/teachings/audio" className="hm-warm group/b relative inline-flex h-9 items-center justify-center gap-2 rounded-full bg-[linear-gradient(120deg,#c65d14,#a8430a_45%,#7a2f02)] pl-1.5 pr-5 text-[12.5px] font-semibold text-white shadow-[0_14px_30px_-12px_rgba(122,47,2,.7)] ring-1 ring-[#a8430a]/40 transition hover:-translate-y-0.5 sm:justify-start"><span className="flex size-7 items-center justify-center rounded-full bg-white/18"><Headphones size={15} /></span><span className="sm:hidden">Listen</span><span className="max-sm:hidden">Listen to His Lectures</span></Link>
             <Link href="/teachings/books" className={`hm-lift ${line}`}><span className="flex size-7 items-center justify-center rounded-full bg-[#b0500f]/12"><BookOpen size={15} /></span><span className="sm:hidden">Read</span><span className="max-sm:hidden">Read His Books</span></Link>
             {WEBFOLIO && <Link href="/webfolio" className={`${line} col-span-2`}><span className="flex size-7 items-center justify-center rounded-full bg-[#c2621d]/12"><ScrollText size={15} /></span>Digital WebFolio</Link>}
           </div>
         </div>
         {/* the whole photograph of his body, never cropped; his seat rests in the clouds */}
         <div className="order-1 flex justify-center self-end lg:order-2 lg:justify-end"><div className="relative w-fit lg:mb-[clamp(64px,11svh,110px)]">
-          <span aria-hidden className="hm-night" /><span aria-hidden className="hm-light" /><span aria-hidden className="hm-moon" />
+          <span aria-hidden className="hm-light" /><span aria-hidden className="hm-moon" />
           <span aria-hidden className="hm-far" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/photos/gurudeva-harikatha-3.webp" srcSet="/photos/gurudeva-harikatha-3-sm.webp 850w, /photos/gurudeva-harikatha-3.webp 1700w" sizes="(min-width: 1024px) 520px, 70vw" alt="Śrīla Gurudeva speaking hari-kathā, his finger raised, the open book before him" width={1700} height={2295} fetchPriority="high" className="hm-him relative h-auto w-auto max-w-full max-h-[47svh] lg:max-h-[min(calc(100svh-206px),660px)]" />
