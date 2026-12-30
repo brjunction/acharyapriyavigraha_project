@@ -865,7 +865,7 @@ html.tj-immersive body { overflow: hidden; }
 .hm-tw { animation: hm-tw var(--t, 5s) ease-in-out var(--l, 0s) infinite alternate; }
 @keyframes hm-tw { from { opacity: .16; } to { opacity: .95; } }
 /* a soft creamy light behind the words, without an edge */
-.hm-cream { position: absolute; z-index: -4; left: 50%; top: 47%; width: 150%; height: 150%; translate: -50% -50%; background: radial-gradient(closest-side, rgba(255,196,120,.14) 0%, rgba(255,184,104,.09) 38%, rgba(255,172,90,.035) 70%, transparent 100%); pointer-events: none; }
+.hm-cream { position: absolute; z-index: -4; left: 50%; top: 47%; width: 150%; height: 150%; translate: -50% -50%; background: radial-gradient(closest-side, rgba(255,222,176,.17) 0%, rgba(255,208,150,.11) 38%, rgba(255,190,116,.045) 70%, transparent 100%); pointer-events: none; }
 .hm-night, .hm-light { position: absolute; left: 50%; top: 41%; aspect-ratio: 1; translate: -50% -50%; pointer-events: none; }
 .hm-night { z-index: -4; width: 330%; background: radial-gradient(closest-side, rgba(24,8,8,.92) 0%, rgba(27,9,6,.78) 36%, rgba(32,11,5,.36) 62%, rgba(38,14,5,.10) 84%, transparent 100%); }
 /* the moonlight: it grows and fades, slowly, like a breath; the moon's own face brightens with it */
@@ -882,7 +882,8 @@ html.tj-immersive body { overflow: hidden; }
 .hm-strip { position: absolute; left: 0; bottom: 0; background: 0 100% / 16.6667% 100% repeat-x; clip-path: inset(2px 0 0); animation: hm-strip 420s linear infinite; }
 @keyframes hm-strip { from { transform: translateX(-16.6667%); } }
 .hm-far, .hm-near { position: absolute; pointer-events: none; left: 50%; translate: -50% 0; width: 100vw; overflow: hidden; }
-.hm-far .hm-strip { height: 100%; aspect-ratio: 14400 / 420; background-image: url(/home/dusk-far.webp); }
+.hm-far::before { content: ""; position: absolute; left: 0; bottom: 6%; height: 100%; aspect-ratio: 14400 / 420; translate: -6.5% 0; background: url(/home/dusk-rose.webp) 0 100% / 16.6667% 100% repeat-x; opacity: .9; }
+.hm-far .hm-strip { height: 76%; aspect-ratio: 14400 / 420; background-image: url(/home/dusk-far.webp); }
 .hm-near .hm-strip { height: 100%; aspect-ratio: 14400 / 377; background-image: url(/home/dusk-near.webp); animation: none; }
 .hm-far { z-index: -1; bottom: -18px; height: 168px; -webkit-mask: linear-gradient(#000 62%, transparent); mask: linear-gradient(#000 62%, transparent); }
 .hm-near { --fade: linear-gradient(#000 26%, rgba(0,0,0,.86) 38%, rgba(0,0,0,.6) 52%, rgba(0,0,0,.32) 67%, rgba(0,0,0,.12) 82%, transparent 98%); bottom: -118px; height: 186px; -webkit-mask: var(--fade); mask: var(--fade); }
@@ -896,9 +897,9 @@ html.tj-immersive body { overflow: hidden; }
   /* on a laptop one bank of cloud runs the whole width of the screen */
   .hm-slim { display: none; } .hm-wide { display: block; }
   .hm-ground::after { content: ""; position: absolute; z-index: 1; inset: auto 0 0; height: 30px; background: linear-gradient(transparent, #fff 88%); pointer-events: none; }
-  .hm-wide.hm-far { bottom: 0; height: clamp(120px, 24%, 210px); -webkit-mask: none; mask: none; }
+  .hm-wide.hm-far { bottom: 0; height: clamp(150px, 29%, 270px); -webkit-mask: none; mask: none; }
   .hm-wide.hm-far .hm-strip { animation-direction: reverse; }
-  .hm-wide.hm-near { z-index: 1; bottom: 0; height: clamp(88px, 16.5%, 142px); -webkit-mask: none; mask: none; }
+  .hm-wide.hm-near { z-index: 1; bottom: 0; height: clamp(104px, 18.5%, 172px); -webkit-mask: none; mask: none; }
 }
 @media (min-width: 1536px) and (min-height: 830px) { .hm-moon { width: 114%; left: 55%; margin: -57% 0 0 -57%; } .hm-night, .hm-light { left: 55%; } .hm-light { width: 204%; } }
 @media (min-width: 1024px) and (max-width: 1279.98px) { .hm-veil { display: none; } .hm-night, .hm-light { left: 60%; } .hm-light { width: 176%; } .hm-moon { width: 104%; left: 60%; margin: -52% 0 0 -52%; } }

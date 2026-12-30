@@ -54,7 +54,7 @@ export async function GurudevaOverview({ counts }: { counts: Record<string, numb
                   <img key={f} src={`${G}/${f}.webp`} alt="" loading="lazy" className={`h-full min-h-0 w-full object-cover ${c}`} style={{ objectPosition: at }} />))}
               </span>
             </Door>
-            <Door className="lg:col-span-4" ratio="aspect-square lg:aspect-auto lg:h-[300px]" href="/gurudeva/smriti-bhavan" name="Smṛti Bhavan" desc="His belongings and everything related to him"><Shot src="/smriti/front.webp" at="52% 50%" /></Door>
+            <Door className="lg:col-span-4" ratio="aspect-square lg:aspect-auto lg:h-[300px]" href="/gurudeva/smriti-bhavan" name="Smṛti Bhavan" desc="His belongings and everything related to him"><Shot src="/photos/menu-smriti.webp" at="52% 50%" /></Door>
             <Door className="lg:col-span-3" ratio="aspect-square lg:aspect-auto lg:h-[300px]" href="/gurudeva/pastimes-and-glorifications" name="Pastimes & Glorifications" desc="Those who knew him remember and glorify him"><Shot src={`${G}/234.webp`} at="50% 38%" /></Door>
           </div>
         </Group>
