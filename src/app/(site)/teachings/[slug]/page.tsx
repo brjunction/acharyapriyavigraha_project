@@ -13,7 +13,7 @@ import { VideosShell } from "@/components/media/video-page";
 export const revalidate = 300;
 
 export function generateStaticParams() {
-  return MENUS.flatMap((m) => m.groups.flatMap((g) => g.links)).map((l) => l.href).filter((h) => h.startsWith("/teachings/") && h.split("/").length === 3 && !["timeline", "letters", "gallery", "diaries", "audio", "quotes"].includes(h.split("/")[2])).map((h) => ({ slug: h.split("/")[2] }));
+  return MENUS.flatMap((m) => m.groups.flatMap((g) => g.links)).map((l) => l.href).filter((h) => h.startsWith("/teachings/") && h.split("/").length === 3 && !["timeline", "letters", "gallery", "diaries", "audio", "quotes", "instructions", "desires", "nectar-drops", "verses", "stories", "analogies", "questions-and-answers"].includes(h.split("/")[2])).map((h) => ({ slug: h.split("/")[2] }));
 }
 export const dynamicParams = true;
 

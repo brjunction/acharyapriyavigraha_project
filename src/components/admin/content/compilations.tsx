@@ -7,26 +7,28 @@ import { LecturePicker, TopicsInput } from "./shared";
 
 /** Every kind of compilation and which fields it uses. */
 export const KINDS: { k: string; label: string; one: string; icon: any; fields: string[]; route: string }[] = [
-  { k: "quote", label: "Quotes", one: "quote", icon: Quote, fields: ["text", "source", "lecture", "verse_ref", "topics"], route: "/teachings/quotes" },
+  { k: "quote", label: "Quotes", one: "quote", icon: Quote, fields: ["text", "source", "source_url", "lecture", "verse_ref", "topics"], route: "/teachings/quotes" },
   { k: "verse", label: "Verses", one: "verse", icon: ScrollText, fields: ["verse_ref", "original", "transliteration", "translation", "text", "lecture", "topics"], route: "/teachings/verses" },
-  { k: "story", label: "Stories & anecdotes", one: "story", icon: BookHeart, fields: ["title", "text", "source", "lecture", "topics"], route: "/teachings/stories" },
-  { k: "instruction", label: "Instructions", one: "instruction", icon: ListChecks, fields: ["text", "source", "lecture", "topics"], route: "/teachings/instructions" },
-  { k: "desire", label: "Desires", one: "desire", icon: Flower2, fields: ["text", "source", "lecture", "topics"], route: "/teachings/desires" },
-  { k: "nectar", label: "Nectar drops", one: "nectar drop", icon: Droplet, fields: ["text", "source", "lecture", "day", "topics"], route: "/teachings/nectar-drops" },
-  { k: "analogy", label: "Analogies", one: "analogy", icon: Lightbulb, fields: ["title", "text", "source", "lecture", "topics"], route: "/teachings/analogies" },
-  { k: "qa", label: "Questions & answers", one: "question", icon: MessageCircleQuestion, fields: ["title", "text", "source", "lecture", "topics"], route: "/teachings/questions-and-answers" },
+  { k: "story", label: "Stories & anecdotes", one: "story", icon: BookHeart, fields: ["title", "text", "source", "source_url", "lecture", "topics"], route: "/teachings/stories" },
+  { k: "instruction", label: "Instructions", one: "instruction", icon: ListChecks, fields: ["text", "source", "source_url", "lecture", "topics"], route: "/teachings/instructions" },
+  { k: "desire", label: "Desires", one: "desire", icon: Flower2, fields: ["text", "source", "source_url", "lecture", "topics"], route: "/teachings/desires" },
+  { k: "nectar", label: "Nectar drops", one: "nectar drop", icon: Droplet, fields: ["text", "source", "source_url", "lecture", "day", "topics"], route: "/teachings/nectar-drops" },
+  { k: "analogy", label: "Analogies", one: "analogy", icon: Lightbulb, fields: ["title", "text", "source", "source_url", "lecture", "topics"], route: "/teachings/analogies" },
+  { k: "qa", label: "Questions & answers", one: "question", icon: MessageCircleQuestion, fields: ["title", "text", "source", "source_url", "lecture", "topics"], route: "/teachings/questions-and-answers" },
   { k: "memory", label: "Memories", one: "memory", icon: HeartHandshake, fields: ["title", "text", "author", "date", "topics"], route: "/gurudeva/memories" },
   { k: "glorification", label: "Glorifications", one: "glorification", icon: Gift, fields: ["title", "text", "author", "date", "topics"], route: "/gurudeva/glorifications" },
 ];
-const LBL: Record<string, string> = { title: "Title", text: "Text", source: "Source (lecture, place, date)", verse_ref: "Verse reference", original: "Original verse", transliteration: "Transliteration", translation: "Translation", author: "Offered by", date: "Date" };
-type R = { id: string; kind: string; title: string; text: string; source: string | null; verse_ref: string | null; author: string | null; date: string | null; topics: string[]; status: string; lecture: string | null; at_sec: number | null };
+const LBL: Record<string, string> = { title: "Title", text: "Text", source: "Source (book or lecture)", source_url: "Link to read it in full", verse_ref: "Verse reference", original: "Original verse", transliteration: "Transliteration", translation: "Translation", author: "Offered by", date: "Date" };
+type R = { id: string; slug?: string; kind: string; title: string; text: string; source: string | null; verse_ref: string | null; author: string | null; date: string | null; topics: string[]; status: string; lecture: string | null; at_sec: number | null };
 
+type Named = { name: string; n: number };
 export function CompilationsPanel() {
   const [kind, setKind] = useState("quote"); const def = KINDS.find((x) => x.k === kind)!;
   const [q, setQ] = useState(""); const [qq, setQq] = useState(""); const t = useRef<any>(null); const [page, setPage] = useState(1);
-  const [data, setData] = useState<{ rows: R[]; total: number; kinds: { kind: string; n: number }[] } | null>(null);
+  const [data, setData] = useState<{ rows: R[]; total: number; kinds: { kind: string; n: number }[]; topics: Named[]; sources: Named[]; demo: number } | null>(null);
+  const none = { topic: "", source: "", status: "", missing: "", sort: "" }; const [f, setF] = useState(none); const pick = (k: keyof typeof none, v: string) => { setF((p) => ({ ...p, [k]: v })); setPage(1); setSel(new Set()); };
   const [edit, setEdit] = useState<string | null>(null); const [sel, setSel] = useState<Set<string>>(new Set()); const [imp, setImp] = useState(false);
-  const load = useCallback(() => { const u = new URLSearchParams({ kind, page: String(page), ...(q && { q }) }); api(`/api/admin/excerpts?${u}`).then(setData).catch((e) => toast(e.message, true)); }, [kind, q, page]);
+  const load = useCallback(() => { const u = new URLSearchParams({ kind, page: String(page), ...(q && { q }), ...Object.fromEntries(Object.entries(f).filter(([, v]) => v)) }); api(`/api/admin/excerpts?${u}`).then(setData).catch((e) => toast(e.message, true)); }, [kind, q, page, f]);
   useEffect(() => { load(); }, [load]);
   const n = (k: string) => data?.kinds.find((x) => x.kind === k)?.n || 0;
   const bulk = async (b: any, m: string) => { await api("/api/admin/excerpts/bulk", "POST", { ids: [...sel], ...b }).then(() => { toast(m); setSel(new Set()); load(); }).catch((e) => toast(e.message, true)); };
@@ -36,24 +38,34 @@ export function CompilationsPanel() {
         <Btn onClick={() => setImp(true)}><Upload />Import</Btn><Btn kind="primary" onClick={() => setEdit("new")}><Plus />Add a {def.one}</Btn>
       </PageHeader>
       <div className="grid gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
-        <nav className="space-y-0.5">{KINDS.map((x) => <button key={x.k} onClick={() => { setKind(x.k); setPage(1); setSel(new Set()); }} className={cn("flex h-9 w-full items-center gap-2 rounded-md px-2.5 text-[13px]", kind === x.k ? "bg-zinc-100 font-medium text-zinc-950" : "text-zinc-600 hover:bg-zinc-50")}><x.icon className="size-4 text-zinc-500" /><span className="flex-1 text-left">{x.label}</span><span className="text-[11.5px] tabular-nums text-zinc-400">{n(x.k) || ""}</span></button>)}</nav>
+        <nav className="space-y-0.5">{KINDS.map((x) => <button key={x.k} onClick={() => { setKind(x.k); setPage(1); setF(none); setSel(new Set()); }} className={cn("flex h-9 w-full items-center gap-2 rounded-md px-2.5 text-[13px]", kind === x.k ? "bg-zinc-100 font-medium text-zinc-950" : "text-zinc-600 hover:bg-zinc-50")}><x.icon className="size-4 text-zinc-500" /><span className="flex-1 text-left">{x.label}</span><span className="text-[11.5px] tabular-nums text-zinc-400">{n(x.k) || ""}</span></button>)}</nav>
         <div>
           <div className="mb-3 relative"><Search className="absolute left-2.5 top-2.5 size-4 text-zinc-400" /><Input value={qq} onChange={(e) => { setQq(e.target.value); clearTimeout(t.current); t.current = setTimeout(() => { setQ(e.target.value); setPage(1); }, 300); }} placeholder={`Search ${def.label.toLowerCase()} (no diacritics needed)`} className="pl-8" /></div>
+          <div className="mb-3 flex flex-wrap items-center gap-2">
+            <Select aria-label="Topic" className="!h-8 !w-44" value={f.topic} onChange={(e) => pick("topic", e.target.value)}><option value="">All topics</option>{data?.topics?.map((x) => <option key={x.name} value={x.name}>{x.name} ({x.n})</option>)}</Select>
+            <Select aria-label="Source" className="!h-8 !w-44" value={f.source} onChange={(e) => pick("source", e.target.value)}><option value="">All sources</option>{data?.sources?.map((x) => <option key={x.name} value={x.name}>{x.name} ({x.n})</option>)}</Select>
+            <Select aria-label="Shown on the website" className="!h-8 !w-32" value={f.status} onChange={(e) => pick("status", e.target.value)}><option value="">Live and hidden</option><option value="published">Live</option><option value="draft">Hidden</option></Select>
+            <Select aria-label="What is missing" className="!h-8 !w-36" value={f.missing} onChange={(e) => pick("missing", e.target.value)}><option value="">Complete or not</option><option value="topics">Without a topic</option><option value="source">Without a source</option></Select>
+            <Select aria-label="Order" className="!h-8 !w-32" value={f.sort} onChange={(e) => pick("sort", e.target.value)}><option value="">In order</option><option value="new">Last added first</option></Select>
+            {data && <span className="text-[12.5px] tabular-nums text-zinc-500">{data.total.toLocaleString()} found</span>}
+            {!!data?.rows.length && <button onClick={() => setSel(sel.size === data.rows.length ? new Set() : new Set(data.rows.map((r) => r.id)))} className="ml-auto text-[12.5px] text-zinc-600 underline underline-offset-2">{sel.size === data.rows.length ? "Select none" : "Select all on this page"}</button>}
+          </div>
+          {!!data?.demo && <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[12.5px] text-amber-900"><span>{data.demo} demo entries are shown on the website. They are not his words.</span><Btn size="sm" onClick={() => confirm(`Remove all ${data.demo} demo entries?`) && api("/api/admin/excerpts/bulk", "POST", { deleteDemo: true }).then(() => { toast("Demo entries removed."); load(); }).catch((e) => toast(e.message, true))}><Trash2 />Remove all demo entries</Btn></div>}
           {sel.size > 0 && <BulkTopics n={sel.size} bulk={bulk} onClear={() => setSel(new Set())} />}
-          {data && !data.rows.length ? <Empty icon={def.icon} title={`No ${def.label.toLowerCase()} yet`} text="Add them one by one while listening, or import a spreadsheet."><Btn kind="primary" onClick={() => setEdit("new")}><Plus />Add a {def.one}</Btn></Empty> : (
+          {data && !data.rows.length ? <Empty icon={def.icon} title={q || Object.values(f).some(Boolean) ? "Nothing found" : `No ${def.label.toLowerCase()} yet`} text="Add them one by one while listening, or import a spreadsheet."><Btn kind="primary" onClick={() => setEdit("new")}><Plus />Add a {def.one}</Btn></Empty> : (
             <Card className="divide-y divide-zinc-100">{data?.rows.map((r) => (
               <div key={r.id} className={cn("flex gap-3 px-4 py-3.5 hover:bg-zinc-50", sel.has(r.id) && "bg-zinc-50")}>
                 <input type="checkbox" checked={sel.has(r.id)} onChange={() => setSel((s) => { const x = new Set(s); if (x.has(r.id)) x.delete(r.id); else x.add(r.id); return x; })} className="mt-1 size-4 accent-zinc-900" />
                 <button onClick={() => setEdit(r.id)} className="min-w-0 flex-1 text-left">
                   {(r.title || r.verse_ref) && <p className="text-[13px] font-medium">{r.title || r.verse_ref}</p>}
                   <p className={cn("line-clamp-2 text-[13px] leading-relaxed", r.title ? "text-zinc-600" : "text-zinc-900")}>{r.text}</p>
-                  <p className="mt-1 flex flex-wrap items-center gap-1.5 text-[12px] text-zinc-500">{r.lecture ? <span>🎧 {r.lecture}{r.at_sec ? ` · ${durText(r.at_sec)}` : ""}</span> : r.source || r.author}{r.topics?.map((x) => <Badge key={x} tone="outline">{x}</Badge>)}{r.status !== "published" && <Badge>Hidden</Badge>}</p>
+                  <p className="mt-1 flex flex-wrap items-center gap-1.5 text-[12px] text-zinc-500">{r.lecture ? <span>🎧 {r.lecture}{r.at_sec ? ` · ${durText(r.at_sec)}` : ""}</span> : r.source || r.author}{r.topics?.map((x) => <Badge key={x} tone="outline">{x}</Badge>)}{r.status !== "published" && <Badge>Hidden</Badge>}{r.slug?.startsWith("sample-") && <Badge>Demo</Badge>}</p>
                 </button>
               </div>))}</Card>)}
           {data && data.total > 60 && <div className="mt-4 flex justify-center gap-2"><Btn size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</Btn><span className="self-center text-[12.5px] text-zinc-500">Page {page} of {Math.ceil(data.total / 60)}</span><Btn size="sm" disabled={page * 60 >= data.total} onClick={() => setPage(page + 1)}>Next</Btn></div>}
         </div>
       </div>
-      {edit && <ExcerptEditor id={edit} def={def} onClose={() => setEdit(null)} onSaved={load} />}
+      {edit && <ExcerptEditor id={edit} def={def} sources={data?.sources || []} onClose={() => setEdit(null)} onSaved={load} />}
       {imp && <ExcerptImport def={def} onClose={() => setImp(false)} onDone={() => { setImp(false); load(); }} />}
     </div>
   );
@@ -62,15 +74,16 @@ export function CompilationsPanel() {
 function BulkTopics({ n, bulk, onClear }: { n: number; bulk: (b: any, m: string) => void; onClear: () => void }) {
   const [t, setT] = useState("");
   return <div className="mb-3 flex flex-wrap items-center gap-2 rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-[12.5px]"><b>{n} selected</b><Input value={t} onChange={(e) => setT(e.target.value)} placeholder="Topic" className="!h-8 !w-44" /><Btn size="sm" onClick={() => t && bulk({ addTopic: t }, "Topic added.")}><Tag />Add topic</Btn>
+    <Btn size="sm" onClick={() => t && bulk({ removeTopic: t }, "Topic removed.")}>Remove topic</Btn>
     <Btn size="sm" onClick={() => bulk({ set: { status: "published" } }, "Live.")}><Eye />Make live</Btn><Btn size="sm" onClick={() => bulk({ set: { status: "draft" } }, "Hidden.")}><EyeOff />Hide</Btn><Btn size="sm" kind="danger" onClick={() => confirm(`Delete ${n}?`) && bulk({ delete: true }, "Deleted.")}><Trash2 />Delete</Btn><button onClick={onClear} className="ml-auto text-zinc-500">Clear</button></div>;
 }
 
-function ExcerptEditor({ id, def, onClose, onSaved }: { id: string; def: (typeof KINDS)[number]; onClose: () => void; onSaved: () => void }) {
+function ExcerptEditor({ id, def, sources, onClose, onSaved }: { id: string; sources: Named[]; def: (typeof KINDS)[number]; onClose: () => void; onSaved: () => void }) {
   const [e, setE] = useState<any>(id === "new" ? { kind: def.k, topics: [], status: "published", text: "" } : null); const [busy, setBusy] = useState(false);
-  useEffect(() => { if (id !== "new") api(`/api/admin/excerpts/${id}`).then((r) => setE({ ...r, date: r.date?.slice(0, 10) || "" })).catch((x) => toast(x.message, true)); }, [id]);
+  useEffect(() => { if (id !== "new") api(`/api/admin/excerpts/${id}`).then((r) => setE({ ...r, date: r.date?.slice(0, 10) || "", had_url: !!r.source_url })).catch((x) => toast(x.message, true)); }, [id]);
   if (!e) return <Sheet title="Opening…" onClose={onClose}><div /></Sheet>;
   const set = (k: string, v: any) => setE((p: any) => ({ ...p, [k]: v })); const d = KINDS.find((x) => x.k === e.kind) || def;
-  const save = async (again = false) => { setBusy(true); try { if (id === "new") await api("/api/admin/excerpts", "POST", e); else await api(`/api/admin/excerpts/${id}`, "PATCH", e); toast("Saved."); onSaved(); if (again) setE({ kind: e.kind, topics: e.topics, status: "published", text: "", audio_id: e.audio_id, lecture: e.lecture, source: e.source }); else onClose(); } catch (x: any) { toast(x.message, true); } finally { setBusy(false); } };
+  const save = async (again = false) => { setBusy(true); try { if (id === "new") await api("/api/admin/excerpts", "POST", e); else await api(`/api/admin/excerpts/${id}`, "PATCH", e); toast("Saved."); onSaved(); if (again) setE({ kind: e.kind, topics: e.topics, status: "published", text: "", audio_id: e.audio_id, lecture: e.lecture, source: e.source, source_url: e.source_url, date: e.date }); else onClose(); } catch (x: any) { toast(x.message, true); } finally { setBusy(false); } };
   const big = (k: string) => ["text", "original", "transliteration", "translation"].includes(k);
   return (
     <Sheet width="max-w-2xl" title={id === "new" ? `New ${d.one}` : e.title || e.verse_ref || d.one} onClose={onClose} actions={<>{id === "new" && <Btn size="sm" busy={busy} onClick={() => save(true)}>Save and add another</Btn>}<Btn size="sm" kind="primary" busy={busy} onClick={() => save()}>Save</Btn></>}>
@@ -81,7 +94,8 @@ function ExcerptEditor({ id, def, onClose, onSaved }: { id: string; def: (typeof
         ) : f === "topics" ? <Field key={f} label="Topics"><TopicsInput value={e.topics || []} onChange={(v) => set("topics", v)} /></Field>
           : f === "day" ? <Field key={f} label="Day of the year to show it" hint="For the daily nectar drop. Leave empty to use it at random."><Input type="number" min={1} max={366} value={e.day_of_year ?? ""} onChange={(x) => set("day_of_year", x.target.value)} /></Field>
           : f === "date" ? <Field key={f} label="Date"><Input type="date" value={e.date || ""} onChange={(x) => set("date", x.target.value)} /></Field>
-          : <Field key={f} label={f === "text" && d.k === "verse" ? "His explanation" : f === "text" ? (d.k === "qa" ? "Answer" : d.one[0].toUpperCase() + d.one.slice(1)) : f === "title" && d.k === "qa" ? "Question" : LBL[f]}>{big(f) ? <Textarea rows={f === "text" ? 6 : 3} value={e[f] || ""} onChange={(x) => set(f, x.target.value)} className={f === "original" ? "text-[14.5px]" : ""} /> : <Input value={e[f] || ""} onChange={(x) => set(f, x.target.value)} />}</Field>)}
+          : <Field key={f} label={f === "text" && d.k === "verse" ? "His explanation" : f === "text" ? (d.k === "qa" ? "Answer" : d.one[0].toUpperCase() + d.one.slice(1)) : f === "title" && d.k === "qa" ? "Question" : LBL[f]}>{big(f) ? <Textarea rows={f === "text" ? 6 : 3} value={e[f] || ""} onChange={(x) => set(f, x.target.value)} className={f === "original" ? "text-[14.5px]" : ""} /> : <Input value={e[f] || ""} onChange={(x) => set(f, x.target.value)} list={f === "source" ? "his-word-sources" : undefined} placeholder={f === "source_url" ? "/books/…" : undefined} />}</Field>)}
+        <datalist id="his-word-sources">{sources.map((x) => <option key={x.name} value={x.name} />)}</datalist>
         <Field label="Shown on the website"><Select value={e.status} onChange={(x) => set("status", x.target.value)}><option value="published">Yes, live</option><option value="draft">No, hidden</option></Select></Field>
         {id !== "new" && <div className="flex justify-end border-t border-zinc-200 pt-4"><Btn size="sm" kind="danger" onClick={async () => { if (!confirm("Delete this entry?")) return; await api(`/api/admin/excerpts/${id}`, "DELETE"); onSaved(); onClose(); }}><Trash2 />Delete</Btn></div>}
       </div>

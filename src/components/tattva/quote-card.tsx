@@ -3,18 +3,20 @@ import Link from "next/link";
 import { useState } from "react";
 import { BookOpen, Check, Copy, Headphones, Share2 } from "lucide-react";
 import type { QuoteItem } from "@/lib/content/quotes";
+import { WORD_ROUTES } from "./quote-text";
 import { slugify } from "@/lib/content/text";
 import { whereWhen } from "./quote-text";
 import c from "./tattva.module.css";
 
 const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c2621d]";
 
+const hrefOf = (q: QuoteItem) => `${WORD_ROUTES[q.kind || "quote"] || "/teachings/quotes"}/${q.slug}`;
 /** Copy a quotation together with its source, or pass its page on. */
 export function QuoteActions({ q, light }: { q: QuoteItem; light?: boolean }) {
   const [done, setDone] = useState("");
-  const link = () => `${location.origin}${q.slug ? `/teachings/quotes/${q.slug}` : q.url || "/teachings/quotes"}`;
+  const link = () => `${location.origin}${q.slug ? hrefOf(q) : q.url || "/teachings/quotes"}`;
   const say = (s: string) => { setDone(s); setTimeout(() => setDone(""), 1600); };
-  const copy = async () => { try { await navigator.clipboard.writeText(`“${q.text}”\n\nŚrī Śrīmad Gour Govinda Swāmī\n${[q.source, whereWhen(q)].filter(Boolean).join(", ")}\n${link()}`); say("Copied with its source"); } catch { /* the browser said no */ } };
+  const copy = async () => { try { await navigator.clipboard.writeText(`${[q.kind === "verse" ? [q.ref, q.verse, q.translation].filter(Boolean).join("\n\n") : q.kind === "qa" ? q.title : "", q.text && (/^[“"]/.test(q.text) ? q.text : `“${q.text}”`)].filter(Boolean).join("\n\n")}\n\nŚrī Śrīmad Gour Govinda Swāmī\n${[q.source, whereWhen(q)].filter(Boolean).join(", ")}\n${link()}`); say("Copied with its source"); } catch { /* the browser said no */ } };
   const share = async () => { try { if (navigator.share) await navigator.share({ title: "Śrīla Gurudeva", text: `“${q.text}”`, url: link() }); else { await navigator.clipboard.writeText(link()); say("Link copied"); } } catch { /* closed */ } };
   return (
     <span className={`relative flex shrink-0 items-center ${light ? "" : "-mr-2"}`}>
@@ -33,7 +35,7 @@ export function QuoteCard({ q, hide = [], className = "" }: { q: QuoteItem; hide
   const tags = q.topics.filter((t) => !hide.includes(t)).slice(0, 3); const n = q.text.length;
   return (
     <figure className={`${c.quote} ${className}`}>
-      <blockquote className={`${c.words} ${n < 90 ? "text-[19px] leading-[1.45]" : n < 190 ? "text-[17px] leading-[1.55]" : "text-[16px] leading-[1.6]"}`}><Link href={`/teachings/quotes/${q.slug}`} className={`transition hover:text-[#853500] ${FOCUS}`}>{q.text}</Link></blockquote>
+      <blockquote className={`${c.words} ${n < 90 ? "text-[19px] leading-[1.45]" : n < 190 ? "text-[17px] leading-[1.55]" : "text-[16px] leading-[1.6]"}`}><Link href={hrefOf(q)} className={`transition hover:text-[#853500] ${FOCUS}`}>{q.text}</Link></blockquote>
       {tags.length > 0 && <p className="mt-3 flex flex-wrap gap-x-3 gap-y-1">{tags.map((t) => <Link key={t} href={`/tattva/${slugify(t)}`} className={`text-[12px] text-[#a24a0c] decoration-[#c2621d]/50 underline-offset-4 hover:underline ${FOCUS}`}>{t}</Link>)}</p>}
       <figcaption className="mt-3 flex min-h-11 items-center justify-between gap-3 border-t border-[#f3ebdf] pt-2"><QuoteSource q={q} /><QuoteActions q={q} /></figcaption>
     </figure>);

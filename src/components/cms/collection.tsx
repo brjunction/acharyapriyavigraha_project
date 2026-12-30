@@ -5,9 +5,7 @@ import { sql, hasDb } from "@/lib/db";
 import { PageHero, Container } from "@/components/ui";
 import { CollectionBrowser, type Item } from "./collection-browser";
 import { durText, slugify } from "@/lib/content/text";
-import { Suspense } from "react";
-import { CompilationsHeader, COMP_TABS } from "@/components/compilations/header";
-import { CompilationLibrary } from "@/components/compilations/library";
+import { isSample } from "@/components/tattva/quote-text";
 
 /** Which address shows which kind. */
 export const ROUTES: Record<string, { kind: string; table: "excerpts" | "videos"; title: string; intro: string; view: string }> = {
@@ -35,12 +33,7 @@ async function rows(route: string) {
 }
 
 export async function CollectionPage({ route, crumbs }: { route: string; crumbs: { href?: string; label: string }[] }) {
-  const r = ROUTES[route]; const items = await rows(route); const comp = COMP_TABS.some(([h]) => h === route); if (!r || !items || (!items.length && !comp)) return null;
-  if (r.table === "excerpts" && comp) {
-    const list = items.map((x: any) => ({ slug: x.slug, title: x.title, text: x.data.text, source: x.data.source, href: x.data.lslug ? `/teachings/audio/${x.data.lslug}` : null, reference: x.data.reference, translation: x.data.translation, topics: x.data.topics }));
-    const nt = new Set(list.flatMap((x) => x.topics || [])).size;
-    return (<><CompilationsHeader at={route} title={r.title} intro={r.intro} stats={[`${list.length.toLocaleString()} entries`, `${nt} topics`]} /><Suspense><CompilationLibrary items={list} base={route} kind={["quote", "desire", "nectar"].includes(r.kind) ? "quote" : "card"} /></Suspense></>);
-  }
+  const r = ROUTES[route]; const items = await rows(route); if (!r || !items?.length) return null;
   const facets = r.table === "videos" ? [{ key: "category", label: "Kind" }, { key: "place", label: "Place" }, { key: "topics", label: "Topic" }] : [{ key: "topics", label: "Topic" }];
   return (
     <>
@@ -74,5 +67,5 @@ export async function itemMetadata(route: string, slug: string) {
   const r = ROUTES[route]; if (!r || !hasDb()) return {};
   const e = (await sql`select title, text, translation, verse_ref, topics from excerpts where slug = ${slug} and kind = ${r.kind} and status = 'published'`.catch(() => []))[0] as any; if (!e) return {};
   const body = String(e.text || e.translation || "").replace(/\s+/g, " ").trim(); const short = body.length > 70 ? body.slice(0, 67).replace(/\s\S*$/, "") + "…" : body;
-  return { title: e.title || e.verse_ref || `“${short}”`, description: `${body.slice(0, 155)}${body.length > 155 ? "…" : ""} — Śrī Śrīmad Gour Govinda Swāmī Gurudeva`, keywords: e.topics || undefined, alternates: { canonical: `${route}/${slug}` } };
+  return { title: e.title || e.verse_ref || `“${short}”`, description: `${body.slice(0, 155)}${body.length > 155 ? "…" : ""} — Śrī Śrīmad Gour Govinda Swāmī Gurudeva`, keywords: e.topics || undefined, alternates: { canonical: `${route}/${slug}` }, ...(isSample({ slug }) ? { robots: { index: false } } : {}) };
 }
