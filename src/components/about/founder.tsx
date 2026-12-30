@@ -83,7 +83,7 @@ export function Founder() {
       <section className={`${W} py-12 text-center sm:py-16`}>
         <Ornament className="mx-auto" />
         <p className={`${s.gentium} mx-auto mt-6 max-w-[46rem] text-[19px] leading-[1.65] text-[#3b2a1c] [text-wrap:pretty] sm:text-[22px]`}>We offer our repeated obeisances unto the lotus feet of Śrīla Haladhara Swāmī Guru Mahārāja, our spiritual master, our eternal shelter and well-wisher.</p>
-        <p className="mx-auto mt-5 max-w-[44rem] text-[15px] leading-[1.75] text-ink-2 [text-wrap:pretty] sm:text-[15.5px]">We are grateful and indebted to Śrī Guru Mahārāja for being our guide in this material world, which is compared to a deep dark well. He guides us through the light of the teachings of the previous ācāryas and the holy scriptures, instructing us in the secrets of <span className="whitespace-nowrap">nāma-sevā</span> and <span className="whitespace-nowrap">guru-sevā</span>, and setting a divine example for us to follow.</p>
+        <p className="mx-auto mt-5 max-w-[44rem] text-justify text-[15px] leading-[1.75] text-ink-2 [text-wrap:pretty] sm:text-[15.5px]">We are grateful and indebted to Śrī Guru Mahārāja for being our guide in this material world, which is compared to a deep dark well. He guides us through the light of the teachings of the previous ācāryas and the holy scriptures, instructing us in the secrets of <span className="whitespace-nowrap">nāma-sevā</span> and <span className="whitespace-nowrap">guru-sevā</span>, and setting a divine example for us to follow.</p>
       </section>
 
       <figure className={s.walk}>

@@ -19,7 +19,7 @@ function Place({ i, wide, first }: { i: Item; wide?: boolean; first?: boolean })
       <span className="mt-3.5 flex items-start justify-between gap-4"><span className="min-w-0">
         <span className="block text-[17px] font-semibold leading-snug tracking-[-0.015em] text-ink group-hover:text-saffron">{i.title}</span>
         {i.subtitle && <span className="mt-0.5 block text-[13.5px] font-medium text-saffron">{i.subtitle}</span>}
-        {i.summary && <span className="mt-1.5 block max-w-[38rem] text-[14px] leading-relaxed text-ink-2">{i.summary}</span>}</span>
+        {i.summary && <span className="jt mt-1.5 block max-w-[38rem] text-[14px] leading-relaxed text-ink-2">{i.summary}</span>}</span>
         <ArrowRight size={17} className="mt-1 shrink-0 text-ink-3 transition group-hover:translate-x-0.5 group-hover:text-saffron" /></span>
     </Link>
   );
@@ -39,7 +39,7 @@ export async function ProjectsPage() {
         <li key={i.id} className="border-t border-line"><Link href={`/gurudeva/${i.slug}`} className="group flex h-full items-start gap-4 py-5">
           <span className="flex size-11 shrink-0 items-center justify-center rounded-full border border-[#eadcc0] bg-[#fbf7ef] text-saffron"><Landmark size={18} strokeWidth={1.6} /></span>
           <span className="min-w-0 flex-1"><span className="block text-[15.5px] font-semibold text-ink group-hover:text-saffron">{i.title}</span>
-            <span className="mt-0.5 block text-[14px] leading-relaxed text-ink-2">{i.summary || "Its story and photographs are being gathered."}</span>
+            <span className="jt mt-0.5 block text-[14px] leading-relaxed text-ink-2">{i.summary || "Its story and photographs are being gathered."}</span>
             {i.region && <span className="mt-1.5 flex items-center gap-1.5 text-[12.5px] text-ink-3"><MapPin size={13} className="shrink-0" />{i.region}</span>}</span>
           <ArrowRight size={16} className="mt-1 shrink-0 text-ink-3 transition group-hover:translate-x-0.5 group-hover:text-saffron" /></Link></li>))}</ul>}
       {more.length > 0 && <section className="mt-16"><h2 className="mb-5 text-[20px] text-ink">More projects</h2><Cards c={COLLECTIONS.projects} items={more} /></section>}

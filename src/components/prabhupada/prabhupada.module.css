@@ -136,3 +136,5 @@
 .steps li::before { content: ""; position: absolute; left: -4.5px; top: 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--saffron); box-shadow: 0 0 0 4px #fbf6ed; }
 .steps b { font-size: 14.5px; font-weight: 600; color: #2e1204; } .steps i { font-style: normal; font-size: 13.5px; color: var(--ink-2); }
 .steps p { margin-top: 3px; font-size: 15px; line-height: 1.65; color: #453a31; }
+/* centred parts stay centred on a site whose running text is justified */
+.prayer p, .sung p, .name16 > p { text-align: inherit; } .gifts p { text-align: justify; }

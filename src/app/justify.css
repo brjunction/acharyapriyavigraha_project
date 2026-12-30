@@ -1,0 +1,15 @@
+/* Running text is justified everywhere on the website (Hari, 30 Dec 2026), with hyphens so that no wide gaps open between words.
+   It is a base rule: an alignment chosen on an element, and any centred block, still wins (a centred block of a module file says
+   `.block :is(p, blockquote) { text-align: inherit }`). Menus, forms, tables, link cards and clipped previews keep their own, and so do bold lines, which are titles; a link
+   card with a long text can ask for it with the class jt. data-ragged keeps a part out. The book readers have their own setting.
+   No text-wrap: pretty here, it leaves lines short and so opens the gaps. What hyphens cannot close is eased by components/justify-text.tsx. */
+@layer base {
+  #main :where(p, dd, blockquote, .book-body li, li:not(:has(> :not(em, strong, b, i, br, sup, mark)))):not(:where(a, button, nav, form, label, summary, table, [data-ragged], .pr-flow) *, :where(.truncate, [class*="line-clamp"], .font-semibold, .font-bold)), #main :where(.jt) {
+    text-align: justify; hyphens: auto; -webkit-hyphens: auto; hyphenate-limit-chars: 6 3 3;
+  }
+  #main :where(.text-center, .text-right) :where(p, dd, blockquote, li) { text-align: inherit; }
+  @media (max-width: 47.99rem) { #main :where(.max-md\:text-center) :where(p, dd, blockquote, li) { text-align: inherit; } }
+  @media (min-width: 40rem) { #main :where(.sm\:text-left) :where(p, dd, blockquote, li) { text-align: justify; } #main :where(.sm\:text-center, .sm\:text-right) :where(p, dd, blockquote, li) { text-align: inherit; } }
+  @media (min-width: 48rem) { #main :where(.md\:text-left) :where(p, dd, blockquote, li) { text-align: justify; } #main :where(.md\:text-center) :where(p, dd, blockquote, li) { text-align: inherit; } }
+  @media (min-width: 64rem) { #main :where(.lg\:text-left) :where(p, dd, blockquote, li) { text-align: justify; } #main :where(.lg\:text-center) :where(p, dd, blockquote, li) { text-align: inherit; } }
+}

@@ -217,3 +217,6 @@ button.spot:hover::before { inset: 11px; } .spot[aria-pressed="true"]::before { 
   .pWalkOn, .index, .mapMove, .map path, .pin, .sea, .word, .thin, .between, .dream blockquote, .namaIn, .gift, .lifeList [data-seen], .steps li, .thread::after, .inline { transition: none; }
   [data-seen="0"] .word { color: inherit; opacity: 1; } [data-seen="0"] .thin, [data-seen="0"] .between, .namaIn[data-seen="0"], .gift[data-seen="0"], .lifeList [data-seen="0"], [data-seen="0"] .dream blockquote { opacity: 1; transform: none; }
 }
+/* centred parts stay centred on a site whose running text is justified */
+:is(.side, .verse, .namaIn, .gift) :is(p, blockquote) { text-align: inherit; }
+@media (max-width: 899px) { .heroText :is(p, blockquote) { text-align: inherit; } }

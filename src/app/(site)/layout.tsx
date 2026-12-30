@@ -8,6 +8,7 @@ import { AudioPlayer } from "@/components/player/player";
 import { Announcement } from "@/components/announcement";
 import { EditBar } from "@/components/edit-bar";
 import { FooterSwitch } from "@/components/footer-switch";
+import { JustifyText } from "@/components/justify-text";
 import { NavToggle } from "@/components/nav-toggle";
 import { getDetails } from "@/lib/site-details";
 
@@ -26,6 +27,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         <main id="main" className="flex-1">{children}</main>
         <FooterSwitch><Footer /></FooterSwitch>
       </div>
+      <JustifyText />
       <NavToggle />
       <SearchPalette />
       <AudioPlayer />

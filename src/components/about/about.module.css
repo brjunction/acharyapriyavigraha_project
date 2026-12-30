@@ -99,3 +99,5 @@
 .pair button:hover img { transform: scale(1.03); }
 @media (min-width: 760px) { .years { flex-direction: row; flex-wrap: wrap; } .pair { flex: 1 1 0; } .pair:nth-child(3n) { flex-basis: 100%; } }
 @media (prefers-reduced-motion: reduce) { .pair img { transition: none; } }
+/* centred parts stay as they are on a site whose running text is justified */
+@media (min-width: 900px) { .link p { text-align: inherit; } }
