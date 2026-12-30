@@ -38,14 +38,14 @@ export function Stat({ n, label, suffix = "" }: { n: number; label: string; suff
 
 const QUICK = [["/teachings/audio", Headphones, "Audio"], ["/teachings/videos", PlayCircle, "Videos"], ["/teachings/books", BookOpen, "Books"], ["/teachings/quotes", QuoteIcon, "Quotes"], ["/gurudeva/diaries", NotebookPen, "Diary"], ["/gurudeva/gallery", ImageIcon, "Gallery"], ["/tattva", Sparkles, "Tattva"], ["/teachings/radio", RadioTower, "Radio"]] as const;
 
-/** The first screen: one cream ground, a soft saffron light behind Śrīla Gurudeva that slowly breathes, and a little cloud
-    that hides where the photograph ends. His picture itself never moves. */
+/** The first screen: one cream ground, a soft saffron light behind Śrīla Gurudeva that slowly breathes, and his seat
+    dissolves into the page where the photograph ends. His picture itself never moves. */
 export function Hero() {
   const line = "relative inline-flex h-9 items-center justify-center gap-2 rounded-full border border-[#f0d3a8] bg-[linear-gradient(180deg,#ffffff,#fffaf1)] pl-1.5 pr-5 text-[12.5px] font-semibold text-[#4a1a00] transition hover:-translate-y-0.5 hover:border-[#ffd08a] sm:justify-start";
   const word = (w: string, d: number, gold = "") => <span key={w} className="hm-word mr-[0.24em]" style={{ animationDelay: `${0.7 + d}s` }}><span className={`hm-lit ${gold}`} style={{ "--l": `${4.6 + d}s` } as React.CSSProperties}>{w}</span></span>;
   return (
     <section className="hm-ground relative isolate overflow-hidden">
-      <div className="mx-auto grid max-w-[1240px] grid-cols-[minmax(0,1fr)] content-center items-center gap-16 px-7 pb-40 pt-16 min-h-0 lg:max-w-[1240px]  sm:gap-10 sm:px-10 lg:px-6 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)] lg:min-h-[min(calc(100svh-58px),900px)] lg:content-stretch lg:gap-16 lg:pb-0 lg:pt-0">
+      <div className="mx-auto grid max-w-[1240px] grid-cols-[minmax(0,1fr)] content-center items-center gap-10 px-7 pb-28 pt-14 min-h-0 lg:max-w-[1240px]  sm:gap-10 sm:px-10 lg:px-6 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)] lg:min-h-[min(calc(100svh-58px),900px)] lg:content-stretch lg:gap-16 lg:pb-0 lg:pt-0">
         <div className="relative z-10 order-2 hf-text text-center lg:order-1 lg:pb-[clamp(84px,16svh,160px)] lg:pt-8 lg:text-left">
           
           <span className="hf-pill hm-clear hm-rim relative inline-flex items-center gap-2.5 rounded-full border border-[#f0d3a8] bg-[linear-gradient(180deg,#ffffff,#fffaf1)] py-1 pl-2.5 pr-4 text-[11.5px] font-semibold leading-snug text-[#4a1a00] shadow-[0_10px_26px_-16px_rgba(120,60,10,.5)] sm:gap-3 sm:py-1.5 sm:pr-5 sm:text-[12px] lg:text-[12.5px]">
@@ -82,12 +82,12 @@ export function Hero() {
           </div>
         </div>
         {/* the whole photograph of his body, never cropped; his seat rests in the clouds */}
-        <div className="order-1 flex justify-center self-end lg:order-2 lg:justify-end"><div className="relative w-fit lg:mb-[clamp(64px,11svh,110px)]">
+        <div className="order-1 flex justify-center self-end lg:order-2 lg:justify-end"><div className="relative w-fit lg:mb-[clamp(4px,1.5svh,20px)]">
           <span aria-hidden className="hm-sun" /><span aria-hidden className="hm-warmth" /><span aria-hidden className="hm-light" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/photos/gurudeva-harikatha-3.webp" srcSet="/photos/gurudeva-harikatha-3-sm.webp 850w, /photos/gurudeva-harikatha-3.webp 1700w" sizes="(min-width: 1024px) 520px, 70vw" alt="Śrīla Gurudeva speaking hari-kathā, his finger raised, the open book before him" width={1700} height={2295} fetchPriority="high" className="hm-him relative h-auto w-auto max-w-full max-h-[47svh] lg:max-h-[min(calc(100svh-206px),660px)]" />
-          {/* the cloud he rests in hides where the photograph ends */}
-          <span aria-hidden className="hm-seat" />
+          <img src="/photos/gurudeva-harikatha-4.webp" srcSet="/photos/gurudeva-harikatha-4-sm.webp 850w, /photos/gurudeva-harikatha-4.webp 1700w" sizes="(min-width: 1024px) 570px, 80vw" alt="Śrīla Gurudeva speaking hari-kathā, his finger raised, the open book before him" width={1700} height={2295} fetchPriority="high" className="hm-him relative h-auto w-auto max-w-full max-h-[53svh] lg:max-h-[min(calc(100svh-122px),760px)]" />
+          {/* a light mist hides where the photograph ends */}
+          <span aria-hidden className="hm-mist" />
         </div></div>
       </div>
     </section>
