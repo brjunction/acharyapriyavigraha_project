@@ -842,24 +842,20 @@ html.tj-immersive body { overflow: hidden; }
 .textLayer .endOfContent { display: block; position: absolute; inset: 100% 0 0; z-index: 0; cursor: default; user-select: none; }
 .textLayer span.pdf-hit { background: rgba(255, 170, 0, .42); border-radius: 2px; }
 
-/* The home page's first screen. Its ground is that of the app's section: white, soft sky, warm saffron, one bank of cloud. */
-.hm-ground { background: linear-gradient(180deg, #dbe9f7 0%, #e9f1f8 30%, #fff 50%, #fff 74%, #fdf0dd 100%); }
-@media (min-width: 1024px) { .hm-ground { background: linear-gradient(180deg, #f6fafe 0%, #dce9f6 20%, #dfe8ee 40%, #f6e5cf 62%, #fbd9ae 82%, #fbd3a2 100%); } }
+/* The home page's first screen. */
+/* a painted ground: ivory under the words, golden and saffron feathering around him, one breath of blue (made by project files home-colour/gen.py).
+   Its width follows his place in the row, so the blue is behind him on every screen. */
+.hm-ground { background: #fffcf5; }
+.hm-ground::before { content: ""; position: absolute; z-index: -4; inset: 0; background: url(/home/ground-phone.webp) center / 100% 100% no-repeat; transform-origin: 40% 40%; animation: hm-ground 36s ease-in-out infinite alternate; }
+@media (min-width: 1024px) { .hm-ground::before { right: auto; width: calc((50% + min(50vw, 660px) - 290px) * 1.87); background-image: url(/home/ground.webp); } }
+@keyframes hm-ground { from { transform: scale(1.03); } to { transform: scale(1.09) translate3d(.8%, -1.2%, 0); } }
 .hm-ground::after { content: ""; position: absolute; inset: auto 0 0; z-index: 2; height: clamp(34px, 9%, 72px); background: linear-gradient(transparent, #fff); pointer-events: none; }
-.hm-bank { --m: linear-gradient(#000 58%, transparent 97%); -webkit-mask: var(--m); mask: var(--m); display: none; position: absolute; z-index: -2; pointer-events: none; left: 50%; width: max(106%, min(128%, 2480px)); aspect-ratio: 1840 / 517; bottom: -7%; translate: -50% 0; background: url(/home/cloud-back.webp) center bottom / 100% 100% no-repeat; opacity: .82; animation: hm-bank 40s ease-in-out infinite alternate; } @media (min-width: 1024px) { .hm-bank { display: block; } }
-.hm-bank-far { bottom: 8%; opacity: .34; animation: hm-bank-far 64s ease-in-out infinite alternate; }
-@keyframes hm-bank { from { transform: translateX(-20px) scaleX(-1); } to { transform: translateX(20px) scaleX(-1); } }
-@keyframes hm-bank-far { from { transform: translateX(34px); } to { transform: translateX(-34px); } }
-/* the deepest blue stands behind him, wide and without an edge; sizes here follow his picture */
-.hm-sky { --m: linear-gradient(90deg, rgba(0,0,0,0.000) 4.0%, rgba(0,0,0,0.005) 7.5%, rgba(0,0,0,0.035) 11.0%, rgba(0,0,0,0.104) 14.5%, rgba(0,0,0,0.210) 18.0%, rgba(0,0,0,0.347) 21.5%, rgba(0,0,0,0.500) 25.0%, rgba(0,0,0,0.653) 28.5%, rgba(0,0,0,0.790) 32.0%, rgba(0,0,0,0.896) 35.5%, rgba(0,0,0,0.965) 39.0%, rgba(0,0,0,0.995) 42.5%, rgba(0,0,0,1.000) 46.0%); position: absolute; inset: -30% -130% 10% -76%; z-index: -3; background: linear-gradient(180deg, #6193c9 0%, #729fd1 34%, #98badd 62%, rgba(190,212,234,.5) 84%, rgba(215,228,240,0) 100%); -webkit-mask: var(--m); mask: var(--m); }
-.hm-cloud { position: absolute; background: center bottom / 100% 100% no-repeat; pointer-events: none; }
-.hm-back { -webkit-mask: linear-gradient(#000 58%, transparent 97%); mask: linear-gradient(#000 58%, transparent 97%); z-index: -1; left: -56%; width: 212%; aspect-ratio: 1840 / 517; bottom: 5%; background-image: url(/home/cloud-back.webp); animation: hm-drift 24s ease-in-out infinite alternate; }
+.hm-cloud { position: absolute; background: center bottom / 100% 100% no-repeat; pointer-events: none; filter: sepia(.16) saturate(1.25) hue-rotate(-10deg) brightness(1.01); }
 .hm-front { left: -61%; width: 222%; aspect-ratio: 1840 / 456; bottom: -21.5%; background-image: url(/home/cloud-front.webp); -webkit-mask: linear-gradient(90deg, transparent, #000 16% 88%, transparent), linear-gradient(#000 55%, transparent 96%); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, transparent, #000 16% 88%, transparent), linear-gradient(#000 55%, transparent 96%); mask-composite: intersect; animation: hm-near 20s ease-in-out infinite alternate; }
 .hm-mist { bottom: -23%; animation: hm-mist 17s ease-in-out infinite alternate; }
 .hm-puff { width: 40%; aspect-ratio: 660 / 360; bottom: 2%; background-image: url(/home/cloud-puff.webp); }
 .hm-puff-l { left: -23.5%; animation: hm-puff 15s ease-in-out infinite alternate; }
 .hm-puff-r { right: -29%; animation: hm-puff 18s ease-in-out infinite alternate-reverse; }
-@keyframes hm-drift { from { transform: translate3d(-4%, 0, 0); } to { transform: translate3d(4%, -1.5%, 0); } }
 @keyframes hm-near { from { transform: translate3d(-2%, 0, 0); } to { transform: translate3d(2%, -2.5%, 0); } }
 @keyframes hm-mist { from { transform: translate3d(5%, 4%, 0) scaleX(-1); opacity: .15; } to { transform: translate3d(-3%, 0, 0) scaleX(-1); opacity: .85; } }
 @keyframes hm-puff { from { transform: translate3d(-3%, 1%, 0) scale(1); } to { transform: translate3d(3%, -3%, 0) scale(1.05); } }
@@ -881,7 +877,7 @@ html.tj-immersive body { overflow: hidden; }
 /* he is simply there, quite still; it is the cloud before him that opens */
 .hm-him { animation: hm-him .8s ease .3s both; }
 @keyframes hm-him { from { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .hm-him, .hm-cloud, .hm-bank, .hm-sun, .hm-rim::before, .hm-warm::before, .hm-rule, .hm-dock { animation: none; } .hm-mist { display: none; } .hm-word, .hm-clear { animation: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .hm-him, .hm-cloud, .hm-ground::before, .hm-sun, .hm-rim::before, .hm-warm::before, .hm-rule, .hm-dock { animation: none; } .hm-mist { display: none; } .hm-word, .hm-clear { animation: none; opacity: 1; } }
 
 /* Photo viewer */
 .pv { animation: pv-in .22s ease both; }

@@ -46,7 +46,6 @@ export function Hero() {
   const word = (w: string, d: number) => <span key={w} className="hm-word mr-[0.24em]" style={{ animationDelay: `${d}s` }}>{w}</span>;
   return (
     <section className="hm-ground hero-light relative isolate overflow-hidden">
-      <span aria-hidden className="hm-bank hm-bank-far" /><span aria-hidden className="hm-bank" />
       <div className="mx-auto grid max-w-[1240px] grid-cols-[minmax(0,1fr)] content-center items-center gap-7 px-5 pb-9 pt-5 min-h-[calc(100svh-52px)] lg:max-w-[1320px] sm:min-h-[calc(100svh-58px)] sm:gap-10 sm:px-10 lg:px-6 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)] lg:min-h-0 lg:content-stretch lg:gap-10 lg:pb-0">
         <div className="relative z-10 order-2 hf-text text-center lg:order-1 lg:pb-[clamp(16px,calc(20svh-110px),110px)] lg:text-left">
           <span className="hf-pill hm-clear hm-rim relative inline-flex items-center gap-2.5 rounded-full border border-[#c2621d]/35 bg-white py-1 pl-2.5 pr-4 text-[11.5px] font-semibold leading-snug text-[#6b2500] shadow-[0_12px_30px_-16px_rgba(107,37,0,.45)] sm:gap-3 sm:py-1.5 sm:pr-5 sm:text-[12.5px] lg:text-[13.5px]">
@@ -83,7 +82,6 @@ export function Hero() {
         </div>
         {/* the whole photograph of his body, never cropped; his seat rests in the clouds */}
         <div className="order-1 flex justify-center self-end lg:order-2 lg:justify-end"><div className="relative w-fit">
-          <span aria-hidden className="hm-sky" /><span aria-hidden className="hm-cloud hm-back" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/photos/gurudeva-harikatha.webp" srcSet="/photos/gurudeva-harikatha-sm.webp 850w, /photos/gurudeva-harikatha.webp 1700w" sizes="(min-width: 1536px) 640px, (min-width: 1024px) 560px, 80vw" alt="Śrīla Gurudeva speaking hari-kathā, his finger raised, the open book before him" width={1700} height={2295} fetchPriority="high" className="hm-him relative h-auto w-auto max-w-full max-h-[56svh] lg:max-h-[min(calc(100svh-78px),840px)]" />
           {/* the clouds before him always cover the soft ends of his seat, wherever they have drifted */}
