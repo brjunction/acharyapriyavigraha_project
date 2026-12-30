@@ -1,17 +1,14 @@
 /* The About pages: the founder, the Thank List, this website, contact. Words never wait for an animation. */
 .gentium { font-family: var(--font-reading-serif); }
 
-/* ---- the founder's opening: deep saffron, lit from behind him ---- */
-.stage { position: relative; isolation: isolate; overflow: hidden; color: #fff; background: linear-gradient(105deg, #4a1d02 0%, #642800 48%, #5a2300 100%); }
-.stage::after { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(180deg, transparent 70%, rgb(52 18 0 / .5)); }
+/* ---- the founder's opening: morning light, nothing behind him but light ---- */
+.stage { position: relative; isolation: isolate; overflow: hidden; background: linear-gradient(255deg, #fffdfa 0%, #fff5e9 45%, #fde3c8 100%); }
 .stageGrid { display: grid; max-width: 1180px; margin: 0 auto; padding: 0 20px; }
 .stageWords { padding: 40px 0 26px; }
 .figure { position: relative; justify-self: center; width: min(74vw, 300px); }
-.figure img { position: relative; display: block; width: 100%; height: auto; filter: drop-shadow(0 12px 26px rgb(50 16 0 / .38)); }
-.figure::before { content: ""; position: absolute; z-index: -2; left: 50%; top: 54%; width: 270%; aspect-ratio: 1.25; translate: -50% -50%; background: radial-gradient(closest-side, #bd661c 0%, rgb(168 84 20 / .72) 38%, rgb(140 64 10 / .25) 70%, transparent); }
-.halo { position: absolute; z-index: -1; left: 56%; top: 22%; width: 150%; aspect-ratio: 1; translate: -50% -50%; color: #ffdc9a; opacity: .2; animation: turn 240s linear infinite; }
-@keyframes turn { to { rotate: 360deg; } }
-.facts { position: relative; background: rgb(48 17 0 / .62); border-top: 1px solid rgb(255 214 140 / .3); backdrop-filter: blur(6px); }
+.figure img { position: relative; display: block; width: 100%; height: auto; filter: drop-shadow(0 14px 22px rgb(120 62 10 / .22)); }
+.figure::before { content: ""; position: absolute; z-index: -2; left: 50%; top: 54%; width: 270%; aspect-ratio: 1.25; translate: -50% -50%; background: radial-gradient(closest-side, #fffaf0 0%, rgb(255 242 220 / .85) 40%, transparent); }
+.facts { position: relative; background: #fff; border-block: 1px solid #f0dcc2; }
 .facts dl { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 20px; max-width: 1180px; margin: 0 auto; padding: 20px; }
 @media (min-width: 640px) { .stageGrid { padding: 0 24px; } .facts dl { padding: 18px 24px; } }
 @media (min-width: 700px) {
@@ -74,39 +71,14 @@
   .chapterYear { font-size: 14px; line-height: 20px; letter-spacing: 0; }
 }
 .wish { position: relative; isolation: isolate; overflow: hidden; border-radius: 20px; padding: 26px 22px 28px; color: #fbe9d3; background: linear-gradient(150deg, #a04a0c 0%, #853500 45%, #5e2400 100%); box-shadow: 0 0 0 1px rgb(255 217 138 / .3) inset, 0 30px 50px -34px rgb(90 35 0 / .9); }
-.mandala { position: absolute; z-index: -1; top: -120px; right: -120px; width: 300px; height: 300px; color: #ffd98a; opacity: .2; animation: turn 180s linear infinite; }
+.mandala { position: absolute; z-index: -1; top: -120px; right: -120px; width: 300px; height: 300px; color: #ffd98a; opacity: .2; }
 @media (min-width: 640px) { .wish { padding: 34px 38px 36px; } }
 
-/* ---- the Thank List: lamps on the map, each one joined to Odisha ---- */
-.night { position: relative; isolation: isolate; overflow: hidden; color: #fff; background: radial-gradient(60% 60% at 72% 46%, #7a1d14 0%, transparent 70%), linear-gradient(180deg, #43090a, #35070a); }
-.map { position: relative; margin: 0 auto; }
-.map svg { display: block; width: 100%; height: auto; -webkit-mask-image: linear-gradient(#0000, #000 9%, #000 78%, #0000), linear-gradient(90deg, #0000, #000 5%, #000 93%, #0000); mask-image: linear-gradient(#0000, #000 9%, #000 78%, #0000), linear-gradient(90deg, #0000, #000 5%, #000 93%, #0000); -webkit-mask-composite: source-in; mask-composite: intersect; }
-.land { fill: #7c2c22; stroke: #43090a; stroke-width: .6; opacity: .75; transition: fill .3s; }
-.land[data-on] { fill: #a3482c; opacity: 1; }
-.thread { fill: none; stroke: #f0bd68; stroke-width: .65; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: .5; transition: opacity .3s, stroke-width .3s; }
-.map[data-seen] .thread { stroke-dashoffset: 0; transition: stroke-dashoffset 1.6s cubic-bezier(.4, 0, .2, 1) var(--d), opacity .3s; }
-.thread[data-on] { opacity: 1; stroke-width: 1.4; stroke: #ffe2a6; }
-.lamp { position: absolute; width: 0; height: 0; }
-.lamp i { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; background: #ffe2a6; box-shadow: 0 0 6px 1px rgb(255 190 90 / .9), 0 0 18px 5px rgb(255 160 60 / .38); transition: scale .3s; }
-.lamp[data-small] i { left: -2.5px; top: -2.5px; width: 5px; height: 5px; }
-.lamp[data-home] i { left: -6px; top: -6px; width: 12px; height: 12px; background: #fff3d6; }
-.lamp[data-on] i { scale: 1.7; }
-.lamp b { position: absolute; white-space: nowrap; font-size: 12px; font-weight: 500; line-height: 16px; color: #f7dcb4; text-shadow: 0 1px 4px #35070a; transition: color .3s; }
-.lamp[data-on] b { color: #fff; }
-.lamp[data-l="t"] b { bottom: 9px; left: 0; translate: -50% 0; }
-.lamp[data-l="b"] b { top: 9px; left: 0; translate: -50% 0; }
-.lamp[data-l="r"] b { left: 11px; top: -8px; }
-.lamp[data-l="l"] b { right: 11px; top: -8px; }
-@media (max-width: 767px) { .lamp b { display: none; } .lamp i { scale: .7; } .lamp[data-on] i { scale: 1.3; } .lamp[data-home] b { display: block; } }
-@media (hover: hover) { .place:hover { color: #fff; } .place:hover i { background: #ffe2a6; box-shadow: 0 0 8px 2px rgb(255 180 80 / .7); } }
-.place i { display: inline-block; width: 6px; height: 6px; margin-right: 10px; border-radius: 50%; background: #d98f45; vertical-align: 2px; transition: background-color .3s, box-shadow .3s; }
-
-@media (prefers-reduced-motion: reduce) { .halo, .mandala { animation: none; } .thread { stroke-dashoffset: 0; transition: none; } .roll b, .steps::after, .pic, .pic img { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .roll b, .steps::after, .pic, .pic img { transition: none; } }
 
 /* ---- this website: the verse it is named after ---- */
 .verse { position: relative; isolation: isolate; overflow: hidden; color: #fff; background: radial-gradient(70% 90% at 80% 20%, #a8560f 0%, transparent 65%), linear-gradient(140deg, #6e2d02, #4a1d02); }
 .verse .mandala { top: -150px; right: -150px; width: 420px; height: 420px; opacity: .16; }
-.stageCard { background: radial-gradient(60% 90% at 78% 60%, #b8621a 0%, rgb(160 78 16 / .7) 38%, transparent 78%), linear-gradient(105deg, #4a1d02, #642800); }
 
 /* ---- the founder walking with the brahmacārīs: always the whole picture ---- */
 .walk { max-width: 1180px; margin: 0 auto 56px; }
@@ -118,7 +90,6 @@
 .dawn .figure { width: min(78vw, 310px); }
 .dawn .figure::before { background: radial-gradient(closest-side, #fff8ea 0%, rgb(255 236 204 / .8) 40%, transparent); }
 .dawn .figure img { filter: drop-shadow(0 14px 22px rgb(120 62 10 / .22)); }
-.dawn .halo { color: #c2621d; opacity: .17; left: 50%; top: 36%; }
 @media (min-width: 700px) { .dawn .stageGrid { grid-template-columns: minmax(0, 1fr) minmax(280px, 36vw); } .dawn .stageWords { grid-area: 1 / 1; } .dawn .figure { grid-area: 1 / 2; width: 100%; } }
 @media (min-width: 1024px) { .dawn .stageGrid { grid-template-columns: minmax(0, 1fr) 400px; column-gap: 40px; padding: 0 64px 0 24px; } }
 .years, .pair { display: flex; gap: 10px; }
