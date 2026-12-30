@@ -12,7 +12,7 @@ import { AppPage } from "@/components/app/app-section";
 export const revalidate = 300;
 
 export function generateStaticParams() {
-  return MENUS.flatMap((m) => m.groups.flatMap((g) => g.links)).map((l) => l.href).filter((h) => h.startsWith("/resources/") && h.split("/").length === 3).map((h) => ({ slug: h.split("/")[2] }));
+  return MENUS.flatMap((m) => m.groups.flatMap((g) => g.links)).map((l) => l.href.split("#")[0]).filter((h) => h.startsWith("/resources/") && h.split("/").length === 3).map((h) => ({ slug: h.split("/")[2] }));
 }
 export const dynamicParams = true;
 

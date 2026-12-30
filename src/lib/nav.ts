@@ -7,7 +7,7 @@ import {
   Music, BookOpen, FileText, Newspaper, Languages, Quote, Droplet, Lightbulb, BookHeart, MessageCircleQuestion, ListChecks, HandHeart,
   Library, Network, BookA, MapPin, CalendarRange, Users2, ArrowDownAZ, Info, HeartHandshake, MessageCircle, Phone, Globe, Archive, Megaphone,
   Map, Compass, Sunrise, Search, ShieldCheck, Accessibility, ListTree, Type, Download, Smartphone, GraduationCap, ExternalLink, Youtube, Image as ImageDl,
-  CalendarHeart, Radio,
+  CalendarHeart, Monitor, TabletSmartphone, Radio,
 } from "lucide-react";
 import { WEBFOLIO } from "./webfolio-on";
 import { ALL_LANGUAGES, REGIONS, STATUS_LABEL } from "./languages";
@@ -110,16 +110,17 @@ export const MENUS: NavMenu[] = [
   },
   {
     key: "resources", label: "Resources", href: "/resources", icon: Download, allLabel: "All resources",
-    intro: "Downloads, news and updates.",
+    intro: "News, updates and downloads.",
     groups: [
-      g("Downloads", [
-        ...(WEBFOLIO ? [l("/resources/windows-app", "Windows app", "The WebFolio, installed on your computer", Download)] : []),
-        l("/resources/mobile-app", "Android / iOS app", "Download for Android; iPhone comes later", Smartphone),
-      ]),
       g("News & Updates", [
         l("/resources/updates", "Taptajīvanam Updates", "What’s new on the site", Megaphone),
         l("/resources/announcements", "Announcements", "Notices for everyone", Megaphone),
         l("/resources/programmes", "Programmes & Schedules", "Festivals and events", CalendarRange),
+      ]),
+      g("Downloads", [
+        l("/resources/downloads#android", "Android app", "Download and install", Smartphone),
+        l("/resources/downloads#windows", "Windows app", "Comes later", Monitor),
+        l("/resources/downloads#ios", "iOS app", "Comes later", TabletSmartphone),
         l("/resources/vaishnava-calendar", "Gurudeva calendar", "Festivals and fasting days", CalendarDays),
       ]),
     ],
@@ -157,5 +158,5 @@ export function findLink(href: string): { menu: NavMenu; group: NavGroup; link: 
 
 /** Each menu has its own festival colour (see .acc-* in globals.css). */
 export const ACCENT: Record<string, "saffron" | "teal" | "indigo" | "rose" | "leaf" | "gold" | "plum"> = {
-  gurudeva: "saffron", teachings: "teal", tattva: "indigo", resources: "plum", translations: "rose", about: "leaf",
+  gurudeva: "saffron", teachings: "teal", tattva: "indigo", resources: "plum", translations: "rose", about: "rose",
 };
