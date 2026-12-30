@@ -855,46 +855,55 @@ html.tj-immersive body { overflow: hidden; }
 .textLayer .endOfContent { display: block; position: absolute; inset: 100% 0 0; z-index: 0; cursor: default; user-select: none; }
 .textLayer span.pdf-hit { background: rgba(255, 170, 0, .42); border-radius: 2px; }
 
-/* The home page's first screen. The ācārya is likened to the bright moon that brings light into a dark world: one evening sky,
-   a great moon behind Śrīla Gurudeva, its light spreading to the words, a little cloud at his seat. */
-.hm-ground { background: linear-gradient(180deg, #0c1738 0%, #14245a 34%, #234183 64%, #3c5fa5 100%); }
-.hm-light { position: absolute; z-index: -3; left: 50%; top: 42%; width: 330%; aspect-ratio: 1; translate: -50% -50%; background: radial-gradient(closest-side, rgba(196,214,250,.62) 0%, rgba(150,180,236,.40) 24%, rgba(108,144,214,.20) 48%, rgba(80,116,190,.07) 74%, transparent 100%); animation: hm-glow 9s ease-in-out infinite alternate; }
-@keyframes hm-glow { from { opacity: .82; } to { opacity: 1; } }
-.hm-moon { position: absolute; z-index: -2; left: 50%; top: 40%; width: 108%; aspect-ratio: 1; margin: -54% 0 0 -54%; border-radius: 50%; background: url(/home/moon-sm.webp) center / 100% 100% no-repeat; filter: drop-shadow(0 0 14px rgba(236,243,255,.55)) drop-shadow(0 0 52px rgba(206,222,255,.6)); animation: hm-moon 2.6s cubic-bezier(.16,.7,.2,1) both; }
+/* The first screen: a dark saffron night. One sky for the whole width; near the moon it deepens into night,
+   at the horizon it warms, and the clouds open into the white of the page. */
+.hm-ground { background: linear-gradient(180deg, #260d04 0%, #451906 28%, #662607 58%, #8c400d 84%, #b5671f 100%); }
+/* a grain too fine to see keeps the long shades of the sky smooth, without bands */
+.hm-ground::before { content: ""; position: absolute; inset: 0; z-index: -2; background: url(/home/grain.png) 0 0 / 160px; pointer-events: none; }
+.hm-stars { position: absolute; inset: 0 0 auto; z-index: -5; }
+.hm-tw { animation: hm-tw var(--t, 5s) ease-in-out var(--l, 0s) infinite alternate; }
+@keyframes hm-tw { from { opacity: .16; } to { opacity: .95; } }
+/* a soft creamy light behind the words, without an edge */
+.hm-cream { position: absolute; z-index: -4; left: 50%; top: 47%; width: 150%; height: 150%; translate: -50% -50%; background: radial-gradient(closest-side, rgba(255,196,120,.14) 0%, rgba(255,184,104,.09) 38%, rgba(255,172,90,.035) 70%, transparent 100%); pointer-events: none; }
+.hm-night, .hm-light { position: absolute; left: 50%; top: 41%; aspect-ratio: 1; translate: -50% -50%; pointer-events: none; }
+.hm-night { z-index: -4; width: 330%; background: radial-gradient(closest-side, rgba(24,8,8,.92) 0%, rgba(27,9,6,.78) 36%, rgba(32,11,5,.36) 62%, rgba(38,14,5,.10) 84%, transparent 100%); }
+/* the moonlight: it grows and fades, slowly, like a breath; the moon's own face brightens with it */
+.hm-light { z-index: -3; width: 250%; background: radial-gradient(closest-side, rgba(255,224,160,.95) 0%, rgba(255,206,128,.66) 42%, rgba(250,164,72,.32) 58%, rgba(240,136,44,.12) 78%, transparent 100%); animation: hm-glow 11s ease-in-out infinite; }
+@keyframes hm-glow { 0%, 100% { opacity: .34; transform: scale(.9); } 50% { opacity: 1; transform: scale(1.06); } }
+.hm-moon { position: absolute; z-index: -2; left: 50%; top: 40%; width: 108%; aspect-ratio: 1; margin: -54% 0 0 -54%; animation: hm-moon 2.6s cubic-bezier(.16,.7,.2,1) both; }
 @keyframes hm-moon { from { opacity: 0; transform: translateY(9%) scale(.97); } }
-.hm-stars { position: absolute; inset: 0 0 auto; z-index: -4; }
-.hm-strip { position: absolute; left: 0; clip-path: inset(3px 0 0); background: 0 100% / 33.3333% 100% repeat-x; animation: hm-strip 150s linear infinite; }
-@keyframes hm-strip { from { transform: translateX(-33.3333%); } }
-/* cloud only at his seat: one bank behind it, one before it that hides where the photograph ends */
-.hm-behind, .hm-sea { position: absolute; left: 50%; translate: -50% 0; width: 100vw; overflow: hidden; pointer-events: none; }
-.hm-behind { z-index: -1; bottom: -30px; height: 34%; --m: linear-gradient(transparent, #000 34%, #000 70%, transparent); -webkit-mask: var(--m); mask: var(--m); }
-.hm-behind .hm-strip { top: 0; height: 100%; aspect-ratio: 4800 / 272; background-image: url(/home/cloud-far.webp); opacity: .85; }
-.hm-sea { bottom: -46px; height: 104px; --m: linear-gradient(#000 45%, transparent); -webkit-mask: var(--m); mask: var(--m); }
-.hm-sea .hm-strip { top: 0; height: 150%; aspect-ratio: 4800 / 242; background-image: url(/home/cloud-sea.webp); animation-duration: 95s; animation-delay: -20s; }
-.hm-veil { position: absolute; z-index: -1; left: -34%; top: 50%; width: 92%; aspect-ratio: 2.82; background: url(/home/cloud-b.webp) center / 100% 100% no-repeat; opacity: .5; animation: hm-veil 60s ease-in-out infinite alternate; }
-@keyframes hm-veil { from { transform: translateX(-10%); } to { transform: translateX(34%); } }
-/* a thin mist where the sky meets the page */
-.hm-mist { position: absolute; inset: auto -4% -14px; height: 15%; z-index: 1; overflow: hidden; pointer-events: none; display: none; filter: blur(9px); } .hm-mist .hm-strip { top: 38%; height: 150%; aspect-ratio: 4800 / 242; background-image: url(/home/cloud-sea.webp); animation-duration: 190s; opacity: .9; }
-/* a few swan feathers, resting or slowly in the air */
-.hm-f { display: block; width: 100%; aspect-ratio: 560 / 106; background: url(/home/feather-1.webp) center / 100% 100% no-repeat; rotate: var(--r); opacity: var(--o, 1); filter: drop-shadow(0 5px 5px rgba(12,23,56,.28)) blur(var(--b, 0px)); }
-.hm-f2 { aspect-ratio: 560 / 108; background-image: url(/home/feather-2.webp); }
-.hm-float { animation: hm-sway var(--t, 13s) ease-in-out infinite alternate; }
-@keyframes hm-sway { from { transform: translate3d(-7px, -9px, 0) rotate(-5deg); } to { transform: translate3d(9px, 11px, 0) rotate(6deg); } }
+.hm-moon::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: url(/home/moon-ivory-sm.webp) center / 101.6% 101.6% no-repeat; box-shadow: 0 0 22px rgba(255,232,184,.6), 0 0 70px rgba(255,196,110,.4); }
+.hm-moon::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 68% 26%, transparent 30%, rgba(74,34,12,.30) 66%, rgba(46,18,8,.66) 100%); animation: hm-shade 11s ease-in-out infinite; }
+@keyframes hm-shade { 0%, 100% { opacity: 1; } 50% { opacity: .12; } }
+/* a soft shade around him, so that he stands clearly before the bright moon */
+.hm-him { filter: drop-shadow(0 0 12px rgba(104,44,8,.42)) drop-shadow(0 0 2px rgba(90,36,6,.35)); }
+/* clouds: pictures drawn from real volumes, drifting without end */
+.hm-strip { position: absolute; left: 0; bottom: 0; background: 0 100% / 16.6667% 100% repeat-x; clip-path: inset(2px 0 0); animation: hm-strip 170s linear infinite; }
+@keyframes hm-strip { from { transform: translateX(-16.6667%); } }
+.hm-far, .hm-near { position: absolute; pointer-events: none; left: 50%; translate: -50% 0; width: 100vw; overflow: hidden; }
+.hm-far .hm-strip { height: 100%; aspect-ratio: 14400 / 420; background-image: url(/home/dusk-far.webp); }
+.hm-near .hm-strip { height: 100%; aspect-ratio: 14400 / 377; background-image: url(/home/dusk-near.webp); animation-duration: 110s; animation-delay: -30s; }
+.hm-far { z-index: -1; bottom: -18px; height: 132px; -webkit-mask: linear-gradient(#000 62%, transparent); mask: linear-gradient(#000 62%, transparent); }
+.hm-near { bottom: -52px; height: 112px; -webkit-mask: linear-gradient(#000 46%, transparent 96%); mask: linear-gradient(#000 46%, transparent 96%); }
+.hm-wide { display: none; }
+/* now and then a thin cloud passes before the moon, behind him */
+.hm-veil { position: absolute; z-index: -1; left: -24%; top: 50%; width: 78%; aspect-ratio: 1037 / 376; background: url(/home/dusk-veil.webp) center / 100% 100% no-repeat; animation: hm-veil 64s linear infinite; }
+@keyframes hm-veil { 0% { transform: translateX(-22%); opacity: 0; } 14% { opacity: .62; } 78% { opacity: .62; } 100% { transform: translateX(125%); opacity: 0; } }
 @media (min-width: 1024px) {
-  .hm-ground { background: linear-gradient(180deg, #0b1636 0%, #13235a 40%, #1f3b7c 74%, #3c5fa5 100%); }
-  .hm-moon { width: 124%; left: 51%; top: 43%; margin: -62% 0 0 -62%; background-image: url(/home/moon.webp); }
-  .hm-light { width: 420%; } .hm-mist { display: block; }
-  .hm-behind { width: 1500px; bottom: 0; height: 40%; --m: linear-gradient(90deg, transparent 15%, #000 38%, #000 66%, transparent 94%), linear-gradient(transparent, #000 30%); -webkit-mask: var(--m); -webkit-mask-composite: source-in; mask: var(--m); mask-composite: intersect; }
-  .hm-sea { width: 1600px; bottom: 0; height: 13%; --m: linear-gradient(90deg, transparent 6%, #000 32%, #000 68%, transparent 94%); -webkit-mask: var(--m); mask: var(--m); }
-  .hm-sea .hm-strip { height: 190%; top: 6%; }
-  /* below, the clouds open into the white of the page */
-  .hm-ground::after { content: ""; position: absolute; inset: auto 0 0; z-index: 2; height: clamp(30px, 7%, 56px); background: linear-gradient(transparent, #fff); pointer-events: none; }
+  .hm-ground { background: linear-gradient(180deg, #260d04 0%, #431806 28%, #6d2a08 60%, #9d4c11 86%, #c67526 100%); }
+  .hm-moon { width: 124%; left: 51%; top: 43%; margin: -62% 0 0 -62%; } .hm-moon::before { background-image: url(/home/moon-ivory.webp); }
+  .hm-night { left: 51%; top: 43%; width: 340%; } .hm-light { left: 51%; top: 43%; width: 226%; }
+  /* on a laptop one bank of cloud runs the whole width of the screen */
+  .hm-slim { display: none; } .hm-wide { display: block; }
+  .hm-ground::after { content: ""; position: absolute; z-index: 1; inset: auto 0 0; height: 30px; background: linear-gradient(transparent, #fff 88%); pointer-events: none; }
+  .hm-wide.hm-far { bottom: 0; height: clamp(120px, 24%, 210px); -webkit-mask: none; mask: none; }
+  .hm-wide.hm-near { z-index: 1; bottom: 0; height: clamp(88px, 16.5%, 142px); -webkit-mask: none; mask: none; }
 }
-@media (min-width: 1536px) and (min-height: 830px) { .hm-moon { width: 114%; left: 55%; margin: -57% 0 0 -57%; } }
-@media (min-width: 1024px) and (max-width: 1279.98px) { .hm-moon { width: 104%; left: 60%; margin: -52% 0 0 -52%; } .hm-behind { width: 860px; } .hm-fl { display: none; } }
+@media (min-width: 1536px) and (min-height: 830px) { .hm-moon { width: 114%; left: 55%; margin: -57% 0 0 -57%; } .hm-night, .hm-light { left: 55%; } .hm-light { width: 204%; } }
+@media (min-width: 1024px) and (max-width: 1279.98px) { .hm-veil { display: none; } .hm-night, .hm-light { left: 60%; } .hm-light { width: 176%; } .hm-moon { width: 104%; left: 60%; margin: -52% 0 0 -52%; } }
 /* now and then moonlight passes over the headline */
-.hm-lit { background: linear-gradient(100deg, var(--c) 0 38%, var(--g) 50%, var(--c) 62% 100%) 100% 0 / 320% 100% no-repeat; -webkit-background-clip: text; background-clip: text; color: transparent; --c: #f3f1ea; --g: #a9c4ff; padding-bottom: .12em; animation: hm-lit 12s linear var(--l, 4s) infinite; }
-.hm-gold { --c: #f3cb84; --g: #fffaf0; }
+.hm-lit { background: linear-gradient(100deg, var(--c) 0 38%, var(--g) 50%, var(--c) 62% 100%) 100% 0 / 320% 100% no-repeat; -webkit-background-clip: text; background-clip: text; color: transparent; --c: #fff3de; --g: #ffcf7d; padding-bottom: .12em; animation: hm-lit 12s linear var(--l, 4s) infinite; }
+.hm-gold { --c: #ffc65e; --g: #fffaf0; }
 @keyframes hm-lit { 0% { background-position: 100% 0; } 12%, 100% { background-position: 0 0; } }
 /* the verse below: on a phone its translation opens at a tap */
 @media (max-width: 639.98px) { .vs-tr { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .45s cubic-bezier(.2,.75,.2,1), visibility .45s; } .vs-tr > div { min-height: 0; overflow: hidden; } .vs-tr[data-open="1"] { grid-template-rows: 1fr; visibility: visible; } }
@@ -914,7 +923,7 @@ html.tj-immersive body { overflow: hidden; }
 /* he is simply there, quite still; it is the cloud before him that opens */
 .hm-him { animation: hm-him .8s ease .3s both; }
 @keyframes hm-him { from { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .hm-him, .hm-strip, .hm-moon, .hm-light, .hm-veil, .hm-float, .hm-lit, .hm-rim::before, .hm-warm::before, .hm-rule, .hm-dock { animation: none; } .hm-word, .hm-clear { animation: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .hm-him, .hm-strip, .hm-moon, .hm-moon::after, .hm-light, .hm-tw, .hm-lit, .hm-rim::before, .hm-warm::before, .hm-rule, .hm-dock { animation: none; } .hm-moon::after, .hm-veil { display: none; } .hm-word, .hm-clear { animation: none; opacity: 1; } }
 
 /* Photo viewer */
 .pv { animation: pv-in .22s ease both; }

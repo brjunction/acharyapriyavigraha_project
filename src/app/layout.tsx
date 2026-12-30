@@ -10,7 +10,7 @@ import { IastKeys } from "@/components/ui/iast-keys";
 export const metadata: Metadata = {
   title: { default: "Taptajivanam — The Authorized Archive of Śrī Śrīmad Gour Govinda Swāmī Gurudeva", template: "%s — Taptajivanam" },
   description: "Lectures, transcriptions, books, quotes, letters and photos of Śrīla Gurudeva, Śrī Śrīmad Gour Govinda Swāmī Gurudeva.",
-  icons: { icon: [{ url: "/brand/tab.svg", type: "image/svg+xml" }, { url: "/brand/tab-48.png", sizes: "48x48", type: "image/png" }, { url: "/brand/tab-192.png", sizes: "192x192", type: "image/png" }], shortcut: "/favicon.ico", apple: "/brand/apple-180.png" },
+  icons: { icon: [{ url: "/brand/tab.svg?v=2", type: "image/svg+xml" }, { url: "/brand/tab-48.png?v=2", sizes: "48x48", type: "image/png" }, { url: "/brand/tab-192.png?v=2", sizes: "192x192", type: "image/png" }], shortcut: "/favicon.ico?v=2", apple: "/brand/apple-180.png" },
 };
 export const viewport: Viewport = { themeColor: "#853500" };
 
