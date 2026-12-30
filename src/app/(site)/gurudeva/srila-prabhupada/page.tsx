@@ -109,10 +109,8 @@ export default function Page() {
       <section className={g.part}>
         <div className={g.wrap}>
           <div className={s.world}>
-            <div className={s.stand}><div><img src="/photos/prabhupada-cut-staff.webp" srcSet="/photos/prabhupada-cut-staff-sm.webp 270w, /photos/prabhupada-cut-staff.webp 540w" sizes="230px" width={540} height={1500} alt="Śrīla Prabhupāda standing with his staff, in a garland of roses" loading="lazy" /><p>Germany, June 1974</p></div></div>
+            <h2 className={`${g.h2} self-start min-[900px]:sticky min-[900px]:top-28`}>Twelve years that changed the world</h2>
             <div>
-              <h2 className={g.h2}>Twelve years that changed the world</h2>
-              <img src="/photos/prabhupada-cut-staff.webp" width={540} height={1500} alt="" loading="lazy" className={s.standPhone} style={{ marginTop: 28 }} />
               <dl className={s.sums}>{SUMS.map(([n, t]) => <div key={n}><dt className="sr-only">{t}</dt><dd><b>{n}</b><span>{t}</span></dd></div>)}</dl>
               <Years list={WORLD} />
             </div>
