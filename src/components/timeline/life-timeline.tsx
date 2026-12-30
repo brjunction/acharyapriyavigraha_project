@@ -144,7 +144,7 @@ function Reading({ eras, events: all, countries, head }: Props & { head: (find: 
       </div>
 
       <nav aria-label="Go on" className="mx-auto max-w-[1320px] px-4 pb-20 pt-4 sm:px-6">
-        <div className={s.onward}>{[["/gurudeva/smriti-bhavan", "Smṛti Bhavan", "Walk through the house of his remembrance"], ["/gurudeva/diaries", "His Devotional Diary", "Read his prayers to Śrī Gopāl Jiu"], ["/gurudeva/gallery", "Gallery", "See the photographs of his life"]].map(([h, t, d]) => (
+        <div className={s.onward}>{[["/gurudeva/smriti-bhavan", "Smṛti Bhavan", "Every remembrance of him in one place"], ["/gurudeva/diaries", "His Devotional Diary", "Read his prayers to Śrī Gopāl Jiu"], ["/gurudeva/gallery", "Gallery", "See the photographs of his life"]].map(([h, t, d]) => (
           <Link key={h} href={h} className="group"><span className="flex items-center gap-1.5 text-[15.5px] font-semibold text-ink group-hover:text-saffron">{t}<ArrowRight size={15} className="transition group-hover:translate-x-1" /></span><span className="mt-0.5 block text-[13.5px] text-ink-2">{d}</span></Link>))}</div>
       </nav>
 

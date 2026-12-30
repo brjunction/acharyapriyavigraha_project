@@ -25,7 +25,7 @@ export const SIMPLE_DEFAULTS: { key: string; label: string; intro: string; icon:
     { group: "His Life", href: "/gurudeva/timeline", label: "Life Timeline", note: "His life, year by year", icon: "Timeline" },
     { group: "His Life", href: "/gurudeva/on-this-day", label: "On this day", note: "His life and lectures on today’s date", icon: "CalendarHeart" },
     { group: "Meditation", href: "/gurudeva/gallery", label: "Gallery", note: "Portraits, festivals, travels", icon: "/photos/menu-gallery.webp" },
-    { group: "Meditation", href: "/gurudeva/smriti-bhavan", label: "Smṛti Bhavan", note: "Everything related to him", icon: "/photos/menu-smriti-bhavan.webp" },
+    { group: "Meditation", href: "/gurudeva/smriti-bhavan", label: "Smṛti Bhavan", note: "Everything related to him", icon: "/photos/menu-smriti.webp" },
     { group: "Meditation", href: "/gurudeva/pastimes-and-glorifications", label: "Pastimes & Glorifications", note: "Those who knew him remember him", icon: "/photos/menu-glorified.webp" },
     { group: "Lineage & Disciples", href: "/gurudeva/guru-parampara", label: "Guru Paramparā", note: "The disciplic succession", icon: "GitBranch" },
     { group: "Lineage & Disciples", href: "/gurudeva/srila-prabhupada", label: "Śrīla Prabhupāda", note: "His beloved spiritual master", icon: "/photos/menu-prabhupada.webp" },

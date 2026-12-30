@@ -14,7 +14,7 @@ const KEY_DAYS: Record<string, { year: number; title: string; summary: string; h
   "09-02": [{ year: 1929, title: "Appearance of Śrīla Gurudeva", summary: "He was born in Jagannāthapura, Odisha, into a family devoted to Śrī Gopāl Jiu for generations.", href: "/gurudeva/iskcon-jagatsinghpur" }],
   "02-12": [{ year: 1976, title: "Śrīla Prabhupāda writes to him", summary: "“You have my full blessings and you try your best and you will be successful.”", href: "/gurudeva/srila-prabhupada" }],
   "04-20": [{ year: 1975, title: "Śrīla Gurudeva accepts sannyāsa", summary: "At the opening of the Śrī Śrī Kṛṣṇa-Balarāma temple in Vṛndāvana, from Śrīla Prabhupāda.", href: "/gurudeva/srila-prabhupada" }],
-  "02-09": [{ year: 1996, title: "Disappearance of Śrīla Gurudeva", summary: "He left this world at Śrīdhāma Māyāpur. His samādhi is at ISKCON Bhubaneswar.", href: "/gurudeva/smriti-bhavan#samadhi" }],
+  "02-09": [{ year: 1996, title: "Disappearance of Śrīla Gurudeva", summary: "He left this world at Śrīdhāma Māyāpur. His samādhi is at ISKCON Bhubaneswar.", href: "/gurudeva/smriti-bhavan#life" }],
 };
 const q = async (p: Promise<any[]>) => { try { return await p; } catch { return []; } };
 const pad = (x: number) => String(x).padStart(2, "0");

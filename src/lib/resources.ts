@@ -35,7 +35,7 @@ export const RESOURCES: Record<string, RPage> = {
 /** What has changed on the website. New updates are added from Studio › Announcements. */
 export type SiteUpdate = { date: string; title: string; text: string; href?: string; img?: string; pos?: string; phone?: boolean };
 export const SITE_UPDATES: SiteUpdate[] = [
-  { date: "2026-12-30", title: "Smṛti Bhavan, in three views", text: "Walk through the house of remembrance in 3D, look at it from above in 2D, or open everything on one simple page.", href: "/gurudeva/smriti-bhavan", img: "/smriti/front.webp", pos: "78% 50%" },
+  { date: "2026-12-30", title: "Smṛti Bhavan, everything in one place", text: "His photographs, diary, letters, recordings, memories, belongings and places on one page, by kind, by year and by place.", href: "/gurudeva/smriti-bhavan", img: "/photos/gallery/small/119.webp", pos: "50% 12%" },
   { date: "2026-12-30", title: "A 24-hour radio", text: "Śrīla Gurudeva’s lectures and bhajanas, playing day and night.", href: "/teachings/radio", img: "/photos/radio-studio-sm.webp", pos: "50% 0%" },
   { date: "2026-12-30", title: "Nearly 700 more lectures", text: "Recordings of many more years and places, with scripture, date and place.", href: "/teachings/audio", img: "/photos/gallery/small/222.webp", pos: "50% 0%" },
   { date: "2026-12-30", title: "His life, year by year", text: "The life timeline is new, with a map of the countries where he preached.", href: "/gurudeva/timeline", img: "/photos/gallery/small/226.webp", pos: "50% 34%" },
