@@ -6,6 +6,7 @@ import { STARTERS } from "@/lib/archive/starters";
 import { itemSearch, starters } from "@/lib/archive/server";
 import { readyArticles } from "@/lib/content/articles-public";
 import { docText } from "@/components/cms/doc-text";
+import { LIFE_BOOK, codeFind } from "@/lib/content/life-book";
 
 export type Hit = { type: string; title: string; href: string; sub: string; snippet: string };
 const TYPES: Record<string, string> = { lecture: "Lectures", kirtan: "Kīrtanas", video: "Videos", book: "Books", chapter: "Book chapters", article: "Articles", quote: "Quotes & compilations", topic: "Topics", diary: "Devotional Diary", archive: "Śrīla Gurudeva", life: "Life timeline", issue: "Magazine issues" };
@@ -38,6 +39,8 @@ export async function GET(req: Request) {
   const hit = (t: string) => { const f = fold(t); return words.every((w) => f.includes(w)); };
   if (!only || only === "archive") for (const c of Object.keys(STARTERS)) { if (archive.length >= lim) break; for (const x of await starters(c)) if (archive.length < lim && hit(itemSearch(x))) archive.push({ collection: c, slug: x.slug, title: x.title, t: [x.summary, docText(x.body)].filter(Boolean).join(" ") }); }
   if (!only || only === "article") for (const a of await readyArticles()) if (articles.length < lim && hit(`${a.title} ${a.summary} ${docText(a.body)}`)) articles.push({ slug: a.slug, title: a.title, author: a.author, t: `${a.summary} ${docText(a.body)}` });
+  if ((!only || only === "book") && !books.some((b: any) => b.slug === LIFE_BOOK.slug) && hit(`${LIFE_BOOK.title} ${LIFE_BOOK.subtitle} ${LIFE_BOOK.author} ${LIFE_BOOK.description}`)) books.unshift({ slug: LIFE_BOOK.slug, title: LIFE_BOOK.title, author: LIFE_BOOK.author, t: LIFE_BOOK.description });
+  if (!only || only === "chapter") for (const c of codeFind(words)) if (chapters.length < lim) chapters.push(c);
   const ROUTE: Record<string, string> = { quote: "/teachings/quotes", verse: "/teachings/verses", story: "/teachings/stories", instruction: "/teachings/instructions", desire: "/teachings/desires", nectar: "/teachings/nectar-drops", analogy: "/teachings/analogies", qa: "/teachings/questions-and-answers" };
   const groups: { type: string; label: string; hits: Hit[] }[] = [
     { type: "lecture", hits: lectures.map((r: any) => ({ type: "lecture", title: r.title, href: `/teachings/audio/${r.slug}`, sub: [r.date, r.place].filter(Boolean).join(" · "), snippet: snip(r.t, q) })) },

@@ -110,7 +110,7 @@ The last part is [His last days](/teachings/articles/his-last-days).` },
   { slug: "his-last-days", title: "His last days", section: "His life", cover: "/photos/gurudeva-marigold.webp", path: "the-disappearance-pastimes",
     summary: "January and February 1996: a farewell to Gopāl, a question about Mahāprabhu in Purī, and one last word.",
     text: `
-Several devotees who were near him have written down what they saw: Lila Avatar Das, Vaijayanti-mala Dasi, Madanalasa Devi Dasi and others. Their accounts are kept at Ananda Sambada. They agree in what follows.
+Several devotees who were near him have written down what they saw: Lila Avatar Das, Vaijayanti-mala Dasi, Madanalasa Devi Dasi and others. They agree in what follows. What each of them saw is told in [Those who were with him in Māyāpur](/teachings/articles/those-who-were-with-him).
 
 ## Farewell to Gopāl
 
@@ -137,6 +137,46 @@ In the night the devotees took him with kīrtana to the samādhi of Śrīla Prab
 ## The song he sang
 
 Before each class he used to sing an old Odia prayer that he had learned as a boy, Paramānanda he Mādhava. In it the singer asks that his life may leave him while he calls the name of Kṛṣṇa. Those who had heard him sing it every morning understood that it had been granted.` },
+  { slug: "those-who-were-with-him", title: "Those who were with him in Māyāpur", section: "His life", cover: "/photos/gallery/large/196.webp", path: "the-disappearance-pastimes",
+    summary: "Four devotees who saw Śrīla Gurudeva in his last days, and what each of them kept in the heart.",
+    text: `
+Many devotees were in Śrīdhāma Māyāpur in February 1996. Some of them later set down what they had seen. Here is what four of them tell, in our own words.
+
+## Lila Avatar Das
+
+In Bhubaneswar he had asked whether he might go to Māyāpur. Śrīla Gurudeva told him that there would be much for him to do there. When he arrived he heard some devotees speak of how Śrīla Gurudeva should be protected. He said to them that one who carries Kṛṣṇa in his heart needs no protection. But when he was asked to keep watch at the door in the afternoons and evenings, he was glad to do it.
+
+One day he felt a strong wish to see his Guru. He went up the stairs, and there at the top stood Śrīla Gurudeva. He bowed down and said he was sorry not to have come sooner.
+
+He was near on the last evening. He heard the story of Kṛṣṇa in Dvārakā, of Rādhārāṇī and of the eyes that met. Śrīla Gurudeva asked three times to be excused, because he could not speak. He breathed heavily and lay down, then sat up and called for Gopāl. Lila Avatar Das went to bring a garland. When he came back the doctors were on their way.
+
+## Vaijayanti-mala Dasi
+
+She had met Śrīla Gurudeva on his first visit to Australia in 1990. On 9 February she and her friend Candrika Dasi were told that he would receive them. They wrote down four questions and climbed the stairs at dusk.
+
+In the rest of the building there was much coming and going. In his room it was still. When he spoke of Kṛṣṇa’s longing for Vraja and called out the names, she felt that nothing of it was for show. He was the same inside and outside. He told and acted, read from a notebook, and asked again and again whether they understood. She heard that he was breathing heavily and thought that it was because of the fan. Her friend saw that there were tears in his eyes.
+
+They were downstairs again when two men ran past and called for a doctor. A few minutes later they heard that he had gone.
+
+In the night she was allowed in once more. He sat covered with garlands, and it seemed to her that there was nothing but good fortune in that room. In the procession she walked directly behind his seat.
+
+What stayed with her was that he never seemed to think of himself as a Guru. He was a disciple.
+
+## Madanalasa Devi Dasi
+
+In the summer of 1995 Śrīla Gurudeva had been a guest of her family in the Netherlands and had spoken in their home. In January 1996 she was in Bhubaneswar, and he asked them to come with him to Māyāpur. Many of the disciples were uneasy about this journey, and she prayed for him.
+
+She has told of the astrologer from the south of India who begged him not to go. He answered that his Guru and Mahāprabhu were strong enough to take care of it. She sees his departure as something that he himself had chosen.
+
+## HH Bhakti Svarupa Damodara Swami
+
+He was a godbrother. In 1977 he had found him in the hut in Bhubaneswar, busy with his translation. In 1981 he invited him to Manipur as a judge in a debate of students. He was told that it was Śrīla Gurudeva’s first journey by air.
+
+On the last day they met on the stairs before a meeting. Śrīla Gurudeva looked well, and was in good spirits. In the evening he was called to the room, and Śrīla Gurudeva was sitting on his bed, quite still.
+
+Ten years later, in Māyāpur, he spoke about him. He praised two things: his humility, and the courage with which he had carried out the order of Śrīla Prabhupāda. He had left on the appearance day of Śrīla Bhaktisiddhānta Sarasvatī Ṭhākura, and to go on such a day was itself a blessing.
+
+The whole story of those days is in the book [The Life of Śrīla Gurudeva](/books/the-life-of-srila-gurudeva/the-last-evening).` },
   { slug: "questions-he-answered-on-siddhanta", title: "Three questions of siddhānta", section: "His teachings", cover: "/photos/gallery/large/115.webp", path: "gaudiya-siddhantacarya", topics: ["Guru"],
     summary: "What he accepted as the last word, whether a recording is the same as the sādhu, and why Gaura is not dressed as Kṛṣṇa.",
     text: `
@@ -259,16 +299,3 @@ const full = (seeds: Seed[], series: string): Full[] => seeds.map((s, i) => ({
 /** Every article kept in the code, both series. */
 export const AS_ARTICLES: Full[] = [...full(SEEDS, SERIES), ...full(LIFE_SEEDS, LIFE_SERIES)];
 export const AS_AUTHOR: Omit<Author, "n"> = { name: AUTHOR, slug: "taptajivanam", photo: null, role: "Prepared for this archive", bio: null };
-
-/** The biography by Kalakantha Das: announced in Books, with what its printed chapters tell. Its text is not ours to publish yet. */
-export const CARITA = {
-  slug: "srila-gour-govinda-swami-carita", title: "Śrīla Gour Govinda Swami Carita", subtitle: "The life of Śrīla Gurudeva in verse", author: "Kalakantha Das", translator: "Jagannath Misra Das",
-  language: "Bengali and Odia verse, English translation", status: "The whole translation is being prepared as a book",
-  description: "One of the first disciples of Śrīla Gurudeva, a Sanskrit scholar who sat in his evening classes when the temple was still a hut, set down his Guru’s life in verse, in the manner of the old caritas. His godbrother Jagannath Misra Das has translated it into English.",
-  chapters: [
-    { n: 2, title: "The search for a Guru, and initiation", text: "From Cuttack to the Himālayas, Haridvāra and Ṛṣikeśa he looks for a true spiritual master, until he meets Śrīla Prabhupāda at Ramaṇa-reti in Vṛndāvana. He receives the holy name in Bombay and, about a month later, the gāyatrī-mantra in Hyderabad." },
-    { n: 3, title: "Returning to Odisha", text: "Śrīla Prabhupāda asks him to go to Odisha and open a temple on the land at Nayapalli in Bhubaneswar. He sets out with Bhagavat Das, who fears robbers in that lonely place and takes him away again, to his sorrow." },
-    { n: 4, title: "Accepting sannyāsa", text: "In Hyderabad he reminds Śrīla Prabhupāda of the promise made at their first meeting. On Rāma-navamī in Vṛndāvana he becomes Gour Govinda Swāmī, and returns to Bhubaneswar as a sannyāsī." },
-  ],
-  url: `${AS}/the-carita-srila-gour-govinda-swami-carita`,
-};

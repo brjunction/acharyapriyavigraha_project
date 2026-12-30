@@ -1,41 +1,40 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { ChevronLeft, Languages } from "lucide-react";
-import { bookSlugs, getBook, hrefOf, numbering, getTranslations, isLabel, pagesOf } from "@/lib/content/books-public";
+import { bookSlugs, getBook, lengthsOf, hrefOf, numbering, getTranslations, isLabel, pagesOf } from "@/lib/content/books-public";
 import { BookFace } from "@/components/books/book-face";
 import { OpenBook } from "@/components/books/open-link";
 import { ContentsList, type Row } from "@/components/books/contents-list";
-import { sql } from "@/lib/db";
+import { sql, hasDb } from "@/lib/db";
 import { pic } from "@/lib/pic";
 import { BookActions } from "@/components/books/book-actions";
 import { SITE } from "@/lib/cms/render";
 import { ArticlesFrom } from "@/components/articles/provenance";
 import { langName, langNative } from "@/lib/content/book-langs";
 import type { Node } from "@/lib/content/books";
-import { CARITA } from "@/lib/content/ananda-articles";
-import { AnnouncedBook } from "@/components/books/announced";
+import { LIFE_BOOK } from "@/lib/content/life-book";
 
 export const revalidate = 300;
 export const generateStaticParams = bookSlugs;
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  const { slug } = await params; const r = await getBook(slug); if (!r) return slug === CARITA.slug ? { title: CARITA.title, description: CARITA.description, alternates: { canonical: `/books/${slug}` } } : {};
+  const { slug } = await params; const r = await getBook(slug); if (!r) return {};
   return { title: r.book.title, description: r.book.description || r.book.subtitle, openGraph: { images: r.book.cover_url ? [r.book.cover_url] : undefined }, alternates: { canonical: `/books/${slug}` } };
 }
 
 /** A book's first page: cover, about, languages, how to read, and the contents. No chapter text here. */
 export default async function BookHome({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params; const r = await getBook(slug); if (!r) { if (slug === CARITA.slug) return <AnnouncedBook />; notFound(); }
+  const { slug } = await params; const r = await getBook(slug); if (!r) { if (slug === "srila-gour-govinda-swami-carita") redirect(`/books/${LIFE_BOOK.slug}`); notFound(); }
   const { book, nodes, flat } = r; const num = numbering(nodes); const trs = await getTranslations(book);
   const top = nodes.filter((n) => !n.parent_id).sort((a, b) => a.position - b.position);
   const kids = (id: string) => nodes.filter((n) => n.parent_id === id).sort((a, b) => a.position - b.position);
   const ld = { "@context": "https://schema.org", "@type": "Book", name: book.title, author: book.author ? { "@type": "Person", name: book.author } : undefined, publisher: book.publisher || undefined, datePublished: book.year || undefined, inLanguage: book.language, image: book.cover_url || undefined, url: `${SITE}/books/${slug}`, workTranslation: trs.filter((t) => t.slug !== slug).map((t) => ({ "@type": "Book", name: t.title, inLanguage: t.language, url: `${SITE}/books/${t.slug}` })), hasPart: flat.slice(0, 200).map((n) => ({ "@type": "Chapter", name: n.title, url: SITE + hrefOf(slug, nodes, n) })) };
   // minutes to read each part (its own text and the sections shown with it)
-  const len = new Map(((await sql`select id, length(search) as n from book_nodes where book_id = ${book.id} and status = 'published'`) as { id: string; n: number }[]).map((x) => [x.id, Number(x.n)]));
+  const len = await lengthsOf(book.id, nodes);
   const pages = pagesOf(nodes, flat); const at = new Map(pages.map((p, i) => [p.id, i])); const chars = flat.reduce((a, n) => a + (len.get(n.id) || 0), 0);
   const mins = (c: number) => Math.max(1, Math.round(c / 1320)); const all = mins(chars); const time = all < 60 ? `${all} minutes` : `${Math.floor(all / 60)} h ${all % 60 ? `${all % 60} min` : ""}`.trim();
   const rows = (id: string | null): Row[] => (id ? kids(id) : top).map((n) => ({ id: isLabel(nodes, n) ? pages.find((p) => { let c: Node | undefined = p; while (c?.parent_id) { if (c.parent_id === n.id) return true; c = nodes.find((x) => x.id === c!.parent_id); } return false; })?.id || n.id : n.id, title: n.title, num: num[n.id], href: hrefOf(slug, nodes, n), label: isLabel(nodes, n), min: isLabel(nodes, n) ? 0 : mins(len.get(n.id) || 0), page: at.get(n.id) ?? -1, kids: rows(n.id) }));
-  const more = ((await sql`select slug, title, author, cover_url from books where status = 'published' and library = 'main' and cover_url is not null and slug <> ${slug} order by position, title limit 12`) as any[]).filter((b) => !trs.some((t) => t.slug === b.slug)).slice(0, 5);
+  const more = (hasDb() ? (await sql`select slug, title, author, cover_url from books where status = 'published' and library = 'main' and cover_url is not null and slug <> ${slug} order by position, title limit 12`) as any[] : []).filter((b) => !trs.some((t) => t.slug === b.slug)).slice(0, 5);
   const about: [string, React.ReactNode][] = [["Language", <>{langNative(book.language)}{langNative(book.language) !== langName(book.language) && <span className="text-ink-3"> · {langName(book.language)}</span>}</>], ["Length", `${pages.length} ${pages.length === 1 ? "chapter" : "chapters"} · ${time}`], ["Published by", book.publisher], ["Year", book.year]];
   return (
     <div className="bg-white">

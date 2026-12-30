@@ -50,7 +50,7 @@ export function BookLibrary({ books, shelves: meta, title = "Books", intro = "Ch
           <ReadTabs at="/teachings/books" />
           <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
             <div><h1 className="text-[24px] leading-tight text-ink sm:text-[26px]">{title}</h1><p className="mt-1 text-[13.5px] text-ink-2">{intro}</p></div>
-            <p className="text-[12.5px] text-ink-3">{works.length} books · {langs.length} {langs.length === 1 ? "language" : "languages"}</p>
+            <p className="text-[12.5px] text-ink-3">{works.length} {works.length === 1 ? "book" : "books"} · {langs.length} {langs.length === 1 ? "language" : "languages"}</p>
           </div>
           {order.length > 1 ? <div className="mt-4 flex gap-1 overflow-x-auto [scrollbar-width:none]">
             {["", ...order].map((s) => <button key={s || "all"} onClick={() => setShelf(s)} className={`-mb-px flex shrink-0 items-center gap-2 border-b-2 px-3 py-2 text-[13px] transition ${shelf === s ? "border-ink font-medium text-ink" : "border-transparent text-ink-3 hover:text-ink"}`}>{s && <span className="size-2 rounded-full" style={{ background: color(s) || "#c8c8c8" }} />}{s || shelfWord}</button>)}

@@ -1,17 +1,15 @@
 import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
-import { getBook, findByPath, numbering, hrefOf, getTranslations, tocOf, hostOf, isLabel, pagesOf, insideOf } from "@/lib/content/books-public";
+import { blocksOf, getBook, findByPath, numbering, hrefOf, getTranslations, tocOf, hostOf, isLabel, pagesOf, insideOf } from "@/lib/content/books-public";
 import { Reader } from "@/components/books/reader";
 import { Render, docText } from "@/components/cms/doc";
-import { sql } from "@/lib/db";
 import { langName, langNative } from "@/lib/content/book-langs";
 
 export const revalidate = 300;
 const READER_FONTS = "https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Noto+Serif:ital,wght@0,400;0,600;1,400&family=Noto+Serif+Devanagari:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600&family=Gentium+Book+Plus:ital,wght@0,400;0,700;1,400&display=swap";
 async function load(slug: string, path: string[]) {
   const r = await getBook(slug); if (!r) return null; const n = findByPath(r.nodes, path); if (!n) return null;
-  const full = (await sql`select blocks from book_nodes where id = ${n.id}`)[0] as any;
-  return { ...r, node: n, blocks: (full?.blocks || []) as any[] };
+  return { ...r, node: n, blocks: (await blocksOf([n.id])).get(n.id) || [] };
 }
 export async function generateMetadata({ params }: { params: Promise<{ slug: string; path: string[] }> }): Promise<Metadata> {
   const { slug, path } = await params; const r = await load(slug, path); if (!r) return {};
@@ -24,7 +22,7 @@ export default async function Chapter({ params, searchParams }: { params: Promis
   if (hostOf(nodes, node).id !== node.id || isLabel(nodes, node)) { const to = hrefOf(slug, nodes, node); if (to !== `/books/${slug}/${path.join("/")}`) redirect(to); }
   const i = flat.findIndex((n) => n.id === node.id); const pages = pagesOf(nodes, flat); const pi = pages.findIndex((n) => n.id === node.id); const prev = pages[pi - 1], next = pages[pi + 1];
   const inside = insideOf(nodes, flat, node);
-  const more = inside.length ? new Map(((await sql`select id, blocks from book_nodes where id = any(${inside.map((n) => n.id)}::uuid[])`) as { id: string; blocks: any[] }[]).map((x) => [x.id, x.blocks || []])) : new Map<string, any[]>();
+  const more = await blocksOf(inside.map((n) => n.id));
   const depthOf = (n: (typeof flat)[number]) => { let d = 0, c = n; while (c.parent_id && c.parent_id !== node.id) { d++; c = nodes.find((x) => x.id === c.parent_id)!; if (!c) break; } return d; };
   const trs = await getTranslations(book);
   const translations = await Promise.all(trs.map(async (t) => {
@@ -35,7 +33,7 @@ export default async function Chapter({ params, searchParams }: { params: Promis
   let parallel = null;
   if (other && trs.some((t) => t.slug === other) && other !== slug) {
     const o = await getBook(other); const on = o?.flat[i];
-    if (o && on) { const ob = ((await sql`select blocks from book_nodes where id = ${on.id}`)[0] as any)?.blocks || []; parallel = { title: on.title, slug: other, language: langName(o.book.language), native: langNative(o.book.language), node: <div className="book-body"><Render doc={ob} /></div> }; }
+    if (o && on) { const ob = (await blocksOf([on.id])).get(on.id) || []; parallel = { title: on.title, slug: other, language: langName(o.book.language), native: langNative(o.book.language), node: <div className="book-body"><Render doc={ob} /></div> }; }
   }
   return (
     <>

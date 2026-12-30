@@ -27,7 +27,7 @@ const centre = (n: number, slug: string, title: string, o: Partial<Item> = {}) =
 const life = (n: number, d: Life, section: string) => item("disciples", n, {
   slug: slugify(d.name), title: d.name, section, country: d.country || null, summary: d.line || null, date_label: d.initiated || null, status_label: d.left || null,
   body: d.life.length ? [...d.life.map(p), AS_LINK(d.more || (section === "departed" ? "departed-god-brothers-and-sisters" : "some-disciples"))] : [],
-  links: d.related ? [{ label: "Watch his memories of Śrīla Gurudeva", url: d.related }] : d.life.length ? [] : [{ label: "Ananda Sambada", url: `${AS}/${section === "departed" ? "departed-god-brothers-and-sisters" : "some-disciples"}` }],
+  links: d.related ? [{ label: "Watch his memories of Śrīla Gurudeva", url: d.related }] : [],
 });
 /** Photographs of the archive's own gallery (/gurudeva/gallery) that show this place: [number, width, height, caption]. */
 type Shot = [string, number, number, string];
@@ -113,9 +113,9 @@ export const STARTERS: Record<string, Item[]> = {
         p("8. To see him makes the heart pure, and the places where he goes become holy. He is among the greatest of Vaiṣṇavas, and the gods themselves sing of him."),
         h("The fruit"),
         p("Whoever recites this aṣṭakam three times a day soon receives bhakti."),
-        link("The verses themselves: ", "Ananda Sambada, gourgovindaswami.org", `${AS}/prayers/sri-gour-govinda-swamyastakam`),
+        link("Source: ", "Ananda Sambada, gourgovindaswami.org", `${AS}/prayers/sri-gour-govinda-swamyastakam`),
       ],
-      links: [{ label: "About Kalakantha Das", url: "/gurudeva/disciples/kalakantha-das" }, { label: "His biography of Śrīla Gurudeva", url: "/books/srila-gour-govinda-swami-carita" }],
+      links: [{ label: "About Kalakantha Das", url: "/gurudeva/disciples/kalakantha-das" }, { label: "The Life of Śrīla Gurudeva", url: "/books/the-life-of-srila-gurudeva" }],
     }),
     film(0, "mBWhuGAHSwo", "bhakti-charu-swami", "Remembering Śrīla Gurudeva", "HH Bhakti Charu Swami", "Disciple of Śrīla Prabhupāda", "vaishnavas"),
     film(1, "o2hDebde65I", "romapada-swami", "Glorification of Śrīla Gurudeva", "HH Romapada Swami", "Disciple of Śrīla Prabhupāda", "vaishnavas"),

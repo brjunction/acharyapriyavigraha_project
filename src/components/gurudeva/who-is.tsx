@@ -1,3 +1,4 @@
+import { LIFE_BOOK, withLife } from "@/lib/content/life-book";
 import Link from "next/link";
 import { BookOpen, ArrowRight, History, Quote } from "lucide-react";
 import { sql, hasDb } from "@/lib/db";
@@ -22,9 +23,10 @@ const LIFE: [string, string][] = [
 export async function WhoIsGurudeva() {
   let books: { slug: string; title: string; cover_url: string | null; description: string | null; category: string | null }[] = [];
   if (hasDb()) { try { books = (await sql`select slug, title, cover_url, description, category from books where status = 'published' and library = 'main' order by position, title`) as any[]; } catch {} }
+  const life = withLife(books).find((b) => b.slug === LIFE_BOOK.slug)!;
   const about = ABOUT.map((a) => ({ ...a, book: books.find((b) => new RegExp(a.match).test(fold(b.title))) }));
   const more = books.filter((b) => /about|biograph|life/i.test(b.category || "") && !about.some((a) => a.book?.slug === b.slug));
-  const books_ = [...about.map((a) => ({ title: a.book?.title || a.title, note: a.note, slug: a.book?.slug, cover: a.book?.cover_url })), ...more.map((b) => ({ title: b.title, note: b.description || "", slug: b.slug, cover: b.cover_url }))];
+  const books_ = [{ title: life.title, note: "His whole life as one story, from Gaḍeigiri to Māyāpur.", slug: life.slug as string | undefined, cover: life.cover_url as string | null | undefined }, ...about.map((a) => ({ title: a.book?.title || a.title, note: a.note, slug: a.book?.slug, cover: a.book?.cover_url })), ...more.filter((b) => b.slug !== life.slug).map((b) => ({ title: b.title, note: b.description || "", slug: b.slug, cover: b.cover_url }))];
   const id = (h: string) => h.replace(/\W+/g, "-").toLowerCase();
   return (
     <div className="bg-white">

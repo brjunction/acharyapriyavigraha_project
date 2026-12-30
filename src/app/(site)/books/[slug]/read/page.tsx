@@ -1,8 +1,7 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { bookSlugs, getBook, hrefOf, numbering, hostOf, isLabel, pagesOf, insideOf } from "@/lib/content/books-public";
+import { blocksOf, bookSlugs, getBook, hrefOf, numbering, hostOf, isLabel, pagesOf, insideOf } from "@/lib/content/books-public";
 import { Render, docText } from "@/components/cms/doc";
-import { sql } from "@/lib/db";
 import { PathaReader } from "@/components/books/patha";
 
 export const revalidate = 300;
@@ -18,9 +17,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
 export default async function Read({ params }: P) {
   const { slug } = await params; const r = await getBook(slug); if (!r) notFound();
   const { book, nodes, flat } = r; const num = numbering(nodes);
-  const ids = flat.map((n) => n.id);
-  const rows = ids.length ? ((await sql`select id, blocks from book_nodes where id = any(${ids}::uuid[])`) as { id: string; blocks: any[] }[]) : [];
-  const by = new Map(rows.map((x) => [x.id, x.blocks || []]));
+  const by = await blocksOf(flat.map((n) => n.id));
   const depth = (n: (typeof flat)[number]) => { let d = 0, p = n.parent_id; while (p) { d++; p = nodes.find((x) => x.id === p)?.parent_id ?? null; } return d; };
   const words = (n: (typeof flat)[number]) => docText(by.get(n.id) || [], 1e9).split(/\s+/).filter(Boolean).length;
   // pages: chapters with their own page; sections shown inside a page flow on with it; empty sections are labels in the contents

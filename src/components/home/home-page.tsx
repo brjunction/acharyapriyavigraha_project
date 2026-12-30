@@ -1,4 +1,5 @@
 /* The home page. Rendered by / and, with another design chosen, by /home-new?blessing=… */
+import { LIFE_BOOK, withLife } from "@/lib/content/life-book";
 import { WEBFOLIO } from "@/lib/webfolio-on";
 import { Hero } from "@/components/home-client";
 import { Blessing } from "@/components/home/blessing";
@@ -19,7 +20,7 @@ const rows = async <T,>(q: Promise<any[]>) => { try { return (await q) as T[]; }
 
 export async function HomePage({ blessing }: { blessing?: string }) {
   const db = hasDb();
-  const [lectures, kirtans, videos, transcripts, books, quotes, latest, shelf, tps] = await Promise.all([
+  const [lectures, kirtans, videos, transcripts, books_, quotes, latest, shelf_, tps] = await Promise.all([
     db ? one(sql`select count(*)::int n from audios where status = 'published' and kind not in ('kirtan','bhajan')`) : STATS.lectures,
     db ? one(sql`select count(*)::int n from audios where status = 'published' and kind in ('kirtan','bhajan')`) : 0,
     db ? one(sql`select count(*)::int n from videos where status = 'published'`) : STATS.videos,
@@ -30,6 +31,7 @@ export async function HomePage({ blessing }: { blessing?: string }) {
     db ? rows<HomeBook>(sql`select slug, title, cover_url, language from books where status = 'published' and library = 'main' order by position, title limit 8`) : [],
     getTopics().catch(() => []),
   ]);
+  const shelf = withLife(shelf_).slice(0, 8), books = books_ + (db && shelf[0]?.slug === LIFE_BOOK.slug && shelf_[0]?.slug !== LIFE_BOOK.slug ? 1 : 0);
   const topics = tps.map((t) => ({ name: t.name, slug: t.slug, parent: t.parent }));
   return (
     <>

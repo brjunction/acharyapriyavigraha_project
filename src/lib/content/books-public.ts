@@ -1,20 +1,36 @@
 import { cache } from "react";
 import { sql, hasDb } from "@/lib/db";
 import { order, type Node } from "./books";
+import { codeBook, codeBlocks, codeLength, inCode, LIFE_BOOK } from "./life-book";
 
 export const getBook = cache(async (slug: string) => {
-  if (!hasDb()) return null;
+  if (!hasDb()) return codeBook(slug);
   try {
-    const b = (await sql`select * from books where slug = ${slug} and status = 'published'`)[0] as any; if (!b) return null;
+    const b = (await sql`select * from books where slug = ${slug} and status = 'published'`)[0] as any; if (!b) return codeBook(slug);
     const nodes = (await sql`select id, book_id, parent_id, kind, position, title, slug, status, heads, page_mode, jsonb_array_length(coalesce(blocks, '[]'::jsonb)) = 0 as empty from book_nodes where book_id = ${b.id} and status = 'published' order by position`) as Node[];
     // hide nodes whose parent is hidden
     const ok = new Set<string>(); const all = new Set(nodes.map((n) => n.id));
     const visible = nodes.filter((n) => !n.parent_id || all.has(n.parent_id)); visible.forEach((n) => ok.add(n.id));
     return { book: b, nodes: visible, flat: order(visible) };
-  } catch { return null; }
+  } catch { return codeBook(slug); }
 });
 /** The addresses of all published books, so their pages are kept ready instead of made anew for every visitor. */
-export async function bookSlugs() { if (!hasDb()) return []; try { return (await sql`select slug from books where status = 'published'`) as { slug: string }[]; } catch { return []; } }
+export async function bookSlugs() {
+  let xs: { slug: string }[] = [];
+  if (hasDb()) try { xs = (await sql`select slug from books where status = 'published'`) as { slug: string }[]; } catch {}
+  return xs.some((x) => x.slug === LIFE_BOOK.slug) ? xs : [...xs, { slug: LIFE_BOOK.slug }];
+}
+/** The text of these chapters, wherever the book is kept. */
+export async function blocksOf(ids: string[]): Promise<Map<string, any[]>> {
+  const m = new Map<string, any[]>(ids.filter(inCode).map((id) => [id, codeBlocks(id)])); const rest = ids.filter((id) => !inCode(id));
+  if (rest.length) for (const x of (await sql`select id, blocks from book_nodes where id = any(${rest}::uuid[])`) as { id: string; blocks: any[] }[]) m.set(x.id, x.blocks || []);
+  return m;
+}
+/** How long each chapter is, in letters. */
+export async function lengthsOf(bookId: string, nodes: Node[]): Promise<Map<string, number>> {
+  if (inCode(bookId)) return new Map(nodes.map((n) => [n.id, codeLength(n.id)]));
+  return new Map(((await sql`select id, length(search) as n from book_nodes where book_id = ${bookId} and status = 'published'`) as { id: string; n: number }[]).map((x) => [x.id, Number(x.n)]));
+}
 export function findByPath(nodes: Node[], path: string[]) {
   let parent: string | null = null; let cur: Node | undefined;
   for (const seg of path) { cur = nodes.find((n) => n.parent_id === parent && n.slug === decodeURIComponent(seg)); if (!cur) return null; parent = cur.id; }
