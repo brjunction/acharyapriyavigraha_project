@@ -86,20 +86,21 @@ const VERSE_TR = "How can such persons, who have rendered unlimited service by e
 export function VerseBand() {
   const [ref, on] = useInView<HTMLElement>(); const [open, setOpen] = useState(false);
   return (
-    <section ref={ref} data-on={on ? "1" : "0"} aria-label="Śrīmad-Bhāgavatam 4.22.47" className="vs bg-white px-5 py-8 sm:px-10 sm:py-10 lg:px-6 lg:py-12">
-      <div className="vs-card mx-auto grid max-w-[1272px] text-center sm:text-left lg:grid-cols-[auto_auto_minmax(0,1fr)] lg:items-center">
-        <div className="lg:pr-10">
-          <p className="text-[11px] font-medium text-ink-3 sm:text-[12px]">Śrīmad-Bhāgavatam</p>
-          <p className="mt-0.5 text-[17px] font-semibold tabular-nums tracking-[-0.01em] text-[#6b2a06] sm:text-[20px] lg:mt-1 lg:text-[24px]">4.22.47</p>
+    <section ref={ref} data-on={on ? "1" : "0"} aria-label="Śrīmad-Bhāgavatam 4.22.47" className="vs px-7 pb-14 pt-8 sm:px-10 sm:pb-20 sm:pt-12 lg:pb-24 lg:pt-14">
+      <div className="vs-card mx-auto max-w-[820px] text-center">
+        <p className="flex items-center justify-center gap-4 text-[12px] font-semibold tracking-[0.04em] text-[#a8430a] sm:text-[13px]">
+          <span aria-hidden className="h-px w-10 bg-gradient-to-r from-transparent to-[#d99a55] sm:w-20" />
+          <span>Śrīmad-Bhāgavatam <span className="tabular-nums">4.22.47</span></span>
+          <span aria-hidden className="h-px w-10 bg-gradient-to-l from-transparent to-[#d99a55] sm:w-20" />
+        </p>
+        <div lang="sa-Latn" className="mt-6 font-serif sm:mt-8">
+          {VERSE.map((l) => <p key={l} className="text-[15px] leading-[1.8] text-[#5a2406] min-[400px]:text-[16px] sm:text-[23px] sm:leading-[1.65] lg:text-[25px]">{l}</p>)}
         </div>
-        <div lang="sa-Latn" className="mt-3 lg:mt-0 lg:border-l lg:border-[#ecdcc6] lg:px-10">
-          {VERSE.map((l) => <p key={l} className="text-[13px] font-medium leading-[1.75] text-[#6b2a06] sm:text-[14.5px] sm:leading-[1.8] lg:whitespace-nowrap">{l}</p>)}
-        </div>
-        <button type="button" aria-expanded={open} aria-controls="vs-tr" onClick={() => setOpen(!open)} className="mx-auto mt-2 inline-flex h-9 items-center gap-1 px-3 text-[12.5px] font-semibold text-[#8a3a05] sm:hidden">
+        <button type="button" aria-expanded={open} aria-controls="vs-tr" onClick={() => setOpen(!open)} className="mx-auto mt-4 inline-flex h-10 items-center gap-1.5 rounded-full border border-[#f0d3a8] bg-white/70 px-4 text-[12.5px] font-semibold text-[#8a3a05] sm:hidden">
           Translation<ChevronDown size={14} className={`transition-transform duration-300 ${open ? "rotate-180" : ""}`} />
         </button>
-        <div id="vs-tr" data-open={open ? "1" : "0"} className="vs-tr sm:mt-4 lg:mt-0"><div>
-          <p className="pt-1.5 text-[13px] leading-[1.7] text-ink-2 sm:pt-0 sm:text-[13.5px] lg:border-l lg:border-[#ecdcc6] lg:pl-10 lg:text-[14px] lg:leading-[1.72]">{VERSE_TR}</p>
+        <div id="vs-tr" data-open={open ? "1" : "0"} className="vs-tr sm:mt-8"><div>
+          <p className="mx-auto max-w-[44rem] pt-4 text-[14px] leading-[1.8] text-[#5c4030] sm:pt-0 sm:text-[15px] lg:text-[15.5px]" style={{ textAlign: "center", textWrap: "pretty" }}>{VERSE_TR}</p>
         </div></div>
       </div>
     </section>
