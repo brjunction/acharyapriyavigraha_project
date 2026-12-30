@@ -1,3 +1,4 @@
+import { toTrash } from "@/lib/trash";
 import { sql } from "@/lib/db";
 import { guard, json, fail } from "@/lib/api";
 import { slugify } from "@/lib/cms/blocks";
@@ -40,5 +41,5 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
 }
 export async function DELETE(_: Request, { params }: { params: Promise<{ id: string }> }) {
   const g = await guard("admin"); if ("res" in g) return g.res;
-  const { id } = await params; await sql`delete from pages where id = ${id}`; revalidatePath("/sitemap.xml"); return json({ ok: true });
+  const { id } = await params; await toTrash("pages", [id], g.user.id); await sql`delete from pages where id = ${id}`; revalidatePath("/sitemap.xml"); return json({ ok: true });
 }

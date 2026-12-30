@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
+import { OptionList } from "@/components/ui/option-list";
 import { ChevronDown, Search, X } from "lucide-react";
 import { ROOMS, bare, fold, isPerson, type Entry, type RoomKey } from "@/lib/content/tribute-shared";
 import { FilmCard, Quote, Written, isFilm } from "./cards";
@@ -52,7 +53,7 @@ export function Library({ room, entries }: { room: RoomKey; entries: Entry[] }) 
             {[...(chips[0]?.[0] === "" ? [] : [["", "All"] as const]), ...chips.map(([k, l]) => [k, l] as const)].map(([k, l]) => <button key={k} onClick={() => setKind(k)} aria-pressed={kind === k} className={`h-9 shrink-0 rounded-full px-3.5 text-[13px] font-medium transition ${kind === k ? "bg-[#853500] text-white" : "text-ink-2 hover:bg-[#fbf3e6] hover:text-ink"}`}>{l}</button>)}
           </div>
           <div className="flex shrink-0 gap-2">
-            {people.length > 4 && <span className="relative min-w-0 flex-1 lg:flex-none"><select value={by} onChange={(e) => { setBy(e.target.value); if (room === "vyasa-puja") setKind("all"); }} aria-label="Choose a devotee" className="h-10 w-full appearance-none truncate rounded-full border border-[#e0d0b2] bg-white pl-4 pr-9 text-[13.5px] text-ink outline-none focus:border-[#853500] lg:w-[160px]"><option value="">All devotees</option>{people.map((p) => <option key={p}>{p}</option>)}</select><ChevronDown size={15} className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-ink-3" /></span>}
+            {people.length > 4 && <OptionList label="Devotee" all="All devotees" value={by} onChange={(v) => { setBy(v); if (room === "vyasa-puja") setKind("all"); }} options={people.map((p) => ({ value: p, label: p }))} className="h-10 min-w-0 flex-1 rounded-full border border-[#e0d0b2] bg-white px-4 text-[13.5px] text-ink transition hover:border-[#c9a77f] lg:w-[160px] lg:flex-none" />}
             <span className="min-w-0 flex-1 lg:w-[190px] lg:flex-none"><SearchBox value={q} onChange={(v) => { setQ(v); if (room === "vyasa-puja" && v) setKind("all"); }} label="Search" /></span>
           </div>
         </div>

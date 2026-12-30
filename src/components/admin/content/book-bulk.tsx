@@ -4,8 +4,8 @@
 import { useState } from "react";
 import { Trash2, X, Pencil, Eye, EyeOff, Check } from "lucide-react";
 import { LAYOUTS } from "@/lib/content/book-layouts";
-import { Btn, Field, Input, Select, Modal, api, toast, cn } from "../ui";
 import { PublicationSelect } from "./publications";
+import { Btn, Field, Input, Select, Modal, api, toast, cn, ask, askText } from "../ui";
 
 export type BulkOpt = { shelves?: string[] };
 
@@ -38,11 +38,11 @@ export function BulkBar({ ids, total, onAll, onClear, onDone, opt, library }: { 
         <span className="mx-1 hidden h-5 w-px bg-zinc-200 sm:block" />
         <Btn size="sm" busy={busy === "publish"} onClick={() => run("publish", { op: "publish" }, (k) => `${k} published.`)}><Eye />Publish</Btn>
         <Btn size="sm" busy={busy === "hide"} onClick={() => run("hide", { op: "hide" }, (k) => `${k} made drafts.`)}><EyeOff />Unpublish</Btn>
-          <Select value="" onChange={(e) => { const v = e.target.value; if (!v) return; set({ category: v === "__new" ? (prompt("Name of the new shelf")?.trim() || "") : v === "__none" ? "" : v }); }} className="!h-8 !w-[170px]" aria-label="Put on a shelf">
+          <Select value="" onChange={async (e) => { const v = e.target.value; if (!v) return; set({ category: v === "__new" ? ((await askText("Name of the new shelf"))?.trim() || "") : v === "__none" ? "" : v }); }} className="!h-8 !w-[170px]" aria-label="Put on a shelf">
             <option value="">Put on a shelf…</option>{(opt.shelves || []).map((s) => <option key={s} value={s}>{s}</option>)}<option value="__new">New shelf…</option><option value="__none">No shelf</option>
           </Select>
         <Btn size="sm" onClick={() => setEdit(true)}><Pencil />Change details</Btn>
-        <Btn size="sm" busy={busy === "delete"} className="text-red-700 hover:bg-red-50" onClick={() => { if (!confirm(`Delete ${n} ${word} with all their chapters? This cannot be undone.`)) return; run("delete", { op: "delete" }, (k) => `${k} ${k === 1 ? "book" : "books"} deleted.`); }}><Trash2 />Delete</Btn>
+        <Btn size="sm" busy={busy === "delete"} className="text-red-700 hover:bg-red-50" onClick={async () => { if (!(await ask(`Delete ${n} ${word} with all their chapters? They wait in Recently deleted for 60 days.`))) return; run("delete", { op: "delete" }, (k) => `${k} ${k === 1 ? "book" : "books"} deleted.`); }}><Trash2 />Delete</Btn>
         <button onClick={onClear} aria-label="Untick all" title="Untick all" className="ml-auto rounded-md p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-800"><X className="size-4" /></button>
       </div>
       {edit && <BulkEdit n={n} opt={opt} library={library} onClose={() => setEdit(false)} onSave={async (fields) => { await set(fields); setEdit(false); }} />}

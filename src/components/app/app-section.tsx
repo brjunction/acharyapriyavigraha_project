@@ -1,4 +1,4 @@
-/* The app: its section on the home page, and the page it is downloaded from. */
+/* The app: its section on the home page, and the Android part of the Downloads page. */
 import Link from "next/link";
 import { ArrowRight, Download, FolderOpen, ShieldCheck, CirclePlay, Moon, ListMusic, Images, NotebookPen, BookOpen } from "lucide-react";
 import { APP, APP_QR } from "@/lib/app-release";
@@ -48,14 +48,15 @@ const INSIDE = [
   [Images, "Gallery and Smṛti Bhavan", "His photographs, and the hall of remembrance."],
 ] as const;
 
-export function AppPage() {
+/** The Android part of the Downloads page: the app itself, how to install it, and what is inside. */
+export function AndroidPart() {
   return (
-    <div className="bg-white">
-      <section className={s.ground}>
+    <>
+      <section className={s.ground} aria-labelledby="android-title">
         <span aria-hidden className={s.cloud} />
-        <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-8 px-5 pb-10 pt-9 sm:pt-12 lg:grid-cols-[minmax(0,.82fr)_minmax(0,1.18fr)] lg:gap-6">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-8 px-5 pb-10 pt-10 sm:pt-14 lg:grid-cols-[minmax(0,.82fr)_minmax(0,1.18fr)] lg:gap-6">
           <div>
-            <div className="flex items-center gap-4"><Icon className="size-16 rounded-[17px] sm:size-20 sm:rounded-[21px]" /><div><h1 className="text-[25px] font-semibold leading-tight tracking-[-0.025em] text-[#211a15] sm:text-[34px]">Taptajīvanam app</h1><p className="mt-0.5 text-[13px] text-[#6b6058] sm:text-[14px]">For Android phones and tablets</p></div></div>
+            <div className="flex items-center gap-4"><Icon className="size-14 rounded-[15px] sm:size-16 sm:rounded-[17px]" /><div><h2 id="android-title" className="text-[23px] font-semibold leading-tight tracking-[-0.025em] text-[#211a15] sm:text-[32px]">The Android app</h2><p className="mt-0.5 text-[13px] text-[#6b6058] sm:text-[14px]">For phones and tablets</p></div></div>
             <p className="mt-6 max-w-[440px] text-[14px] leading-relaxed text-[#5d534b] sm:text-[15.5px]">The lectures, books, diary and photographs of Śrī Śrīmad Gour Govinda Swāmī Gurudeva, on your phone.</p>
             <div className="mb-7 mt-6 space-y-3"><GetApp /><Facts /></div>
             <Qr />
@@ -79,13 +80,6 @@ export function AppPage() {
           <ul className="mt-6 grid gap-x-10 gap-y-6 sm:mt-8 sm:grid-cols-2 lg:grid-cols-3">{INSIDE.map(([I, t, d]) => <li key={t} className="flex gap-3.5"><I size={19} strokeWidth={1.7} className="mt-0.5 shrink-0 text-[#853500]" /><div><h3 className="text-[14.5px] font-semibold text-ink">{t}</h3><p className="mt-0.5 text-[13.5px] leading-relaxed text-ink-2">{d}</p></div></li>)}</ul>
         </div>
       </section>
-
-      <section className="border-t border-line">
-        <div className="mx-auto flex max-w-6xl flex-col gap-5 px-5 py-10 sm:flex-row sm:items-center sm:justify-between sm:py-12">
-          <div className="max-w-xl"><h2 className="text-[17px] font-semibold text-ink sm:text-[19px]">iPhone, iPad or computer</h2><p className="mt-1 text-[13.5px] leading-relaxed text-ink-2">The iPhone version comes later. Until then, you can listen and read on this website, in any browser.</p></div>
-          <Link href="/teachings/audio" className="inline-flex h-11 shrink-0 items-center gap-2 self-start rounded-full border border-line-strong px-5 text-[14px] font-medium text-ink transition hover:border-[#853500] hover:text-[#853500] sm:self-auto">Listen on the website <ArrowRight size={15} /></Link>
-        </div>
-      </section>
-    </div>
+    </>
   );
 }

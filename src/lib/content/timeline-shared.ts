@@ -31,7 +31,7 @@ export function cleanEvent(b: any) {
   const o: any = {};
   for (const k of EVENT_COLS) if (k in b) {
     let v = b[k]; if (v === "") v = null;
-    if (["year", "month", "day", "year_to", "importance", "position"].includes(k)) v = v === null || v === undefined ? null : Number(v) || null;
+    if (["year", "month", "day", "year_to", "importance", "position"].includes(k)) v = v === null || v === undefined ? (k === "position" ? 0 : null) : Number(v) || (k === "position" ? 0 : null);
     if (k === "circa") v = Boolean(v) && v !== "false" && v !== "no";
     if (k === "people") v = Array.isArray(v) ? v : String(v || "").split(/[;,]/).map((x) => x.trim()).filter(Boolean);
     if (k === "links") v = JSON.stringify(Array.isArray(v) ? v : []);

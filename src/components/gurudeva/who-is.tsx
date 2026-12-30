@@ -60,7 +60,7 @@ const FACES: [number, string][] = [[18, "Śrīla Gurudeva smiling, in a flower g
 const NEXT: [string, string, string][] = [
   ["Life timeline", "His life year by year, with the countries he visited", "/gurudeva/timeline"],
   ["Devotional Diary", "His prayers to Śrī Gopāl Jiu", "/gurudeva/diaries"],
-  ["Smṛti Bhavan", "The house of remembrance", "/gurudeva/smriti-bhavan"],
+  ["Smṛti Bhavan", "Every remembrance in one place", "/gurudeva/smriti-bhavan"],
   ["Śrīla Prabhupāda", "His beloved spiritual master", "/gurudeva/srila-prabhupada"],
 ];
 const photo = (n: number) => `/photos/gallery/large/${n}.webp`;

@@ -1,12 +1,12 @@
 "use client";
 /* Studio → Audio → Batch transcriptions:
-   1. bring in many automatic transcriptions (TwinMind or others) at once — each file is matched to its recording by its name;
+   1. bring in many automatic transcriptions (TwinMind or others) at once. Each file is matched to its recording by its name;
    2. let the AI tidy them all (structure, paragraphs, headings, verses, speakers, spelling, diacritics), one after another.
    The automatic transcription is kept apart from the devotees' own. */
 import { useEffect, useRef, useState } from "react";
 import { Bot, FileUp, Sparkles, X, Check, AlertTriangle, Loader2, Square } from "lucide-react";
-import { Btn, Input, api, toast } from "../ui";
-import { docxToBlocks } from "./panel";
+import { Btn, Input, api, toast, ask } from "../ui";
+import { docxToBlocks } from "../docx";
 
 type Found = { file: File; name: string; audio: { id: string; title: string; code: string | null } | null; state?: "saving" | "saved" | "error"; note?: string };
 async function fileToBlocks(f: File) {
@@ -33,7 +33,7 @@ export function BatchTranscripts({ onClose }: { onClose: () => void }) {
   };
   const tidy = async (scope: "auto-untidied" | "auto") => {
     const r = await api<{ rows: { id: string; title: string }[] }>("/api/admin/audios/machine", "POST", { list: scope }); if (!r.rows.length) return toast("Nothing to tidy.");
-    if (!confirm(`Let the AI tidy ${r.rows.length} automatic transcriptions, one after another? You can stop at any time.`)) return;
+    if (!(await ask(`Let the AI tidy ${r.rows.length} automatic transcriptions, one after another? You can stop at any time.`))) return;
     stop.current = false; setBusy("ai"); const js: { id: string; title: string; state: string; note?: string }[] = r.rows.map((x) => ({ ...x, state: "waiting" })); setJobs(js);
     for (let i = 0; i < js.length; i++) { if (stop.current) break; js[i] = { ...js[i], state: "working" }; setJobs([...js]);
       try { const o = await api<{ words: { before: number; after: number } }>("/api/admin/audios/machine", "POST", { ai: js[i].id }); js[i] = { ...js[i], state: "done", note: `${o.words.after.toLocaleString()} words` }; } catch (e: any) { js[i] = { ...js[i], state: "error", note: e.message }; }
@@ -57,13 +57,13 @@ export function BatchTranscripts({ onClose }: { onClose: () => void }) {
           {found.length > 0 && <>
             <div className="max-h-64 overflow-y-auto rounded-lg border border-zinc-200 text-[12.5px]">{found.map((x) => <div key={x.name} className="flex items-center gap-2 border-b border-zinc-100 px-3 py-1.5 last:border-0">
               {x.state === "saved" ? <Check className="size-3.5 text-emerald-600" /> : x.state === "error" ? <AlertTriangle className="size-3.5 text-red-600" /> : x.state === "saving" ? <Loader2 className="size-3.5 animate-spin" /> : x.audio ? <span className="size-2 rounded-full bg-emerald-500" /> : <span className="size-2 rounded-full bg-zinc-300" />}
-              <span className="w-1/2 truncate font-mono text-zinc-600">{x.name}</span><span className={`min-w-0 flex-1 truncate ${x.audio ? "" : "text-zinc-400"}`}>{x.note || (x.audio ? `→ ${x.audio.title}` : "No matching recording — rename the file with its code")}</span></div>)}</div>
+              <span className="w-1/2 truncate font-mono text-zinc-600">{x.name}</span><span className={`min-w-0 flex-1 truncate ${x.audio ? "" : "text-zinc-400"}`}>{x.note || (x.audio ? `→ ${x.audio.title}` : "No matching recording. Rename the file with its code")}</span></div>)}</div>
             <Btn kind="primary" busy={busy === "save"} disabled={!matched || !!busy} onClick={saveAll}><Check />Bring in {matched} of {found.length}</Btn>
           </>}
         </section>
         <section className="space-y-3 border-t border-zinc-200 p-5">
           <p className="text-[13.5px] font-semibold">2 · Let the AI tidy them</p>
-          <p className="text-[12.5px] text-zinc-500">Paragraphs, headings for the parts of each lecture, verses set apart, speakers named in questions and answers, spelling and diacritics — without changing his words. If an answer comes back much shorter than the text, it is not used.</p>
+          <p className="text-[12.5px] text-zinc-500">Paragraphs, headings for the parts of each lecture, verses set apart, speakers named in questions and answers, spelling and diacritics, without changing his words. If an answer comes back much shorter than the text, it is not used.</p>
           <div className="flex flex-wrap gap-2">
             <Btn kind="primary" disabled={!!busy || !counts?.untidied} onClick={() => tidy("auto-untidied")}><Sparkles />Tidy {counts?.untidied ?? 0} not yet tidied</Btn>
             <Btn disabled={!!busy || !counts?.auto} onClick={() => tidy("auto")}>Tidy all {counts?.auto ?? 0} again</Btn>

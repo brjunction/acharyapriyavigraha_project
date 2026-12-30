@@ -1,8 +1,8 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Quote, Plus, Search, Trash2, Eye, EyeOff, Tag, Upload, ScrollText, BookHeart, ListChecks, Flower2, Droplet, Lightbulb, MessageCircleQuestion, HeartHandshake, Gift } from "lucide-react";
+import { Quote, Plus, Trash2, Eye, EyeOff, Tag, Upload, ScrollText, BookHeart, ListChecks, Flower2, Droplet, Lightbulb, MessageCircleQuestion, HeartHandshake, Gift } from "lucide-react";
 import { durText, parseDur } from "@/lib/content/text";
-import { Btn, Badge, Card, Field, Input, Select, Textarea, PageHeader, Sheet, Empty, Modal, api, toast, cn } from "../ui";
+import { FileBox, Btn, Badge, Card, Field, Input, Select, Textarea, PageHeader, Sheet, Empty, Modal, Switch, SearchBox, Loading, TickedBar, useLink, api, toast, cn, ask } from "../ui";
 import { LecturePicker, TopicsInput } from "./shared";
 
 /** Every kind of compilation and which fields it uses. */
@@ -30,36 +30,37 @@ export function CompilationsPanel() {
   const [edit, setEdit] = useState<string | null>(null); const [sel, setSel] = useState<Set<string>>(new Set()); const [imp, setImp] = useState(false);
   const load = useCallback(() => { const u = new URLSearchParams({ kind, page: String(page), ...(q && { q }), ...Object.fromEntries(Object.entries(f).filter(([, v]) => v)) }); api(`/api/admin/excerpts?${u}`).then(setData).catch((e) => toast(e.message, true)); }, [kind, q, page, f]);
   useEffect(() => { load(); }, [load]);
+  useLink((id, u) => { const k = u.get("kind"); if (k && KINDS.some((x) => x.k === k)) setKind(k); if (id) setEdit(id); });
   const n = (k: string) => data?.kinds.find((x) => x.kind === k)?.n || 0;
   const bulk = async (b: any, m: string) => { await api("/api/admin/excerpts/bulk", "POST", { ids: [...sel], ...b }).then(() => { toast(m); setSel(new Set()); load(); }).catch((e) => toast(e.message, true)); };
   return (
     <div>
-      <PageHeader icon={Quote} title="Compilations" description="Small pieces taken from the lectures, each tied to its source and minute, so each can be found by search and shown on its own.">
+      <PageHeader icon={Quote} title="Quotes & compilations" description="Short pieces from his lectures, each with its source.">
         <Btn onClick={() => setImp(true)}><Upload />Import</Btn><Btn kind="primary" onClick={() => setEdit("new")}><Plus />Add a {def.one}</Btn>
       </PageHeader>
       <div className="grid gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
-        <nav className="space-y-0.5">{KINDS.map((x) => <button key={x.k} onClick={() => { setKind(x.k); setPage(1); setF(none); setSel(new Set()); }} className={cn("flex h-9 w-full items-center gap-2 rounded-md px-2.5 text-[13px]", kind === x.k ? "bg-zinc-100 font-medium text-zinc-950" : "text-zinc-600 hover:bg-zinc-50")}><x.icon className="size-4 text-zinc-500" /><span className="flex-1 text-left">{x.label}</span><span className="text-[11.5px] tabular-nums text-zinc-400">{n(x.k) || ""}</span></button>)}</nav>
+        <nav className="-mx-4 flex gap-1 overflow-x-auto px-4 [scrollbar-width:none] lg:mx-0 lg:block lg:space-y-0.5 lg:px-0">{KINDS.map((x) => <button key={x.k} onClick={() => { setKind(x.k); setPage(1); setF(none); setSel(new Set()); }} className={cn("flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-md px-2.5 text-[13px] lg:w-full", kind === x.k ? "bg-[#f3e4d8] font-medium text-[#6d2b00]" : "text-zinc-600 hover:bg-zinc-50")}><x.icon className="size-4 text-zinc-500" /><span className="flex-1 text-left">{x.label}</span><span className="text-[11.5px] tabular-nums text-zinc-400">{n(x.k) || ""}</span></button>)}</nav>
         <div>
-          <div className="mb-3 relative"><Search className="absolute left-2.5 top-2.5 size-4 text-zinc-400" /><Input value={qq} onChange={(e) => { setQq(e.target.value); clearTimeout(t.current); t.current = setTimeout(() => { setQ(e.target.value); setPage(1); }, 300); }} placeholder={`Search ${def.label.toLowerCase()} (no diacritics needed)`} className="pl-8" /></div>
+          <SearchBox value={qq} onChange={(v) => { setQq(v); clearTimeout(t.current); t.current = setTimeout(() => { setQ(v); setPage(1); }, 250); }} placeholder={`Search ${def.label.toLowerCase()}`} className="mb-3" />
           <div className="mb-3 flex flex-wrap items-center gap-2">
-            <Select aria-label="Topic" className="!h-8 !w-44" value={f.topic} onChange={(e) => pick("topic", e.target.value)}><option value="">All topics</option>{data?.topics?.map((x) => <option key={x.name} value={x.name}>{x.name} ({x.n})</option>)}</Select>
-            <Select aria-label="Source" className="!h-8 !w-44" value={f.source} onChange={(e) => pick("source", e.target.value)}><option value="">All sources</option>{data?.sources?.map((x) => <option key={x.name} value={x.name}>{x.name} ({x.n})</option>)}</Select>
-            <Select aria-label="Shown on the website" className="!h-8 !w-40" value={f.status} onChange={(e) => pick("status", e.target.value)}><option value="">Live or hidden</option><option value="published">Live</option><option value="draft">Hidden</option></Select>
-            <Select aria-label="What is missing" className="!h-8 !w-44" value={f.missing} onChange={(e) => pick("missing", e.target.value)}><option value="">Anything missing</option><option value="topics">Without a topic</option><option value="source">Without a source</option></Select>
-            <Select aria-label="Order" className="!h-8 !w-40" value={f.sort} onChange={(e) => pick("sort", e.target.value)}><option value="">In order</option><option value="new">Last added first</option></Select>
+            <Select aria-label="Topic" className="!w-auto max-w-[180px]" value={f.topic} onChange={(e) => pick("topic", e.target.value)}><option value="">All topics</option>{data?.topics?.map((x) => <option key={x.name} value={x.name}>{x.name} ({x.n})</option>)}</Select>
+            <Select aria-label="Source" className="!w-auto max-w-[180px]" value={f.source} onChange={(e) => pick("source", e.target.value)}><option value="">All sources</option>{data?.sources?.map((x) => <option key={x.name} value={x.name}>{x.name} ({x.n})</option>)}</Select>
+            <Select aria-label="Shown on the website" className="!w-auto max-w-[180px]" value={f.status} onChange={(e) => pick("status", e.target.value)}><option value="">Live or hidden</option><option value="published">Live</option><option value="draft">Hidden</option></Select>
+            <Select aria-label="What is missing" className="!w-auto max-w-[180px]" value={f.missing} onChange={(e) => pick("missing", e.target.value)}><option value="">Complete or not</option><option value="topics">Without a topic</option><option value="source">Without a source</option></Select>
+            <Select aria-label="Order" className="!w-auto max-w-[180px]" value={f.sort} onChange={(e) => pick("sort", e.target.value)}><option value="">In order</option><option value="new">Last added first</option></Select>
             {data && <span className="text-[12.5px] tabular-nums text-zinc-500">{data.total.toLocaleString()} found</span>}
-            {!!data?.rows.length && <button onClick={() => setSel(sel.size === data.rows.length ? new Set() : new Set(data.rows.map((r) => r.id)))} className="ml-auto text-[12.5px] text-zinc-600 underline underline-offset-2">{sel.size === data.rows.length ? "Select none" : "Select all on this page"}</button>}
+            {!!data?.rows.length && <button onClick={() => setSel(sel.size === data.rows.length ? new Set() : new Set(data.rows.map((r) => r.id)))} className="ml-auto text-[12.5px] text-zinc-600 underline underline-offset-2">{sel.size === data.rows.length ? "Untick all" : "Tick all on this page"}</button>}
           </div>
-          {!!data?.demo && <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[12.5px] text-amber-900"><span>{data.demo} demo entries are shown on the website. They are not his words.</span><Btn size="sm" onClick={() => confirm(`Remove all ${data.demo} demo entries?`) && api("/api/admin/excerpts/bulk", "POST", { deleteDemo: true }).then(() => { toast("Demo entries removed."); load(); }).catch((e) => toast(e.message, true))}><Trash2 />Remove all demo entries</Btn></div>}
+          {!!data?.demo && <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[12.5px] text-amber-900"><span>{data.demo} demo entries are shown on the website. They are not his words.</span><Btn size="sm" onClick={async () => (await ask(`Remove all ${data.demo} demo entries?`)) && api("/api/admin/excerpts/bulk", "POST", { deleteDemo: true }).then(() => { toast("Demo entries removed."); load(); }).catch((e) => toast(e.message, true))}><Trash2 />Remove all demo entries</Btn></div>}
           {sel.size > 0 && <BulkTopics n={sel.size} bulk={bulk} onClear={() => setSel(new Set())} />}
-          {data && !data.rows.length ? <Empty icon={def.icon} title={q || Object.values(f).some(Boolean) ? "Nothing found" : `No ${def.label.toLowerCase()} yet`} text="Add them one by one while listening, or import a spreadsheet."><Btn kind="primary" onClick={() => setEdit("new")}><Plus />Add a {def.one}</Btn></Empty> : (
+          {!data ? <Card><Loading /></Card> : !data.rows.length ? <Empty icon={def.icon} title={q || Object.values(f).some(Boolean) ? "Nothing found" : `No ${def.label.toLowerCase()} yet`} text="Add them one by one while listening, or import a spreadsheet."><Btn kind="primary" onClick={() => setEdit("new")}><Plus />Add a {def.one}</Btn></Empty> : (
             <Card className="divide-y divide-zinc-100">{data?.rows.map((r) => (
               <div key={r.id} className={cn("flex gap-3 px-4 py-3.5 hover:bg-zinc-50", sel.has(r.id) && "bg-zinc-50")}>
-                <input type="checkbox" checked={sel.has(r.id)} onChange={() => setSel((s) => { const x = new Set(s); if (x.has(r.id)) x.delete(r.id); else x.add(r.id); return x; })} className="mt-1 size-4 accent-zinc-900" />
+                <input type="checkbox" checked={sel.has(r.id)} onChange={() => setSel((s) => { const x = new Set(s); if (x.has(r.id)) x.delete(r.id); else x.add(r.id); return x; })} className="mt-1 size-4" />
                 <button onClick={() => setEdit(r.id)} className="min-w-0 flex-1 text-left">
                   {(r.title || r.verse_ref) && <p className="text-[13px] font-medium">{r.title || r.verse_ref}</p>}
                   <p className={cn("line-clamp-2 text-[13px] leading-relaxed", r.title ? "text-zinc-600" : "text-zinc-900")}>{r.text}</p>
-                  <p className="mt-1 flex flex-wrap items-center gap-1.5 text-[12px] text-zinc-500">{r.lecture ? <span>🎧 {r.lecture}{r.at_sec ? ` · ${durText(r.at_sec)}` : ""}</span> : r.source || r.author}{r.topics?.map((x) => <Badge key={x} tone="outline">{x}</Badge>)}{r.status !== "published" && <Badge>Hidden</Badge>}{r.slug?.startsWith("sample-") && <Badge>Demo</Badge>}</p>
+                  <p className="mt-1 flex flex-wrap items-center gap-1.5 text-[12px] text-zinc-500">{r.lecture ? <span>From {r.lecture}{r.at_sec ? ` · ${durText(r.at_sec)}` : ""}</span> : r.source || r.author}{r.topics?.map((x) => <Badge key={x} tone="outline">{x}</Badge>)}{r.status !== "published" && <Badge>Hidden</Badge>}{r.slug?.startsWith("sample-") && <Badge>Demo</Badge>}</p>
                 </button>
               </div>))}</Card>)}
           {data && data.total > 60 && <div className="mt-4 flex justify-center gap-2"><Btn size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</Btn><span className="self-center text-[12.5px] text-zinc-500">Page {page} of {Math.ceil(data.total / 60)}</span><Btn size="sm" disabled={page * 60 >= data.total} onClick={() => setPage(page + 1)}>Next</Btn></div>}
@@ -73,9 +74,9 @@ export function CompilationsPanel() {
 
 function BulkTopics({ n, bulk, onClear }: { n: number; bulk: (b: any, m: string) => void; onClear: () => void }) {
   const [t, setT] = useState("");
-  return <div className="mb-3 flex flex-wrap items-center gap-2 rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-[12.5px]"><b>{n} selected</b><Input value={t} onChange={(e) => setT(e.target.value)} placeholder="Topic" className="!h-8 !w-44" /><Btn size="sm" onClick={() => t && bulk({ addTopic: t }, "Topic added.")}><Tag />Add topic</Btn>
+  return <TickedBar n={n} onClear={onClear}><Input value={t} onChange={(e) => setT(e.target.value)} placeholder="Topic" className="!h-8 !w-44" /><Btn size="sm" onClick={() => t && bulk({ addTopic: t }, "Topic added.")}><Tag />Add topic</Btn>
     <Btn size="sm" onClick={() => t && bulk({ removeTopic: t }, "Topic removed.")}>Remove topic</Btn>
-    <Btn size="sm" onClick={() => bulk({ set: { status: "published" } }, "Live.")}><Eye />Make live</Btn><Btn size="sm" onClick={() => bulk({ set: { status: "draft" } }, "Hidden.")}><EyeOff />Hide</Btn><Btn size="sm" kind="danger" onClick={() => confirm(`Delete ${n}?`) && bulk({ delete: true }, "Deleted.")}><Trash2 />Delete</Btn><button onClick={onClear} className="ml-auto text-zinc-500">Clear</button></div>;
+    <Btn size="sm" onClick={() => bulk({ set: { status: "published" } }, "On the website.")}><Eye />Make live</Btn><Btn size="sm" onClick={() => bulk({ set: { status: "draft" } }, "Hidden.")}><EyeOff />Hide</Btn><Btn size="sm" kind="danger" onClick={async () => (await ask(`Delete ${n} ${n === 1 ? "entry" : "entries"}? They wait in Recently deleted for 60 days.`)) && bulk({ delete: true }, "Deleted.")}><Trash2 />Delete</Btn></TickedBar>;
 }
 
 function ExcerptEditor({ id, def, sources, onClose, onSaved }: { id: string; sources: Named[]; def: (typeof KINDS)[number]; onClose: () => void; onSaved: () => void }) {
@@ -86,7 +87,7 @@ function ExcerptEditor({ id, def, sources, onClose, onSaved }: { id: string; sou
   const save = async (again = false) => { setBusy(true); try { if (id === "new") await api("/api/admin/excerpts", "POST", e); else await api(`/api/admin/excerpts/${id}`, "PATCH", e); toast("Saved."); onSaved(); if (again) setE({ kind: e.kind, topics: e.topics, status: "published", text: "", audio_id: e.audio_id, lecture: e.lecture, source: e.source, source_url: e.source_url, date: e.date }); else onClose(); } catch (x: any) { toast(x.message, true); } finally { setBusy(false); } };
   const big = (k: string) => ["text", "original", "transliteration", "translation"].includes(k);
   return (
-    <Sheet width="max-w-2xl" title={id === "new" ? `New ${d.one}` : e.title || e.verse_ref || d.one} onClose={onClose} actions={<>{id === "new" && <Btn size="sm" busy={busy} onClick={() => save(true)}>Save and add another</Btn>}<Btn size="sm" kind="primary" busy={busy} onClick={() => save()}>Save</Btn></>}>
+    <Sheet guard width="max-w-2xl" title={id === "new" ? `New ${d.one}` : e.title || e.verse_ref || d.one} onClose={onClose} actions={<>{id === "new" && <Btn size="sm" busy={busy} onClick={() => save(true)}>Save and add another</Btn>}<Btn size="sm" kind="primary" busy={busy} onClick={() => save()}>Save</Btn></>}>
       <div className="space-y-5 p-5">
         <Field label="Kind"><Select value={e.kind} onChange={(x) => set("kind", x.target.value)}>{KINDS.map((k) => <option key={k.k} value={k.k}>{k.label}</option>)}</Select></Field>
         {d.fields.map((f) => f === "lecture" ? (
@@ -96,8 +97,8 @@ function ExcerptEditor({ id, def, sources, onClose, onSaved }: { id: string; sou
           : f === "date" ? <Field key={f} label="Date"><Input type="date" value={e.date || ""} onChange={(x) => set("date", x.target.value)} /></Field>
           : <Field key={f} label={f === "text" && d.k === "verse" ? "His explanation" : f === "text" ? (d.k === "qa" ? "Answer" : d.one[0].toUpperCase() + d.one.slice(1)) : f === "title" && d.k === "qa" ? "Question" : LBL[f]}>{big(f) ? <Textarea rows={f === "text" ? 6 : 3} value={e[f] || ""} onChange={(x) => set(f, x.target.value)} className={f === "original" ? "text-[14.5px]" : ""} /> : <Input value={e[f] || ""} onChange={(x) => set(f, x.target.value)} list={f === "source" ? "his-word-sources" : undefined} placeholder={f === "source_url" ? "/books/…" : undefined} />}</Field>)}
         <datalist id="his-word-sources">{sources.map((x) => <option key={x.name} value={x.name} />)}</datalist>
-        <Field label="Shown on the website"><Select value={e.status} onChange={(x) => set("status", x.target.value)}><option value="published">Yes, live</option><option value="draft">No, hidden</option></Select></Field>
-        {id !== "new" && <div className="flex justify-end border-t border-zinc-200 pt-4"><Btn size="sm" kind="danger" onClick={async () => { if (!confirm("Delete this entry?")) return; await api(`/api/admin/excerpts/${id}`, "DELETE"); onSaved(); onClose(); }}><Trash2 />Delete</Btn></div>}
+        <div className="flex items-center justify-between rounded-lg border border-zinc-200 px-3 py-2.5 text-[13px] font-medium">On the website<Switch on={e.status === "published"} onChange={(v) => set("status", v ? "published" : "draft")} label="On the website" /></div>
+        {id !== "new" && <div className="flex justify-end border-t border-zinc-200 pt-4"><Btn size="sm" kind="danger" onClick={async () => { if (!(await ask("Delete this entry? It waits in Recently deleted for 60 days."))) return; await api(`/api/admin/excerpts/${id}`, "DELETE"); onSaved(); onClose(); }}><Trash2 />Delete</Btn></div>}
       </div>
     </Sheet>
   );
@@ -110,7 +111,7 @@ function ExcerptImport({ def, onClose, onDone }: { def: (typeof KINDS)[number]; 
     setRows(r); setMap((r[0] || []).map((h) => cols.find((c) => h.toLowerCase().replace(/[^a-z]/g, "").startsWith(c.replace(/_/g, "").slice(0, 4))) || "")); };
   return (
     <Modal wide title={`Import ${def.label.toLowerCase()}`} description="A CSV with one entry per row. Topics can be separated by semicolons." onClose={onClose}>
-      <input type="file" accept=".csv,.tsv,.txt" onChange={(e) => e.target.files?.[0] && read(e.target.files[0])} className="text-[13px]" />
+      <FileBox accept=".csv,.tsv,.txt" onFile={read} />
       {rows && <><div className="mt-4 max-h-[40vh] overflow-auto rounded-lg border border-zinc-200">{(rows[0] || []).map((h, i) => <div key={i} className="grid grid-cols-[1fr_1fr_200px] items-center gap-2 border-b border-zinc-100 px-3 py-2 text-[12.5px]"><b>{h}</b><span className="truncate text-zinc-500">{rows[1]?.[i]}</span><Select className="!h-8" value={map[i] || ""} onChange={(e) => setMap(map.map((m, j) => (j === i ? e.target.value : m)))}><option value="">Skip</option>{cols.map((c) => <option key={c} value={c}>{LBL[c] || c}</option>)}</Select></div>)}</div>
         <div className="mt-4 flex justify-end gap-2"><Btn onClick={onClose}>Cancel</Btn><Btn kind="primary" busy={busy} onClick={async () => { setBusy(true); const items = rows.slice(1).map((r) => { const o: any = { kind: def.k }; map.forEach((k, i) => { if (k && r[i]?.trim()) o[k] = k === "topics" ? r[i].split(/[;|]/).map((x) => x.trim()) : r[i].trim(); }); return o; });
           let added = 0; for (let i = 0; i < items.length; i += 300) added += (await api<{ added: number }>("/api/admin/excerpts/bulk", "POST", { import: items.slice(i, i + 300) })).added; toast(`${added} added.`); onDone(); }}><Upload />Import {rows.length - 1}</Btn></div></>}

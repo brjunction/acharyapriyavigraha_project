@@ -8,9 +8,10 @@ import { ArrowLeft, ChevronLeft, ChevronRight, Plus, Trash2, ExternalLink, FileU
 import { LAYOUTS } from "@/lib/content/book-layouts";
 import { BOOK_LANGS, langName } from "@/lib/content/book-langs";
 import { AiAssist } from "../ai-assist";
-import { Btn, Badge, Field, Input, Select, Textarea, Modal, api, toast, cn } from "../ui";
+import { FileBox, Btn, Badge, Field, Input, Select, Textarea, Modal, api, toast, cn, ask, askText } from "../ui";
 import { MediaPicker } from "../media-picker";
 import { PublicationSelect } from "./publications";
+import { docxToBlocks } from "../docx";
 
 const NotionEditor = dynamic(() => import("../notion/editor"), { ssr: false, loading: () => <p className="p-6 text-zinc-500">Opening the editor…</p> });
 type N = { id: string; parent_id: string | null; kind: string; position: number; title: string; slug: string; status: string; page_mode?: string | null; has_text: boolean; has_draft?: boolean; draft_title?: string; heads?: number };
@@ -27,7 +28,7 @@ export function BookEditor({ id }: { id: string }) {
 
   return (
     <div className="min-h-screen bg-white">
-      <div className="sticky top-0 z-20 border-b border-zinc-200 bg-white/95 backdrop-blur">
+      <div className="sticky top-[52px] z-20 border-b border-zinc-200 bg-white/95 backdrop-blur lg:top-0">
         <div className="mx-auto flex h-14 max-w-4xl items-center gap-3 px-5">
           <Link href="/admin/books" className="flex items-center gap-1 rounded-md px-2 py-1 text-[13px] text-zinc-600 hover:bg-zinc-100"><ArrowLeft className="size-4" />Books</Link>
           <span className="flex h-9 w-7 shrink-0 items-center justify-center overflow-hidden rounded-[2px_4px_4px_2px] bg-zinc-800">{book.cover_url && /* eslint-disable-next-line @next/next/no-img-element */ <img src={book.cover_url} alt="" className="h-full w-full object-cover" />}</span>
@@ -36,7 +37,7 @@ export function BookEditor({ id }: { id: string }) {
           {book.status === "published" && <a href={`/books/${book.slug}`} target="_blank"><Btn size="sm"><ExternalLink />View</Btn></a>}
           <Btn size="sm" kind={book.status === "published" ? "ghost" : "primary"} onClick={() => publish(book.status === "published" ? "draft" : "published")}>{book.status === "published" ? "Hide" : "Publish"}</Btn>
         </div>
-        <div className="mx-auto flex max-w-4xl gap-1 px-5">{([["chapters", `Contents (${nodes.length})`], ["details", "Cover & details"]] as const).map(([k, l]) => <button key={k} onClick={() => setTab(k)} className={cn("-mb-px border-b-2 px-3 py-2 text-[13px]", tab === k ? "border-zinc-900 font-medium" : "border-transparent text-zinc-500 hover:text-zinc-900")}>{l}</button>)}</div>
+        <div className="mx-auto flex max-w-4xl gap-1 px-5">{([["chapters", `Contents (${nodes.length})`], ["details", "Cover & details"]] as const).map(([k, l]) => <button key={k} onClick={() => setTab(k)} className={cn("-mb-px border-b-2 px-3 py-2 text-[13px]", tab === k ? "border-[#853500] font-medium" : "border-transparent text-zinc-500 hover:text-zinc-900")}>{l}</button>)}</div>
       </div>
       <div className="mx-auto max-w-4xl px-5 py-8">
         {tab === "chapters" ? <Chapters bookId={id} order={order} num={num} depth={depth} kids={kids} nodes={nodes} onOpen={setWriting} onChanged={load} /> : <Details book={book} onSaved={load} />}
@@ -92,26 +93,26 @@ function Chapters({ bookId, order, num, depth, nodes, onOpen, onChanged }: { boo
       </div>
       {word && <WordImport bookId={bookId} onClose={() => setWord(false)} onDone={() => { setWord(false); onChanged(); }} />}
       {pending > 0 && <div className="mb-3 flex flex-wrap items-center gap-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[13px] text-amber-900"><span className="size-2 rounded-full bg-amber-500" /><span className="flex-1">{pending} {pending === 1 ? "chapter has" : "chapters have"} changes that are not on the website yet.</span><Btn size="sm" kind="primary" busy={busy === "pub"} onClick={() => run("pub", { op: "publish" }, "{n} chapters published.")}>Publish all changes</Btn></div>}
-      <div className="sticky top-[97px] z-10 -mx-1 mb-2 flex flex-wrap items-center gap-2 bg-white/95 px-1 py-2 backdrop-blur">
+      <div className="sticky top-[149px] z-10 lg:top-[97px] -mx-1 mb-2 flex flex-wrap items-center gap-2 bg-white/95 px-1 py-2 backdrop-blur">
         <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a chapter" className="!h-8 max-w-[220px]" />
         <Btn size="sm" onClick={() => setClosed(new Set())}>Open all</Btn><Btn size="sm" onClick={() => setClosed(new Set(nodes.filter((n) => hasKids(n.id)).map((n) => n.id)))}>Close all</Btn>
         <Btn size="sm" onClick={() => setSel(sel.size === order.length ? new Set() : new Set(order.map((n) => n.id)))}>{sel.size === order.length && order.length ? "Untick all" : "Tick all"}</Btn>
         {busy && <span className="text-[12px] text-zinc-500">{busy === "pub" ? "Publishing…" : busy}</span>}
       </div>
-      {ids.length > 0 && <div className="sticky top-[145px] z-10 mb-2 flex flex-wrap items-center gap-1.5 rounded-lg bg-zinc-900 px-3 py-2 text-[12.5px] text-white shadow-lg">
+      {ids.length > 0 && <div className="sticky top-[197px] z-10 lg:top-[145px] mb-2 flex flex-wrap items-center gap-1.5 rounded-lg bg-[#4a1d02] px-3 py-2 text-[12.5px] text-white shadow-lg">
         <span className="mr-2 font-medium">{ids.length} ticked</span>
-        {([["Move in", () => indent(ids, 1)], ["Move out", () => indent(ids, -1)], ["Publish", () => run("pub", { op: "publish", ids }, "{n} published.")], ["Hide", () => run("Hiding…", { op: "hide", ids })], ["Show", () => run("Showing…", { op: "show", ids })], ["Undo their changes", () => confirm("Throw away the unpublished changes of the ticked chapters?") && run("…", { op: "discard", ids })]] as [string, () => void][]).map(([l, fn]) => <button key={l} onClick={fn} className="rounded px-2 py-1 hover:bg-white/15">{l}</button>)}
-        <button onClick={() => confirm(`Delete ${ids.length} chapters and everything inside them? This cannot be undone.`) && run("Deleting…", { op: "delete", ids }, "{n} deleted.")} className="rounded px-2 py-1 text-red-300 hover:bg-white/15">Delete</button>
+        {([["Move in", () => indent(ids, 1)], ["Move out", () => indent(ids, -1)], ["Publish", () => run("pub", { op: "publish", ids }, "{n} published.")], ["Hide", () => run("Hiding…", { op: "hide", ids })], ["Show", () => run("Showing…", { op: "show", ids })], ["Undo their changes", async () => (await ask("Throw away the unpublished changes of the ticked chapters?")) && run("…", { op: "discard", ids })]] as [string, () => void][]).map(([l, fn]) => <button key={l} onClick={fn} className="rounded px-2 py-1 hover:bg-white/15">{l}</button>)}
+        <button onClick={async () => (await ask(`Delete ${ids.length} chapters and everything inside them? They wait in Recently deleted for 60 days.`)) && run("Deleting…", { op: "delete", ids }, "{n} deleted.")} className="rounded px-2 py-1 text-red-300 hover:bg-white/15">Delete</button>
         <button onClick={() => setSel(new Set())} className="ml-auto rounded px-2 py-1 hover:bg-white/15">Clear</button>
       </div>}
       <div ref={listRef} className="rounded-xl border border-zinc-200 py-1" onDragEnd={() => { setDrag(null); setDrop(null); }}>
         {visible.length ? visible.map((n) => { const i = flat.findIndex((x) => x.id === n.id); const d = depth[n.id]; const kidsHere = hasKids(n.id); const t = n.draft_title || n.title;
-          const line = (at: number) => drop && drag && drop.at === at ? <div className="pointer-events-none relative h-0"><div className="absolute -top-px right-2 h-0.5 rounded bg-blue-500" style={{ left: 70 + drop.depth * 22 }}><span className="absolute -left-1 -top-[3px] size-2 rounded-full bg-blue-500" /></div></div> : null;
+          const line = (at: number) => drop && drag && drop.at === at ? <div className="pointer-events-none relative h-0"><div className="absolute -top-px right-2 h-0.5 rounded bg-[#853500]" style={{ left: 70 + drop.depth * 22 }}><span className="absolute -left-1 -top-[3px] size-2 rounded-full bg-[#853500]" /></div></div> : null;
           return (<div key={n.id}>{line(i)}
             <div draggable={!f} onDragStart={(e) => { setDrag(n.id); e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", n.id); }} onDragOver={(e) => onOver(e, n)} onDrop={(e) => { e.preventDefault(); if (drag && drop) moveBlock(drag, drop.at, drop.depth); setDrag(null); setDrop(null); }}
-              className={cn("group relative flex h-10 items-center gap-1 pr-2", sel.has(n.id) ? "bg-blue-50" : "hover:bg-zinc-50", drag === n.id && "opacity-40")}>
+              className={cn("group relative flex h-10 items-center gap-1 pr-2", sel.has(n.id) ? "bg-[#fdf6f0]" : "hover:bg-zinc-50", drag === n.id && "opacity-40")}>
               <span className="flex w-[50px] shrink-0 items-center justify-end gap-0.5">
-                <input type="checkbox" checked={sel.has(n.id)} onChange={() => toggle(n.id)} className={cn("size-3.5 accent-zinc-900", !sel.size && "opacity-0 group-hover:opacity-100")} aria-label="Tick" />
+                <input type="checkbox" checked={sel.has(n.id)} onChange={() => toggle(n.id)} className={cn("size-3.5", !sel.size && "opacity-0 group-hover:opacity-100")} aria-label="Tick" />
                 {!f && <span title="Drag to move" className="cursor-grab px-1 text-[14px] leading-none text-zinc-300 hover:text-zinc-600 active:cursor-grabbing">⋮⋮</span>}
               </span>
               <span style={{ width: d * 22 }} className="shrink-0" />
@@ -129,12 +130,12 @@ function Chapters({ bookId, order, num, depth, nodes, onOpen, onChanged }: { boo
               {menu === n.id && <div className="absolute right-2 top-9 z-30 w-64 rounded-lg border border-zinc-200 bg-white p-1 shadow-lg" onMouseLeave={() => setMenu(null)}>
                 <MenuItem label="Write" on={() => onOpen(n.id)} /><MenuItem label="Rename" on={() => setEdit(n.id)} />
                 {n.parent_id && (n.page_mode === "own" ? <MenuItem label="Read it together with the part above again" on={() => setMode(n, null)} /> : <MenuItem label="Keep this one on its own page" on={() => setMode(n, "own")} />)}
-                <MenuItem label="Add a sub-chapter inside" on={async () => { const t = prompt("Title of the sub-chapter"); if (t) await add(n.id, t); }} />
+                <MenuItem label="Add a sub-chapter inside" on={async () => { const t = (await askText("Title of the sub-chapter")); if (t) await add(n.id, t); }} />
                 <MenuItem label="Move in (under the one above)" on={() => indent([n.id], 1)} /><MenuItem label="Move out one level" on={() => indent([n.id], -1)} />
-                <MenuItem label="Keep inside the page above, as a heading" on={() => confirm(`“${t}” stops being its own page: its title becomes a heading inside the page above it, followed by its text. It still shows in the contents. Continue?`) && run("Joining…", { op: "merge", id: n.id }, "Joined. Publish the page above to show it.")} />
+                <MenuItem label="Keep inside the page above, as a heading" on={async () => (await ask(`“${t}” stops being its own page: its title becomes a heading inside the page above it, followed by its text. It still shows in the contents. Continue?`)) && run("Joining…", { op: "merge", id: n.id }, "Joined. Publish the page above to show it.")} />
                 {n.has_draft && <MenuItem label="Publish this chapter" on={() => run("pub", { op: "publish", ids: [n.id] }, "Published.")} />}
                 <MenuItem label={n.status === "published" ? "Hide from the website" : "Show on the website"} on={() => run("…", { op: n.status === "published" ? "hide" : "show", ids: [n.id] })} />
-                <MenuItem danger label="Delete" on={() => confirm(`Delete “${t}” and everything inside it?`) && run("Deleting…", { op: "delete", ids: [n.id] })} />
+                <MenuItem danger label="Delete" on={async () => (await ask(`Delete “${t}” and everything inside it?`)) && run("Deleting…", { op: "delete", ids: [n.id] })} />
               </div>}
             </div>
             {i === flat.length - 1 && line(flat.length)}
@@ -144,77 +145,54 @@ function Chapters({ bookId, order, num, depth, nodes, onOpen, onChanged }: { boo
         <Input value={title} onChange={(e) => setTitle(e.target.value)} onKeyDown={(e) => e.key === "Enter" && add(null)} placeholder="Title of a new chapter (added at the end)" className="min-w-[220px] flex-1" />
         <Btn kind="primary" disabled={!title.trim()} onClick={() => add(null)}><Plus />Add chapter</Btn>
       </div>
-      {order.length > 0 && <div className="mt-8 flex justify-end"><button className="text-[12.5px] text-red-600 hover:underline" onClick={() => { const w = prompt(`This deletes all ${order.length} chapters of this book with their text (the book itself stays). Type DELETE to confirm.`); if (w === "DELETE") run("Deleting…", { op: "delete-all" }, "All chapters deleted."); }}>Delete all chapters…</button></div>}
+      {order.length > 0 && <div className="mt-8 flex justify-end"><button className="text-[12.5px] text-red-600 hover:underline" onClick={async () => { const w = (await askText(`This deletes all ${order.length} chapters of this book with their text (the book itself stays). Type DELETE to confirm.`)); if (w === "DELETE") run("Deleting…", { op: "delete-all" }, "All chapters deleted."); }}>Delete all chapters…</button></div>}
     </div>
   );
 }
 
+const plain = (b: any): string => (Array.isArray(b?.content) ? b.content.map((c: any) => c.text || (Array.isArray(c.content) ? c.content.map((x: any) => x.text || "").join("") : "")).join("") : "");
 /** A Word file → chapters (Heading 1) and sub-chapters (Heading 2), with their text. */
 function WordImport({ bookId, onClose, onDone }: { bookId: string; onClose: () => void; onDone: () => void }) {
-  const [parts, setParts] = useState<{ level: number; title: string; html: string }[] | null>(null); const [prog, setProg] = useState(""); const [busy, setBusy] = useState(false); const [file, setFile] = useState<File | null>(null);
+  const [parts, setParts] = useState<{ level: number; title: string; blocks: any[] }[] | null>(null); const [prog, setProg] = useState(""); const [busy, setBusy] = useState(false); const [file, setFile] = useState<File | null>(null);
   const read = async (f: File) => {
-    setFile(f);
+    setFile(f); setProg("Reading the file…");
     try {
-      // @ts-expect-error browser build has no types
-      const mammoth = (await import("mammoth/mammoth.browser.min.js")).default;
-      const { value: html } = await mammoth.convertToHtml({ arrayBuffer: await f.arrayBuffer() }, { styleMap: ["p[style-name='Title'] => h1:fresh"] });
-      const doc = new DOMParser().parseFromString(`<div>${html}</div>`, "text/html").body.firstElementChild!; const out: { level: number; title: string; html: string }[] = [];
-      for (const el of Array.from(doc.children)) { const t = el.tagName; if (t === "H1" || t === "H2") out.push({ level: t === "H1" ? 1 : 2, title: el.textContent?.trim() || "Untitled", html: "" }); else { if (!out.length) out.push({ level: 1, title: "Introduction", html: "" }); out[out.length - 1].html += el.outerHTML; } }
-      setParts(out);
-    } catch { toast("This Word file could not be read.", true); }
+      const out: { level: number; title: string; blocks: any[] }[] = [];
+      for (const b of await docxToBlocks(f)) {
+        const lv = b.type === "heading" ? b.props?.level || 1 : 9;
+        if (lv <= 2) out.push({ level: lv, title: plain(b).trim() || "Untitled", blocks: [] }); else { if (!out.length) { if (!plain(b).trim() && b.type === "paragraph") continue; out.push({ level: 1, title: "Introduction", blocks: [] }); } out[out.length - 1].blocks.push(b); }
+      }
+      setParts(out); if (!out.length) toast("This Word file is empty.", true);
+    } catch (e: any) { toast(e.message, true); }
+    setProg("");
   };
   const go = async () => {
-    if (!parts) return; setBusy(true);
-    const { BlockNoteEditor } = await import("@blocknote/core"); const ed = BlockNoteEditor.create(); let lastTop: string | null = null;
-    for (const [i, p] of parts.entries()) {
-      setProg(`${i + 1} of ${parts.length}: ${p.title}`);
-      const r: { id: string } = await api<{ id: string }>(`/api/admin/books/${bookId}/nodes`, "POST", { parent_id: p.level === 2 ? lastTop : null, title: p.title, kind: "chapter" });
-      if (p.level === 1) lastTop = r.id;
-      if (p.html.trim()) await api(`/api/admin/nodes/${r.id}`, "PATCH", { blocks: await ed.tryParseHTMLToBlocks(p.html.replace(/<img[^>]*>/g, "")) });
-    }
+    if (!parts) return; setBusy(true); let lastTop: string | null = null; let done = 0;
+    try {
+      for (const [i, p] of parts.entries()) {
+        setProg(`Adding ${i + 1} of ${parts.length}: ${p.title}`);
+        const r: { id: string } = await api<{ id: string }>(`/api/admin/books/${bookId}/nodes`, "POST", { parent_id: p.level === 2 ? lastTop : null, title: p.title, kind: "chapter" });
+        if (p.level === 1) lastTop = r.id;
+        if (p.blocks.length) await api(`/api/admin/nodes/${r.id}`, "PATCH", { blocks: p.blocks }); done++;
+      }
+    } catch (e: any) { toast(`${done} of ${parts.length} chapters were added, then it stopped. ${e.message}`, true); setBusy(false); setProg(""); if (done) onDone(); return; }
     if (file) { setProg("Keeping the Word file as a backup…"); try { await keepSource(bookId, file, file.name); } catch { toast("The chapters were added, but the Word file could not be kept as a backup.", true); } }
     toast(`${parts.length} chapters added.`); onDone();
   };
   return (
     <Modal title="Import the whole book from Word" description="In the Word file, use Heading 1 for chapter titles and Heading 2 for sub-chapters. Everything under a heading becomes that chapter’s text. Chapters are added after the ones already here." onClose={onClose}>
-      <input type="file" accept=".docx" onChange={(e) => e.target.files?.[0] && read(e.target.files[0])} className="text-[13px]" />
-      {parts && <div className="mt-4 max-h-64 overflow-y-auto rounded-md border border-zinc-200 p-2 text-[13px]">{parts.map((p, i) => <p key={i} className={p.level === 2 ? "pl-5 text-zinc-600" : "font-medium"}>{p.title} <span className="text-[11.5px] font-normal text-zinc-400">{p.html ? `${p.html.replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length} words` : "no text"}</span></p>)}</div>}
-      {prog && <p className="mt-3 text-[12.5px] text-zinc-600">Adding {prog}</p>}
+      <FileBox accept=".docx" onFile={read} />
+      {parts && <div className="mt-4 max-h-64 overflow-y-auto rounded-md border border-zinc-200 p-2 text-[13px]">{parts.map((p, i) => <p key={i} className={p.level === 2 ? "pl-5 text-zinc-600" : "font-medium"}>{p.title} <span className="text-[11.5px] font-normal text-zinc-400">{p.blocks.length ? `${p.blocks.map(plain).join(" ").split(/\s+/).filter(Boolean).length} words` : "no text"}</span></p>)}</div>}
+      {prog && <p className="mt-3 text-[12.5px] text-zinc-600">{prog}</p>}
       <div className="mt-5 flex justify-end gap-2"><Btn onClick={onClose}>Cancel</Btn><Btn kind="primary" busy={busy} disabled={!parts?.length} onClick={go}><FileUp />Add {parts?.length || ""} chapters</Btn></div>
     </Modal>
   );
 }
 
 /* ------------------------------------------------------------------ Writing one chapter: a fixed toolbar, drafts saved quietly, published when you say */
-const STYLES: [string, string, any][] = [["text", "Text", { type: "paragraph", props: { textAlignment: "left" } }], ["h2", "Heading — shown in the contents", { type: "heading", props: { level: 2 } }], ["h3", "Small heading", { type: "heading", props: { level: 3 } }], ["verse", "Verse (centred lines)", { type: "paragraph", props: { textAlignment: "center" } }], ["quote", "Quotation", { type: "quote", props: {} }]];
-function Toolbar({ ed }: { ed: any }) {
-  const [, tick] = useState(0); useEffect(() => { if (!ed) return; const a = ed.onSelectionChange?.(() => tick((x) => x + 1)); const b = ed.onChange?.(() => tick((x) => x + 1)); return () => { a?.(); b?.(); }; }, [ed]);
-  if (!ed) return <div className="h-11" />;
-  const blocks = (): any[] => { try { return ed.getSelection()?.blocks || [ed.getTextCursorPosition().block]; } catch { return []; } };
-  const b0 = blocks()[0]; const st = (() => { try { return ed.getActiveStyles(); } catch { return {}; } })();
-  const cur = !b0 ? "" : b0.type === "heading" ? (b0.props.level <= 2 ? "h2" : "h3") : b0.type === "quote" ? "quote" : b0.type === "paragraph" && b0.props.textAlignment === "center" ? "verse" : b0.type === "paragraph" ? "text" : "";
-  const each = (f: (b: any) => void) => { for (const b of blocks()) { try { f(b); } catch {} } ed.focus(); };
-  const btn = (on: boolean) => cn("flex h-8 min-w-8 items-center justify-center rounded-md px-1.5 text-[13px] text-zinc-700 hover:bg-zinc-100", on && "bg-zinc-900 text-white hover:bg-zinc-800");
-  const keep = (e: React.MouseEvent) => e.preventDefault();
-  return (
-    <div className="flex flex-wrap items-center gap-0.5 py-1.5" onMouseDown={keep}>
-      <button className={btn(false)} title="Undo (Ctrl Z)" onClick={() => { try { ed.undo(); } catch {} }}><Undo2 className="size-4" /></button><button className={btn(false)} title="Redo (Ctrl Y)" onClick={() => { try { ed.redo(); } catch {} }}><Redo2 className="size-4" /></button>
-      <span className="mx-1 h-5 w-px bg-zinc-200" />
-      <select value={cur} onMouseDown={(e) => e.stopPropagation()} onChange={(e) => { const s = STYLES.find((x) => x[0] === e.target.value); if (s) each((b) => ed.updateBlock(b, s[2])); }} className="h-8 rounded-md border border-zinc-200 bg-white px-2 text-[13px]">{!cur && <option value="">—</option>}{STYLES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
-      <span className="mx-1 h-5 w-px bg-zinc-200" />
-      <button className={btn(!!st.bold)} title="Bold (Ctrl B)" onClick={() => ed.toggleStyles({ bold: true })}><Bold className="size-4" /></button>
-      <button className={btn(!!st.italic)} title="Italic (Ctrl I)" onClick={() => ed.toggleStyles({ italic: true })}><Italic className="size-4" /></button>
-      <button className={btn(!!st.underline)} title="Underline (Ctrl U)" onClick={() => ed.toggleStyles({ underline: true })}><Underline className="size-4" /></button>
-      <button className={btn(false)} title="Plain text: remove bold, italic and underline" onClick={() => { try { ed.removeStyles({ bold: true, italic: true, underline: true, strike: true }); } catch {} ed.focus(); }}><RemoveFormatting className="size-4" /></button>
-      <span className="mx-1 h-5 w-px bg-zinc-200" />
-      {([["left", AlignLeft], ["center", AlignCenter], ["right", AlignRight], ["justify", AlignJustify]] as [string, any][]).map(([a, I]) => <button key={a} className={btn((b0?.props?.textAlignment || "left") === a)} title={`Align ${a}`} onClick={() => each((b) => ed.updateBlock(b, { props: { textAlignment: a } }))}><I className="size-4" /></button>)}
-      <span className="ml-2 hidden text-[11.5px] text-zinc-400 xl:inline">Shift + Enter: new line in the same verse</span>
-    </div>);
-}
-
 function Writer({ bookTitle, bookId, id, order, num, onGo, onClose }: { bookTitle: string; bookId: string; id: string; order: N[]; num: Record<string, string>; onGo: (id: string) => void; onClose: () => void }) {
-  const [n, setN] = useState<any>(null); const ed = useRef<any>(null); const [edState, setEd] = useState<any>(null); const [rev, setRev] = useState(0); const [title, setTitle] = useState(""); const [state, setState] = useState<"saved" | "unsaved" | "saving" | "error">("saved"); const [draft, setDraft] = useState(false); const [heads, setHeads] = useState<{ id: string; text: string; level: number }[]>([]); const t = useRef<any>(null); const dirty = useRef(false); const titleRef = useRef("");
-  const load = useCallback(() => { setN(null); setEd(null); ed.current = null; api(`/api/admin/nodes/${id}`).then((r) => { setN(r); setTitle(r.title); titleRef.current = r.title; setDraft(!!r.has_draft); setRev((x) => x + 1); }).catch((e) => toast(e.message, true)); }, [id]);
+  const [n, setN] = useState<any>(null); const ed = useRef<any>(null); const [rev, setRev] = useState(0); const [title, setTitle] = useState(""); const [state, setState] = useState<"saved" | "unsaved" | "saving" | "error">("saved"); const [draft, setDraft] = useState(false); const [heads, setHeads] = useState<{ id: string; text: string; level: number }[]>([]); const t = useRef<any>(null); const dirty = useRef(false); const titleRef = useRef("");
+  const load = useCallback(() => { setN(null); ed.current = null; api(`/api/admin/nodes/${id}`).then((r) => { setN(r); setTitle(r.title); titleRef.current = r.title; setDraft(!!r.has_draft); setRev((x) => x + 1); }).catch((e) => toast(e.message, true)); }, [id]);
   useEffect(() => { load(); }, [load]);
   const readHeads = () => { try { setHeads((ed.current?.document || []).filter((b: any) => b.type === "heading").map((b: any) => ({ id: b.id, level: b.props.level, text: (b.content || []).map((c: any) => c.text || "").join("") }))); } catch {} };
   const save = useCallback(async () => { clearTimeout(t.current); if (!dirty.current || !ed.current) return; dirty.current = false; setState("saving");
@@ -223,8 +201,8 @@ function Writer({ bookTitle, bookId, id, order, num, onGo, onClose }: { bookTitl
   useEffect(() => { const w = (e: BeforeUnloadEvent) => { if (dirty.current) { e.preventDefault(); save(); } }; window.addEventListener("beforeunload", w); return () => window.removeEventListener("beforeunload", w); }, [save]);
   const later = () => { dirty.current = true; setState("unsaved"); clearTimeout(t.current); t.current = setTimeout(save, 1500); };
   const publish = async () => { await save(); try { await api(`/api/admin/nodes/${id}`, "PATCH", { publish: true }); setDraft(false); setN((x: any) => ({ ...x, status: "published" })); toast("Published: this chapter is on the website now."); } catch (e: any) { toast(e.message, true); } };
-  const discard = async () => { if (!confirm("Throw away the changes made since this chapter was last published?")) return; clearTimeout(t.current); dirty.current = false; await api(`/api/admin/nodes/${id}`, "PATCH", { discard: true }); load(); };
-  const split = async (h: { id: string; text: string }) => { if (!confirm(`Make “${h.text}” its own page under this chapter? Its text (up to the next heading of the same size) goes with it.`)) return; dirty.current = true; await save(); try { await api(`/api/admin/books/${bookId}/tree`, "POST", { op: "split", id, block: h.id }); toast("It is now its own page, under this chapter (not published yet)."); load(); } catch (e: any) { toast(e.message, true); } };
+  const discard = async () => { if (!(await ask("Throw away the changes made since this chapter was last published?"))) return; clearTimeout(t.current); dirty.current = false; await api(`/api/admin/nodes/${id}`, "PATCH", { discard: true }); load(); };
+  const split = async (h: { id: string; text: string }) => { if (!(await ask(`Make “${h.text}” its own page under this chapter? Its text (up to the next heading of the same size) goes with it.`))) return; dirty.current = true; await save(); try { await api(`/api/admin/books/${bookId}/tree`, "POST", { op: "split", id, block: h.id }); toast("It is now its own page, under this chapter (not published yet)."); load(); } catch (e: any) { toast(e.message, true); } };
   const k = order.findIndex((x) => x.id === id); const prev = order[k - 1], next = order[k + 1];
   const go = async (to?: N) => { if (!to) return; await save(); onGo(to.id); };
   const live = n?.status === "published" && !draft;
@@ -233,7 +211,7 @@ function Writer({ bookTitle, bookId, id, order, num, onGo, onClose }: { bookTitl
       <div className="flex h-12 shrink-0 items-center gap-2 border-b border-zinc-200 px-3">
         <button onClick={async () => { await save(); onClose(); }} className="flex items-center gap-1 rounded-md px-2 py-1 text-[13px] text-zinc-600 hover:bg-zinc-100"><X className="size-4" />Close</button>
         <p className="min-w-0 flex-1 truncate text-[12.5px] text-zinc-500">{bookTitle} · {num[id]} {title}</p>
-        <span className="hidden text-[12px] text-zinc-500 sm:inline">{state === "saving" ? "Saving draft…" : state === "unsaved" ? "Typing…" : state === "error" ? <span className="text-red-600">Not saved — retrying when you type</span> : draft ? <span className="flex items-center gap-1"><Check className="size-3.5" />Draft saved · not on the website yet</span> : n?.status === "published" ? "Same as on the website" : "Not on the website yet"}</span>
+        <span className="hidden text-[12px] text-zinc-500 sm:inline">{state === "saving" ? "Saving draft…" : state === "unsaved" ? "Typing…" : state === "error" ? <span className="text-red-600">Not saved yet. It tries again when you type</span> : draft ? <span className="flex items-center gap-1"><Check className="size-3.5" />Draft saved, not on the website yet</span> : n?.status === "published" ? "Same as on the website" : "Not on the website yet"}</span>
         {draft && <Btn size="sm" onClick={discard}>Undo changes</Btn>}
         <Btn size="sm" kind={live ? "ghost" : "primary"} disabled={live && state === "saved"} onClick={publish}>{live && state === "saved" ? "Published" : "Publish"}</Btn>
         <Btn size="sm" disabled={!prev} onClick={() => go(prev)} title="Previous chapter"><ChevronLeft /></Btn><Btn size="sm" disabled={!next} onClick={() => go(next)} title="Next chapter"><ChevronRight /></Btn>
@@ -241,17 +219,16 @@ function Writer({ bookTitle, bookId, id, order, num, onGo, onClose }: { bookTitl
       <div className="flex min-h-0 flex-1">
         <aside className="hidden w-[250px] shrink-0 overflow-y-auto border-r border-zinc-200 bg-zinc-50/60 p-2 lg:block">{order.map((x) => <button key={x.id} onClick={() => go(x)} className={cn("flex w-full gap-2 rounded-md px-2 py-1.5 text-left text-[12.5px]", x.id === id ? "bg-white font-medium shadow-xs" : "text-zinc-600 hover:bg-white")} style={{ paddingLeft: 8 + (num[x.id].split(".").length - 1) * 12 }}><span className="shrink-0 tabular-nums text-zinc-400">{num[x.id]}</span><span className="truncate">{x.draft_title || x.title}</span>{x.has_draft && <span className="ml-auto mt-1.5 size-1.5 shrink-0 rounded-full bg-amber-500" />}</button>)}</aside>
         <div className="site-canvas min-w-0 flex-1 overflow-y-auto">
-          <div className="sticky top-0 z-20 border-b border-zinc-100 bg-white/95 px-4 backdrop-blur sm:px-8"><Toolbar ed={edState} /></div>
-          {n ? <div className="mx-auto max-w-[820px] px-6 pb-40 pt-8 sm:px-14">
+          {n ? <div className="mx-auto max-w-[900px] px-6 pb-40 pt-8 sm:px-14">
             <input value={title} onChange={(e) => { setTitle(e.target.value); titleRef.current = e.target.value; later(); }} className="w-full bg-transparent text-[28px] font-semibold tracking-tight outline-none" placeholder="Chapter title" />
             <details className="mt-2 rounded-lg border border-zinc-200 bg-white p-3"><summary className="cursor-pointer text-[12.5px] font-medium text-zinc-600">AI assistant for this chapter</summary><div className="mt-2 max-w-sm"><AiAssist blocks={() => ed.current?.document || []} context={title} onReplace={async (bl) => { dirty.current = true; await api(`/api/admin/nodes/${id}`, "PATCH", { title: titleRef.current, blocks: bl }); dirty.current = false; load(); }} /></div></details>
-            <div className="-mx-[54px] mt-4"><NotionEditor key={`${id}-${rev}`} initial={n.blocks || []} pageId="" onReady={(e) => { ed.current = e; setEd(e); setTimeout(readHeads, 0); }} onDirty={later} /></div>
+            <div className="-mx-[54px] mt-4"><NotionEditor key={`${id}-${rev}`} initial={n.blocks || []} pageId="" onReady={(e) => { ed.current = e; setTimeout(readHeads, 0); }} onDirty={later} /></div>
           </div> : <p className="p-8 text-zinc-500">Opening…</p>}
         </div>
         <aside className="hidden w-[250px] shrink-0 overflow-y-auto border-l border-zinc-200 p-3 xl:block">
           <p className="text-[11.5px] font-semibold uppercase tracking-wide text-zinc-500">In this page</p>
           <p className="mt-1 text-[11.5px] leading-snug text-zinc-400">Headings (the “Heading” style) show in the book’s contents and stay in this page.</p>
-          <div className="mt-3 space-y-1">{heads.length ? heads.map((h) => <div key={h.id} className="group rounded-md px-2 py-1.5 hover:bg-zinc-50" style={{ paddingLeft: h.level > 2 ? 18 : 8 }}><button onClick={() => { const el = document.querySelector(`[data-id="${h.id}"]`); el?.scrollIntoView({ behavior: "smooth", block: "center" }); }} className={cn("block w-full truncate text-left text-[12.5px]", h.level > 2 ? "text-zinc-500" : "text-zinc-800")}>{h.text || "(empty heading)"}</button><button onClick={() => split(h)} className="mt-0.5 hidden text-[11.5px] text-blue-600 hover:underline group-hover:block">Make it its own page</button></div>) : <p className="text-[12px] text-zinc-400">No headings in this page.</p>}</div>
+          <div className="mt-3 space-y-1">{heads.length ? heads.map((h) => <div key={h.id} className="group rounded-md px-2 py-1.5 hover:bg-zinc-50" style={{ paddingLeft: h.level > 2 ? 18 : 8 }}><button onClick={() => { const el = document.querySelector(`[data-id="${h.id}"]`); el?.scrollIntoView({ behavior: "smooth", block: "center" }); }} className={cn("block w-full truncate text-left text-[12.5px]", h.level > 2 ? "text-zinc-500" : "text-zinc-800")}>{h.text || "(empty heading)"}</button><button onClick={() => split(h)} className="mt-0.5 hidden text-[11.5px] text-[#853500] hover:underline group-hover:block">Make it its own page</button></div>) : <p className="text-[12px] text-zinc-400">No headings in this page.</p>}</div>
         </aside>
       </div>
     </div>
@@ -268,7 +245,7 @@ function Translations({ book, set }: { book: any; set: (k: string, v: any) => vo
   return (
     <Field label="Same book in other languages" hint="Pick the original (or any other language) of this book. Readers can then switch language, or read both side by side.">
       <Select value={cur || ""} onChange={(e) => set("translation_of", e.target.value || null)}>
-        <option value="">Not linked — a book on its own</option>
+        <option value="">Not linked, a book on its own</option>
         {all.filter((x) => x.id !== book.id).map((x) => <option key={x.id} value={x.id}>{x.title} · {langName(x.language)}</option>)}
       </Select>
       {same.length > 0 && <p className="mt-1.5 text-[12px] text-zinc-500">Linked now with: {same.map((x) => `${x.title} (${langName(x.language)})`).join(", ")}</p>}
@@ -295,11 +272,11 @@ function Details({ book, onSaved }: { book: any; onSaved: () => void }) {
           <div className="grid gap-4 sm:grid-cols-3"><Field label="Publication"><PublicationSelect value={b.publisher} onChange={(v) => set("publisher", v)} /></Field><Field label="Year"><Input value={b.year || ""} onChange={(e) => set("year", e.target.value)} /></Field><Field label="Language"><Select value={b.language} onChange={(e) => set("language", e.target.value)}>{BOOK_LANGS.map(([k, l, n]) => <option key={k} value={k}>{l}{n !== l ? ` · ${n}` : ""}</option>)}</Select></Field></div>
           <Translations book={b} set={set} />
           <Field label="About the book" hint="Shown on the book’s first page"><Textarea rows={4} value={b.description || ""} onChange={(e) => set("description", e.target.value)} /></Field>
-          <Field label="How the book is shown"><div className="grid gap-2 sm:grid-cols-2">{LAYOUTS.map(([k, l, d]) => <button key={k} onClick={() => set("layout", k)} className={cn("rounded-lg border p-3 text-left", b.layout === k ? "border-zinc-900 ring-1 ring-zinc-900" : "border-zinc-200 hover:bg-zinc-50")}><p className="text-[13px] font-medium">{l}</p><p className="text-[12px] text-zinc-500">{d}</p></button>)}</div></Field>
+          <Field label="How the book is shown"><div className="grid gap-2 sm:grid-cols-2">{LAYOUTS.map(([k, l, d]) => <button key={k} onClick={() => set("layout", k)} className={cn("rounded-lg border p-3 text-left", b.layout === k ? "border-[#853500] bg-[#fdf6f0] ring-1 ring-[#853500]" : "border-zinc-200 hover:bg-zinc-50")}><p className="text-[13px] font-medium">{l}</p><p className="text-[12px] text-zinc-500">{d}</p></button>)}</div></Field>
           <details className="text-[12.5px]"><summary className="cursor-pointer text-zinc-500">Web address</summary><Input className="mt-2" value={b.slug} onChange={(e) => set("slug", e.target.value)} /><p className="mt-1 text-zinc-400">taptajivanam.com/books/{b.slug}</p></details>
           <Originals bookId={book.id} />
           <ToIssue bookId={book.id} />
-          <div className="flex justify-between border-t border-zinc-200 pt-4"><Btn kind="danger" onClick={async () => { if (!confirm("Delete this whole book and all its chapters?")) return; await api(`/api/admin/books/${book.id}`, "DELETE"); window.location.href = "/admin/books"; }}><Trash2 />Delete book</Btn><Btn kind="primary" busy={busy} onClick={save}>Save details</Btn></div>
+          <div className="flex justify-between border-t border-zinc-200 pt-4"><Btn kind="danger" onClick={async () => { if (!(await ask("Delete this whole book and all its chapters?"))) return; await api(`/api/admin/books/${book.id}`, "DELETE"); window.location.href = "/admin/books"; }}><Trash2 />Delete book</Btn><Btn kind="primary" busy={busy} onClick={save}>Save details</Btn></div>
         </div>
       </div>
       {crop && <CoverCropper onClose={() => setCrop(false)} onDone={(url) => { set("cover_url", url); setCrop(false); api(`/api/admin/books/${book.id}`, "PATCH", { ...b, cover_url: url }).then(onSaved); }} />}
@@ -324,7 +301,7 @@ function Originals({ bookId }: { bookId: string }) {
       {rows && rows.length > 0 && <ul className="mt-3 divide-y divide-zinc-100 rounded-md border border-zinc-100">{rows.map((r) => (
         <li key={r.id} className="flex items-center gap-2 px-3 py-2 text-[13px]"><FileText className="size-4 shrink-0 text-zinc-400" /><span className="min-w-0 flex-1 truncate">{r.filename}</span><span className="shrink-0 text-[12px] text-zinc-500">{mb(r.size)} · {new Date(r.created_at).toLocaleDateString()}</span>
           <a href={`/api/admin/books/${bookId}/source?sid=${r.id}`} className="inline-flex h-7 items-center gap-1 rounded-md border border-zinc-200 px-2 text-[12px] hover:bg-zinc-50"><Download className="size-3.5" />Download</a>
-          <button onClick={async () => { if (!confirm(`Remove ${r.filename} from the backups?`)) return; try { await api(`/api/admin/books/${bookId}/source?sid=${r.id}`, "DELETE"); load(); } catch (e: any) { toast(e.message, true); } }} aria-label="Remove" className="rounded p-1 text-zinc-400 hover:bg-zinc-100 hover:text-red-700"><Trash2 className="size-3.5" /></button></li>))}</ul>}
+          <button onClick={async () => { if (!(await ask(`Remove ${r.filename} from the backups?`))) return; try { await api(`/api/admin/books/${bookId}/source?sid=${r.id}`, "DELETE"); load(); } catch (e: any) { toast(e.message, true); } }} aria-label="Remove" className="rounded p-1 text-zinc-400 hover:bg-zinc-100 hover:text-red-700"><Trash2 className="size-3.5" /></button></li>))}</ul>}
       {rows && !rows.length && <p className="mt-2 text-[12.5px] text-zinc-400">No original file yet. Books imported from now on keep theirs automatically.</p>}
     </div>);
 }
@@ -333,10 +310,10 @@ function Originals({ bookId }: { bookId: string }) {
 function ToIssue({ bookId }: { bookId: string }) {
   const [open, setOpen] = useState(false); const [mags, setMags] = useState<any[]>([]); const [f, setF] = useState({ magazine_id: "", number: "", date: "" }); const [busy, setBusy] = useState(false);
   useEffect(() => { if (open) api<any[]>("/api/admin/magazines").then((r) => { setMags(r); setF((x) => ({ ...x, magazine_id: x.magazine_id || r[0]?.id || "" })); }).catch(() => {}); }, [open]);
-  if (!open) return <button onClick={() => setOpen(true)} className="text-[12.5px] text-zinc-500 underline hover:text-zinc-900">This is a magazine issue — move it to Magazines…</button>;
+  if (!open) return <button onClick={() => setOpen(true)} className="text-[12.5px] text-zinc-500 underline hover:text-zinc-900">This is a magazine issue. Move it to Magazines…</button>;
   return (<div className="space-y-3 rounded-lg border border-zinc-200 p-4"><p className="text-[13px] font-medium">Move to Magazines as one issue</p><p className="text-[12.5px] text-zinc-500">Each main chapter becomes one article of the issue (sub-chapters become headings inside it). The book is then removed from Books.</p>
     {mags.length ? <div className="grid gap-2 sm:grid-cols-3"><Select value={f.magazine_id} onChange={(e) => setF({ ...f, magazine_id: e.target.value })}>{mags.map((m) => <option key={m.id} value={m.id}>{m.title}</option>)}</Select><Input value={f.number} onChange={(e) => setF({ ...f, number: e.target.value })} placeholder="Issue 12" /><Input type="date" value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} /></div> : <p className="text-[12.5px] text-amber-800">Make the magazine first in Studio → Magazines.</p>}
-    <div className="flex gap-2"><Btn onClick={() => setOpen(false)}>Cancel</Btn><Btn kind="primary" busy={busy} disabled={!f.magazine_id} onClick={async () => { if (!confirm("Move this book to Magazines as an issue? The book itself is removed.")) return; setBusy(true); try { const r = await api<any>(`/api/admin/books/${bookId}/tree`, "POST", { op: "to-issue", ...f }); toast(`Moved: ${r.n} articles.`); window.location.href = "/admin/magazines"; } catch (e: any) { toast(e.message, true); setBusy(false); } }}>Move to Magazines</Btn></div></div>);
+    <div className="flex gap-2"><Btn onClick={() => setOpen(false)}>Cancel</Btn><Btn kind="primary" busy={busy} disabled={!f.magazine_id} onClick={async () => { if (!(await ask("Move this book to Magazines as an issue? The book itself is removed."))) return; setBusy(true); try { const r = await api<any>(`/api/admin/books/${bookId}/tree`, "POST", { op: "to-issue", ...f }); toast(`Moved: ${r.n} articles.`); window.location.href = "/admin/magazines"; } catch (e: any) { toast(e.message, true); setBusy(false); } }}>Move to Magazines</Btn></div></div>);
 }
 
 /** Choose a picture (file, drag and drop, paste, or link), then move and zoom it inside the cover frame — in any shape. */
@@ -365,8 +342,8 @@ export function CoverCropper({ onClose, onDone, ratio: start = 3 / 4 }: { onClos
       {!src ? (
         <div onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); file(e.dataTransfer.files[0]); }} className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-zinc-300 p-8 text-center">
           <Upload className="size-6 text-zinc-400" /><p className="text-[13px] text-zinc-600">Drop a picture here, paste one (Ctrl V), or</p>
-          <label className="cursor-pointer rounded-md bg-zinc-900 px-3 py-1.5 text-[13px] font-medium text-white">Choose a file<input type="file" accept="image/*" className="hidden" onChange={(e) => file(e.target.files?.[0])} /></label>
-          <div className="mt-2 flex w-full gap-2"><Input value={link} onChange={(e) => setLink(e.target.value)} placeholder="…or paste a link to a picture" /><Btn disabled={!link} onClick={() => { setSrc(link); setZoom(1); setPos({ x: 0, y: 0 }); }}><Link2 />Use</Btn></div>
+          <label className="cursor-pointer rounded-md bg-[#853500] px-3 py-1.5 text-[13px] font-medium text-white">Choose a file<input type="file" accept="image/*" className="hidden" onChange={(e) => file(e.target.files?.[0])} /></label>
+          <div className="mt-2 flex w-full gap-2"><Input value={link} onChange={(e) => setLink(e.target.value)} placeholder="or paste a link to a picture" /><Btn disabled={!link} onClick={() => { setSrc(link); setZoom(1); setPos({ x: 0, y: 0 }); }}><Link2 />Use</Btn></div>
         </div>
       ) : (
         <div className="flex flex-col items-center">
@@ -377,8 +354,8 @@ export function CoverCropper({ onClose, onDone, ratio: start = 3 / 4 }: { onClos
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img ref={img} src={src} crossOrigin="anonymous" alt="" draggable={false} onLoad={(e) => { setNat({ w: e.currentTarget.naturalWidth, h: e.currentTarget.naturalHeight }); setZoom(1); }} className="pointer-events-none absolute left-1/2 top-1/2 max-w-none select-none" style={{ transform: `translate(calc(-50% + ${pos.x}px), calc(-50% + ${pos.y}px))`, width: nat ? nat.w * base() * zoom : "auto", visibility: nat ? "visible" : "hidden" }} />
           </div>
-          <div className="mt-3 flex flex-wrap justify-center gap-1">{SHAPES.map(([k, r]) => <button key={k} onClick={() => pickShape(k, r)} className={cn("rounded-md border px-2 py-1 text-[12px]", shape === k ? "border-zinc-900 bg-zinc-900 text-white" : "border-zinc-200 text-zinc-600 hover:bg-zinc-50")}>{k}</button>)}</div>
-          <div className="mt-3 flex w-full max-w-[300px] items-center gap-3 text-[12px] text-zinc-500">Zoom<input type="range" min={0.3} max={4} step={0.01} value={zoom} onChange={(e) => setZoom(Number(e.target.value))} className="flex-1 accent-zinc-900" /></div>
+          <div className="mt-3 flex flex-wrap justify-center gap-1">{SHAPES.map(([k, r]) => <button key={k} onClick={() => pickShape(k, r)} className={cn("rounded-md border px-2 py-1 text-[12px]", shape === k ? "border-[#853500] bg-[#f3e4d8] text-[#6d2b00]" : "border-zinc-200 text-zinc-600 hover:bg-zinc-50")}>{k}</button>)}</div>
+          <div className="mt-3 flex w-full max-w-[300px] items-center gap-3 text-[12px] text-zinc-500">Zoom<input type="range" min={0.3} max={4} step={0.01} value={zoom} onChange={(e) => setZoom(Number(e.target.value))} className="flex-1" /></div>
           <button onClick={() => setSrc(null)} className="mt-2 text-[12.5px] text-zinc-500 underline">Choose another picture</button>
         </div>
       )}

@@ -3,7 +3,6 @@ import Link from "next/link";
 import { ArrowRight, BookOpen, Clapperboard, FileText, Headphones, Image as ImageIcon, Landmark, Network, NotebookPen, Quote } from "lucide-react";
 import { SITE } from "@/lib/data";
 import { getMenus } from "@/lib/menus-server";
-import { VMask } from "@/components/motifs";
 import { More, SMALL, W } from "./more";
 import s from "./about.module.css";
 
@@ -30,7 +29,7 @@ export async function AboutHome() {
         <div className={`${W} grid gap-10 py-11 sm:py-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.04fr)] lg:items-center lg:gap-16`}>
           <div>
             <h1 className="text-[31px] leading-[1.1] text-ink sm:text-[42px]">About Taptajīvanam</h1>
-            <p className="mt-5 text-[16px] leading-[1.75] text-[#4d3c2e] [text-wrap:pretty] sm:text-[17px]">Taptajīvanam was conceived in 2019 by Śrīla Haladhara Swāmī Guru Mahārāja, to make his spiritual master’s lectures available to everyone. It opened to the public in 2020, built by disciples, grand-disciples and followers around the world.</p>
+            <p className="mt-5 text-[16px] leading-[1.75] text-[#4d3c2e] [text-wrap:pretty] sm:text-[17px]">Here you can hear, read and see Śrī Śrīmad Gour Govinda Swāmī Gurudeva: his lectures, his books, his diary and his photographs, gathered in one place and free for everyone.</p>
             <Link href="/teachings/audio" className="group mt-7 inline-flex h-11 items-center gap-2 rounded-full bg-[#853500] px-6 text-[14px] font-medium text-white transition hover:bg-[#6b2a00]">Hear Śrīla Gurudeva<ArrowRight size={16} className="transition group-hover:translate-x-0.5" /></Link>
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -39,17 +38,15 @@ export async function AboutHome() {
       </section>
 
       <section className={s.verse}>
-        <VMask name="mandala-saffron" className={s.mandala} />
         <div className={`${W} grid gap-8 py-14 sm:py-[72px] lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center lg:gap-20`}>
           <div>
             <p lang="sa-Latn" className={`${s.gentium} text-[30px] leading-[1.3] text-[#ffe3b0] sm:text-[42px]`}>tava kathāmṛtaṁ<br />tapta-jīvanaṁ</p>
             <p className="mt-5 max-w-[32rem] text-[15.5px] leading-[1.75] text-[#fbe6cd] [text-wrap:pretty] sm:text-[16.5px]">{SITE.verseTranslation}</p>
             <p className="mt-3 text-[13.5px] text-[#eec493]">{SITE.verseSource}</p>
+            <p className="mt-6 text-[15.5px] font-medium text-white">Taptajīvanam takes its name from this verse.</p>
           </div>
-          <div className="border-t border-[#ffd98a]/30 pt-7 lg:border-l lg:border-t-0 lg:py-3 lg:pl-14 lg:pt-3">
-            <h2 className="text-[20px] !text-white sm:text-[22px]">The name</h2>
-            <p className="mt-3 text-[15.5px] leading-[1.75] text-[#fbe6cd] [text-wrap:pretty]">The name comes from the verse <span className="whitespace-nowrap">tava kathāmṛtaṁ tapta-jīvanaṁ</span>: the nectar of the Lord’s words is the life of those who suffer in this world.</p>
-          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/photos/gallery/large/222.webp" alt="Śrīla Gurudeva speaking on Śrīmad-Bhāgavatam" loading="lazy" className="h-auto w-full rounded-[20px]" />
         </div>
       </section>
 
@@ -65,26 +62,25 @@ export async function AboutHome() {
       </section>
 
       <section className="border-y border-[#efe4cf] bg-[#fbf7ef]">
-        <div className={`${W} py-14 sm:py-[72px]`}>
-          <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3"><h2 className="text-[24px] text-ink sm:text-[30px]">How it is kept</h2><Link href="/about/mission" className="group inline-flex items-center gap-1.5 text-[14px] font-medium text-saffron">Mission and principles<ArrowRight size={15} className="transition group-hover:translate-x-0.5" /></Link></div>
-          <dl className="mt-8 grid gap-x-10 gap-y-7 sm:grid-cols-2 lg:grid-cols-4">
-            {PRINCIPLES.map(([t, d]) => <div key={t} className="border-t-2 border-[#d9a15a] pt-4"><dt className="text-[16px] font-semibold leading-snug tracking-[-0.01em] text-ink">{t}</dt><dd className="mt-2 text-[14.5px] leading-[1.65] text-ink-2">{d}</dd></div>)}
-          </dl>
+        <div className={`${W} grid gap-x-16 gap-y-6 py-14 sm:py-[72px] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]`}>
+          <h2 className="text-[24px] leading-tight text-ink sm:text-[30px]">Our mission</h2>
+          <div>
+            <p className={`${s.gentium} text-[20px] leading-[1.6] text-[#4c1b00] [text-wrap:pretty] sm:text-[23px]`}>To assist Śrīla Gurudeva in his service to his spiritual master, His Divine Grace A.C. Bhaktivedanta Swami Prabhupāda, by explaining to everyone how Śrīla Prabhupāda imparted everything in his books.</p>
+            <p className="mt-5 text-[16px] leading-[1.75] text-ink-2 [text-wrap:pretty]">We aspire to inspire devotees on the path of pure loving service to Śrī Guru and Śrī Kṛṣṇa, through the words of Śrīla Gurudeva.</p>
+            <Link href="/about/mission" className="group mt-6 inline-flex items-center gap-1.5 text-[14px] font-medium text-saffron">Mission and principles<ArrowRight size={15} className="transition group-hover:translate-x-0.5" /></Link>
+          </div>
         </div>
       </section>
 
       <section className={`${W} py-14 sm:py-20`}>
         <h2 className="text-[24px] text-ink sm:text-[30px]">The people behind it</h2>
         <div className="mt-7 grid gap-5 lg:grid-cols-2">
-          <Link href="/about/founder" className={`${s.stage} ${s.stageCard} group grid min-h-[270px] grid-cols-[minmax(0,1fr)_42%] rounded-[20px]`}>
-            <span className="flex flex-col self-center py-7 pl-6 sm:pl-9"><span className="text-[13.5px] font-medium text-[#ffd98a]">Founder of Taptajīvanam</span><span className="mt-2 text-[20px] font-semibold leading-snug tracking-[-0.02em] sm:text-[24px]">Śrīla Haladhara Swāmī Guru Mahārāja</span><span className="mt-5 inline-flex items-center gap-1.5 text-[14px] font-medium text-[#ffe3b0]">His life and service<ArrowRight size={16} className="transition group-hover:translate-x-1" /></span></span>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/photos/haladhara-cutout.webp" alt="" loading="lazy" className="mt-6 self-end sm:pr-5" />
-          </Link>
-          <Link href="/thank-list" className={`${s.night} group flex min-h-[270px] flex-col justify-center rounded-[20px] px-6 py-8 sm:px-9`}>
-            <VMask name="mandala-gold" className="absolute -bottom-24 -right-20 -z-10 size-[330px] text-[#f0bd68] opacity-25 transition duration-700 group-hover:opacity-40" />
-            <span className="text-[13.5px] font-medium text-[#ffd98a]">Our Thank List</span><span className="mt-2 max-w-[22rem] text-[20px] font-semibold leading-snug tracking-[-0.02em] sm:text-[24px]">Disciples, grand-disciples, followers and admirers in many countries</span><span className="mt-5 inline-flex items-center gap-1.5 text-[14px] font-medium text-[#ffe3b0]">Read the Thank List<ArrowRight size={16} className="transition group-hover:translate-x-1" /></span>
-          </Link>
+          {[{ href: "/about/founder", img: "/photos/haladhara-garland.webp", pos: "50% 2%", at: "Founder of Taptajīvanam", t: "Śrīla Haladhara Swāmī Guru Mahārāja", c: "text-saffron", go: "His life and service" }, { href: "/thank-list", img: "/photos/gallery/large/257.webp", pos: "50% 30%", at: "Our Thank List", t: "The devotees who built this archive", c: "text-[#a3365e]", go: "See the names" }].map((x) => (
+            <Link key={x.href} href={x.href} className="group overflow-hidden rounded-[20px] bg-white ring-1 ring-[#efe0ca] transition hover:shadow-[0_30px_50px_-36px_rgba(90,40,5,.6)]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <span className="block aspect-[16/9] overflow-hidden"><img src={x.img} alt="" loading="lazy" style={{ objectPosition: x.pos }} className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.02]" /></span>
+              <span className="block px-6 py-6 sm:px-7"><span className={`block text-[13.5px] font-medium ${x.c}`}>{x.at}</span><span className="mt-1.5 block text-[20px] font-semibold leading-snug tracking-[-0.02em] text-ink sm:text-[22px]">{x.t}</span><span className={`mt-3 inline-flex items-center gap-1.5 text-[14px] font-medium ${x.c}`}>{x.go}<ArrowRight size={16} className="transition group-hover:translate-x-1" /></span></span>
+            </Link>))}
         </div>
         {extra.length > 0 && <ul className="mt-8 flex flex-wrap gap-x-7 gap-y-2 text-[14px]">{extra.map((l) => <li key={l.href}><Link href={l.href} className="font-medium text-saffron underline-offset-4 hover:underline">{l.label}</Link></li>)}</ul>}
       </section>

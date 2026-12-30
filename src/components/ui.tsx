@@ -2,7 +2,6 @@ import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
 import { ArrowRight, ChevronRight } from "lucide-react";
 import { Ornament, Rosette } from "./motifs";
-import { Backdrop } from "./backdrop";
 export { Img } from "./img";
 
 export function Crumbs(_props: { items: { href?: string; label: string }[] }) {
@@ -19,22 +18,16 @@ export function CrumbsOld({ items }: { items: { href?: string; label: string }[]
   );
 }
 
-/** Page header: light band with a slow lotus rosette, like an illuminated page. */
-export function PageHero({ crumbs, title, intro, icon: Icon, children, aside, bg = "cream-watercolor", flip = false }: {
+/** Page header: one calm warm band with the title and a line about it. */
+export function PageHero({ title, intro, children, aside }: {
   crumbs?: { href?: string; label: string }[]; title: string; intro?: string; icon?: LucideIcon; children?: React.ReactNode; aside?: React.ReactNode; bg?: string; flip?: boolean;
 }) {
   return (
-    <section className="relative overflow-hidden border-b border-line bg-band">
-      <Backdrop src={bg} flip={flip} />
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[var(--page)]/85 via-[var(--page)]/35 to-transparent" />
-      <div className="relative mx-auto grid max-w-[1240px] grid-cols-[minmax(0,1fr)] gap-8 px-5 py-12 sm:px-8 sm:py-16 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
+    <section className="border-b border-[#efe4cf] bg-[linear-gradient(100deg,#fdfaf4_0%,#fbf4e7_52%,#f7e9d0_100%)]">
+      <div className="mx-auto grid max-w-[1240px] grid-cols-[minmax(0,1fr)] items-center gap-8 px-5 py-11 sm:px-8 sm:py-14 lg:grid-cols-[minmax(0,1fr)_auto]">
         <div className="rise">
-          {crumbs && <Crumbs items={crumbs} />}
-          <div className="mt-5 flex items-center gap-4">
-            {Icon && <span className="hidden h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-saffron text-white shadow-[var(--shadow-md)] sm:flex"><Icon size={26} strokeWidth={1.6} /></span>}
-            <h1 className="text-[26px] leading-[1.08] text-ink sm:text-[33px]">{title}</h1>
-          </div>
-          {intro && <p className="mt-4 max-w-2xl text-[15.5px] leading-relaxed text-ink-2">{intro}</p>}
+          <h1 className="text-[30px] leading-[1.12] text-ink sm:text-[40px]">{title}</h1>
+          {intro && <p className="mt-3 max-w-[36rem] text-[15px] leading-[1.7] text-ink-2">{intro}</p>}
           {children}
         </div>
         {aside}

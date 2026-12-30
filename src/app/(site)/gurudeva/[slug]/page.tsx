@@ -8,7 +8,6 @@ import { ARCHIVE_SLUGS, PROJECT_PAGES } from "@/lib/archive/routes";
 import { getItem, listItems } from "@/lib/archive/server";
 import { permanentRedirect } from "next/navigation";
 import { COLLECTIONS } from "@/lib/archive/config";
-import { SmritiBhavan } from "@/components/smriti/house";
 import { CentrePage } from "@/components/gurudeva/centre-page";
 import { ProjectsPage } from "@/components/gurudeva/projects-page";
 import { Disciples } from "@/components/gurudeva/disciples";
@@ -22,14 +21,13 @@ export function generateStaticParams() {
 }
 export const dynamicParams = true;
 
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) { const { slug } = await params; const m = await cmsMetadata(["gurudeva", slug]); if (m.title) return m; if (slug === "who-is-srila-gurudeva") return { title: "Who is Śrīla Gurudeva?", description: "The life of Śrī Śrīmad Gour Govinda Swāmī Gurudeva, a dear disciple of Śrīla Prabhupāda, and the books about him." }; const room = ROOMS.find((r) => r.href === `/gurudeva/${slug}`); if (room) return { title: `${room.title} of Śrīla Gurudeva`, description: room.text }; const c = COLLECTIONS[ARCHIVE_SLUGS[slug]]; if (c) return { title: c.label, description: c.intro }; if (slug === "smriti-bhavan") return { title: "Smṛti Bhavan", description: "The house of remembrance of Śrīla Gurudeva: portraits, his belongings, diary and letters, recordings, memories, his places and his samādhi." }; const t = await getItem("centres", slug); if (t) return { title: t.title, description: t.summary || undefined }; if (PROJECT_PAGES[slug]) return { title: PROJECT_PAGES[slug][1], description: PROJECT_PAGES[slug][2] }; return m; }
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) { const { slug } = await params; const m = await cmsMetadata(["gurudeva", slug]); if (m.title) return m; if (slug === "who-is-srila-gurudeva") return { title: "Who is Śrīla Gurudeva?", description: "The life of Śrī Śrīmad Gour Govinda Swāmī Gurudeva, a dear disciple of Śrīla Prabhupāda, and the books about him." }; const room = ROOMS.find((r) => r.href === `/gurudeva/${slug}`); if (room) return { title: `${room.title} of Śrīla Gurudeva`, description: room.text }; const c = COLLECTIONS[ARCHIVE_SLUGS[slug]]; if (c) return { title: c.label, description: c.intro }; const t = await getItem("centres", slug); if (t) return { title: t.title, description: t.summary || undefined }; if (PROJECT_PAGES[slug]) return { title: PROJECT_PAGES[slug][1], description: PROJECT_PAGES[slug][2] }; return m; }
 
 export default async function Page({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ section?: string; q?: string }> }) {
   const { slug } = await params; const sp = await searchParams;
   if (slug === "iskcon-jagannath-singpur") permanentRedirect("/gurudeva/iskcon-jagatsinghpur"); // its first name in the menu
   if (await hasCms(["gurudeva", slug])) return <CmsPage segments={["gurudeva", slug]} />;
   if (slug === "who-is-srila-gurudeva") return <WhoIsGurudeva />;
-  if (slug === "smriti-bhavan") return <SmritiBhavan />;
   const room = ROOMS.find((r) => r.href === `/gurudeva/${slug}`); if (room) return <Room room={room.key} />;
   if (slug === "disciples") { const xs = await listItems("disciples"); return <Disciples people={xs.map((x) => ({ slug: x.slug, name: x.title, line: x.summary || "", country: x.country || "", cover: x.cover, departed: x.section === "departed", left: x.status_label || "", pos: x.position, sannyasi: /\b(swami|swāmī|maharaja|mahārāja)\b/i.test(x.title) }))} />; }
   if (slug === "places-of-remembrance") { const [all, ps] = await Promise.all([listItems("centres"), listItems("places")]); const cs = all.filter((x) => !ps.some((y) => y.slug === x.slug)); const cov = (x: (typeof cs)[number]) => x.cover || x.images?.[0]?.url;

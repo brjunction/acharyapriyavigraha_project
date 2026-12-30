@@ -8,11 +8,11 @@ export function clean(b: Record<string, any>) {
   const o: Record<string, any> = {};
   for (const k of AUDIO_COLS) if (k in b) {
     let v = b[k];
-    if (["canto", "chapter", "duration_sec", "position"].includes(k)) v = v === "" || v === null || v === undefined ? null : Number(v) || null;
+    if (["canto", "chapter", "duration_sec", "position"].includes(k)) v = v === "" || v === null || v === undefined ? (k === "position" ? 0 : null) : Number(v) || (k === "position" ? 0 : null);
     else if (k === "topics") v = Array.isArray(v) ? v.map(String).map((x) => x.trim()).filter(Boolean) : String(v || "").split(/[;,]/).map((x) => x.trim()).filter(Boolean);
     else if (k === "date") v = v ? String(v).slice(0, 10) : null;
     else v = v === undefined || v === null ? null : String(v).trim() || null;
-    if (k === "audio_url" || k === "audio_url_alt") if (v && !/^https?:\/\//.test(v)) v = null;
+    if (k === "audio_url" || k === "audio_url_alt") if (v && !/^(https?:\/\/|\/api\/files\/)/.test(v)) v = null;
     o[k] = v;
   }
   return o;

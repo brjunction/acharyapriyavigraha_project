@@ -2,7 +2,6 @@
    the ones kept in the Studio (Disciples); only their setting is made here. The founder's page tells of Taptajīvanam. */
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { VMask } from "@/components/motifs";
 import { Render } from "@/components/cms/doc";
 import type { Img, Item } from "@/lib/archive/config";
 import { W } from "./more";
@@ -39,7 +38,6 @@ export function GuruMaharaja({ item, prev, next, others }: { item: Item; prev: N
             <Link href="/about/founder" className="group mt-7 inline-flex h-11 items-center gap-2 rounded-full bg-[#853500] px-6 text-[14px] font-medium text-white transition hover:bg-[#6b2a00]">Founder of Taptajīvanam<ArrowRight size={16} className="transition group-hover:translate-x-0.5" /></Link>
           </div>
           <div className={s.figure}>
-            <VMask name="mandala-saffron" className={s.halo} />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/photos/haladhara-cutout.webp" width={883} height={1036} alt={NAME} fetchPriority="high" />
           </div>

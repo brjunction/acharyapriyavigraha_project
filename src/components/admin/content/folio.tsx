@@ -18,7 +18,7 @@ export function FolioPanel() {
       <Card className="divide-y divide-zinc-100">{s.map((x, i) => (
         <div key={i} className="flex flex-wrap items-center gap-2 px-3 py-2.5">
           <GripVertical className="size-4 text-zinc-300" />
-          <input type="checkbox" checked={x.enabled} onChange={(e) => setS(s.map((y, j) => (j === i ? { ...y, enabled: e.target.checked } : y)))} className="size-4 accent-zinc-900" title="Show this section" />
+          <input type="checkbox" checked={x.enabled} onChange={(e) => setS(s.map((y, j) => (j === i ? { ...y, enabled: e.target.checked } : y)))} className="size-4" title="Show this section" />
           <Input value={x.title} onChange={(e) => setS(s.map((y, j) => (j === i ? { ...y, title: e.target.value } : y)))} className="!w-60" />
           <Select value={x.source} onChange={(e) => setS(s.map((y, j) => (j === i ? { ...y, source: e.target.value } : y)))} className="!w-80">{SOURCES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</Select>
           <span className="ml-auto flex gap-1"><Btn size="icon" onClick={() => mv(i, -1)}><ArrowUp /></Btn><Btn size="icon" onClick={() => mv(i, 1)}><ArrowDown /></Btn><Btn size="icon" onClick={() => setS(s.filter((_, j) => j !== i))}><Trash2 /></Btn></span>

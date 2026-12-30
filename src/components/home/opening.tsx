@@ -90,16 +90,16 @@ export function VerseBand() {
       <div className="vs-card mx-auto grid max-w-[1272px] text-center sm:text-left lg:grid-cols-[auto_auto_minmax(0,1fr)] lg:items-center">
         <div className="lg:pr-10">
           <p className="text-[11px] font-medium text-ink-3 sm:text-[12px]">Śrīmad-Bhāgavatam</p>
-          <p className="mt-0.5 text-[17px] font-semibold tabular-nums tracking-[-0.01em] text-[#14245a] sm:text-[20px] lg:mt-1 lg:text-[24px]">4.22.47</p>
+          <p className="mt-0.5 text-[17px] font-semibold tabular-nums tracking-[-0.01em] text-[#6b2a06] sm:text-[20px] lg:mt-1 lg:text-[24px]">4.22.47</p>
         </div>
-        <div lang="sa-Latn" className="mt-3 lg:mt-0 lg:border-l lg:border-[#dfe4ee] lg:px-10">
-          {VERSE.map((l) => <p key={l} className="text-[13px] font-medium leading-[1.75] text-[#14245a] sm:text-[14.5px] sm:leading-[1.8] lg:whitespace-nowrap">{l}</p>)}
+        <div lang="sa-Latn" className="mt-3 lg:mt-0 lg:border-l lg:border-[#ecdcc6] lg:px-10">
+          {VERSE.map((l) => <p key={l} className="text-[13px] font-medium leading-[1.75] text-[#6b2a06] sm:text-[14.5px] sm:leading-[1.8] lg:whitespace-nowrap">{l}</p>)}
         </div>
         <button type="button" aria-expanded={open} aria-controls="vs-tr" onClick={() => setOpen(!open)} className="mx-auto mt-2 inline-flex h-9 items-center gap-1 px-3 text-[12.5px] font-semibold text-[#8a3a05] sm:hidden">
           Translation<ChevronDown size={14} className={`transition-transform duration-300 ${open ? "rotate-180" : ""}`} />
         </button>
         <div id="vs-tr" data-open={open ? "1" : "0"} className="vs-tr sm:mt-4 lg:mt-0"><div>
-          <p className="pt-1.5 text-[13px] leading-[1.7] text-ink-2 sm:pt-0 sm:text-[13.5px] lg:border-l lg:border-[#dfe4ee] lg:pl-10 lg:text-[14px] lg:leading-[1.72]">{VERSE_TR}</p>
+          <p className="pt-1.5 text-[13px] leading-[1.7] text-ink-2 sm:pt-0 sm:text-[13.5px] lg:border-l lg:border-[#ecdcc6] lg:pl-10 lg:text-[14px] lg:leading-[1.72]">{VERSE_TR}</p>
         </div></div>
       </div>
     </section>

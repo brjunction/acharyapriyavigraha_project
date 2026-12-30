@@ -1,7 +1,8 @@
 "use client";
 import { useRouter } from "next/navigation";
+import { OptionList } from "@/components/ui/option-list";
 import { useEffect, useRef, useState, useTransition } from "react";
-import { ChevronDown, Search, X } from "lucide-react";
+import { Search, X } from "lucide-react";
 
 export type Option = { value: string; label: string; n?: number };
 /** Narrow a list of quotations by words, subject, source and order. The address keeps the choice, so it can be shared. */
@@ -18,10 +19,7 @@ export function QuoteFilters({ base, keep = {}, q = "", picks, placeholder }: { 
         {v && <button type="button" aria-label="Clear" onClick={() => setV("")} className="-mr-1.5 flex size-8 items-center justify-center text-[#8d7a69] hover:text-[#853500]"><X size={14} /></button>}
       </label>
       {picks.filter((x) => x.options.length > 1).map((x) => (
-        <label key={x.name} className="relative min-w-0 flex-[1_1_130px] sm:flex-none">
-          <span className="sr-only">{x.label}</span>
-          <select value={x.value} onChange={(e) => go({ [x.name]: e.target.value })} className={`h-11 w-full appearance-none truncate rounded-full bg-white pl-4 pr-9 text-[13px] shadow-[0_0_0_1px_#e6dacb] outline-none focus-visible:shadow-[0_0_0_2px_#c2621d] sm:h-10 sm:max-w-[230px] ${x.value ? "font-medium text-[#853500]" : "text-[#5f5148]"}`}>{x.options.map((o) => <option key={o.value} value={o.value}>{o.label}{o.n ? ` (${o.n.toLocaleString()})` : ""}</option>)}</select>
-          <ChevronDown size={14} className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[#c2621d]" />
-        </label>))}
+        <OptionList key={x.name} label={x.label} value={x.value} onChange={(v) => go({ [x.name]: v })} all={x.options[0].value === "" && x.name !== "sort" ? x.options[0].label : undefined} options={(x.options[0].value === "" && x.name !== "sort" ? x.options.slice(1) : x.options).map((o) => ({ value: o.value, label: o.label, note: o.n || undefined }))}
+          className={`h-11 min-w-0 flex-[1_1_130px] rounded-full bg-white px-4 text-[13px] shadow-[0_0_0_1px_#e6dacb] transition hover:shadow-[0_0_0_1px_#c9a77f] sm:h-10 sm:max-w-[230px] sm:flex-none ${x.value ? "font-medium text-[#853500]" : "text-[#5f5148]"}`} />))}
     </form>);
 }

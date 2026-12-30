@@ -2,6 +2,7 @@
 /* The one settings panel of the book readers. What everybody uses is on top, as icons: size, colour, alignment (and on a
    phone, scrolling or pages). Everything else waits under Advanced. */
 import { useState } from "react";
+import { OptionList } from "@/components/ui/option-list";
 import { AlignJustify, AlignLeft, BookOpen, Check, ChevronDown, Keyboard, RotateCcw, ScrollText } from "lucide-react";
 
 export type Look = { theme: string; font: string; size: number; leading: number; width: number; justify: boolean };
@@ -38,8 +39,8 @@ export function ReadSettings<S extends Look>({ s, set, T, themes, main, fonts, r
       </div>
       <button onClick={() => setMore(!more)} aria-expanded={more} className="flex h-11 w-full items-center justify-between px-4 text-[13px]" style={{ borderTop: `1px solid ${T.line}`, color: T.muted }}>Advanced<ChevronDown size={16} className={`transition ${more ? "rotate-180" : ""}`} /></button>
       {more && <div className="grid gap-4 px-4 pb-4 pt-1">
-        <label className="block"><span className={`${label} block`} style={{ color: T.muted }}>Font</span>
-          <span className="relative block"><select value={s.font} onChange={(e) => st({ font: e.target.value })} className="h-10 w-full appearance-none rounded-lg bg-transparent pl-3 pr-9 text-[14px] outline-none" style={{ ...off, color: T.ink }}>{fonts.map(([k, l]) => <option key={k} value={k} style={{ color: "#1c1c1c", background: "#fff" }}>{l}</option>)}</select><ChevronDown size={15} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" style={{ color: T.muted }} /></span></label>
+        <div><span className={`${label} block`} style={{ color: T.muted }}>Font</span>
+          <OptionList label="Font" value={s.font} onChange={(v) => st({ font: v })} options={fonts.map(([value, l, css]) => ({ value, label: l, style: { fontFamily: css } }))} className="h-10 w-full rounded-lg px-3 text-[14px]" style={{ ...off, color: T.ink }} paint={T} /></div>
         <div className={phone ? "" : "grid grid-cols-2 gap-4"}>
           <div><p className={label} style={{ color: T.muted }}>Line spacing</p><div className="flex gap-1.5">{SPACING.map(([v, g, l]) => <button key={v} onClick={() => st({ leading: v })} aria-label={l} title={l} aria-pressed={s.leading === v} className={cell} style={s.leading === v ? on : off}>{lines(g)}</button>)}</div></div>
           {!phone && <div><p className={label} style={{ color: T.muted }}>Text width</p><div className="flex gap-1.5">{WIDTH.map(([v, w, l]) => <button key={v} onClick={() => st({ width: v })} aria-label={l} title={l} aria-pressed={s.width === v} className={cell} style={s.width === v ? on : off}>{page(w)}</button>)}</div></div>}

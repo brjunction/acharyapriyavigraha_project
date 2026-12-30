@@ -69,3 +69,6 @@
 @supports not (interpolate-size: allow-keywords) { .qa::details-content { block-size: auto; } }
 @media (max-width: 640px) { .qa .answer { margin-left: 0; } }
 @media (prefers-reduced-motion: reduce) { .figure { animation: none; } .drop, .drop::before, .qa::details-content, .arc circle { transition: none; } }
+/* centred parts stay as they are on a site whose running text is justified */
+.drop :is(p, blockquote) { text-align: inherit; }
+@media (min-width: 900px) { .wish[data-side="r"] .told :is(p, blockquote) { text-align: inherit; } }

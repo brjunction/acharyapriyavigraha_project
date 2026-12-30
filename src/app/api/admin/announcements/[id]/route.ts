@@ -1,3 +1,4 @@
+import { toTrash } from "@/lib/trash";
 import { sql } from "@/lib/db";
 import { guard, json } from "@/lib/api";
 
@@ -9,5 +10,5 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
 }
 export async function DELETE(_: Request, { params }: { params: Promise<{ id: string }> }) {
   const g = await guard("editor"); if ("res" in g) return g.res;
-  const { id } = await params; await sql`delete from announcements where id = ${id}`; return json({ ok: true });
+  const { id } = await params; await toTrash("announcements", [id], g.user.id); await sql`delete from announcements where id = ${id}`; return json({ ok: true });
 }

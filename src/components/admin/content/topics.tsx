@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Network, Plus, Search, Trash2, ChevronRight, ExternalLink, X, Quote, Headphones, Clapperboard, FileText, Sparkles } from "lucide-react";
-import { Btn, Badge, Card, Field, Input, Select, Textarea, PageHeader, Empty, Modal, api, toast } from "../ui";
+import { Btn, Badge, Card, Field, Input, Select, Textarea, PageHeader, Empty, Modal, api, toast, ask } from "../ui";
 
 type Tp = { name: string; parent: string | null; description: string; counts: Record<string, number> };
 type It = { id: string; t: string; kind: string; label: string; date?: string; topics?: string[] };
@@ -31,7 +31,7 @@ export function TopicsPanel() {
   return (
     <div>
       <PageHeader icon={Network} title="Tattva topics" description="Every subject on the website. Quotes, lectures, videos and articles are linked to topics, and each topic gets its own page.">
-        <Btn kind="outline" onClick={() => window.open("/tattva", "_blank")}><ExternalLink />See on website</Btn>
+        <Btn kind="outline" onClick={() => window.open("/tattva", "_blank")}><ExternalLink />View on website</Btn>
         <Btn kind="primary" onClick={() => setAdd(null)}><Plus />New topic</Btn>
       </PageHeader>
       {all && !all.length ? (
@@ -44,7 +44,7 @@ export function TopicsPanel() {
               {q ? (all || []).filter((t) => fold(t.name).includes(fold(q))).map((t) => <button key={t.name} onClick={() => setSel(t.name)} className={`flex w-full justify-between rounded-md px-2 py-1.5 text-left text-[13px] ${sel === t.name ? "bg-zinc-100 font-medium" : "hover:bg-zinc-50"}`}><span className="truncate">{t.name}</span><span className="text-[11.5px] text-zinc-400">{total(t) || ""}</span></button>) : (kids[""] || []).map((t) => row(t, 0))}
             </div>
           </Card>
-          {cur ? <TopicEditor key={cur.name} t={cur} all={all || []} onChange={(n) => { if (n !== undefined) setSel(n); load(); }} /> : <Card className="flex min-h-[300px] items-center justify-center p-8 text-center text-[13px] text-zinc-500">Choose a topic on the left to edit it,<br />or click <b className="mx-1">New topic</b>.</Card>}
+          {cur ? <TopicEditor key={cur.name} t={cur} all={all || []} onChange={(n) => { if (n !== undefined) setSel(n); load(); }} /> : <Card className="flex min-h-[300px] items-center justify-center p-8 text-center text-[13px] text-zinc-500">Choose a topic to change it.</Card>}
         </div>
       )}
       {add !== false && <NewTopic parent={add} all={all || []} onClose={() => setAdd(false)} onDone={(n, p) => { setAdd(false); if (p) setOpen((o) => ({ ...o, [p]: true })); setSel(n); load(); }} />}
@@ -89,7 +89,7 @@ function TopicEditor({ t, all, onChange }: { t: Tp; all: Tp[]; onChange: (newNam
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap gap-1.5">{TABLE.map(([k, l]) => <Badge key={k} tone="outline">{l}: {t.counts[k] || 0}</Badge>)}</div>
           <div className="flex gap-2"><Btn size="sm" kind="outline" onClick={() => window.open(`/tattva/${slug(t.name)}`, "_blank")}><ExternalLink />Open page</Btn>
-            <Btn size="sm" kind="outline" className="text-red-600" onClick={async () => { if (!confirm(`Remove the topic “${t.name}”? Quotes and lectures stay; only this topic is taken off them.`)) return; await api("/api/admin/topics", "DELETE", { name: t.name }); toast("Topic removed."); onChange(""); }}><Trash2 />Remove</Btn></div>
+            <Btn size="sm" kind="outline" className="text-red-600" onClick={async () => { if (!(await ask(`Remove the topic “${t.name}”? Quotes and lectures stay; only this topic is taken off them.`))) return; await api("/api/admin/topics", "DELETE", { name: t.name }); toast("Topic removed."); onChange(""); }}><Trash2 />Remove</Btn></div>
         </div>
       </Card>
 
@@ -97,7 +97,7 @@ function TopicEditor({ t, all, onChange }: { t: Tp; all: Tp[]; onChange: (newNam
         <p className="text-[14px] font-semibold text-zinc-950">Add things to “{t.name}”</p>
         <p className="mt-0.5 text-[12.5px] text-zinc-500">Choose what to look in, type a few words, and tick what belongs here.</p>
         <div className="mt-3 flex flex-wrap gap-2"><Select value={table} onChange={(e) => setTable(e.target.value)} className="w-auto">{TABLE.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</Select><label className="relative min-w-[200px] flex-1"><Search className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-zinc-400" /><Input value={find} onChange={(e) => setFind(e.target.value)} placeholder="Type words from the title or text" className="pl-8" /></label></div>
-        {res && <div className="mt-3 max-h-[320px] divide-y divide-zinc-100 overflow-y-auto rounded-md border border-zinc-200">{res.length ? res.map((i) => { const on = linked.has(i.id) || !!i.topics?.includes(t.name); return <label key={i.id} className="flex cursor-pointer items-center gap-3 px-3 py-2 text-[13px] hover:bg-zinc-50"><input type="checkbox" checked={on} onChange={() => link(i, !on)} className="size-4 accent-zinc-900" /><span className="min-w-0 flex-1 truncate">{i.label}</span><span className="text-[11.5px] text-zinc-400">{i.kind}</span></label>; }) : <p className="p-4 text-center text-[12.5px] text-zinc-500">Nothing found.</p>}</div>}
+        {res && <div className="mt-3 max-h-[320px] divide-y divide-zinc-100 overflow-y-auto rounded-md border border-zinc-200">{res.length ? res.map((i) => { const on = linked.has(i.id) || !!i.topics?.includes(t.name); return <label key={i.id} className="flex cursor-pointer items-center gap-3 px-3 py-2 text-[13px] hover:bg-zinc-50"><input type="checkbox" checked={on} onChange={() => link(i, !on)} className="size-4" /><span className="min-w-0 flex-1 truncate">{i.label}</span><span className="text-[11.5px] text-zinc-400">{i.kind}</span></label>; }) : <p className="p-4 text-center text-[12.5px] text-zinc-500">Nothing found.</p>}</div>}
       </Card>
 
       <Card className="p-5">

@@ -54,7 +54,7 @@ export async function Front() {
                 <span aria-hidden className="absolute inset-0 bg-[linear-gradient(to_bottom,transparent_180px,#4c1b00_250px)] sm:bg-[linear-gradient(to_right,#4c1b00_27%,rgba(76,27,0,.86)_42%,rgba(76,27,0,.12)_68%,transparent)]" />
                 <span className="relative p-6 sm:max-w-[330px] sm:p-8">
                   <span className="block text-[27px] font-semibold leading-tight tracking-[-0.02em] sm:text-[30px]">Vyāsa-pūjā</span>
-                  <span className="mt-2.5 block text-[14.5px] leading-relaxed text-white/85">Letters, offerings, poems and articles written to him, and films of the festivals, year by year.</span>
+                  <span className="jt mt-2.5 block text-[14.5px] leading-relaxed text-white/85">Letters, offerings, poems and articles written to him, and films of the festivals, year by year.</span>
                   <span className="mt-5 inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-[14px] font-medium text-[#6b2a00] transition group-hover:bg-[#fbecd0]">Open Vyāsa-pūjā<ArrowRight size={16} className="transition group-hover:translate-x-0.5" /></span>
                 </span>
               </Link>

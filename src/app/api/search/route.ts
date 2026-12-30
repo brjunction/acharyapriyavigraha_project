@@ -10,7 +10,9 @@ import { LIFE_BOOK, codeFind } from "@/lib/content/life-book";
 
 export type Hit = { type: string; title: string; href: string; sub: string; snippet: string };
 const TYPES: Record<string, string> = { lecture: "Lectures", kirtan: "Kīrtanas", video: "Videos", book: "Books", chapter: "Book chapters", article: "Articles", quote: "Quotes & compilations", topic: "Topics", diary: "Devotional Diary", archive: "Śrīla Gurudeva", life: "Life timeline", issue: "Magazine issues" };
-const snip = (text: string, q: string) => { const t = String(text || "").replace(/\s+/g, " "); const i = fold(t).indexOf(q.split(" ")[0]); if (i < 0) return t.slice(0, 160); const s = Math.max(0, i - 70); return (s ? "…" : "") + t.slice(s, i + 130) + "…"; };
+/** A transcription is kept as JSON: only its words are shown. */
+const plain = (x: string) => (/^\s*[[{]/.test(x) ? [...x.matchAll(/"(?:text|t|p)":\s*"((?:[^"\\]|\\.)*)"/g)].map((m) => m[1].replace(/\\n/g, " ").replace(/\\(.)/g, "$1")).join(" ") : x);
+const snip = (text: string, q: string) => { const t = plain(String(text || "")).replace(/\s+/g, " ").trim(); if (!t) return ""; const i = fold(t).indexOf(q.split(" ")[0]); if (i < 0) return t.slice(0, 160); const s = Math.max(0, i - 70); return (s ? "…" : "") + t.slice(s, i + 130) + "…"; };
 const q_ = async (p: Promise<any[]>) => { try { return await p; } catch { return []; } };
 
 /** Search everything: ?q=words&type=lecture|…&limit= . Every word must match (accents ignored). */

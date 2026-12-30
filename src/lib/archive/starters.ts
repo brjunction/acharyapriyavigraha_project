@@ -139,7 +139,7 @@ export const STARTERS: Record<string, Item[]> = {
   ],
   centres: [
     centre(0, "iskcon-bhubaneswar", "ISKCON Bhubaneswar", {
-      subtitle: "Śrī Śrī Kṛṣṇa-Balarāma Mandira", region: "N.H. No. 5, IRC Village, Nayapalli, Bhubaneswar, Odisha 751015", cover: "/api/media/3986246b-029d-4002-a367-1224903c79f3",
+      subtitle: "Śrī Śrī Kṛṣṇa-Balarāma Mandira", region: "N.H. No. 5, IRC Village, Nayapalli, Bhubaneswar, Odisha 751015", cover: "/photos/places/iskcon-bhubaneswar-1200.webp",
       images: shots("Bhubaneswar", [
         ["48", 428, 281, "Śrīla Prabhupāda giving a lecture at ISKCON Bhubaneswar, Śrīla Gurudeva assisting"],
         ["44", 720, 544, "The early days of ISKCON Bhubaneswar, with the few devotees who were helping"],

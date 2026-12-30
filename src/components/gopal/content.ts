@@ -65,4 +65,4 @@ export const FESTIVALS: [string, string, string][] = [
 ];
 
 export const DARSANA = [[`${P}/218.webp`, 987, 1172, "Śrī Gopāl Jiu"], [`${P}/16.webp`, 1163, 2000, "Śrī Gopāl Jiu"], [`${P}/15.webp`, 1047, 870, "Śrī Śrī Rādhā-Gopāl Jiu"], [`${P}/21.webp`, 803, 1198, "Śrī Gopāl Jiu"], [`${P}/31.webp`, 1047, 716, "Śrī Śrī Rādhā-Gopāl Jiu"]].map(([url, w, h, caption]) => ({ url: url as string, w: w as number, h: h as number, caption: caption as string }));
-export const SECTIONS: [string, string][] = [["sloka", "The śloka"], ["journey", "How He came"], ["family", "Who served Him"], ["life", "Śrīla Gurudeva and Gopāl"], ["night", "The two dreams"], ["temple", "His temple"], ["darsana", "Darśana"], ["festivals", "Festivals"], ["books", "Books"]];
+export const SECTIONS: [string, string][] = [["sloka", "The śloka"], ["journey", "How He came"], ["family", "Who served Him"], ["life", "Śrīla Gurudeva and Gopāl"], ["night", "The two dreams"], ["temple", "His temple"], ["place", "His village"], ["darsana", "Darśana"], ["festivals", "Festivals"], ["books", "Books"]];

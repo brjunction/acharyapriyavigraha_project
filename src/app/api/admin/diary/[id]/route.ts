@@ -1,3 +1,4 @@
+import { toTrash } from "@/lib/trash";
 import { sql } from "@/lib/db";
 import { guard, json, fail } from "@/lib/api";
 import { revalidatePath } from "next/cache";
@@ -11,4 +12,4 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   vals.push(dsearch({ ...cur, ...b })); sets.push(`search = $${vals.length}`); vals.push(id);
   await sql.query(`update diary_entries set ${sets.join(", ")}, updated_at = now() where id = $${vals.length}`, vals); revalidatePath("/gurudeva/diaries"); return json({ ok: true });
 }
-export async function DELETE(_: Request, { params }: { params: Promise<{ id: string }> }) { const g = await guard("editor"); if ("res" in g) return g.res; const { id } = await params; await sql`delete from diary_entries where id = ${id}`; revalidatePath("/gurudeva/diaries"); return json({ ok: true }); }
+export async function DELETE(_: Request, { params }: { params: Promise<{ id: string }> }) { const g = await guard("editor"); if ("res" in g) return g.res; const { id } = await params; await toTrash("diary_entries", [id], g.user.id); await sql`delete from diary_entries where id = ${id}`; revalidatePath("/gurudeva/diaries"); return json({ ok: true }); }

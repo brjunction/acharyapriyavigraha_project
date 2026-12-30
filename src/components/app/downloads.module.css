@@ -1,0 +1,28 @@
+/* The Downloads page: three devices, drawn, and the printed calendar. */
+.card { display: flex; flex-direction: column; overflow: hidden; scroll-margin-top: 88px; border-radius: 22px; background: #fff; box-shadow: 0 0 0 1px #eadfce, 0 26px 44px -36px rgb(90 40 5 / .45); transition: box-shadow .4s; }
+.card:target { box-shadow: 0 0 0 2px #853500, 0 26px 44px -32px rgb(90 40 5 / .55); }
+.art { position: relative; display: flex; justify-content: center; height: 210px; overflow: hidden; background: linear-gradient(180deg, #f7f2ea, #f1e8db); }
+.card[data-ready] .art { background: linear-gradient(180deg, #e4eff9, #f8ead3); }
+.swan { width: 46px; height: 46px; border-radius: 12px; opacity: .9; }
+
+.phone { position: absolute; top: 26px; width: 148px; aspect-ratio: 600 / 1298; padding: 4px; border-radius: 22px; background: linear-gradient(145deg, #4a4643, #151210 45%, #35302c); box-shadow: 0 24px 34px -20px rgb(58 28 6 / .55); }
+.phone img:not(.swan) { width: 100%; height: 100%; border-radius: 18px; object-fit: cover; object-position: top; }
+.blank { width: 104px; top: 52px; margin-left: 116px; border-radius: 17px; padding: 0; background: #fffdfa; box-shadow: 0 0 0 3px #cfc0ab, 0 20px 30px -18px rgb(58 28 6 / .4); }
+.blank .swan { position: absolute; left: 50%; top: 50px; width: 40px; height: 40px; translate: -50% 0; }
+.blank::before { content: ""; position: absolute; left: 50%; top: 9px; width: 30px; height: 7px; border-radius: 9px; translate: -50% 0; background: #cfc0ab; }
+.pad { position: absolute; top: 34px; width: 190px; height: 250px; margin-left: -62px; border-radius: 17px; background: #fffdfa; box-shadow: 0 0 0 3px #d8cbb8, 0 20px 30px -18px rgb(58 28 6 / .3); }
+.pad .swan { position: absolute; left: 60px; top: 62px; width: 46px; height: 46px; }
+.laptop { position: absolute; top: 38px; width: 232px; height: 146px; border-radius: 12px 12px 0 0; background: #fffdfa; box-shadow: 0 0 0 3px #cfc0ab; }
+.laptop > span { display: flex; align-items: center; justify-content: center; height: 100%; }
+.laptop .swan { width: 54px; height: 54px; border-radius: 14px; }
+.laptop::after { content: ""; position: absolute; left: -30px; right: -30px; bottom: -13px; height: 11px; border-radius: 2px 2px 12px 12px; background: linear-gradient(180deg, #dacdb9, #c4b49d); box-shadow: 0 18px 22px -10px rgb(58 28 6 / .4); }
+@media (max-width: 767px) { .art { height: 176px; } .laptop { width: 196px; height: 118px; top: 30px; } }
+
+/* ---- two pages of the printed calendar ---- */
+.wall { position: relative; display: block; aspect-ratio: 1.2; }
+.wall img { position: absolute; width: 72%; border-radius: 6px; box-shadow: 0 0 0 1px rgb(90 40 5 / .08), 0 34px 50px -30px rgb(70 30 5 / .55); transition: transform .7s cubic-bezier(.2, .8, .2, 1); }
+.wall img:first-child { z-index: 1; right: 0; bottom: 0; width: 65%; }
+.wall img:last-child { left: 0; top: 0; }
+@media (hover: hover) { .wall:hover img:first-child { transform: translate(6px, 6px); } .wall:hover img:last-child { transform: translate(-6px, -6px); } }
+@media (prefers-reduced-motion: reduce) { .wall img, .card { transition: none; } }
+@media (min-width: 768px) and (max-width: 1023px) { .laptop { width: 156px; height: 104px; top: 58px; } .laptop::after { left: -20px; right: -20px; } .laptop .swan { width: 42px; height: 42px; border-radius: 11px; } .pad { width: 148px; top: 48px; margin-left: -44px; } .pad .swan { left: 36px; } .blank { width: 88px; top: 72px; margin-left: 92px; } }

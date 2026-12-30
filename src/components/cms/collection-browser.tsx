@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
+import { OptionList } from "@/components/ui/option-list";
 import { useMemo, useState } from "react";
-import { Search, X, ChevronDown, Play } from "lucide-react";
+import { Search, X, Play } from "lucide-react";
 
 export type Item = { title: string; slug: string; data: Record<string, any> };
 const yid = (u: string) => /(?:youtu\.be\/|v=|embed\/|shorts\/|live\/)([\w-]{11})/.exec(u || "")?.[1] || "";
@@ -56,7 +57,6 @@ export function CollectionBrowser({ kind, base, items, facets, dateKey, lectureT
 }
 
 function Sel({ label, all, value, set, options }: { label: string; all: string; value: string; set: (v: string) => void; options: [string, number][] }) {
-  return <label className="relative block"><span className="mb-1 block text-[11.5px] font-semibold uppercase tracking-[0.12em] text-ink-3">{label}</span>
-    <select value={value} onChange={(e) => set(e.target.value)} className={`h-11 w-full appearance-none rounded-xl border bg-surface pl-3.5 pr-9 text-[13px] outline-none focus:border-saffron ${value ? "border-saffron/60 font-medium text-saffron" : "border-line text-ink-2"}`}><option value="">{all}</option>{options.map(([v, n]) => <option key={v} value={v}>{v} ({n})</option>)}</select>
-    <ChevronDown size={16} className="pointer-events-none absolute bottom-3.5 right-3 text-ink-3" /></label>;
+  return <div><span className="mb-1 block text-[11.5px] font-semibold uppercase tracking-[0.12em] text-ink-3">{label}</span>
+    <OptionList label={label} all={all} value={value} onChange={set} options={options.map(([v, note]) => ({ value: v, label: v, note }))} className={`h-11 w-full rounded-xl border bg-surface px-3.5 text-[13px] transition ${value ? "border-saffron/60 font-medium text-saffron" : "border-line text-ink-2 hover:border-line-strong"}`} /></div>;
 }

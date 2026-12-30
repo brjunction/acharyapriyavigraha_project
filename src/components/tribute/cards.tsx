@@ -39,7 +39,7 @@ export function FilmCard({ e }: { e: Entry }) {
 export function Quote({ e }: { e: Entry }) {
   return (
     <Go e={e} className="group flex h-full flex-col rounded-2xl border border-line bg-white p-5 transition hover:border-[#dcc79c] hover:shadow-[0_18px_36px_-28px_rgba(60,25,5,.5)] sm:p-6">
-      <span className="line-clamp-6 flex-1 text-[15.5px] leading-[1.65] text-ink">“{e.text}”</span>
+      <span className="jt line-clamp-6 flex-1 text-[15.5px] leading-[1.65] text-ink">“{e.text}”</span>
       <span className="mt-5 flex items-center gap-3"><span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#f7ecd9] text-[12px] font-medium text-[#853500]">{letters(e.by || e.title)}</span>
         <span className="min-w-0 flex-1 text-[12.5px] leading-tight"><span className="block truncate font-medium text-ink">{e.by || e.title}</span><span className="mt-0.5 block truncate text-ink-3">{[e.role, e.place].filter(Boolean).join(" · ")}</span></span>{e.img && <Play size={14} className="text-ink-3 group-hover:text-saffron" />}</span>
     </Go>

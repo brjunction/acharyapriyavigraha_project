@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { Check, Pencil, Plus, Trash2 } from "lucide-react";
-import { Btn, Input, Modal, Select, api, toast } from "../ui";
+import { Btn, Input, Modal, Select, api, ask, toast } from "../ui";
 
 type P = { name: string; used: number };
 let kept: P[] | null = null; const watch = new Set<(p: P[]) => void>();
@@ -33,7 +33,7 @@ export function PublicationSelect({ value, onChange }: { value?: string | null; 
 export function PublicationsManager({ onClose }: { onClose: () => void }) {
   const list = usePublications(); const [edit, setEdit] = useState<{ from: string; to: string } | null>(null); const [nw, setNw] = useState(""); const [busy, setBusy] = useState("");
   const go = useCallback(async (key: string, f: () => Promise<unknown>) => { setBusy(key); try { await f(); await load(); } catch (e: any) { toast(e.message, true); } setBusy(""); }, []);
-  const change = (from: string, to: string) => { const t = to.replace(/\s+/g, " ").trim(); if (!t || t === from) { setEdit(null); return; } const other = list.find((p) => p.name === t); if (other && !confirm(`Join “${from}” with “${t}”? Everything under the first name goes under the second.`)) return;
+  const change = async (from: string, to: string) => { const t = to.replace(/\s+/g, " ").trim(); if (!t || t === from) { setEdit(null); return; } const other = list.find((p) => p.name === t); if (other && !(await ask(`Join “${from}” with “${t}”? Everything under the first name goes under the second.`, "Join"))) return;
     go(from, async () => { await api("/api/admin/vocab", "PATCH", { kind: "publication", from, to: t }); setEdit(null); toast(other ? `Joined under “${t}”.` : "Renamed everywhere."); }); };
   return (
     <Modal wide title="Publications" description="Books and magazines choose their publication from this list. A new name here is changed everywhere it is used." onClose={onClose}>

@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { History, Plus, Search, Trash2, Upload, Download, ExternalLink, Image as ImageIcon, Save, FileText, Globe2, X } from "lucide-react";
-import { Btn, Badge, Card, Field, Input, Select, Textarea, PageHeader, Sheet, Empty, Modal, Tabs, api, toast } from "../ui";
+import { FileBox, Btn, Badge, Card, Field, Input, Select, Textarea, PageHeader, Sheet, Empty, Modal, Tabs, SearchBox, Loading, useLink, api, toast, ask } from "../ui";
 import { MediaPicker } from "../media-picker";
 import { KINDS, IMPORTANCE, SHEET_COLS, kindOf, when, eraOf, monthName, type Countries, type Era } from "@/lib/content/timeline-shared";
 
@@ -13,6 +13,7 @@ export function TimelinePanel() {
   const [edit, setEdit] = useState<string | null>(null); const [imp, setImp] = useState(false); const [preset, setPreset] = useState<number | null>(null);
   const load = useCallback(() => api("/api/admin/timeline").then(setData).catch((e) => toast(e.message, true)), []);
   useEffect(() => { load(); }, [load]);
+  useLink((id) => { if (id) { setTab("events"); setPreset(null); setEdit(id); } });
   const eras = data?.eras || [];
   const shown = useMemo(() => (data?.events || []).filter((e) => {
     const f = (s: string) => s.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -26,20 +27,20 @@ export function TimelinePanel() {
 
   return (
     <div>
-      <PageHeader icon={History} title="Life timeline" description="His life in chapters. Add each moment with its year (and month or day if known); it falls into the chapter whose years contain it. Milestones appear large and in Highlights.">
-        <a href="/gurudeva/timeline" target="_blank"><Btn><ExternalLink />Open the timeline</Btn></a>
+      <PageHeader icon={History} title="Life timeline" description="His life in chapters. A moment falls into the chapter that covers its year.">
+        <a href="/gurudeva/timeline" target="_blank"><Btn><ExternalLink />View on website</Btn></a>
         <Btn onClick={() => setImp(true)}><Upload />Import from Excel</Btn>
         <Btn kind="primary" onClick={() => { setPreset(null); setEdit("new"); }}><Plus />Add a moment</Btn>
       </PageHeader>
       <Tabs value={tab} onChange={setTab} items={[["events", `Moments (${total})`], ["eras", `Chapters (${eras.length})`], ["countries", "Countries visited"]]} />
       {tab === "countries" ? (data && <CountriesByYear value={data.countries} eras={eras} onChange={load} />) : tab === "eras" ? <Eras eras={eras} events={data?.events || []} onChange={load} /> : <>
         <div className="mb-4 mt-4 grid gap-2 sm:grid-cols-[1fr_auto_auto_auto]">
-          <div className="relative"><Search className="absolute left-2.5 top-2.5 size-4 text-zinc-400" /><Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search title, place, person, year" className="pl-8" /></div>
+          <SearchBox value={q} onChange={setQ} placeholder="Search title, place, person, year" />
           <Select value={era} onChange={(e) => setEra(e.target.value)}><option value="">All chapters</option>{eras.map((x) => <option key={x.id} value={x.id}>{x.title}</option>)}</Select>
           <Select value={kind} onChange={(e) => setKind(e.target.value)}><option value="">All kinds</option>{KINDS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</Select>
           <Select value={need} onChange={(e) => setNeed(e.target.value)}><option value="">Everything</option><option value="image">Without a picture</option><option value="summary">Without a summary</option><option value="hidden">Hidden</option></Select>
         </div>
-        {data && !total ? <Empty icon={History} title="The timeline is empty" text="Until you add moments, the website shows the short starting timeline. Add moments one by one, or many at once from Excel."><Btn kind="primary" onClick={() => setEdit("new")}><Plus />Add a moment</Btn></Empty> :
+        {!data ? <Card><Loading /></Card> : !total ? <Empty icon={History} title="The timeline is empty" text="Until you add moments, the website shows the short starting timeline. Add moments one by one, or many at once from Excel."><Btn kind="primary" onClick={() => setEdit("new")}><Plus />Add a moment</Btn></Empty> :
           groups.map((g) => (
             <section key={g.era?.id || "none"} className="mb-7">
               <div className="mb-2 flex items-baseline justify-between"><h2 className="text-[14px] font-semibold text-zinc-900">{g.era ? g.era.title : "Not in any chapter"}<span className="ml-2 text-[12px] font-normal text-zinc-500">{g.era ? `${g.era.year_from}–${g.era.year_to}` : "Add a chapter that covers these years"}</span></h2></div>
@@ -81,14 +82,14 @@ function EventEditor({ id, preset, eras, onClose, onSaved }: { id: string; prese
   const er = Number(e.year) ? eraOf(eras, Number(e.year)) : null;
   const links: string = (e.links || []).map((l: any) => `${l.label} | ${l.url}`).join("\n");
   return (
-    <Sheet width="max-w-3xl" title={id === "new" ? "New moment" : e.title || "Moment"} onClose={onClose} actions={<>{id === "new" && <Btn size="sm" busy={busy} onClick={() => save(true)}>Save and add next</Btn>}<Btn size="sm" kind="primary" busy={busy} onClick={() => save()}><Save />Save</Btn></>}>
+    <Sheet guard width="max-w-3xl" title={id === "new" ? "New moment" : e.title || "Moment"} onClose={onClose} actions={<>{id === "new" && <Btn size="sm" busy={busy} onClick={() => save(true)}>Save and add next</Btn>}<Btn size="sm" kind="primary" busy={busy} onClick={() => save()}><Save />Save</Btn></>}>
       <div className="space-y-5 p-5">
         <Field label="Title"><Input value={e.title || ""} onChange={(x) => set("title", x.target.value)} placeholder="e.g. Meets Śrīla Prabhupāda" className="text-[14px]" autoFocus /></Field>
         <div className="rounded-lg border border-zinc-200 p-3">
           <p className="mb-2 text-[12px] font-medium text-zinc-700">When</p>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <Field label="Year"><Input type="number" value={e.year ?? ""} onChange={(x) => set("year", x.target.value)} placeholder="1975" /></Field>
-            <Field label="Month"><Select value={e.month ?? ""} onChange={(x) => set("month", x.target.value)}><option value="">—</option>{Array.from({ length: 12 }, (_, i) => <option key={i} value={i + 1}>{monthName(i + 1)}</option>)}</Select></Field>
+            <Field label="Month"><Select value={e.month ?? ""} onChange={(x) => set("month", x.target.value)}><option value="">Not set</option>{Array.from({ length: 12 }, (_, i) => <option key={i} value={i + 1}>{monthName(i + 1)}</option>)}</Select></Field>
             <Field label="Day"><Input type="number" min={1} max={31} value={e.day ?? ""} onChange={(x) => set("day", x.target.value)} /></Field>
             <Field label="Until year" hint="For a period"><Input type="number" value={e.year_to ?? ""} onChange={(x) => set("year_to", x.target.value)} /></Field>
           </div>
@@ -100,7 +101,7 @@ function EventEditor({ id, preset, eras, onClose, onSaved }: { id: string; prese
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Kind"><Select value={e.kind} onChange={(x) => set("kind", x.target.value)}>{KINDS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</Select></Field>
-          <Field label="Importance"><div className="flex rounded-md border border-zinc-200 p-0.5">{IMPORTANCE.map(([n, l, h]) => <button key={n} title={h} onClick={() => set("importance", n)} className={`h-8 flex-1 rounded text-[12.5px] ${Number(e.importance) === n ? "bg-zinc-900 text-white" : "text-zinc-600 hover:bg-zinc-100"}`}>{l}</button>)}</div></Field>
+          <Field label="Importance"><div className="flex rounded-md border border-zinc-200 p-0.5">{IMPORTANCE.map(([n, l, h]) => <button key={n} title={h} onClick={() => set("importance", n)} className={`h-8 flex-1 rounded text-[12.5px] ${Number(e.importance) === n ? "bg-[#f3e4d8] font-medium text-[#6d2b00]" : "text-zinc-600 hover:bg-zinc-100"}`}>{l}</button>)}</div></Field>
         </div>
         <Field label="Summary" hint="One or two lines, shown on the card."><Textarea rows={3} value={e.summary || ""} onChange={(x) => set("summary", x.target.value)} /></Field>
         <Field label="Full account" hint="Optional. Opens with “Read the full account”."><Textarea rows={8} value={e.body || ""} onChange={(x) => set("body", x.target.value)} className="leading-[1.7]" /></Field>
@@ -121,7 +122,7 @@ function EventEditor({ id, preset, eras, onClose, onSaved }: { id: string; prese
           <Field label="Source" hint="Where this is recorded (book, lecture, witness)."><Input value={e.source || ""} onChange={(x) => set("source", x.target.value)} /></Field>
           <Field label="Shown on the website"><Select value={e.status} onChange={(x) => set("status", x.target.value)}><option value="published">Yes</option><option value="draft">No, hidden</option></Select></Field>
         </div>
-        {id !== "new" && <div className="flex justify-end border-t border-zinc-200 pt-4"><Btn size="sm" kind="danger" onClick={async () => { if (!confirm("Delete this moment?")) return; await api(`/api/admin/timeline/${id}`, "DELETE"); onSaved(); onClose(); }}><Trash2 />Delete</Btn></div>}
+        {id !== "new" && <div className="flex justify-end border-t border-zinc-200 pt-4"><Btn size="sm" kind="danger" onClick={async () => { if (!(await ask("Delete this moment?"))) return; await api(`/api/admin/timeline/${id}`, "DELETE"); onSaved(); onClose(); }}><Trash2 />Delete</Btn></div>}
       </div>
       {pick && <MediaPicker onClose={() => setPick(false)} onPick={(xs) => { if (xs[0]) set("image", xs[0].url); setPick(false); }} />}
     </Sheet>
@@ -151,7 +152,7 @@ function Eras({ eras, events, onChange }: { eras: Era[]; events: Ev[]; onChange:
               </div>
               <Field label="Introduction"><Textarea rows={2} value={x.summary || ""} onChange={(e) => set(i, "summary", e.target.value)} /></Field>
               <div className="flex items-center justify-between"><span className="text-[12px] text-zinc-500">{x.id ? `${events.filter((e) => e.year >= x.year_from && e.year <= x.year_to).length} moments` : "New chapter"}</span>
-                <div className="flex gap-2">{x.id && <Btn size="sm" kind="danger" onClick={async () => { if (!confirm("Delete this chapter? Its moments stay; they just need another chapter.")) return; await api("/api/admin/timeline/eras", "DELETE", { id: x.id }); onChange(); }}><Trash2 />Delete</Btn>}<Btn size="sm" kind={x.dirty || !x.id ? "primary" : "ghost"} onClick={() => save(x)}><Save />Save</Btn></div></div>
+                <div className="flex gap-2">{x.id && <Btn size="sm" kind="danger" onClick={async () => { if (!(await ask("Delete this chapter? Its moments stay; they just need another chapter."))) return; await api("/api/admin/timeline/eras", "DELETE", { id: x.id }); onChange(); }}><Trash2 />Delete</Btn>}<Btn size="sm" kind={x.dirty || !x.id ? "primary" : "ghost"} onClick={() => save(x)}><Save />Save</Btn></div></div>
             </div>
           </div>
         </Card>))}
@@ -215,7 +216,7 @@ function Import({ onClose, onDone }: { onClose: () => void; onDone: () => void }
   return (
     <Modal title="Import moments from Excel" description={`Download the template, fill one row per moment (columns: ${SHEET_COLS.map((c) => c[0]).join(", ")}), then choose the file here. Year and Title are required.`} onClose={onClose}>
       <a href="/api/admin/timeline/sheet"><Btn size="sm"><Download />Download the template</Btn></a>
-      <input type="file" accept=".xlsx" onChange={(e) => e.target.files?.[0] && read(e.target.files[0])} className="mt-4 block text-[13px]" />
+      <FileBox accept=".xlsx" onFile={read} />
       {items && <div className="mt-3 text-[13px]"><p>{items.length - bad} moments ready{bad ? `, ${bad} rows without a year or title will be skipped` : ""}.</p>
         <ul className="mt-2 max-h-48 overflow-y-auto rounded-md border border-zinc-200 text-[12.5px]">{items.slice(0, 200).map((x, i) => <li key={i} className={`flex gap-3 border-b border-zinc-100 px-3 py-1.5 ${!x.title || !Number(x.year) ? "text-[#a3281e]" : ""}`}><span className="w-12 tabular-nums">{x.year || "?"}</span><span className="truncate">{x.title || "(no title)"}</span></li>)}</ul></div>}
       <div className="mt-5 flex justify-end gap-2"><Btn onClick={onClose}>Cancel</Btn><Btn kind="primary" busy={busy} disabled={!items || items.length === bad} onClick={async () => { setBusy(true); try { const r = await api<{ added: number }>("/api/admin/timeline", "POST", { import: items }); toast(`${r.added} moments added.`); onDone(); } catch (e: any) { toast(e.message, true); setBusy(false); } }}><Upload />Import</Btn></div>

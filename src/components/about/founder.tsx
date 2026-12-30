@@ -33,16 +33,20 @@ const CHAPTERS = [
         <figcaption className="mt-2.5 text-[13px] text-ink-3">ISKCON Bhubaneswar</figcaption>
       </figure>
     </>) },
-  { year: "1994", title: "Initiation", body: (
+  { year: "1993", title: "Initiation", body: (
     <>
-      <P>He was initiated in 1994, receiving the name Halāyudha Dāsa. Soon after joining the temple as a full-time devotee he served in the travelling saṅkīrtana party, and he also served as head pūjārī of Śrī Śrī Kṛṣṇa-Balarāma Temple in Bhubaneswar.</P>
+      <P>He was initiated in 1993, receiving the name Halāyudha Dāsa. Soon after joining the temple as a full-time devotee he served in the travelling saṅkīrtana party, and he also served as head pūjārī of Śrī Śrī Kṛṣṇa-Balarāma Temple in Bhubaneswar.</P>
       <P>Following the personal instructions of his spiritual master, he began preaching the teachings of Śrīmad-Bhāgavatam in Odia. He preaches mainly in Odia, Hindi and English.</P>
     </>) },
   { year: "2016", title: "Sannyāsa and preaching", body: (
-    <>
+    <div className="grid gap-x-9 sm:grid-cols-[minmax(0,1fr)_250px]">
+      <div>
       <P>His selfless mood, loving service and inspiring dedication led to his acceptance of the renounced order of life, sannyāsa, on 20 March 2016, from His Holiness Rādhā-Govinda Swāmī Mahārāja at Śrī Śrī Kṛṣṇa-Balarāma Temple, ISKCON Bhubaneswar.</P>
       <P>He travels frequently to European and Asian countries to propagate the glories and teachings of His Divine Grace A.C. Bhaktivedanta Swami Prabhupāda and of his revered spiritual master, Śrī Śrīmad Gour Govinda Swāmī Gurudeva.</P>
-    </>) },
+      </div>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/photos/haladhara-garland.webp" width={1200} height={1800} alt={NAME} loading="lazy" className="mt-6 h-auto w-full max-w-[340px] rounded-2xl sm:mt-4" />
+    </div>) },
   { year: "2019", title: "The wish for Taptajīvanam", wish: true, body: (
     <div className={`${s.wish} mt-3 lg:mt-2`}>
       <VMask name="mandala-saffron" className={s.mandala} />
@@ -64,23 +68,22 @@ export function Founder() {
       <section className={s.stage}>
         <div className={s.stageGrid}>
           <div className={s.stageWords}>
-            <p className="text-[14px] font-medium text-[#ffd98a]">Founder of Taptajīvanam</p>
-            <h1 className="mt-3 text-[29px] leading-[1.14] !text-white sm:text-[36px] lg:text-[42px]">Śrīla Haladhara Swāmī<br />Guru Mahārāja</h1>
-            <p className="mt-5 max-w-[30rem] text-[15.5px] leading-[1.7] text-[#fbe6cd] sm:text-[16.5px]">ISKCON Guru and Sannyāsī, he travels and preaches Kṛṣṇa consciousness all around the world, sharing the teachings of Śrīla Prabhupāda and Śrī Śrīmad Gour Govinda Swāmī Gurudeva.</p>
+            <p className="text-[14px] font-medium text-saffron">Founder of Taptajīvanam</p>
+            <h1 className="mt-3 text-[29px] leading-[1.14] text-[#3d1a04] sm:text-[36px] lg:text-[42px]">Śrīla Haladhara Swāmī<br />Guru Mahārāja</h1>
+            <p className="mt-5 max-w-[30rem] text-[15.5px] leading-[1.7] text-[#5b4331] sm:text-[16.5px]">ISKCON Guru and Sannyāsī, he travels and preaches Kṛṣṇa consciousness all around the world, sharing the teachings of Śrīla Prabhupāda and Śrī Śrīmad Gour Govinda Swāmī Gurudeva.</p>
           </div>
           <div className={s.figure}>
-            <VMask name="mandala-saffron" className={s.halo} />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/photos/haladhara-smiling.webp" width={1000} height={1672} alt={NAME} fetchPriority="high" />
           </div>
         </div>
-        <div className={s.facts}><dl>{FACTS.map(([t, d, h]) => <div key={t}><dt className="text-[12.5px] text-[#f0cfa4]">{t}</dt><dd className="mt-0.5 text-[14.5px] font-medium text-white">{h ? <Link href={h} className="underline decoration-[#ffd98a]/40 underline-offset-4 transition hover:decoration-[#ffd98a]">{d}</Link> : d}</dd></div>)}</dl></div>
+        <div className={s.facts}><dl>{FACTS.map(([t, d, h]) => <div key={t}><dt className="text-[13px] text-ink-3">{t}</dt><dd className="mt-0.5 text-[15px] font-semibold tracking-[-0.01em] text-ink">{h ? <Link href={h} className="underline decoration-[#d9a15a]/60 underline-offset-4 transition hover:text-saffron hover:decoration-[#853500]">{d}</Link> : d}</dd></div>)}</dl></div>
       </section>
 
       <section className={`${W} py-12 text-center sm:py-16`}>
         <Ornament className="mx-auto" />
         <p className={`${s.gentium} mx-auto mt-6 max-w-[46rem] text-[19px] leading-[1.65] text-[#3b2a1c] [text-wrap:pretty] sm:text-[22px]`}>We offer our repeated obeisances unto the lotus feet of Śrīla Haladhara Swāmī Guru Mahārāja, our spiritual master, our eternal shelter and well-wisher.</p>
-        <p className="mx-auto mt-5 max-w-[44rem] text-[15px] leading-[1.75] text-ink-2 [text-wrap:pretty] sm:text-[15.5px]">We are grateful and indebted to Śrī Guru Mahārāja for being our guide in this material world, which is compared to a deep dark well. He guides us through the light of the teachings of the previous ācāryas and the holy scriptures, instructing us in the secrets of <span className="whitespace-nowrap">nāma-sevā</span> and <span className="whitespace-nowrap">guru-sevā</span>, and setting a divine example for us to follow.</p>
+        <p className="mx-auto mt-5 max-w-[44rem] text-justify text-[15px] leading-[1.75] text-ink-2 [text-wrap:pretty] sm:text-[15.5px]">We are grateful and indebted to Śrī Guru Mahārāja for being our guide in this material world, which is compared to a deep dark well. He guides us through the light of the teachings of the previous ācāryas and the holy scriptures, instructing us in the secrets of <span className="whitespace-nowrap">nāma-sevā</span> and <span className="whitespace-nowrap">guru-sevā</span>, and setting a divine example for us to follow.</p>
       </section>
 
       <figure className={s.walk}>
@@ -114,11 +117,16 @@ export function Founder() {
           <div>
             <h2 className="text-[24px] leading-tight text-[#4c1b00] sm:text-[30px]">Simple living, high thinking</h2>
             <p className="mt-4 text-[15.5px] leading-[1.75] text-[#5b4331] [text-wrap:pretty] sm:text-[16px]">Through thirty years of devotional life he has exemplified “simple living, high thinking”, and strongly emphasises the utmost importance of serving the spiritual master (śrī guru-sevā) and chanting the holy names of the Lord <span className="whitespace-nowrap">(śrī nāma-sevā)</span> without compromise.</p>
-          </div>
-          <dl className="grid overflow-hidden rounded-2xl bg-white/75 shadow-[0_30px_50px_-40px_rgba(110,50,5,.7)] ring-1 ring-white sm:grid-cols-2">
+          <dl className="mt-8 grid overflow-hidden rounded-2xl bg-white/75 shadow-[0_30px_50px_-40px_rgba(110,50,5,.7)] ring-1 ring-white sm:grid-cols-2">
             {[["Śrī guru-sevā", "Serving the spiritual master"], ["Śrī nāma-sevā", "Chanting the holy names of the Lord"]].map(([t, d], i) => (
               <div key={t} className={`px-7 py-7 sm:px-8 sm:py-10 ${i ? "border-t border-[#f0dcbd] sm:border-l sm:border-t-0" : ""}`}><dt className={`${s.gentium} text-[26px] leading-tight text-[#853500] sm:text-[29px]`}>{t}</dt><dd className="mt-2 text-[14.5px] leading-relaxed text-ink-2">{d}</dd></div>))}
           </dl>
+          </div>
+          <figure>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/photos/haladhara-samadhi.webp" width={1400} height={788} alt={`${NAME} offering worship at the puṣpa-samādhi of Śrīla Gurudeva`} loading="lazy" className="h-auto w-full rounded-[20px]" />
+            <figcaption className="mt-3 text-[13.5px] text-[#7a5a3c]">Offering worship at Śrīla Gurudeva’s puṣpa-samādhi in Śrīdhāma Māyāpur</figcaption>
+          </figure>
         </div>
       </section>
 

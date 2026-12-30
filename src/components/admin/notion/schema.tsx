@@ -4,7 +4,7 @@ import { BlockNoteSchema, defaultBlockSpecs, defaultInlineContentSpecs } from "@
 import { createReactBlockSpec, createReactInlineContentSpec } from "@blocknote/react";
 import { Database, FileText, Image as ImageIcon, Plus, Youtube, X, ListTree } from "lucide-react";
 import { MediaPicker } from "../media-picker";
-import { api } from "../ui";
+import { api, askText } from "../ui";
 import { PageIcon } from "../../page-icon";
 import { usePageTitle } from "./page-titles";
 import { Widget } from "./widget-block";
@@ -12,6 +12,7 @@ import { Timeline, Verse, ImageText, LinkCards, Faq, Stats, Banner, Chapters, Le
 
 export const TONES = ["orange", "yellow", "green", "blue", "purple", "pink", "red", "gray", "brown"] as const;
 import { TONE_BG } from "./schema-tones";
+import { Select as Choice } from "../select";
 export { TONE_BG };
 const ICONS = ["🪷", "💡", "📌", "⚠️", "🙏", "📿", "🌸", "✨", "📖", "🔔", "🕉️", "❤️"];
 const inp = "h-8 rounded-lg border border-line-strong bg-white px-2.5 text-[13px] outline-none focus:border-saffron";
@@ -72,7 +73,7 @@ const Button = createReactBlockSpec(
       <span className="inline-flex h-11 items-center rounded-full bg-saffron px-6 text-[14.5px] font-medium text-white">{block.props.label}</span>
       <Bar>Words <input className={inp} value={block.props.label} onChange={(e) => editor.updateBlock(block, { props: { label: e.target.value } } as any)} />
         Goes to <input className={`${inp} w-48`} value={block.props.href} placeholder="/gurudeva or https://…" onChange={(e) => editor.updateBlock(block, { props: { href: e.target.value } } as any)} />
-        <select className={inp} value={block.props.align} onChange={(e) => editor.updateBlock(block, { props: { align: e.target.value } } as any)}><option value="left">Left</option><option value="center">Centre</option><option value="right">Right</option></select></Bar>
+        <Choice className={inp} value={block.props.align} onChange={(e) => editor.updateBlock(block, { props: { align: e.target.value } } as any)}><option value="left">Left</option><option value="center">Centre</option><option value="right">Right</option></Choice></Bar>
     </div>
   ) }
 );
@@ -104,7 +105,7 @@ const Gallery = createReactBlockSpec(
         {imgs.length ? <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${block.props.cols}, minmax(0,1fr))` }}>{imgs.map((im, i) => <div key={i} className="group relative">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={im.url} alt="" className="aspect-square w-full rounded-xl object-cover" /><button contentEditable={false} onClick={() => save(imgs.filter((_, j) => j !== i))} className="absolute right-1.5 top-1.5 hidden rounded-full bg-black/60 p-1 text-white group-hover:block"><X size={13} /></button></div>)}</div>
           : <button contentEditable={false} onClick={() => setOpen(true)} className="flex h-32 w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-line-strong bg-band/50 text-ink-2"><ImageIcon size={19} />Choose pictures</button>}
         <Bar><button onClick={() => setOpen(true)} className="flex items-center gap-1 font-medium text-saffron"><Plus size={14} />Add pictures</button>
-          Per row <select className={inp} value={block.props.cols} onChange={(e) => editor.updateBlock(block, { props: { cols: Number(e.target.value) } } as any)}>{[2, 3, 4].map((n) => <option key={n} value={n}>{n}</option>)}</select></Bar>
+          Per row <Choice className={inp} value={block.props.cols} onChange={(e) => editor.updateBlock(block, { props: { cols: Number(e.target.value) } } as any)}>{[2, 3, 4].map((n) => <option key={n} value={n}>{n}</option>)}</Choice></Bar>
         {open && <MediaPicker multiple onClose={() => setOpen(false)} onPick={(i) => save([...imgs, ...i.map((x) => ({ url: x.url, caption: x.alt }))])} />}
       </div>
     );
@@ -130,10 +131,10 @@ const DatabaseBlock = createReactBlockSpec(
       <div contentEditable={false} className="w-full rounded-2xl border border-line bg-white p-4">
         <div className="flex flex-wrap items-center gap-2">
           <Database size={17} className="text-saffron" />
-          <select className={inp} value={block.props.db} onChange={(e) => editor.updateBlock(block, { props: { db: e.target.value } } as any)}><option value="">Choose a database…</option>{dbs.map((d) => <option key={d.slug} value={d.slug}>{d.name} ({d.rows})</option>)}</select>
+          <Choice className={inp} value={block.props.db} onChange={(e) => editor.updateBlock(block, { props: { db: e.target.value } } as any)}><option value="">Choose a database…</option>{dbs.map((d) => <option key={d.slug} value={d.slug}>{d.name} ({d.rows})</option>)}</Choice>
           <div className="flex rounded-lg bg-band p-0.5">{["table", "list", "gallery", "board"].map((v) => <button key={v} onClick={() => editor.updateBlock(block, { props: { view: v } } as any)} className={`rounded-md px-2.5 py-1 text-[12.5px] capitalize ${block.props.view === v ? "bg-white font-semibold shadow-sm" : "text-ink-3"}`}>{v}</button>)}</div>
           {cur && <a href={`/admin/databases/${cur.id}`} className="ml-auto text-[12.5px] font-medium text-saffron">Open database →</a>}
-          <button onClick={async () => { const name = prompt("Name of the new database"); if (!name) return; const r = await api<{ id: string; slug: string }>("/api/admin/dbs", "POST", { name }); editor.updateBlock(block, { props: { db: r.slug } } as any); setDbs(await api("/api/admin/dbs")); }} className="text-[12.5px] font-medium text-ink-2 hover:text-saffron">+ New database</button>
+          <button onClick={async () => { const name = (await askText("Name of the new database")); if (!name) return; const r = await api<{ id: string; slug: string }>("/api/admin/dbs", "POST", { name }); editor.updateBlock(block, { props: { db: r.slug } } as any); setDbs(await api("/api/admin/dbs")); }} className="text-[12.5px] font-medium text-ink-2 hover:text-saffron">+ New database</button>
         </div>
         <input value={block.props.title} placeholder="Title above the database (optional)" onChange={(e) => editor.updateBlock(block, { props: { title: e.target.value } } as any)} className="mt-3 w-full bg-transparent text-[17px] font-bold outline-none placeholder:font-normal placeholder:text-ink-3" />
         <p className="mt-1 text-[12.5px] text-ink-3">{cur ? `${cur.rows} records, shown as ${block.props.view} on the live page.` : "Pick a database, or make a new one."}</p>

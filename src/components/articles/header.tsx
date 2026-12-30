@@ -1,22 +1,23 @@
 import Link from "next/link";
-import { BookOpen, FileText, Newspaper } from "lucide-react";
 
-const TABS = [["/teachings/books", "Books", BookOpen], ["/teachings/magazines", "Magazines", Newspaper], ["/teachings/articles", "Articles", FileText]] as const;
-/** Books · Magazines · Articles — the three ways into reading, the same on each of their pages. */
-export function ReadTabs({ at }: { at: string }) {
-  return <nav aria-label="Read" className="inline-flex rounded-full bg-band p-1">{TABS.map(([h, l, I]) => { const on = at === h || (h !== "/teachings/books" && at.startsWith(h)); return <Link key={h} href={h} aria-current={on ? "page" : undefined} className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] transition ${on ? "bg-white font-medium text-ink shadow-[0_1px_2px_rgba(0,0,0,.08)]" : "text-ink-2 hover:text-ink"}`}><I size={14} />{l}</Link>; })}</nav>;
+const TABS = [["/teachings/books", "Books"], ["/teachings/magazines", "Magazines"], ["/teachings/articles", "Articles"]] as const;
+/** Books, Magazines, Articles: the three ways into reading. On their own pages the names are the title itself, the open
+    one dark, so the page needs no second title. On the pages inside them they are a small line above the title. */
+export function ReadTabs({ at, small }: { at: string; small?: boolean }) {
+  return <nav aria-label="Read" className={`flex items-baseline whitespace-nowrap ${small ? "gap-5 text-[13px]" : "gap-5 text-[21px] font-semibold leading-tight tracking-[-0.018em] sm:gap-8 sm:text-[26px]"}`}>{TABS.map(([h, l]) => { const on = at === h || at.startsWith(`${h}/`); const look = on ? "text-ink" : "text-[#a5a09a] transition-colors duration-200 hover:text-saffron";
+    return on && !small ? <h1 key={h} aria-current="page" className="text-[length:inherit] font-[inherit] leading-[inherit] tracking-[inherit] text-ink">{l}</h1> : <Link key={h} href={h} aria-current={on ? "true" : undefined} className={`${look} ${small && on ? "font-medium" : ""}`}>{l}</Link>; })}</nav>;
 }
-/** Books · Magazines · Articles, then the title, a line and numbers. */
+/** The top of the reading pages: the three names, then a line about the page and its numbers. */
 export function WritingsHeader({ at, title, intro, stats, crumbs = [] }: { at: string; title: string; intro: string; stats: string[]; crumbs?: [string, string][] }) {
+  const own = !crumbs.length && TABS.some(([h, l]) => h === at && l === title);
   return (
-    <div className="border-b border-line bg-white">
-      <div className="mx-auto max-w-[1240px] px-4 pb-5 pt-5 sm:px-6">
-        <ReadTabs at={at} />
-        <div className="mt-4 flex flex-wrap items-end justify-between gap-3">
-          <div><h1 className="text-[24px] leading-tight text-ink sm:text-[26px]">{title}</h1><p className="mt-1 max-w-2xl text-[13.5px] text-ink-2">{intro}</p></div>
+    <div className="bg-white">
+      <div className={`mx-auto max-w-[1240px] px-4 sm:px-6 ${own ? "pb-1 pt-8 sm:pt-10" : "pb-1 pt-6"}`}>
+        <ReadTabs at={at} small={!own} />
+        <div className={`flex flex-wrap items-end justify-between gap-x-8 gap-y-2 ${own ? "mt-2.5" : "mt-4"}`}>
+          <div>{!own && <h1 className="mb-1 text-[24px] leading-tight text-ink sm:text-[26px]">{title}</h1>}<p className="max-w-2xl text-[13.5px] leading-relaxed text-ink-2">{intro}</p></div>
           {stats.length > 0 && <p className="text-[12.5px] text-ink-3">{stats.join(" · ")}</p>}
         </div>
-
       </div>
     </div>
   );

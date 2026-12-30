@@ -1,3 +1,4 @@
+import { toTrash } from "@/lib/trash";
 import { sql } from "@/lib/db";
 import { guard, json, fail } from "@/lib/api";
 import { slugify } from "@/lib/content/text";
@@ -27,5 +28,5 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   revalidatePath("/teachings/books"); revalidatePath("/books", "layout"); return json({ ok: true });
 }
 export async function DELETE(_: Request, { params }: { params: Promise<{ id: string }> }) {
-  const g = await guard("admin"); if ("res" in g) return g.res; const { id } = await params; await sql`delete from books where id = ${id}`; revalidatePath("/teachings/books"); return json({ ok: true });
+  const g = await guard("admin"); if ("res" in g) return g.res; const { id } = await params; await toTrash("books", [id], g.user.id); await sql`delete from books where id = ${id}`; revalidatePath("/teachings/books"); return json({ ok: true });
 }

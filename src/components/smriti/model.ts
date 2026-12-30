@@ -1,74 +1,31 @@
-/** What Smṛti Bhavan holds, and where it hangs. One list of things serves all three views: the walk (3D), the plan
-    with its walls (2D) and the page of everything (Simple). Measures are metres; slots.json comes from the model of the house. */
-import SLOTS from "./slots.json";
+/** Smṛti Bhavan: everything kept in remembrance of Śrīla Gurudeva, in one place. One list of things, which can be
+    arranged by kind, by year and by place, and searched as a whole. */
 import type { Track } from "@/components/providers";
+import type { Img } from "@/lib/archive/config";
 
-export type RoomId = "portraits" | "places" | "belongings" | "writing" | "listening" | "remembrance" | "samadhi";
-export type View = "3d" | "2d" | "simple";
-export type Room = { id: RoomId; title: string; line: string; all: { label: string; href: string }[] };
-export type Kind = "photo" | "belonging" | "diary" | "letter" | "book" | "memory" | "names" | "link" | "plaque" | "speaker" | "talks" | "shelf" | "altar" | "film" | "model";
-export type Row = { title: string; sub?: string; href: string; track?: Track };
-export type Thing = {
-  id: string; room: RoomId; kind: Kind; title: string; sub?: string; text?: string; href: string; cta: string;
-  /** the picture on the wall, the full picture, and its shape (width / height) */
-  img?: string; full?: string; ratio?: number; example?: boolean; rows?: Row[]; names?: string[]; paras?: string[];
-  /** in the 3D house: its group of places there, and the film it shows (YouTube) */
-  at?: string; film?: string;
-};
-export type Entry = { t: string; s?: string; h: string; img?: string; track?: Track };
-export type Group = { id: string; room: RoomId; title: string; href: string; hrefLabel: string; layout: "photos" | "covers" | "rows" | "names" | "cards"; items: Entry[]; total: number; note?: string };
-export type Bhavan = { rooms: Room[]; things: Thing[]; /** what the 3D house holds */ house: Thing[]; groups: Group[] };
+export type GroupId = "photographs" | "diary" | "letters" | "books" | "lectures" | "kirtans" | "films" | "pastimes" | "memories" | "glorifications" | "vyasa-puja" | "disciples" | "belongings" | "places" | "life";
+export type Layout = "photos" | "rows" | "covers" | "voices" | "names" | "objects" | "places" | "moments" | "films" | "quotes" | "diary" | "letters";
+/** One smṛti: title, line under it, address; then its picture, words, year and place, and its recording. */
+export type Smriti = { t: string; s?: string; h: string; img?: string; q?: string; y?: number; p?: string; out?: 1; rec?: [slug: string, url: string, sec: number]; /** a photograph, whole */ photo?: Img };
+export type Group = { id: GroupId; title: string; layout: Layout; href: string; all: string; items: Smriti[]; total: number; note?: string };
+export type Album = { slug: string; title: string; n: number };
+export type Era = { title: string; from: number; to: number };
+export type Collection = { groups: Group[]; albums: Album[]; eras: Era[]; /** what stands on the first screen */ ribbon: { img: string; r: number; h: string; alt: string }[] };
 
-export type Side = "n" | "s" | "e" | "w";
-export type Slot = { room: string; wall: Side; x: number; y: number; z: number; w: number; h: number; d?: number; kind?: string };
-export type Hung = { slot: Slot; thing: Thing; /** size of the picture itself, whole, never cropped */ w: number; h: number };
+/** Things that came after 9 February 1996 stand together at the end of the years. */
+export const AFTER = 9999;
+/** How many of each stand on the page before “Show all”. */
+export const FIRST: Record<Layout, number> = { photos: 16, rows: 8, covers: 8, voices: 6, names: 24, objects: 12, places: 9, moments: 8, films: 6, quotes: 4, diary: 6, letters: 6 };
+export const trackOf = (e: Smriti): Track | undefined => (e.rec ? { slug: e.rec[0], title: e.t, subtitle: e.s || "", duration: e.rec[2], url: e.rec[1], href: e.h } : undefined);
 
-/** The walls as they are drawn in the 2D view: centre of the foot, length, height. Seen from inside, left to right. */
-export type Wall = { id: string; side: Side; x: number; y: number; len: number; h: number; doors: { at: number; w: number; h: number; /** null: the front door */ to: RoomId | null }[] };
-const wall = (id: string, side: Side, x: number, y: number, len: number, h: number, doors: Wall["doors"] = []): Wall => ({ id, side, x, y, len, h, doors });
-export const WALLS: Record<RoomId, Wall[]> = {
-  portraits: [wall("hall-w", "w", -9, -14.5, 10, 5.38), wall("hall-n", "n", 0, -9.5, 18, 5.38, [{ at: 4.2, w: 1.9, h: 3.1, to: "places" }, { at: 9, w: 2.9, h: 3.95, to: "places" }, { at: 13.8, w: 1.9, h: 3.1, to: "places" }]), wall("hall-e", "e", 9, -14.5, 10, 5.38), wall("hall-s", "s", 0, -19.5, 18, 5.38, [{ at: 9, w: 2.4, h: 3.5, to: null }])],
-  places: [wall("places-w", "w", -9, 0, 18, 4.38, [{ at: 4.2, w: 1.9, h: 3.1, to: "belongings" }, { at: 13.8, w: 1.9, h: 3.1, to: "writing" }]), wall("places-n", "n", 0, 9, 18, 4.38, [{ at: 9, w: 2.6, h: 3.75, to: "samadhi" }]), wall("places-e", "e", 9, 0, 18, 4.38, [{ at: 4.2, w: 1.9, h: 3.1, to: "listening" }, { at: 13.8, w: 1.9, h: 3.1, to: "remembrance" }])],
-  belongings: [wall("belongings-s", "s", -14.5, -9, 10, 4.88), wall("belongings-w", "w", -19.5, -4.625, 8.75, 4.88), wall("belongings-n", "n", -14.5, -0.25, 10, 4.88)],
-  writing: [wall("writing-s", "s", -14.5, 0.25, 10, 4.88), wall("writing-w", "w", -19.5, 4.625, 8.75, 4.88), wall("writing-n", "n", -14.5, 9, 10, 4.88)],
-  listening: [wall("listening-n", "n", 14.5, 9, 10, 4.88), wall("listening-e", "e", 19.5, 4.625, 8.75, 4.88), wall("listening-s", "s", 14.5, 0.25, 10, 4.88)],
-  remembrance: [wall("remembrance-n", "n", 14.5, -0.25, 10, 4.88), wall("remembrance-e", "e", 19.5, -4.625, 8.75, 4.88), wall("remembrance-s", "s", 14.5, -9, 10, 4.88)],
-  samadhi: [wall("samadhi-w", "w", -6, 14.75, 10.5, 5.38), wall("samadhi-n", "n", 0, 20, 12, 5.88), wall("samadhi-e", "e", 6, 14.75, 10.5, 5.38)],
-};
-/** How far along its wall a point is, from the left as one faces it. */
-export const along = (w: Wall, x: number, y: number) => (w.side === "n" ? x - w.x : w.side === "s" ? w.x - x : w.side === "w" ? y - w.y : w.y - y) + w.len / 2;
-/** The direction out of a wall, into the room. */
-export const NORMAL: Record<Side, [number, number]> = { n: [0, -1], s: [0, 1], w: [1, 0], e: [-1, 0] };
-
-const S = SLOTS as unknown as { frames: Slot[]; niches: Slot[]; cards: Slot[]; plaques: Slot[] };
-/** A picture keeps its own shape inside the place given to it. */
-const fit = (s: Slot, ratio: number, pad = 1) => { const W = s.w * pad, H = s.h * pad; return ratio > W / H ? { w: W, h: W / ratio } : { w: H * ratio, h: H }; };
-
-/** Gives every thing its place. Upright pictures go to upright places; what finds no place is still in Simple. */
-export function hang(things: Thing[]): Hung[] {
-  const out: Hung[] = []; const of = (r: RoomId, k: Kind) => things.filter((t) => t.room === r && t.kind === k);
-  for (const room of ["portraits", "writing"] as RoomId[]) {
-    const slots = S.frames.filter((s) => s.room === room); const pics = of(room, "photo").filter((t) => !t.id.startsWith("desk-"));
-    const tall = pics.filter((t) => (t.ratio || 1) < 1), wide = pics.filter((t) => (t.ratio || 1) >= 1);
-    for (const slot of slots) { const up = slot.h > slot.w; const thing = (up ? tall.shift() || wide.shift() : wide.shift() || tall.shift()); if (thing) out.push({ slot, thing, ...fit(slot, thing.ratio || 1) }); }
-  }
-  const row = (slots: Slot[], ts: Thing[]) => slots.forEach((slot, i) => { const thing = ts[i]; if (thing) out.push({ slot, thing, ...(thing.ratio ? fit(slot, thing.ratio) : { w: slot.w, h: slot.h }) }); });
-  row(S.niches, of("belongings", "belonging")); row(S.plaques, of("places", "plaque"));
-  const cards = (room: RoomId, kind: string, as: Kind = kind as Kind) => row(S.cards.filter((c) => c.room === room && c.kind === kind), of(room, as));
-  cards("writing", "diary"); cards("writing", "letter"); cards("writing", "book"); row(S.cards.filter((c) => c.room === "writing" && c.kind === "photo"), things.filter((t) => t.id.startsWith("desk-")));
-  cards("listening", "speaker"); cards("listening", "talks"); cards("listening", "shelf");
-  cards("remembrance", "memory"); cards("remembrance", "names"); cards("remembrance", "link"); cards("samadhi", "altar"); cards("samadhi", "link");
-  return out;
-}
-/** Where a point of the house falls on the picture of the plan, in per cent. The picture looks down at 58 degrees. */
-export const PLAN = { w: 1650, h: 1500, span: 47, cy: -2.4 };
-export const onPlan = (x: number, y: number, z = 0): [number, number] => [50 + (x / PLAN.span) * 100, 50 - (((y - PLAN.cy) * 0.84805 + z * 0.52992) / (PLAN.span * (PLAN.h / PLAN.w))) * 100];
-/** Each room on the plan: the rectangle of its floor, x0 y0 x1 y1. */
-export const FLOOR: Record<RoomId, [number, number, number, number]> = {
-  portraits: [-9, -19.5, 9, -9.5], places: [-9, -9, 9, 9], belongings: [-19.5, -9, -9.5, -0.25], writing: [-19.5, 0.25, -9.5, 9], listening: [9.5, 0.25, 19.5, 9], remembrance: [9.5, -9, 19.5, -0.25], samadhi: [-6, 9.5, 6, 20],
-};
-export const VIEWS: { id: View; name: string; line: string }[] = [
-  { id: "3d", name: "3D", line: "Walk through the house" },
-  { id: "2d", name: "2D", line: "Go from room to room on the plan" },
-  { id: "simple", name: "Simple", line: "Everything on one page" },
+/** The six chapters, each with a photograph of its own, and what belongs to it. */
+export const CHAPTERS: { title: string; line: string; img: string; r: number; parts: [GroupId, string][] }[] = [
+  { title: "Photographs", line: "Portraits, festivals, travels and quiet moments", img: "/photos/gallery/small/18.webp", r: 1415 / 2000, parts: [["photographs", "Photographs and albums"]] },
+  { title: "His diary, letters and books", line: "What he wrote, and what was written to him", img: "/photos/gallery/small/114.webp", r: 1418 / 2000, parts: [["diary", "Diary"], ["letters", "Letters"], ["books", "Books"]] },
+  { title: "His voice", line: "Hari-kathā and kīrtana, recorded as he spoke and sang", img: "/photos/gallery/small/119.webp", r: 1413 / 2000, parts: [["lectures", "Lectures"], ["kirtans", "Kīrtanas"], ["films", "Films"]] },
+  { title: "Those who remember him", line: "Told, written and offered by devotees", img: "/photos/gallery/small/191.webp", r: 962 / 1489, parts: [["pastimes", "Pastimes"], ["memories", "Memories"], ["glorifications", "Glorifications"], ["vyasa-puja", "Vyāsa-pūjā"], ["disciples", "Disciples"]] },
+  { title: "His belongings and places", line: "Where he lived and served, and what he used", img: "/photos/gallery/small/54.webp", r: 1006 / 1300, parts: [["places", "Places"], ["belongings", "Belongings"]] },
+  { title: "His life", line: "From Jagannāthapura to Śrīdhāma Māyāpur", img: "/photos/gallery/small/42.webp", r: 1307 / 2000, parts: [["life", "Life, moment by moment"]] },
 ];
+/** Addresses that were given out when the page still had rooms. */
+export const OLD: Record<string, GroupId> = { portraits: "photographs", writing: "diary", listening: "lectures", remembrance: "memories", samadhi: "life" };

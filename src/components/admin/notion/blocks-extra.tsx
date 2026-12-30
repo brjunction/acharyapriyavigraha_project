@@ -3,9 +3,10 @@ import { useEffect, useState } from "react";
 import { createReactBlockSpec } from "@blocknote/react";
 import { Plus, Trash2, ArrowUp, ArrowDown, Image as ImageIcon, BookOpen, Headphones, ChevronRight } from "lucide-react";
 import { MediaPicker } from "../media-picker";
-import { api } from "../ui";
+import { api, askText } from "../ui";
 import { PageIcon } from "../../page-icon";
 import { TONE_BG } from "./schema-tones";
+import { Select as Choice } from "../select";
 
 const inp = "h-8 w-full rounded-lg border border-line bg-white px-2.5 text-[13px] outline-none focus:border-saffron";
 const area = "w-full rounded-lg border border-line bg-white px-2.5 py-1.5 text-[13px] leading-relaxed outline-none focus:border-saffron";
@@ -85,7 +86,7 @@ export const LinkCards = createReactBlockSpec(
     <div className="w-full">
       <div className="grid gap-3" style={{ gridTemplateColumns: `repeat(${block.props.cols}, minmax(0,1fr))` }}>{parse(block.props.items).map((it, i) => <div key={i} className="overflow-hidden rounded-2xl border border-line bg-white">{it.image && /* eslint-disable-next-line @next/next/no-img-element */ <img src={it.image} alt="" className="aspect-[16/10] w-full object-cover" />}<div className="p-3"><p className="font-semibold">{it.title || "Card title"}</p><p className="text-[13px] text-ink-3">{it.text}</p></div></div>)}</div>
       <Items value={block.props.items} cols={[{ key: "title", label: "Title" }, { key: "href", label: "Goes to (/page or https://)" }, { key: "text", label: "A short line", area: true }, { key: "image", label: "Picture", image: true }]} onChange={(v) => up(editor, block, { items: v })} add="Add a card" />
-      <div contentEditable={false} className="mt-1 text-[12px] text-ink-3">Per row <select value={block.props.cols} onChange={(e) => up(editor, block, { cols: Number(e.target.value) })} className="rounded border border-line">{[2, 3, 4].map((n) => <option key={n}>{n}</option>)}</select></div>
+      <div contentEditable={false} className="mt-1 text-[12px] text-ink-3">Per row <Choice value={block.props.cols} onChange={(e) => up(editor, block, { cols: Number(e.target.value) })} className="rounded border border-line">{[2, 3, 4].map((n) => <option key={n}>{n}</option>)}</Choice></div>
     </div>
   ) }
 );
@@ -137,7 +138,7 @@ export const Chapters = createReactBlockSpec(
     const pid = block.props.pageId || (typeof window !== "undefined" ? location.pathname.split("/").pop() : "");
     const load = () => api<any[]>("/api/admin/pages").then((all) => setKids(all.filter((p) => p.parent_id === pid).sort((a, b) => a.position - b.position))).catch(() => {});
     useEffect(() => { if (!block.props.pageId && pid) up(editor, block, { pageId: pid }); load(); const h = () => load(); window.addEventListener("tj:pages-changed", h); return () => window.removeEventListener("tj:pages-changed", h); }, [pid]); // eslint-disable-line
-    const add = async () => { const title = prompt("Chapter name"); if (!title) return; const r = await api<{ id: string }>("/api/admin/pages", "POST", { parent_id: pid, template: "chapter", title }); window.dispatchEvent(new Event("tj:pages-changed")); load(); void r; };
+    const add = async () => { const title = (await askText("Chapter name")); if (!title) return; const r = await api<{ id: string }>("/api/admin/pages", "POST", { parent_id: pid, template: "chapter", title }); window.dispatchEvent(new Event("tj:pages-changed")); load(); void r; };
     return (
       <div contentEditable={false} className="w-full rounded-2xl border border-[#e3cf9f] bg-[#fdfaf3] p-5">
         <p className="mb-3 flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.14em] text-saffron"><BookOpen size={15} />Chapters</p>
@@ -145,7 +146,7 @@ export const Chapters = createReactBlockSpec(
           {block.props.style === "numbered" && <span className="w-8 shrink-0 text-right text-[13px] font-bold text-saffron">{i + 1}.</span>}<span className="flex-1 border-b border-dotted border-[#d9c39a] pb-0.5 text-[15.5px] font-medium text-ink">{k.icon ? <PageIcon icon={k.icon} size={15} className="mr-1.5" /> : null}{k.title}</span>{k.status !== "published" && <span className="text-[11px] text-[#8a5a0a]">draft</span>}</a></li>)}</ol>
         {!kids.length && <p className="px-2 text-[13.5px] text-ink-3">No chapters yet.</p>}
         <div className="mt-3 flex items-center gap-3 text-[13px]"><button onClick={add} className="flex items-center gap-1 rounded-lg bg-saffron px-3 py-1.5 font-medium text-white"><Plus size={14} />Add a chapter</button>
-          <select value={block.props.style} onChange={(e) => up(editor, block, { style: e.target.value })} className="h-8 rounded-md border border-line px-1.5 text-ink-2"><option value="numbered">Numbered contents</option><option value="cards">Chapter cards</option></select>
+          <Choice value={block.props.style} onChange={(e) => up(editor, block, { style: e.target.value })} className="h-8 rounded-md border border-line px-1.5 text-ink-2"><option value="numbered">Numbered contents</option><option value="cards">Chapter cards</option></Choice>
           <span className="text-ink-3">Open a chapter to add chapters inside it.</span></div>
       </div>
     );

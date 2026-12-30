@@ -50,8 +50,8 @@ export function ListenNew({ latest, lectures, kirtans, videos, transcripts }: { 
             <div className="flex items-end gap-[3px] sm:gap-1" aria-hidden>
               {Array.from({ length: 44 }, (_, i) => <span key={i} className="tv-wave w-full rounded-full bg-gradient-to-t from-[#c2621d] to-[#ffd48a]" style={{ animationDelay: `${-((i * 37) % 23) / 10}s`, height: `${18 + ((i * 53) % 41)}px` }} />)}
             </div>
-            <div className="mt-6 grid grid-cols-4 gap-2 border-b border-[#f3b363]/15 pb-5 text-center">
-              {([["Lectures", lectures], ["Kīrtanas", kirtans], ["Videos", videos], ["Texts", transcripts]] as const).map(([l, n]) => <div key={l}><p className="text-[18px] font-semibold tabular-nums text-white sm:text-[22px]"><CountUp to={n} /></p><p className="text-[9.5px] uppercase tracking-[0.14em] text-[#f3c77a]/80 sm:text-[10.5px]">{l}</p></div>)}
+            <div className="mt-6 flex gap-2 border-b border-[#f3b363]/15 pb-5 text-center">
+              {([["Lectures", lectures], ["Kīrtanas", kirtans], ["Videos", videos], ["Texts", transcripts]] as const).filter(([, n]) => n > 0).map(([l, n]) => <div key={l} className="min-w-0 flex-1"><p className="text-[18px] font-semibold tabular-nums text-white sm:text-[22px]"><CountUp to={n} /></p><p className="text-[9.5px] uppercase tracking-[0.14em] text-[#f3c77a]/80 sm:text-[10.5px]">{l}</p></div>)}
             </div>
             <p className="mt-5 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#f3c77a]">Recently added</p>
             {latest.length ? (

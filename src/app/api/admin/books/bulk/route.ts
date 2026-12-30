@@ -1,3 +1,4 @@
+import { toTrash } from "@/lib/trash";
 import { sql } from "@/lib/db";
 import { guard, json, fail } from "@/lib/api";
 import { isPublication } from "@/lib/content/publications";
@@ -22,7 +23,7 @@ export async function POST(req: Request) {
   if (b.op === "delete") {
     const g = await guard("admin"); if ("res" in g) return g.res;
     if (!ids.length) return fail("Tick the books to delete.");
-    const r = await sql`delete from books where id = any(${ids}::uuid[]) returning id`;
+    await toTrash("books", ids, g.user.id); const r = await sql`delete from books where id = any(${ids}::uuid[]) returning id`;
     revalidatePath("/", "layout"); return json({ ok: true, n: r.length });
   }
 

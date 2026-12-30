@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { OptionList } from "@/components/ui/option-list";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Search, ArrowRight } from "lucide-react";
@@ -12,13 +13,10 @@ const TOPICS = ["Guru-tattva", "The Holy Name", "Separation", "Sādhu-saṅga", 
 
 function Sel({ label, v, set, opts }: { label: string; v: string; set: (x: string) => void; opts: string[][] }) {
   return (
-    <label className="block min-w-0">
+    <div className="min-w-0">
       <span className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-3">{label}</span>
-      <select value={v} onChange={(e) => set(e.target.value)} className="h-11 w-full rounded-xl border border-line bg-surface px-3 text-[13px] text-ink outline-none focus:border-saffron">
-        <option value="">Any</option>
-        {opts.map(([val, text]) => <option key={val} value={val}>{text ?? val}</option>)}
-      </select>
-    </label>
+      <OptionList label={label} all="Any" value={v} onChange={set} options={opts.map(([value, text]) => ({ value, label: text ?? value }))} className="h-11 w-full rounded-xl border border-line bg-surface px-3.5 text-[13px] text-ink transition hover:border-line-strong" />
+    </div>
   );
 }
 

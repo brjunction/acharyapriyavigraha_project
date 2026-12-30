@@ -1,3 +1,4 @@
+import { toTrash } from "@/lib/trash";
 import { sql } from "@/lib/db";
 import { guard, json, fail } from "@/lib/api";
 import { revalidatePath } from "next/cache";
@@ -20,4 +21,4 @@ export async function PATCH(req: Request, { params }: C) {
   const r = await sql.query(`update archive_items set ${sets.join(", ")}, updated_at = now() where id = $${vals.length} returning slug`, vals);
   revalidatePath(COLLECTIONS[coll]?.base || "/", "layout"); if (coll === "centres") revalidatePath("/gurudeva/smriti-bhavan"); return json({ ok: true, slug: r[0]?.slug });
 }
-export async function DELETE(_: Request, { params }: C) { const g = await guard("editor"); if ("res" in g) return g.res; const { coll, id } = await params; const st = starterSlug(id); if (st) await retireStarter(coll, st); else await sql`delete from archive_items where collection = ${coll} and id = ${id}`; revalidatePath(COLLECTIONS[coll]?.base || "/", "layout"); return json({ ok: true }); }
+export async function DELETE(_: Request, { params }: C) { const g = await guard("editor"); if ("res" in g) return g.res; const { coll, id } = await params; const st = starterSlug(id); if (st) await retireStarter(coll, st); else { await toTrash("archive_items", [id], g.user.id); await sql`delete from archive_items where collection = ${coll} and id = ${id}`; } revalidatePath(COLLECTIONS[coll]?.base || "/", "layout"); return json({ ok: true }); }

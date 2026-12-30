@@ -2,9 +2,9 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { BookOpen, Plus, ChevronRight, ArrowUp, ArrowDown, ArrowLeft, ArrowRight, Trash2, FileText, Folder, Settings2, ExternalLink, Image as ImageIcon, MoreHorizontal, Pencil } from "lucide-react";
+import { BookOpen, Plus, ChevronRight, ArrowUp, ArrowDown, ArrowLeft, ArrowRight, Trash2, FileText, Folder, Settings2, ExternalLink, Image as ImageIcon, MoreHorizontal, Pencil, FileUp } from "lucide-react";
 import { LAYOUTS } from "@/lib/content/book-layouts";
-import { Btn, Badge, Card, Field, Input, Select, Textarea, PageHeader, Empty, Modal, api, toast, cn } from "../ui";
+import { Btn, Badge, Card, Field, Input, Select, Textarea, PageHeader, Empty, Modal, useLink, api, toast, cn, ask, askText } from "../ui";
 import { MediaPicker } from "../media-picker";
 import { PublicationSelect, PublicationsManager } from "./publications";
 import { BulkBar, Tick } from "./book-bulk";
@@ -20,13 +20,14 @@ export function BooksPanel() {
   const tick = (ids: string[], v: boolean) => setSel((x) => { const y = new Set(x); ids.forEach((i) => (v ? y.add(i) : y.delete(i))); return y; });
   const load = () => api<B[]>("/api/admin/books").then(setBooks).catch((e) => toast(e.message, true));
   useEffect(() => { load(); }, []);
+  useLink((id) => { if (id === "new") setNw(true); else if (id) location.assign(`/admin/books/${id}`); });
   const mine = useMemo(() => (books || []).filter((b) => (b.library || "main") === lib), [books, lib]);
   const cats = useMemo(() => Array.from(new Set(mine.map((b) => b.category || "Books"))), [mine]);
   return (
     <div>
-      <PageHeader icon={BookOpen} title="Books" description="Every book with its cover, shelf and chapters. Chapters can hold chapters, as deep as the book needs."><Btn onClick={() => setShelves(true)}>Shelves</Btn><Btn onClick={() => setPubs(true)}>Publications</Btn><Link href="/admin/books/import" className="inline-flex h-9 items-center rounded-md border border-zinc-200 bg-white px-4 text-[13px] font-medium hover:bg-zinc-50">Import from PDF, EPUB or Word</Link><Btn kind="primary" onClick={() => setNw(true)}><Plus />New book</Btn></PageHeader>
+      <PageHeader icon={BookOpen} title="Books" description="Open a book to write its chapters, change its cover or publish it."><Btn onClick={() => setShelves(true)}>Shelves</Btn><Btn onClick={() => setPubs(true)}>Publications</Btn><Link href="/admin/books/import" className="inline-flex h-9 items-center gap-2 rounded-lg border border-zinc-200 bg-white px-4 text-[13px] font-medium shadow-xs hover:bg-zinc-100"><FileUp className="size-4" />From PDF, EPUB or Word</Link><Btn kind="primary" onClick={() => setNw(true)}><Plus />New book</Btn></PageHeader>
       {shelves && <ShelvesManager onClose={() => setShelves(false)} />}{pubs && <PublicationsManager onClose={() => { setPubs(false); load(); }} />}
-      <div className="mb-5 flex flex-wrap items-center gap-3"><p className="text-[13px] text-zinc-500">{mine.length} books</p>{mine.some((b) => b.status !== "published") && <Btn size="sm" onClick={async () => { const n = mine.filter((b) => b.status !== "published").length; if (!confirm(`Publish all ${n} drafts here now?`)) return; try { const r = await api<{ n: number }>("/api/admin/books/bulk", "POST", { op: "publish", library: lib }); toast(`${r.n} books published.`); load(); } catch (e: any) { toast(e.message, true); } }}>Publish all {mine.filter((b) => b.status !== "published").length} drafts</Btn>}</div>
+      <div className="mb-5 flex flex-wrap items-center gap-3"><p className="text-[13px] text-zinc-500">{books ? `${mine.length} ${mine.length === 1 ? "book" : "books"}` : ""}</p>{mine.some((b) => b.status !== "published") && <Btn size="sm" onClick={async () => { const n = mine.filter((b) => b.status !== "published").length; if (!(await ask(`Publish all ${n} drafts here now?`))) return; try { const r = await api<{ n: number }>("/api/admin/books/bulk", "POST", { op: "publish", library: lib }); toast(`${r.n} books published.`); load(); } catch (e: any) { toast(e.message, true); } }}>{((n) => (n === 1 ? "Publish the draft" : `Publish all ${n} drafts`))(mine.filter((b) => b.status !== "published").length)}</Btn>}</div>
       {books && !books.length && <Empty icon={BookOpen} title="No books yet" text="Make the first book, then add its parts and chapters."><Btn kind="primary" onClick={() => setNw(true)}><Plus />New book</Btn></Empty>}
       <BulkBar ids={[...sel]} total={mine.length} library="main" opt={{ shelves: cats.filter((c) => c !== "Books") }} onAll={() => tick(mine.map((b) => b.id), true)} onClear={() => setSel(new Set())} onDone={load} />
       {cats.map((c) => { const here = mine.filter((b) => (b.category || "Books") === c); const on = here.filter((b) => sel.has(b.id)).length; return (
@@ -35,16 +36,16 @@ export function BooksPanel() {
           <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-5">{here.map((b) => (
             <Link key={b.id} href={`/admin/books/${b.id}`} className="group relative" onClick={(e) => { if (sel.size) { e.preventDefault(); tick([b.id], !sel.has(b.id)); } }}>
               <Tick on={sel.has(b.id)} label={`Tick “${b.title}”`} onChange={(v) => tick([b.id], v)} className={cn("absolute left-2 top-2 z-10 shadow-sm", sel.size ? "" : "opacity-0 group-hover:opacity-100 focus-visible:opacity-100")} />
-              <div className={cn("relative aspect-[3/4] overflow-hidden rounded-[3px_10px_10px_3px] border border-zinc-200 bg-gradient-to-br from-zinc-700 to-zinc-900 shadow-sm transition group-hover:-translate-y-1 group-hover:shadow-lg", sel.has(b.id) && "ring-2 ring-zinc-900 ring-offset-2")}>
-                {b.cover_url ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={b.cover_url} alt="" className="h-full w-full object-cover" /> : <div className="flex h-full flex-col items-center justify-center gap-3 p-4 text-center text-white"><span className="text-[26px]">{b.icon || "📖"}</span><span className="text-[13px] font-semibold leading-snug">{b.title}</span></div>}
+              <div className={cn("relative aspect-[3/4] overflow-hidden rounded-[3px_10px_10px_3px] border border-zinc-200 bg-gradient-to-br from-[#7a3208] to-[#3d1500] shadow-sm transition group-hover:-translate-y-1 group-hover:shadow-lg", sel.has(b.id) && "ring-2 ring-[#853500] ring-offset-2")}>
+                {b.cover_url ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={b.cover_url} alt="" className="h-full w-full object-cover" /> : <div className="flex h-full flex-col items-center justify-center gap-3 p-4 text-center text-white"><span className="h-px w-8 bg-[#e8c79a]/70" /><span className="font-serif text-[14px] leading-snug">{b.title}</span><span className="h-px w-8 bg-[#e8c79a]/70" /></div>}
                 <span className="absolute inset-y-0 left-0 w-2 bg-gradient-to-r from-black/30 to-transparent" />{b.status !== "published" && <Badge className="absolute right-2 top-2">Draft</Badge>}</div>
-              <p className="mt-2 truncate text-[13px] font-medium">{b.title}</p><p className="text-[12px] text-zinc-500">{b.chapters} chapters · {LAYOUTS.find((l) => l[0] === b.layout)?.[1]}</p>
+              <p className="mt-2 truncate text-[13px] font-medium">{b.title}</p><p className="text-[12px] text-zinc-500">{b.chapters} {b.chapters === 1 ? "chapter" : "chapters"}</p>
             </Link>))}</div>
         </section>); })}
       {nw && <Modal title="New book" onClose={() => setNw(false)}>
         <div className="space-y-4"><Field label="Title"><Input autoFocus value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></Field><Field label="Author"><Input value={f.author} onChange={(e) => setF({ ...f, author: e.target.value })} /></Field>
           <Field label="Shelf" hint="Books on the same shelf are shown together, e.g. “Gopal Jiu Publications”, “Translations”, “Magazines”."><Input list="shelves" value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })} /><datalist id="shelves">{cats.map((c) => <option key={c} value={c} />)}</datalist></Field></div>
-        <div className="mt-5 flex justify-end gap-2"><Btn onClick={() => setNw(false)}>Cancel</Btn><Btn kind="primary" onClick={async () => { try { const r = await api<{ id: string }>("/api/admin/books", "POST", f); window.location.href = `/admin/books/${r.id}`; } catch (e: any) { toast(e.message, true); } }}>Create</Btn></div>
+        <div className="mt-5 flex justify-end gap-2"><Btn onClick={() => setNw(false)}>Cancel</Btn><Btn kind="primary" disabled={!f.title.trim()} onClick={async () => { try { const r = await api<{ id: string }>("/api/admin/books", "POST", f); window.location.href = `/admin/books/${r.id}`; } catch (e: any) { toast(e.message, true); } }}>Create</Btn></div>
       </Modal>}
     </div>
   );
@@ -56,15 +57,15 @@ export function BookEditor({ id }: { id: string }) {
   const load = useCallback(() => api<{ book: any; nodes: N[] }>(`/api/admin/books/${id}`).then((r) => { setBook(r.book); setNodes(r.nodes); }).catch((e) => toast(e.message, true)), [id]);
   useEffect(() => { load(); }, [load]);
   const kids = (p: string | null) => nodes.filter((n) => n.parent_id === p).sort((a, b) => a.position - b.position);
-  const add = async (parent: string | null, kind = "chapter") => { const title = prompt(kind === "part" ? "Name of the part" : "Chapter title"); if (!title) return; const r = await api<{ id: string }>(`/api/admin/books/${id}/nodes`, "POST", { parent_id: parent, title, kind }); if (parent) setOpen((o) => ({ ...o, [parent]: true })); await load(); setCur(r.id); };
+  const add = async (parent: string | null, kind = "chapter") => { const title = (await askText(kind === "part" ? "Name of the part" : "Chapter title")); if (!title) return; const r = await api<{ id: string }>(`/api/admin/books/${id}/nodes`, "POST", { parent_id: parent, title, kind }); if (parent) setOpen((o) => ({ ...o, [parent]: true })); await load(); setCur(r.id); };
   const move = async (n: N, parent: string | null, position: number) => { await api(`/api/admin/books/${id}/nodes`, "PATCH", { id: n.id, parent_id: parent, position }).catch((e) => toast(e.message, true)); load(); };
-  const del = async (n: N) => { if (!confirm(`Delete “${n.title}” and everything inside it?`)) return; await api(`/api/admin/nodes/${n.id}`, "DELETE"); if (cur === n.id) setCur(null); load(); };
+  const del = async (n: N) => { if (!(await ask(`Delete “${n.title}” and everything inside it?`))) return; await api(`/api/admin/nodes/${n.id}`, "DELETE"); if (cur === n.id) setCur(null); load(); };
   if (!book) return <div className="p-10 text-zinc-500">Opening…</div>;
   const number = (() => { const m: Record<string, string> = {}; const walk = (p: string | null, pre: string) => kids(p).forEach((n, i) => { m[n.id] = pre ? `${pre}.${i + 1}` : `${i + 1}`; walk(n.id, m[n.id]); }); walk(null, ""); return m; })();
 
   const Tree = ({ p, depth }: { p: string | null; depth: number }) => <>{kids(p).map((n, i, arr) => { const ch = kids(n.id); const prev = arr[i - 1]; return (
     <div key={n.id}>
-      <div className={cn("group flex h-8 items-center gap-1 rounded-md pr-1 text-[13px]", cur === n.id ? "bg-zinc-200/70 font-medium" : "hover:bg-zinc-100")} style={{ paddingLeft: 4 + depth * 14 }}>
+      <div className={cn("group flex h-8 items-center gap-1 rounded-md pr-1 text-[13px]", cur === n.id ? "bg-[#f3e4d8] font-medium text-[#6d2b00]" : "hover:bg-zinc-100")} style={{ paddingLeft: 4 + depth * 14 }}>
         <button onClick={() => setOpen((o) => ({ ...o, [n.id]: !o[n.id] }))} className="flex size-5 items-center justify-center rounded text-zinc-400 hover:bg-zinc-200"><ChevronRight className={cn("size-3.5 transition", open[n.id] && "rotate-90", !ch.length && "opacity-30")} /></button>
         <button onClick={() => setCur(n.id)} className="flex min-w-0 flex-1 items-center gap-1.5 text-left">{n.kind === "part" ? <Folder className="size-4 shrink-0 text-zinc-500" /> : <FileText className="size-4 shrink-0 text-zinc-400" />}<span className="text-[11.5px] tabular-nums text-zinc-400">{number[n.id]}</span><span className="truncate">{n.title}</span>{!n.has_text && n.kind !== "part" && <span className="size-1.5 shrink-0 rounded-full bg-amber-400" title="No text yet" />}</button>
         <span className="hidden items-center group-hover:flex">
@@ -84,7 +85,7 @@ export function BookEditor({ id }: { id: string }) {
       <aside className="sticky top-0 h-screen w-[300px] shrink-0 overflow-y-auto border-r border-zinc-200 bg-white p-3">
         <Link href="/admin/books" className="mb-3 flex items-center gap-1.5 px-1 text-[12.5px] text-zinc-500 hover:text-zinc-900"><ArrowLeft className="size-4" />All books</Link>
         <Link href={`/admin/books/import?into=${id}`} className="mb-3 block px-1 text-[12px] text-zinc-500 underline hover:text-zinc-900">Replace this book’s chapters from a file</Link>
-        <button onClick={() => setCur(null)} className={cn("mb-3 flex w-full items-center gap-3 rounded-lg border p-2.5 text-left", !cur ? "border-zinc-900 bg-zinc-50" : "border-zinc-200 hover:bg-zinc-50")}>
+        <button onClick={() => setCur(null)} className={cn("mb-3 flex w-full items-center gap-3 rounded-lg border p-2.5 text-left", !cur ? "border-[#853500] bg-[#fdf6f0]" : "border-zinc-200 hover:bg-zinc-50")}>
           <span className="flex h-14 w-10 shrink-0 items-center justify-center overflow-hidden rounded-[2px_6px_6px_2px] bg-zinc-800 text-[16.5px]">{book.cover_url ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={book.cover_url} alt="" className="h-full w-full object-cover" /> : book.icon || "📖"}</span>
           <span className="min-w-0"><span className="block truncate text-[13px] font-semibold">{book.title}</span><span className="flex items-center gap-1 text-[11.5px] text-zinc-500"><Settings2 className="size-3" />Book details & layout</span></span>
         </button>
@@ -116,8 +117,8 @@ function BookDetails({ book, onSaved }: { book: any; onSaved: () => void }) {
         </div>
       </div>
       <h2 className="mb-3 mt-8 text-[14px] font-semibold">Layout</h2>
-      <div className="grid gap-3 sm:grid-cols-2">{LAYOUTS.map(([k, l, d]) => <button key={k} onClick={() => set("layout", k)} className={cn("rounded-xl border p-4 text-left transition", b.layout === k ? "border-zinc-900 ring-1 ring-zinc-900" : "border-zinc-200 hover:bg-zinc-50")}><LayoutSketch k={k} /><p className="mt-3 font-medium">{l}</p><p className="text-[12.5px] text-zinc-500">{d}</p></button>)}</div>
-      <div className="mt-10 flex justify-end border-t border-zinc-200 pt-5"><Btn kind="danger" onClick={async () => { if (!confirm("Delete this whole book and all its chapters?")) return; await api(`/api/admin/books/${book.id}`, "DELETE"); window.location.href = "/admin/books"; }}><Trash2 />Delete book</Btn></div>
+      <div className="grid gap-3 sm:grid-cols-2">{LAYOUTS.map(([k, l, d]) => <button key={k} onClick={() => set("layout", k)} className={cn("rounded-xl border p-4 text-left transition", b.layout === k ? "border-[#853500] bg-[#fdf6f0] ring-1 ring-[#853500]" : "border-zinc-200 hover:bg-zinc-50")}><LayoutSketch k={k} /><p className="mt-3 font-medium">{l}</p><p className="text-[12.5px] text-zinc-500">{d}</p></button>)}</div>
+      <div className="mt-10 flex justify-end border-t border-zinc-200 pt-5"><Btn kind="danger" onClick={async () => { if (!(await ask("Delete this whole book and all its chapters?"))) return; await api(`/api/admin/books/${book.id}`, "DELETE"); window.location.href = "/admin/books"; }}><Trash2 />Delete book</Btn></div>
       {pic && <MediaPicker onClose={() => setPic(false)} onPick={(i) => { set("cover_url", i[0].url); setPic(false); }} />}
     </div>
   );

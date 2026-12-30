@@ -49,7 +49,7 @@ export function CreateImage() {
       </PageHeader>
       <div className="grid gap-6 lg:grid-cols-[400px_1fr]">
         <Card className="space-y-4 self-start p-4">
-          <Field label="Describe the picture" hint="Say what is in it, the style (photo, watercolour, line art), the light and colours, and where to leave space for text. Real people are not drawn here — use real photographs for them.">
+          <Field label="Describe the picture" hint="Say what is in it, the style (photo, watercolour, line art), the light and colours, and where to leave space for text. Real people are not drawn here: use real photographs for them.">
             <Textarea rows={7} value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder="A calm watercolour of a lotus pond at dawn, soft saffron light, empty sky at the top for a title, no text…" />
           </Field>
           <div>

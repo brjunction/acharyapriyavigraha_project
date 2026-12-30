@@ -8,7 +8,11 @@ import { AudioPlayer } from "@/components/player/player";
 import { Announcement } from "@/components/announcement";
 import { EditBar } from "@/components/edit-bar";
 import { FooterSwitch } from "@/components/footer-switch";
+import { JustifyText } from "@/components/justify-text";
 import { NavToggle } from "@/components/nav-toggle";
+import { getDetails } from "@/lib/site-details";
+
+export const generateMetadata = async () => ({ description: (await getDetails()).description });
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const [saved, theme, simple] = await Promise.all([getSavedMenus(), getTheme(), getSimpleCfg()]);
@@ -23,6 +27,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         <main id="main" className="flex-1">{children}</main>
         <FooterSwitch><Footer /></FooterSwitch>
       </div>
+      <JustifyText />
       <NavToggle />
       <SearchPalette />
       <AudioPlayer />

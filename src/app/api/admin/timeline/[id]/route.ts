@@ -1,3 +1,4 @@
+import { toTrash } from "@/lib/trash";
 import { sql } from "@/lib/db";
 import { guard, json, fail } from "@/lib/api";
 import { revalidatePath } from "next/cache";
@@ -16,4 +17,4 @@ export async function PATCH(req: Request, { params }: C) {
   vals.push(eventSearch(all)); sets.push(`search = $${vals.length}`); vals.push(id);
   await sql.query(`update life_events set ${sets.join(", ")}, updated_at = now() where id = $${vals.length}`, vals); revalidatePath("/gurudeva/timeline"); return json({ ok: true });
 }
-export async function DELETE(_: Request, { params }: C) { const g = await guard("editor"); if ("res" in g) return g.res; const { id } = await params; await sql`delete from life_events where id = ${id}`; revalidatePath("/gurudeva/timeline"); return json({ ok: true }); }
+export async function DELETE(_: Request, { params }: C) { const g = await guard("editor"); if ("res" in g) return g.res; const { id } = await params; await toTrash("life_events", [id], g.user.id); await sql`delete from life_events where id = ${id}`; revalidatePath("/gurudeva/timeline"); return json({ ok: true }); }

@@ -5,8 +5,8 @@ import { keepSource } from "@/lib/content/book-source";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Upload, ArrowLeft, Trash2, ArrowUp, ArrowDown, ChevronLeft, ChevronRight, Scissors, Undo2, Sparkles } from "lucide-react";
-import { Btn, Badge, Card, Field, Input, Select, PageHeader, api, toast, cn } from "../ui";
 import { PublicationSelect } from "./publications";
+import { Btn, Badge, Card, Field, Input, Select, PageHeader, api, toast, cn, ask } from "../ui";
 import type { Chapter, Fetched, Para } from "@/lib/fetcher/types";
 import { plain } from "@/lib/fetcher/types";
 import { openFile, kindOf, pagePicture, type Opened } from "@/lib/fetcher";
@@ -74,11 +74,11 @@ export function BookImport() {
     try { const cover = await coverUrl(opened); const arts = chapters.filter((c) => c.paras.length).map((c) => ({ title: c.title, author: meta.author || null, blocks: chapterBlocks(c) }));
       const r = await api<{ articles: number }>("/api/admin/books/import", "POST", { op: "issue", magazine_id: mag.magazine_id, issue: { number: mag.number || null, title: mag.number ? null : meta.title, date: mag.date || null, cover, status: meta.status }, articles: arts });
       patch(it.id, { state: "saved", msg: `Magazine issue · ${r.articles} articles` }); toast(`Saved as an issue with ${r.articles} articles. See Studio → Magazines.`); setCur(null); setOpened(null); } catch (e: any) { toast(e.message, true); } setBusy(""); };
-  const save = async () => { if (mag.as === "issue") return saveIssue(); const it = items.find((x) => x.id === cur); if (!it || !opened) return; if (into && !confirm("This replaces every chapter of the existing book with what is shown here. Continue?")) return; setBusy("Saving…");
+  const save = async () => { if (mag.as === "issue") return saveIssue(); const it = items.find((x) => x.id === cur); if (!it || !opened) return; if (into && !(await ask("This replaces every chapter of the existing book with what is shown here. Continue?"))) return; setBusy("Saving…");
     try { const id = await saveBook(meta, chapters, opened, into); await keepOriginal(id, it); patch(it.id, { state: "saved", bookId: id, msg: `${chapters.length} chapters` }); toast("Saved. Open it under Books to fine-tune."); setCur(null); setOpened(null); } catch (e: any) { toast(e.message, true); } setBusy(""); };
   const saveAll = async () => { const n = items.filter((x) => x.state === "waiting").length; const pub = defs.status === "published";
     if (defs.as === "issue" && !defs.magazine_id) return toast("Choose the magazine first.", true);
-    if (!confirm(`Save all ${n} files ${defs.as === "issue" ? "as separate magazine issues" : "as books"}${pub ? " and publish them at once" : " as drafts"}, without checking each one? You can correct them afterwards.`)) return; stop.current = false;
+    if (!(await ask(`Save all ${n} files ${defs.as === "issue" ? "as separate magazine issues" : "as books"}${pub ? " and publish them at once" : " as drafts"}, without checking each one? You can correct them afterwards.`))) return; stop.current = false;
     for (const it of items) { if (stop.current) break; if (it.state !== "waiting") continue; patch(it.id, { state: "working", msg: "Reading…" });
       try { const o = await openFile(it.bytes, it.name); if (o.book.source.kind === "pdf-scan") { patch(it.id, { state: "failed", msg: "Scanned pages: open it and use “Read the pages with AI”." }); continue; } patch(it.id, { msg: "Saving…" });
         if (defs.as === "issue") { const num = /(?:issue|no\.?|number|#|bindu)\s*[-_ ]?(\d{1,4})/i.exec(`${it.name} ${o.book.title}`)?.[1] || /(\d{1,4})(?!.*\d)/.exec(it.name.replace(/\.[a-z]+$/i, ""))?.[1] || ""; const cover = await coverUrl(o);
@@ -86,7 +86,7 @@ export function BookImport() {
           o.pdf?.doc?.destroy?.(); patch(it.id, { state: "saved", msg: `${num ? `Issue ${num}` : o.book.title} · ${r.articles} articles` }); continue; }
         const id = await saveBook(metaFor(it, o.book), o.book.chapters, o); await keepOriginal(id, it); o.pdf?.doc?.destroy?.(); patch(it.id, { state: "saved", bookId: id, msg: `${o.book.chapters.length} chapters` }); }
       catch (e: any) { patch(it.id, { state: "failed", msg: String(e.message).slice(0, 140) }); } } };
-  const ocr = async () => { if (!opened?.pdf) return; const total = opened.pdf.doc.numPages; if (!confirm(`Read all ${total} pages with the AI set in Settings? Each page is one AI request, so this uses your AI key's quota and takes some minutes.`)) return; stop.current = false; const pages: Para[][] = []; let done = 0, next = 1, failed = 0;
+  const ocr = async () => { if (!opened?.pdf) return; const total = opened.pdf.doc.numPages; if (!(await ask(`Read all ${total} pages with the AI set in Settings? Each page is one AI request, so this uses your AI key's quota and takes some minutes.`))) return; stop.current = false; const pages: Para[][] = []; let done = 0, next = 1, failed = 0;
     const worker = async () => { while (next <= total && !stop.current) { const n = next++; try { const image = await pagePicture(opened.pdf!.doc, n, 1500, 0.8); const r = await api<{ text: string }>("/api/admin/books/ocr", "POST", { image, page: n }); pages[n] = mdToParas(r.text, n); } catch (e: any) { failed++; pages[n] = []; if (failed === 1) toast(e.message, true); if (failed > 5) stop.current = true; } setBusy(`Reading page ${++done} of ${total} with AI… (press Stop to end)`); } };
     setBusy("Starting…"); await Promise.all([worker(), worker(), worker()]); change(parasToChapters(pages.flat().filter(Boolean))); setSel(0); setBusy(""); toast(failed ? `${failed} pages could not be read.` : "All pages read. Please check the contents list."); };
 
@@ -139,7 +139,7 @@ export function BookImport() {
 
   return (
     <div>
-      <PageHeader icon={Upload} title={defs.as === "issue" ? "Import magazine issues" : "Import books"} description="Give EPUB or Word (.docx) files, or a ZIP of many — these come in best. Each is read here with its contents list, formatting and diacritics; you check it, then save it as a book or a magazine issue. Text PDFs can be tried too; scanned PDFs need Gemini or AI reading first."><Link href="/admin/books" className="text-[13px] text-zinc-500 hover:text-zinc-900">Back to Books</Link></PageHeader>
+      <PageHeader icon={Upload} title={defs.as === "issue" ? "Import magazine issues" : "Import books"} description="Give EPUB or Word (.docx) files, or a ZIP of many: these come in best. Each is read here with its contents list, formatting and diacritics; you check it, then save it as a book or a magazine issue. Text PDFs can be tried too; scanned PDFs need Gemini or AI reading first."><Link href="/admin/books" className="text-[13px] text-zinc-500 hover:text-zinc-900">Back to Books</Link></PageHeader>
       {into && <p className="mb-3 rounded-md bg-amber-50 px-3 py-2 text-[13px] text-amber-900">You are replacing the chapters of an existing book. Give the new file, check it, then save.</p>}
       <Card className="mb-4 grid gap-3 p-4 sm:grid-cols-3">
         <Field label="Each file is"><Select value={defs.as} onChange={(e) => setDefs({ ...defs, as: e.target.value })}><option value="book">A book</option><option value="issue">One issue of a magazine</option></Select></Field>
