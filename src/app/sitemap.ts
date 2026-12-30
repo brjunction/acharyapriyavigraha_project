@@ -5,7 +5,7 @@ import { SITE } from "@/lib/cms/render";
 import { ROUTES } from "@/components/cms/collection";
 export const revalidate = 3600;
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const base: MetadataRoute.Sitemap = ["", "/gurudeva", "/teachings", "/resources", "/about", "/translations", "/thank-list"].map((p) => ({ url: SITE + p, changeFrequency: "weekly", priority: p ? 0.7 : 1 }));
+  const base: MetadataRoute.Sitemap = ["", "/gurudeva", "/teachings", "/resources", "/about", "/translations", "/thank-list", "/about/mission", "/about/support", "/about/suggest-correction", "/about/subscribe", "/about/privacy"].map((p) => ({ url: SITE + p, changeFrequency: "weekly", priority: p ? 0.7 : 1 }));
   if (!hasDb()) return base;
   try {
     const pages = await sql`select path, updated_at from pages where status='published' and coalesce((seo->>'noindex')::boolean,false) = false`;

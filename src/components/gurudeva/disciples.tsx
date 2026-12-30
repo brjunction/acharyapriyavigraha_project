@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { Credit } from "./credit";
+import { GuruMaharajaCard } from "@/components/about/guru-maharaja-card";
 
 export type Person = { slug: string; name: string; line: string; country: string; cover: string | null; departed: boolean; left: string; pos: number; sannyasi: boolean };
 const fold = (s: string) => s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -42,7 +43,7 @@ export function Disciples({ people }: { people: Person[] }) {
         <label className="relative mt-6 block max-w-md"><Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-ink-3" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a name, service or country" aria-label="Find a disciple" className="h-11 w-full rounded-full border border-[#e0cfae] bg-white pl-11 pr-4 text-[14px] outline-none focus:border-saffron" /></label>
       </div></div>
       <main className="mx-auto max-w-[1180px] px-4 pb-20 sm:px-6">
-        {photos.length > 0 && !q && tab === "all" && <div className="flex flex-wrap gap-5 pt-10">{photos.map((p) => (
+        {photos.length > 0 && !q && tab === "all" && <div className="flex flex-wrap gap-5 pt-10">{photos.map((p) => p.slug === "hh-haladhara-swami-maharaja" ? <GuruMaharajaCard key={p.slug} /> : (
           <Link key={p.slug} href={`/gurudeva/disciples/${p.slug}`} className="group flex max-w-[520px] items-center gap-5 rounded-2xl border border-line p-4 pr-7 transition hover:border-line-strong hover:shadow-[0_18px_36px_-28px_rgba(60,25,5,.5)]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={p.cover!} alt="" className="size-24 shrink-0 rounded-xl object-cover object-top" />

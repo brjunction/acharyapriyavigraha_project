@@ -13,6 +13,8 @@ export default {
       { source: "/webfolio/:path((?!sw\\.js|manifest\\.webmanifest|icon-).+)", destination: "/teachings", permanent: false },
       // The Windows app page offered only the WebFolio.
       { source: "/resources/windows-app", destination: "/resources", permanent: false },
+      // everyone who serves the archive is on the Thank List
+      { source: "/about/team", destination: "/thank-list", permanent: false },
       { source: "/gaudiya", destination: "/teachings/books", permanent: true },
       { source: "/gaudiya/:path*", destination: "/teachings/books", permanent: true },
       { source: "/gurudeva/guru-parampara/:path+", destination: "/gurudeva/guru-parampara", permanent: false },
