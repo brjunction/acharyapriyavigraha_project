@@ -24,12 +24,12 @@ export async function wordsFor(month: number, day: number): Promise<Words[]> {
   const n = Math.floor((Date.UTC(2024, month - 1, day) - Date.UTC(2024, 0, 1)) / 864e5);
   let own: Words[] = [], pool: Words[] = [];
   if (hasDb()) try {
-    const rows = (await sql`select e.kind, e.slug, e.text, e.source, to_char(e.date, 'FMDD FMMonth YYYY') as d, a.title as lecture, a.code,
+    const rows = (await sql`select e.kind, e.slug, e.text, e.source, to_char(e.date, 'FMDD FMMonth YYYY') as d, a.title as lecture, a.code, to_jsonb(e)->>'source_url' as url,
         (extract(month from e.date) = ${month} and extract(day from e.date) = ${day}) or e.day_of_year = ${n + 1} as own
       from excerpts e left join audios a on a.id = e.audio_id
       where e.status = 'published' and e.kind in ('quote', 'nectar', 'desire') and e.text <> '' and char_length(e.text) < 420 and coalesce(e.source, a.title) is not null
       order by e.created_at, e.id limit 2000`) as any[];
-    const to = (r: any): Words => ({ text: r.text, source: r.source || r.lecture, note: r.d || "", href: r.code ? `/audios/${r.code}` : null });
+    const to = (r: any): Words => ({ text: r.text, source: r.source || r.lecture, note: r.d || "", href: r.url || (r.code ? `/audios/${r.code}` : null) });
     own = rows.filter((r) => r.own).map(to); pool = rows.filter((r) => !r.own).map(to);
   } catch { /* the ready quotations below are enough */ }
   const rest = pool.length >= 3 ? pool : [...pool, ...SEED_WORDS];

@@ -1,6 +1,7 @@
 /* The Tattva indexes (verses, years, places, people, A–Z): calm lists made to grow, with real counts only. */
 import Link from "next/link";
 import { ScrollText, CalendarRange, MapPin, Users2, ArrowDownAZ, BookA, ChevronRight } from "lucide-react";
+import css from "./tattva.module.css";
 import { LectureRow } from "@/components/lecture";
 import { toLecture } from "@/lib/cms/library";
 import { fmtDate } from "@/lib/data";
@@ -18,10 +19,10 @@ const plural = (n: number, w: string) => `${n.toLocaleString()} ${w}${n === 1 ? 
 const ytThumb = (id: string) => `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
 
 export function IndexNav({ at }: { at: string }) {
-  return <nav aria-label="Indexes" className="-mx-1 mb-6 flex gap-1 overflow-x-auto pb-1 [scrollbar-width:none]">{INDEXES.map(([k, l, , I]) => <Link key={k} href={`/tattva/index/${k}`} aria-current={at === k ? "page" : undefined} className={`flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[12.5px] transition ${at === k ? "bg-ink text-white" : "border border-line text-ink-2 hover:border-ink-3 hover:text-ink"}`}><I size={13} />{l}</Link>)}</nav>;
+  return <nav aria-label="Indexes" className={`${css.tabs} mb-8 border-b border-[#efe4d5]`}>{INDEXES.map(([k, l]) => <Link key={k} href={`/tattva/index/${k}`} aria-current={at === k ? "page" : undefined}>{l}</Link>)}</nav>;
 }
 function Head({ title, intro, stats }: { title: string; intro: string; stats?: string[] }) {
-  return <header className="mb-6"><p className="text-[11.5px] font-semibold uppercase tracking-[0.14em] text-saffron">Tattva · Index</p><h1 className="mt-1 text-[24px] leading-tight text-ink sm:text-[28px]">{title}</h1><p className="mt-1.5 max-w-2xl text-[14px] leading-relaxed text-ink-2">{intro}</p>{stats && stats.filter(Boolean).length > 0 && <p className="mt-2 text-[12.5px] text-ink-3">{stats.filter(Boolean).join(" · ")}</p>}</header>;
+  return <header className="mb-6"><h1 className="text-[25px] font-semibold leading-tight tracking-[-0.02em] text-ink sm:text-[30px]">{title}</h1><p className="mt-1.5 max-w-2xl text-[14px] leading-relaxed text-ink-2">{intro}</p>{stats && stats.filter(Boolean).length > 0 && <p className="mt-2 text-[12.5px] text-ink-3">{stats.filter(Boolean).join(" · ")}</p>}</header>;
 }
 function Empty({ text }: { text: string }) { return <p className="rounded-xl border border-dashed border-line px-6 py-12 text-center text-[13.5px] leading-relaxed text-ink-3">{text}</p>; }
 function Block({ title, n, children }: { title: string; n?: number; children: React.ReactNode }) {
@@ -175,8 +176,8 @@ export async function AZIndex({ k, l }: { k?: string; l?: string }) {
       <IndexNav at="a-z" />
       <Head title="A–Z" intro="Everything in the archive, alphabetically: topics, books, lectures, videos, articles, magazines, life moments and documents." stats={[plural(all.length, "entry")]} />
       {!all.length ? <Empty text="Entries appear here as content is published." /> : <>
-        <div className="mb-3 flex flex-wrap gap-1.5"><Link href={href({ k: null, l: null })} className={`rounded-full px-3 py-1 text-[12.5px] ${!k ? "bg-ink text-white" : "border border-line text-ink-2 hover:border-ink-3"}`}>Everything <span className="opacity-60">{all.length}</span></Link>{kinds.map((x) => <Link key={x} href={href({ k: x, l: null })} className={`rounded-full px-3 py-1 text-[12.5px] ${k === x ? "bg-ink text-white" : "border border-line text-ink-2 hover:border-ink-3"}`}>{x}s <span className="opacity-60">{all.filter((y) => y.kind === x).length}</span></Link>)}</div>
-        <div className="sticky top-[52px] z-10 -mx-1 flex flex-wrap gap-0.5 bg-white/95 px-1 py-2 backdrop-blur sm:top-[58px]">{"#ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map((x) => letters.includes(x) ? <Link key={x} href={href({ l: x })} className={`flex size-7 items-center justify-center rounded text-[12.5px] ${x === L ? "bg-ink font-semibold text-white" : "text-ink-2 hover:bg-band"}`}>{x}</Link> : <span key={x} className="flex size-7 items-center justify-center text-[12.5px] text-ink-3/40">{x}</span>)}</div>
+        <div className="mb-3 flex flex-wrap gap-1.5"><Link href={href({ k: null, l: null })} className={`rounded-full px-3 py-1 text-[12.5px] ${!k ? "bg-saffron text-white" : "border border-line text-ink-2 hover:border-ink-3"}`}>Everything <span className="opacity-60">{all.length}</span></Link>{kinds.map((x) => <Link key={x} href={href({ k: x, l: null })} className={`rounded-full px-3 py-1 text-[12.5px] ${k === x ? "bg-saffron text-white" : "border border-line text-ink-2 hover:border-ink-3"}`}>{x}s <span className="opacity-60">{all.filter((y) => y.kind === x).length}</span></Link>)}</div>
+        <div className="sticky top-[52px] z-10 -mx-1 flex flex-wrap gap-0.5 bg-white/95 px-1 py-2 backdrop-blur sm:top-[58px]">{"#ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map((x) => letters.includes(x) ? <Link key={x} href={href({ l: x })} className={`flex size-7 items-center justify-center rounded text-[12.5px] ${x === L ? "bg-saffron font-semibold text-white" : "text-ink-2 hover:bg-band"}`}>{x}</Link> : <span key={x} className="flex size-7 items-center justify-center text-[12.5px] text-ink-3/40">{x}</span>)}</div>
         <ul className="mt-3 divide-y divide-line rounded-lg border border-line">{shown.map((x) => <li key={x.kind + x.href}><Link href={x.href} className="flex items-baseline gap-3 px-4 py-2.5 hover:bg-band/50"><span className="w-20 shrink-0 text-[11px] font-medium uppercase tracking-wide text-ink-3">{x.kind}</span><span className="min-w-0 flex-1 truncate text-[13.5px] text-ink">{x.title}</span>{x.sub && <span className="hidden shrink-0 text-[12px] text-ink-3 sm:inline">{x.sub}</span>}</Link></li>)}</ul>
       </>}
     </>);

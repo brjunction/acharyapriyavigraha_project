@@ -30,7 +30,7 @@ export function LectureRow({ l, index }: { l: Lecture; index?: number }) {
       <div className="min-w-0 flex-1">
         <Link href={l.href || `/teachings/audio/${l.slug}`} className="line-clamp-2 block text-[14px] font-medium leading-snug text-ink transition-colors group-hover:text-saffron sm:truncate">{l.title}</Link>
         <p className="mt-0.5 line-clamp-2 text-[12px] text-ink-3 sm:truncate">
-          {fmtDate(l.date)} <span className="mx-1 text-line-strong">/</span> {l.place}, {l.country} <span className="mx-1 text-line-strong">/</span> {l.type}
+          {fmtDate(l.date)} {(l.place || l.country) && <><span className="mx-1 text-line-strong">/</span> {[l.place, l.country].filter(Boolean).join(", ")} </>}<span className="mx-1 text-line-strong">/</span> {l.type}
           {l.scripture && <> <span className="mx-1 text-line-strong">/</span> <span className="text-saffron">{l.scripture}</span></>}
         </p>
       </div>
