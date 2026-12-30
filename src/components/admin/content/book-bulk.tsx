@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Trash2, X, Pencil, Eye, EyeOff, Check } from "lucide-react";
 import { LAYOUTS } from "@/lib/content/book-layouts";
 import { Btn, Field, Input, Select, Modal, api, toast, cn } from "../ui";
+import { PublicationSelect } from "./publications";
 
 export type BulkOpt = { shelves?: string[] };
 
@@ -56,7 +57,7 @@ function BulkEdit({ n, opt, library, onClose, onSave }: { n: number; opt: BulkOp
   const text = (ph = "") => (v: string, on: (v: string) => void) => <Input value={v} placeholder={ph} onChange={(e) => on(e.target.value)} />;
   const defs: Def[] = [
     { k: "author", label: "Author", input: text("e.g. Śrī Śrīmad Gour Govinda Swāmī Gurudeva") },
-    { k: "publisher", label: "Publication", hint: "Used by the “Publication” filter on the Books page.", input: text("e.g. Gopal Jiu Publications") },
+    { k: "publisher", label: "Publication", hint: "Used by the “Publication” filter on the Books page.", input: (v, on) => <PublicationSelect value={v} onChange={on} /> },
     { k: "year", label: "Year", input: text("e.g. 1996") },
     { k: "language", label: "Language", input: (v, on) => <Select value={v} onChange={(e) => on(e.target.value)}><option value="">Choose…</option>{[["en", "English"], ["hi", "Hindi"], ["or", "Odia"], ["bn", "Bengali"], ["sa", "Sanskrit"], ["ru", "Russian"], ["es", "Spanish"], ["pt", "Portuguese"], ["de", "German"], ["fr", "French"], ["it", "Italian"], ["zh", "Chinese"]].map(([c, l]) => <option key={c} value={c}>{l}</option>)}</Select> },
     { k: "layout", label: "Reading layout", input: (v, on) => <Select value={v} onChange={(e) => on(e.target.value)}><option value="">Choose…</option>{LAYOUTS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</Select> },

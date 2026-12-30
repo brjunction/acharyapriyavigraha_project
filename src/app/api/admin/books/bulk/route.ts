@@ -1,5 +1,6 @@
 import { sql } from "@/lib/db";
 import { guard, json, fail } from "@/lib/api";
+import { isPublication } from "@/lib/content/publications";
 import { revalidatePath } from "next/cache";
 
 /* Many books at once.
@@ -38,6 +39,7 @@ export async function POST(req: Request) {
       if (v.length > rule.max) return fail(`“${k}” is too long.`);
       if (!v && rule.required) return fail(`“${k}” cannot be empty.`);
       if (v && rule.values && !rule.values.includes(v)) return fail(`“${v}” is not a choice for “${k}”.`);
+      if (k === "publisher" && !(await isPublication(v))) return fail("Choose the publication from the list, or add it there first.");
       vals[k] = v || null;
     }
     const has = (k: string) => k in vals;

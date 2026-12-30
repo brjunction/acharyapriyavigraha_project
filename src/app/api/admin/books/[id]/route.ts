@@ -1,6 +1,7 @@
 import { sql } from "@/lib/db";
 import { guard, json, fail } from "@/lib/api";
 import { slugify } from "@/lib/content/text";
+import { isPublication } from "@/lib/content/publications";
 import { revalidatePath } from "next/cache";
 
 const COLS = ["title", "subtitle", "author", "category", "cover_url", "icon", "description", "layout", "publisher", "year", "language", "position", "status"];
@@ -12,6 +13,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
 }
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const g = await guard("editor"); if ("res" in g) return g.res; const { id } = await params; const b = await req.json();
+  if (!(await isPublication(b.publisher))) return fail("Choose the publication from the list, or add it there first.");
   const sets: string[] = []; const vals: any[] = [];
   for (const k of COLS) if (k in b) { vals.push(k === "position" ? Number(b[k]) || 0 : b[k] === "" ? null : b[k]); sets.push(`${k} = $${vals.length}`); }
   if (b.slug) { vals.push(slugify(b.slug)); sets.push(`slug = $${vals.length}`); }

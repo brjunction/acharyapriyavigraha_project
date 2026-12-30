@@ -7,9 +7,12 @@ import { Search, X, BookOpen, Languages, LayoutGrid, List as ListIcon, ChevronDo
 import { BookFace } from "./book-face";
 import { OpenBook } from "./open-link";
 import { pic } from "@/lib/pic";
+import { pctOf } from "@/lib/reader-pref";
 import { langName, langNative } from "@/lib/content/book-langs";
 
-export type LibBook = { slug: string; title: string; subtitle: string | null; author: string | null; category: string | null; cover_url: string | null; language: string; description: string | null; chapters: number; work?: string | null; size?: string | null; publisher?: string | null; words?: number; inside?: { id: string; title: string }[] | null };
+export type LibBook = { slug: string; title: string; subtitle: string | null; author: string | null; category: string | null; cover_url: string | null; language: string; description: string | null; chapters: number; work?: string | null; size?: string | null; publisher?: string | null; words?: number; first?: string | null; inside?: { id: string; title: string; way?: string[] }[] | null };
+const start = (b: LibBook) => (b.first ? `/books/${b.slug}/${b.first}` : `/books/${b.slug}`);
+const wayTo = (b: LibBook, w?: string[]) => (w?.length ? `/books/${b.slug}/${w[0]}${w.length > 1 ? `#s-${w[w.length - 1]}` : ""}` : start(b));
 const time = (w: number) => { const m = Math.max(1, Math.round(w / 220)); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 >= 5 ? ` ${Math.round((m % 60) / 5) * 5} min` : ""}`; };
 const facts = (b: LibBook) => [b.chapters ? `${b.chapters} ${b.chapters === 1 ? "chapter" : "chapters"}` : null, b.words ? time(b.words) : null].filter(Boolean).join(" · ");
 const pubOf = (b: LibBook) => (b.publisher || "").trim();
@@ -23,7 +26,7 @@ const shelfOf = (b: LibBook) => b.category || "Books";
 export function BookLibrary({ books, shelves: meta, title = "Books", intro = "Choose a book and it opens like a book, over the whole screen.", shelfWord = "All books", today }: { today?: string; books: LibBook[]; shelves: Shelf[]; title?: string; intro?: string; shelfWord?: string }) {
   const sp = useSearchParams(); const router = useRouter();
   const [q, setQ] = useState(""); const shelf = sp.get("shelf") || ""; const [lang, setLang] = useState(""); const [view, setView] = useState<"grid" | "list">("grid"); const [pub, setPub] = useState(""); const [len, setLen] = useState("");
-  const [recent, setRecent] = useState<{ slug: string; href: string; title: string; book: string; cover: string | null; index: number; total: number }[]>([]);
+  const [recent, setRecent] = useState<{ slug: string; href: string; title: string; book: string; cover: string | null; index: number; total: number; pct?: number }[]>([]);
   useEffect(() => { try { setLang(localStorage.getItem("tj_book_lang") || ""); setView((localStorage.getItem("tj_book_view") as any) || "grid"); setRecent(JSON.parse(localStorage.getItem("tj_last_books") || "[]").slice(0, 4)); } catch {} }, []);
   const pickLang = (l: string) => { setLang(l); try { localStorage.setItem("tj_book_lang", l); } catch {} };
   const pickView = (v: "grid" | "list") => { setView(v); try { localStorage.setItem("tj_book_view", v); } catch {} };
@@ -76,7 +79,7 @@ export function BookLibrary({ books, shelves: meta, title = "Books", intro = "Ch
             {(groups.length > 1 || g !== "Books") && <div className="mb-7 flex items-baseline gap-2.5 border-b border-line pb-2"><span className="size-2.5 translate-y-[-1px] rounded-full" style={{ background: color(g) || "#c8c8c8" }} /><h2 className="text-[15px] font-semibold text-ink">{g}</h2><span className="text-[12px] text-ink-3">{xs.length}</span>{meta.find((m) => m.name === g)?.description && <span className="hidden truncate text-[12.5px] text-ink-3 sm:inline">— {meta.find((m) => m.name === g)?.description}</span>}</div>}
             {view === "grid" ? <div className={`grid ${GRIDS[meta.find((m) => m.name === g)?.size || "small"] || GRIDS.small}`}>{xs.map(({ main: b, all }) => (
               <div key={b.slug} className="group flex flex-col">
-                {b.words ? <OpenBook slug={b.slug} href={`/books/${b.slug}`} label={`Read ${b.title}`} className="relative block">
+                {b.words ? <OpenBook slug={b.slug} href={start(b)} cover={b.cover_url} label={`Read ${b.title}`} className="relative block">
                     <BookFace src={b.cover_url} title={b.title} sizes="(min-width:1024px) 210px, 44vw" lift />
                     <span className="pointer-events-none absolute bottom-3 left-1/2 flex h-9 -translate-x-1/2 translate-y-1 items-center gap-1.5 rounded-full bg-white/95 px-4 text-[13px] font-medium text-ink opacity-0 shadow-[0_6px_20px_-6px_rgba(40,24,8,.5)] backdrop-blur transition duration-300 group-hover:translate-y-0 group-hover:opacity-100 max-md:hidden"><BookOpen size={14} />Read</span>
                   </OpenBook> : <Link href={`/books/${b.slug}`} className="block"><BookFace src={b.cover_url} title={b.title} sizes="210px" /></Link>}
@@ -89,7 +92,7 @@ export function BookLibrary({ books, shelves: meta, title = "Books", intro = "Ch
               <div key={b.slug} className="group flex items-center gap-5 px-1 py-4">
                 <Link href={`/books/${b.slug}`} className="block w-[60px] shrink-0"><BookFace src={b.cover_url} title={b.title} sizes="60px" /></Link>
                 <div className="min-w-0 flex-1"><Link href={`/books/${b.slug}`} className="text-[14px] font-medium text-ink hover:underline">{b.title}</Link>{b.description && <p className="mt-0.5 line-clamp-1 text-[12.5px] text-ink-3">{b.description}</p>}<p className="mt-1 text-[11.5px] text-ink-3">{[b.author, facts(b)].filter(Boolean).join(" · ")}</p></div>
-                {!!b.words && <OpenBook slug={b.slug} href={`/books/${b.slug}`} className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-line-strong px-4 text-[13px] font-medium text-ink transition hover:bg-band"><BookOpen size={14} />Read</OpenBook>}
+                {!!b.words && <OpenBook slug={b.slug} href={start(b)} cover={b.cover_url} className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-line-strong px-4 text-[13px] font-medium text-ink transition hover:bg-band"><BookOpen size={14} />Read</OpenBook>}
                 <div className="order-first hidden shrink-0 gap-1 sm:order-none sm:flex">{all.length > 1 && all.map((x) => <Link key={x.slug} href={`/books/${x.slug}`} className={`rounded px-2 py-0.5 text-[11.5px] ${x.slug === b.slug ? "bg-ink text-white" : "bg-band text-ink-2"}`}>{langNative(x.language)}</Link>)}</div>
               </div>))}</div>}
           </section>))}
@@ -99,13 +102,13 @@ export function BookLibrary({ books, shelves: meta, title = "Books", intro = "Ch
 }
 
 /** The book on the table: the one being read, or a different one each day, with a way into any of its chapters. */
-function Feature({ b, last }: { b: LibBook; last: { slug: string; title: string; index: number; total: number } | null }) {
-  const going = last?.slug === b.slug ? last : null; const pc = going ? Math.max(1, Math.round(((going.index + 1) / going.total) * 100)) : 0; const inside = (b.inside || []).slice(0, 7); const more = b.chapters - inside.length;
+function Feature({ b, last }: { b: LibBook; last: { slug: string; title: string; index: number; total: number; pct?: number } | null }) {
+  const going = last?.slug === b.slug ? last : null; const pc = going ? pctOf(going) : 0; const inside = (b.inside || []).slice(0, 7); const more = b.chapters - inside.length;
   return (
     <section aria-label={going ? "Continue reading" : "From the shelf today"} className="relative mb-2 mt-7 overflow-hidden rounded-2xl bg-[#faf6ef]">
       {b.cover_url && /* eslint-disable-next-line @next/next/no-img-element */ <img aria-hidden src={pic(b.cover_url, 160)} alt="" className="pointer-events-none absolute -left-[6%] top-1/2 h-[190%] w-[56%] -translate-y-1/2 object-cover opacity-[0.2] blur-[60px]" />}
       <div className="relative grid items-center gap-x-12 gap-y-8 px-6 py-8 sm:px-10 md:grid-cols-[210px_minmax(0,1fr)] lg:grid-cols-[230px_minmax(0,1fr)_minmax(0,340px)] lg:px-14 lg:py-11">
-        <OpenBook slug={b.slug} href={`/books/${b.slug}`} label={`Read ${b.title}`} className="group mx-auto block w-[170px] md:w-full"><BookFace src={b.cover_url} title={b.title} sizes="230px" lift eager /></OpenBook>
+        <OpenBook slug={b.slug} href={start(b)} cover={b.cover_url} label={`Read ${b.title}`} className="group mx-auto block w-[170px] md:w-full"><BookFace src={b.cover_url} title={b.title} sizes="230px" lift eager /></OpenBook>
         <div className="min-w-0 max-md:text-center">
           <p className="text-[12.5px] font-medium text-saffron">{going ? "Continue reading" : "From the shelf today"}</p>
           <h2 className="mt-2 text-[24px] font-semibold leading-[1.18] tracking-[-0.015em] text-ink [text-wrap:balance] sm:text-[28px]">{b.title.trim()}</h2>
@@ -113,13 +116,13 @@ function Feature({ b, last }: { b: LibBook; last: { slug: string; title: string;
           <p className="mt-1 text-[12.5px] text-ink-3">{facts(b)}</p>
           {going && <div className="mt-5 max-w-[320px] max-md:mx-auto"><p className="truncate text-[13px] text-ink">{going.title}</p><span className="mt-2 flex items-center gap-3"><span className="block h-[3px] flex-1 overflow-hidden rounded-full bg-[#e9dfcf]"><span className="block h-full rounded-full bg-saffron" style={{ width: `${pc}%` }} /></span><span className="text-[12px] tabular-nums text-ink-3">{pc}%</span></span></div>}
           <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 max-md:justify-center">
-            <OpenBook slug={b.slug} href={`/books/${b.slug}`} className="inline-flex h-11 items-center gap-2 rounded-full bg-saffron px-6 text-[14px] font-medium text-white transition hover:bg-saffron-deep"><BookOpen size={16} />{going ? "Continue" : "Open the book"}</OpenBook>
+            <OpenBook slug={b.slug} href={start(b)} cover={b.cover_url} className="inline-flex h-11 items-center gap-2 rounded-full bg-saffron px-6 text-[14px] font-medium text-white transition hover:bg-saffron-deep"><BookOpen size={16} />{going ? "Continue" : "Open the book"}</OpenBook>
             <Link href={`/books/${b.slug}`} className="text-[13.5px] font-medium text-ink-2 underline-offset-4 hover:text-ink hover:underline">About this book</Link>
           </div>
         </div>
         {inside.length > 1 && <div className="hidden min-w-0 border-l border-[#e7dccb] pl-9 lg:block">
           <p className="text-[12.5px] font-medium text-ink-3">In this book</p>
-          <ol className="mt-2">{inside.map((c, i) => <li key={c.id}><OpenBook slug={b.slug} chapter={c.id} href={`/books/${b.slug}`} className="group/c flex items-baseline gap-3 py-[7px] text-[13.5px] leading-snug text-ink-2 hover:text-ink"><span className="w-4 shrink-0 text-right text-[12px] tabular-nums text-ink-3">{i + 1}</span><span className="line-clamp-1 underline-offset-2 group-hover/c:underline">{c.title}</span></OpenBook></li>)}</ol>
+          <ol className="mt-2">{inside.map((c, i) => <li key={c.id}><OpenBook slug={b.slug} chapter={c.id} href={wayTo(b, c.way)} cover={b.cover_url} className="group/c flex items-baseline gap-3 py-[7px] text-[13.5px] leading-snug text-ink-2 hover:text-ink"><span className="w-4 shrink-0 text-right text-[12px] tabular-nums text-ink-3">{i + 1}</span><span className="line-clamp-1 underline-offset-2 group-hover/c:underline">{c.title}</span></OpenBook></li>)}</ol>
           {more > 0 && <Link href={`/books/${b.slug}`} className="ml-7 mt-1.5 inline-block text-[12.5px] text-ink-3 underline-offset-2 hover:text-ink hover:underline">and {more} more</Link>}
         </div>}
       </div>

@@ -10,6 +10,7 @@ import { BOOK_LANGS, langName } from "@/lib/content/book-langs";
 import { AiAssist } from "../ai-assist";
 import { Btn, Badge, Field, Input, Select, Textarea, Modal, api, toast, cn } from "../ui";
 import { MediaPicker } from "../media-picker";
+import { PublicationSelect } from "./publications";
 
 const NotionEditor = dynamic(() => import("../notion/editor"), { ssr: false, loading: () => <p className="p-6 text-zinc-500">Opening the editor…</p> });
 type N = { id: string; parent_id: string | null; kind: string; position: number; title: string; slug: string; status: string; page_mode?: string | null; has_text: boolean; has_draft?: boolean; draft_title?: string; heads?: number };
@@ -76,7 +77,6 @@ function Chapters({ bookId, order, num, depth, nodes, onOpen, onChanged }: { boo
     const want = Math.round((e.clientX - (listRef.current?.getBoundingClientRect().left || 0) - 70) / 22); const max = prev ? prev.depth + 1 : 0, min = next ? Math.max(0, next.depth - 1) : 0; setDrop({ at, depth: Math.max(min, Math.min(max, want)) }); };
   const toggle = (id: string) => setSel((s) => { const x = new Set(s); if (x.has(id)) x.delete(id); else x.add(id); return x; });
   const byId = Object.fromEntries(nodes.map((x) => [x.id, x]));
-  const insideTogether = (n: N) => { let c = n.parent_id ? byId[n.parent_id] : undefined; while (c) { if (c.page_mode === "together") return true; c = c.parent_id ? byId[c.parent_id] : undefined; } return false; };
   const setMode = async (n: N, m: string | null) => { setMenu(null); await api(`/api/admin/nodes/${n.id}`, "PATCH", { page_mode: m }).catch((e) => toast(e.message, true)); onChanged(); };
   const rename = async (n: N, t: string) => { setEdit(null); if (!t.trim() || t === (n.draft_title || n.title)) return; await api(`/api/admin/nodes/${n.id}`, "PATCH", { title: t.trim() }).catch((e) => toast(e.message, true)); onChanged(); };
   const add = async (parent: string | null, t = title) => { if (!t.trim()) return; try { const r = await api<{ id: string }>(`/api/admin/books/${bookId}/nodes`, "POST", { parent_id: parent, title: t.trim(), kind: "chapter" }); setTitle(""); if (parent) setClosed((c) => { const x = new Set(c); x.delete(parent); return x; }); onChanged(); return r.id; } catch (e: any) { toast(e.message, true); } };
@@ -122,16 +122,13 @@ function Chapters({ bookId, order, num, depth, nodes, onOpen, onChanged }: { boo
               <span className="flex shrink-0 items-center gap-1.5">
                 {n.has_draft && <span title="Changes not published yet" className="flex items-center gap-1 text-[11px] text-amber-700"><span className="size-1.5 rounded-full bg-amber-500" />Changed</span>}
                 {n.status !== "published" && <Badge>Not on website</Badge>}{!n.has_text && !kidsHere && <span className="text-[11px] text-zinc-400">empty</span>}
-                {kidsHere && n.page_mode === "together" && <span title="Its sub-sections are read on this same page" className="rounded bg-emerald-50 px-1.5 py-px text-[11px] text-emerald-800">One page</span>}
-                {insideTogether(n) && (n.page_mode === "own" ? <span title="Kept on its own page" className="rounded bg-zinc-100 px-1.5 py-px text-[11px] text-zinc-600">Own page</span> : <span title="Read on the page of the section above" className="text-[11px] text-zinc-400">on the page above</span>)}
-                {kidsHere && !n.has_text && n.page_mode !== "together" && !insideTogether(n) && <span title="No text of its own: shown in the contents as a heading, not a page" className="text-[11px] text-zinc-400">heading only</span>}
+                {n.parent_id && n.page_mode === "own" && <span title="Kept on its own page, not read together with the part above" className="rounded bg-zinc-100 px-1.5 py-px text-[11px] text-zinc-600">Own page</span>}
                 {(n.heads || 0) > 0 && <span title="Headings inside this page, shown in the contents" className="hidden text-[11px] text-zinc-400 sm:inline">{n.heads} headings</span>}
               </span>
               <span className="flex items-center opacity-0 group-hover:opacity-100"><button className={ib} title="Rename" onClick={() => setEdit(n.id)}><Pencil className="size-3.5" /></button><button className={ib} title="More" onClick={() => setMenu(menu === n.id ? null : n.id)}><MoreHorizontal className="size-4" /></button></span>
               {menu === n.id && <div className="absolute right-2 top-9 z-30 w-64 rounded-lg border border-zinc-200 bg-white p-1 shadow-lg" onMouseLeave={() => setMenu(null)}>
                 <MenuItem label="Write" on={() => onOpen(n.id)} /><MenuItem label="Rename" on={() => setEdit(n.id)} />
-                {kidsHere && (n.page_mode === "together" ? <MenuItem label="Give its sub-sections their own pages" on={() => setMode(n, null)} /> : <MenuItem label="Show its sub-sections on this one page" on={() => setMode(n, "together")} />)}
-                {insideTogether(n) && (n.page_mode === "own" ? <MenuItem label="Read it on the page above again" on={() => setMode(n, null)} /> : <MenuItem label="Keep this one on its own page" on={() => setMode(n, "own")} />)}
+                {n.parent_id && (n.page_mode === "own" ? <MenuItem label="Read it together with the part above again" on={() => setMode(n, null)} /> : <MenuItem label="Keep this one on its own page" on={() => setMode(n, "own")} />)}
                 <MenuItem label="Add a sub-chapter inside" on={async () => { const t = prompt("Title of the sub-chapter"); if (t) await add(n.id, t); }} />
                 <MenuItem label="Move in (under the one above)" on={() => indent([n.id], 1)} /><MenuItem label="Move out one level" on={() => indent([n.id], -1)} />
                 <MenuItem label="Keep inside the page above, as a heading" on={() => confirm(`“${t}” stops being its own page: its title becomes a heading inside the page above it, followed by its text. It still shows in the contents. Continue?`) && run("Joining…", { op: "merge", id: n.id }, "Joined. Publish the page above to show it.")} />
@@ -295,7 +292,7 @@ function Details({ book, onSaved }: { book: any; onSaved: () => void }) {
           <Field label="Title"><Input value={b.title} onChange={(e) => set("title", e.target.value)} /></Field>
           <Field label="Subtitle"><Input value={b.subtitle || ""} onChange={(e) => set("subtitle", e.target.value)} /></Field>
           <div className="grid gap-4 sm:grid-cols-2"><Field label="Author"><Input value={b.author || ""} onChange={(e) => set("author", e.target.value)} /></Field><Field label="Shelf" hint="Books on the same shelf are shown together"><Input value={b.category || ""} onChange={(e) => set("category", e.target.value)} placeholder="e.g. Books about Śrīla Gurudeva" /></Field></div>
-          <div className="grid gap-4 sm:grid-cols-3"><Field label="Publisher"><Input value={b.publisher || ""} onChange={(e) => set("publisher", e.target.value)} /></Field><Field label="Year"><Input value={b.year || ""} onChange={(e) => set("year", e.target.value)} /></Field><Field label="Language"><Select value={b.language} onChange={(e) => set("language", e.target.value)}>{BOOK_LANGS.map(([k, l, n]) => <option key={k} value={k}>{l}{n !== l ? ` · ${n}` : ""}</option>)}</Select></Field></div>
+          <div className="grid gap-4 sm:grid-cols-3"><Field label="Publication"><PublicationSelect value={b.publisher} onChange={(v) => set("publisher", v)} /></Field><Field label="Year"><Input value={b.year || ""} onChange={(e) => set("year", e.target.value)} /></Field><Field label="Language"><Select value={b.language} onChange={(e) => set("language", e.target.value)}>{BOOK_LANGS.map(([k, l, n]) => <option key={k} value={k}>{l}{n !== l ? ` · ${n}` : ""}</option>)}</Select></Field></div>
           <Translations book={b} set={set} />
           <Field label="About the book" hint="Shown on the book’s first page"><Textarea rows={4} value={b.description || ""} onChange={(e) => set("description", e.target.value)} /></Field>
           <Field label="How the book is shown"><div className="grid gap-2 sm:grid-cols-2">{LAYOUTS.map(([k, l, d]) => <button key={k} onClick={() => set("layout", k)} className={cn("rounded-lg border p-3 text-left", b.layout === k ? "border-zinc-900 ring-1 ring-zinc-900" : "border-zinc-200 hover:bg-zinc-50")}><p className="text-[13px] font-medium">{l}</p><p className="text-[12px] text-zinc-500">{d}</p></button>)}</div></Field>

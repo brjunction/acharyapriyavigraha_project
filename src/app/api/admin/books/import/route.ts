@@ -1,3 +1,4 @@
+import { isPublication } from "@/lib/content/publications";
 import { sql } from "@/lib/db";
 import { guard, json, fail } from "@/lib/api";
 import { slugify } from "@/lib/content/text";
@@ -17,6 +18,7 @@ export async function POST(req: Request) {
   const g = await guard("editor"); if ("res" in g) return g.res; const b = clean(await req.json().catch(() => null)); if (!b) return fail("Nothing received.");
   if (b.op === "start") {
     const k = b.book || {}; const title = String(k.title || "").trim().slice(0, 300); if (!title) return fail("Give the book a title.");
+    if (!(await isPublication(k.publisher))) return fail("Choose the publication from the list, or add it there first.");
     const library = LIBS.includes(k.library) ? k.library : "main"; const status = k.status === "published" ? "published" : "draft"; const source = JSON.stringify({ ...(k.source || {}), by: g.user.id, at: new Date().toISOString() });
     if (b.into) {
       const cur = (await sql`select id, slug from books where id = ${b.into}`)[0] as any; if (!cur) return fail("That book was not found.", 404);

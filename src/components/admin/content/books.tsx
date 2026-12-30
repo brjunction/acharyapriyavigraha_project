@@ -6,6 +6,7 @@ import { BookOpen, Plus, ChevronRight, ArrowUp, ArrowDown, ArrowLeft, ArrowRight
 import { LAYOUTS } from "@/lib/content/book-layouts";
 import { Btn, Badge, Card, Field, Input, Select, Textarea, PageHeader, Empty, Modal, api, toast, cn } from "../ui";
 import { MediaPicker } from "../media-picker";
+import { PublicationSelect, PublicationsManager } from "./publications";
 import { BulkBar, Tick } from "./book-bulk";
 
 const NotionEditor = dynamic(() => import("../notion/editor"), { ssr: false, loading: () => <p className="p-6 text-zinc-500">Opening the editor…</p> });
@@ -14,7 +15,7 @@ type N = { id: string; parent_id: string | null; kind: string; position: number;
 
 /* ------------------------------------------------------------------ bookshelf */
 export function BooksPanel() {
-  const [books, setBooks] = useState<B[] | null>(null); const [nw, setNw] = useState(false); const [shelves, setShelves] = useState(false); const [f, setF] = useState({ title: "", author: "Śrī Śrīmad Gour Govinda Swāmī Gurudeva", category: "" });
+  const [books, setBooks] = useState<B[] | null>(null); const [nw, setNw] = useState(false); const [shelves, setShelves] = useState(false); const [pubs, setPubs] = useState(false); const [f, setF] = useState({ title: "", author: "Śrī Śrīmad Gour Govinda Swāmī Gurudeva", category: "" });
   const lib = "main"; const [sel, setSel] = useState<Set<string>>(new Set());
   const tick = (ids: string[], v: boolean) => setSel((x) => { const y = new Set(x); ids.forEach((i) => (v ? y.add(i) : y.delete(i))); return y; });
   const load = () => api<B[]>("/api/admin/books").then(setBooks).catch((e) => toast(e.message, true));
@@ -23,8 +24,8 @@ export function BooksPanel() {
   const cats = useMemo(() => Array.from(new Set(mine.map((b) => b.category || "Books"))), [mine]);
   return (
     <div>
-      <PageHeader icon={BookOpen} title="Books" description="Every book with its cover, shelf and chapters. Chapters can hold chapters, as deep as the book needs."><Btn onClick={() => setShelves(true)}>Shelves</Btn><Link href="/admin/books/import" className="inline-flex h-9 items-center rounded-md border border-zinc-200 bg-white px-4 text-[13px] font-medium hover:bg-zinc-50">Import from PDF, EPUB or Word</Link><Btn kind="primary" onClick={() => setNw(true)}><Plus />New book</Btn></PageHeader>
-      {shelves && <ShelvesManager onClose={() => setShelves(false)} />}
+      <PageHeader icon={BookOpen} title="Books" description="Every book with its cover, shelf and chapters. Chapters can hold chapters, as deep as the book needs."><Btn onClick={() => setShelves(true)}>Shelves</Btn><Btn onClick={() => setPubs(true)}>Publications</Btn><Link href="/admin/books/import" className="inline-flex h-9 items-center rounded-md border border-zinc-200 bg-white px-4 text-[13px] font-medium hover:bg-zinc-50">Import from PDF, EPUB or Word</Link><Btn kind="primary" onClick={() => setNw(true)}><Plus />New book</Btn></PageHeader>
+      {shelves && <ShelvesManager onClose={() => setShelves(false)} />}{pubs && <PublicationsManager onClose={() => { setPubs(false); load(); }} />}
       <div className="mb-5 flex flex-wrap items-center gap-3"><p className="text-[13px] text-zinc-500">{mine.length} books</p>{mine.some((b) => b.status !== "published") && <Btn size="sm" onClick={async () => { const n = mine.filter((b) => b.status !== "published").length; if (!confirm(`Publish all ${n} drafts here now?`)) return; try { const r = await api<{ n: number }>("/api/admin/books/bulk", "POST", { op: "publish", library: lib }); toast(`${r.n} books published.`); load(); } catch (e: any) { toast(e.message, true); } }}>Publish all {mine.filter((b) => b.status !== "published").length} drafts</Btn>}</div>
       {books && !books.length && <Empty icon={BookOpen} title="No books yet" text="Make the first book, then add its parts and chapters."><Btn kind="primary" onClick={() => setNw(true)}><Plus />New book</Btn></Empty>}
       <BulkBar ids={[...sel]} total={mine.length} library="main" opt={{ shelves: cats.filter((c) => c !== "Books") }} onAll={() => tick(mine.map((b) => b.id), true)} onClear={() => setSel(new Set())} onDone={load} />
@@ -109,7 +110,7 @@ function BookDetails({ book, onSaved }: { book: any; onSaved: () => void }) {
           <Field label="Title"><Input value={b.title} onChange={(e) => set("title", e.target.value)} /></Field>
           <Field label="Subtitle"><Input value={b.subtitle || ""} onChange={(e) => set("subtitle", e.target.value)} /></Field>
           <div className="grid gap-4 sm:grid-cols-2"><Field label="Author"><Input value={b.author || ""} onChange={(e) => set("author", e.target.value)} /></Field><Field label="Shelf"><Input value={b.category || ""} onChange={(e) => set("category", e.target.value)} placeholder="e.g. Gopal Jiu Publications" /></Field></div>
-          <div className="grid gap-4 sm:grid-cols-3"><Field label="Publisher"><Input value={b.publisher || ""} onChange={(e) => set("publisher", e.target.value)} /></Field><Field label="Year"><Input value={b.year || ""} onChange={(e) => set("year", e.target.value)} /></Field><Field label="Language"><Select value={b.language} onChange={(e) => set("language", e.target.value)}>{[["en", "English"], ["or", "Odia"], ["hi", "Hindi"], ["bn", "Bengali"], ["ru", "Russian"], ["es", "Spanish"]].map(([v, l]) => <option key={v} value={v}>{l}</option>)}</Select></Field></div>
+          <div className="grid gap-4 sm:grid-cols-3"><Field label="Publication"><PublicationSelect value={b.publisher} onChange={(v) => set("publisher", v)} /></Field><Field label="Year"><Input value={b.year || ""} onChange={(e) => set("year", e.target.value)} /></Field><Field label="Language"><Select value={b.language} onChange={(e) => set("language", e.target.value)}>{[["en", "English"], ["or", "Odia"], ["hi", "Hindi"], ["bn", "Bengali"], ["ru", "Russian"], ["es", "Spanish"]].map(([v, l]) => <option key={v} value={v}>{l}</option>)}</Select></Field></div>
           <Field label="About the book"><Textarea rows={4} value={b.description || ""} onChange={(e) => set("description", e.target.value)} /></Field>
           <Field label="Web address" hint={`taptajivanam.com/books/${b.slug}`}><Input value={b.slug} onChange={(e) => set("slug", e.target.value)} /></Field>
         </div>
