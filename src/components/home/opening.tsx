@@ -2,9 +2,8 @@
 /* The sections after the hero.
    “Kṛṣṇa sent him.” — Śrīla Prabhupāda and Śrīla Gurudeva side by side, his words beside them; the conversation and the letter open in full. */
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, X } from "lucide-react";
+import { ArrowRight, ChevronDown, X } from "lucide-react";
 import { CONVERSATION, LETTER } from "@/lib/prabhupada";
-import { VMask } from "@/components/motifs";
 import { Portal } from "@/components/ui/portal";
 
 /** True once the element has been reached. */
@@ -82,43 +81,52 @@ export function KrishnaSentOpening() {
 const VERSE = ["yair īdṛśī bhagavato gatir ātma-vāda", "ekāntato nigamibhiḥ pratipāditā naḥ", "tuṣyantv adabhra-karuṇāḥ sva-kṛtena nityaṁ", "ko nāma tat pratikaroti vinoda-pātram"];
 const VERSE_TR = "How can such persons, who have rendered unlimited service by explaining the path of self-realization in relation to the Supreme Personality of Godhead, and whose explanations are given for our enlightenment with complete conviction and Vedic evidence, be repaid except by folded palms containing water for their satisfaction? Such great personalities can be satisfied only by their own activities, which are distributed amongst human society out of their unlimited mercy.";
 
-/** A small second hero: Śrīmad-Bhāgavatam 4.22.47 — calm. A whole mandala turns very slowly round a seal with the verse
-    number; beside it, the verse and its translation side by side on one quiet card. It arrives only when it is scrolled to, once. */
-export function VerseBand() {
-  const [ref, on] = useInView<HTMLElement>();
+const turn = (n: number) => Array.from({ length: n }, (_, i) => (i * 360) / n);
+
+/** The seal of the verse, finely drawn: a wreath of lotus petals and a ring of beads turn slowly in opposite directions round a
+    still disc with the number. */
+function Seal() {
   return (
-    <section ref={ref} data-on={on ? "1" : "0"} aria-label="Śrīmad-Bhāgavatam 4.22.47" className="vs overflow-x-clip bg-white px-3 py-8 sm:px-6 sm:py-12">
-      {/* a card in the hero's own colours and flower print, set in white space so the hero ends cleanly before it */}
-      <div className="vs-card hero-saffron relative isolate mx-auto max-w-[1360px] overflow-hidden rounded-[26px] shadow-[0_30px_70px_-40px_rgba(70,25,0,.7)] sm:rounded-[32px]">
-      <svg aria-hidden className="hero-buti2 pointer-events-none absolute inset-0 -z-10 h-full w-full"><defs><pattern id="vb-buti" width="64" height="64" patternUnits="userSpaceOnUse"><g fill="#fff3dc">{[0, 45, 90, 135, 180, 225, 270, 315].map((a) => <ellipse key={a} cx="32" cy="24.5" rx="2.6" ry="6" transform={`rotate(${a} 32 32)`} />)}</g><circle cx="32" cy="32" r="2.6" fill="#ffd27a" /></pattern></defs><rect width="100%" height="100%" fill="url(#vb-buti)" /></svg>
-      <div className="grid items-center gap-7 px-4 py-8 sm:px-8 sm:py-10 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-10 xl:px-10">
-        {/* the seal: a whole mandala turning slowly, ŚB 4.22.47 at its heart */}
-        <div className="relative mx-auto aspect-square w-[min(190px,52vw)] lg:w-[220px]" aria-hidden>
-          <span className="absolute inset-0 rounded-full bg-[radial-gradient(closest-side,rgba(255,200,130,.22),transparent)]" />
-          <VMask name="mandala-saffron" className="vb-mandala absolute inset-[2%] text-[#e8b872] opacity-[0.55]" />
-          <span className="absolute inset-[24%] flex flex-col items-center justify-center rounded-full bg-[radial-gradient(circle_at_35%_30%,#ffe7b8,#e8a95a_75%)] text-center shadow-[0_16px_34px_-14px_rgba(0,0,0,.6),inset_0_1px_0_rgba(255,255,255,.6)] ring-2 ring-[#fff1d6]/60">
-            <span className="text-[20px] font-bold leading-none tracking-[0.04em] text-[#5c2401] lg:text-[22px]">ŚB</span>
-            <span className="mt-1 text-[13px] font-semibold tabular-nums text-[#7a3206] lg:text-[14px]">4.22.47</span>
-          </span>
-        </div>
-        {/* the verse and its translation, side by side */}
-        <div className="overflow-hidden rounded-[24px] border border-white/15 bg-white/[0.06] shadow-[0_24px_60px_-36px_rgba(0,0,0,.6)] backdrop-blur-sm">
-          <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-white/[0.05] px-5 py-2.5 sm:px-7">
-            <p className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#f3c77a]">ŚB 4.22.47</p>
-            <p className="text-[10.5px] font-medium tracking-[0.06em] text-[#f6e6d6]">Canto 4 · Chapter 22 · Verse 47</p>
+    <svg viewBox="-100 -100 200 200" aria-hidden className="vs-seal relative block size-[112px] sm:size-[158px] lg:size-[172px]" fill="none">
+      <defs>
+        <radialGradient id="vs-disc" cx=".38" cy=".3" r=".85"><stop offset="0" stopColor="#fffefa" /><stop offset=".6" stopColor="#fff3dc" /><stop offset="1" stopColor="#f8d49c" /></radialGradient>
+        <linearGradient id="vs-petal" x1="0" y1="-94" x2="0" y2="-54" gradientUnits="userSpaceOnUse"><stop stopColor="#fffaf0" stopOpacity=".95" /><stop offset="1" stopColor="#ffe3b0" stopOpacity=".35" /></linearGradient>
+      </defs>
+      <g className="vb-mandala">
+        {turn(16).map((a) => <path key={a} d="M0-56C-10-66-9-80 0-94C9-80 10-66 0-56Z" transform={`rotate(${a})`} fill="url(#vs-petal)" fillOpacity=".38" stroke="#fff6e3" strokeWidth=".9" />)}
+        {turn(16).map((a) => <g key={a} transform={`rotate(${a + 11.25})`}><path d="M0-56C-7-63-6-72 0-81C6-72 7-63 0-56Z" stroke="#fff6e3" strokeWidth=".7" strokeOpacity=".8" /><circle cy="-87" r="1.3" fill="#fff6e3" /></g>)}
+      </g>
+      <g className="vb-mandala vs-back">{turn(48).map((a) => <circle key={a} cy="-57.5" r="1.05" fill="#fff6e3" transform={`rotate(${a})`} />)}</g>
+      <circle r="52" fill="url(#vs-disc)" className="vs-disc" />
+      <circle r="47.5" stroke="#c9822f" strokeOpacity=".55" strokeWidth=".8" />
+      <text textAnchor="middle" y="1" fontSize="26" fontWeight="600" letterSpacing=".5" fill="#7a3206">ŚB</text>
+      <path d="M-13 9.5H-3.4M3.4 9.5H13M0 7.3 2.2 9.5 0 11.7-2.2 9.5Z" stroke="#c9822f" strokeWidth=".9" />
+      <text textAnchor="middle" y="27.5" fontSize="13.5" fontWeight="600" fill="#8a3a05" style={{ fontVariantNumeric: "tabular-nums" }}>4.22.47</text>
+    </svg>
+  );
+}
+
+/** Śrīmad-Bhāgavatam 4.22.47, a small echo of the first screen above it: the seal stands like a sun in the same sky, clouds pass
+    behind it, and the sky melts into clean cream for the verse. On a phone the translation opens at a tap. */
+export function VerseBand() {
+  const [ref, on] = useInView<HTMLElement>(); const [open, setOpen] = useState(false);
+  return (
+    <section ref={ref} data-on={on ? "1" : "0"} aria-label="Śrīmad-Bhāgavatam 4.22.47" className="vs overflow-x-clip bg-white px-4 pb-9 pt-5 sm:px-10 sm:pb-12 sm:pt-7 lg:px-6">
+      <div className="vs-card relative isolate mx-auto grid max-w-[1272px] overflow-hidden rounded-[22px] sm:grid-cols-[230px_minmax(0,1fr)] sm:items-center sm:rounded-[26px] lg:grid-cols-[270px_minmax(0,1fr)]">
+        <div aria-hidden className="vs-sky"><span /><span /><span /></div>
+        <div className="flex justify-center pb-1 pt-4 sm:py-7 sm:pr-6"><Seal /></div>
+        <div className="grid px-4 pb-4 pt-3 text-center sm:py-7 sm:pl-2 sm:pr-8 sm:text-left lg:grid-cols-[auto_minmax(0,1fr)] lg:items-center lg:pr-10">
+          <div className="lg:pr-9">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#a5520f] sm:text-[11px]">Śrīmad-Bhāgavatam</p>
+            <div lang="sa-Latn" className="mt-1.5 sm:mt-2.5">{VERSE.map((l) => <p key={l} className="text-[12.5px] font-semibold leading-[1.75] text-[#5c2401] min-[380px]:text-[13px] sm:text-[14.5px] sm:leading-[1.8] lg:whitespace-nowrap">{l}</p>)}</div>
           </div>
-          <div className="grid divide-y divide-white/10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.4fr)] lg:divide-x lg:divide-y-0">
-            <div className="px-5 py-5 text-center sm:px-7 lg:py-6 lg:text-left">
-              <p className="mb-2.5 flex items-center justify-center gap-2 text-[10.5px] font-semibold uppercase tracking-[0.2em] text-[#ffd98a] lg:justify-start"><span className="size-1.5 rotate-45 bg-[#ffd98a]" />Verse</p>
-              {VERSE.map((l) => <p key={l} className="text-[13.5px] font-semibold leading-[1.7] text-[#ffe9c2] sm:text-[14.5px]">{l}</p>)}
-            </div>
-            <div className="px-5 py-5 sm:px-7 lg:py-6">
-              <p className="mb-2.5 flex items-center justify-center gap-2 text-[10.5px] font-semibold uppercase tracking-[0.2em] text-[#ffd98a] lg:justify-start"><span className="size-1.5 rotate-45 bg-[#ffd98a]" />Translation</p>
-              <p className="text-center text-[13.5px] leading-[1.75] text-white sm:text-[14px] lg:text-left">{VERSE_TR}</p>
-            </div>
-          </div>
+          <button type="button" aria-expanded={open} aria-controls="vs-tr" onClick={() => setOpen(!open)} className="mx-auto mt-2.5 inline-flex h-9 items-center gap-1.5 rounded-full border border-[#c2621d]/30 bg-white px-4 text-[12px] font-semibold text-[#8a3a05] transition active:scale-[.98] sm:hidden">
+            Translation<ChevronDown size={14} className={`transition-transform duration-300 ${open ? "rotate-180" : ""}`} />
+          </button>
+          <div id="vs-tr" data-open={open ? "1" : "0"} className="vs-tr sm:mt-4 lg:mt-0"><div>
+            <p className="pb-1 pt-3 text-[13px] leading-[1.7] text-ink-2 sm:border-t sm:border-[#e9c999]/60 sm:pb-0 sm:pt-4 sm:text-[13.5px] lg:border-l lg:border-t-0 lg:py-1 lg:pl-9 lg:text-[14px] lg:leading-[1.72]">{VERSE_TR}</p>
+          </div></div>
         </div>
-      </div>
       </div>
     </section>
   );
