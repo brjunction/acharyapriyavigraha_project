@@ -3,7 +3,8 @@ import { usePathname } from "next/navigation";
 
 /** The full footer on the home page; one quiet line everywhere else. */
 export function FooterSwitch({ children }: { children: React.ReactNode }) {
-  const path = usePathname();
+  // When Vercel renews the cached home page, the server calls it "/index"; the browser calls it "/". Both are the home page.
+  const path = usePathname().replace(/^\/index$/, "/");
   if (path === "/" || path === "/home-new") return <div className="home-foot">{children}</div>;
   return (
     <footer className="mt-14 border-t border-line bg-white">
