@@ -843,14 +843,26 @@ html.tj-immersive body { overflow: hidden; }
 .textLayer span.pdf-hit { background: rgba(255, 170, 0, .42); border-radius: 2px; }
 
 /* The home page's first screen. */
-/* a painted ground: ivory under the words, golden and saffron feathering around him, one breath of blue (made by project files home-colour/gen.py).
-   Its width follows his place in the row, so the blue is behind him on every screen. */
-.hm-ground { background: #fffcf5; }
-.hm-ground::before { content: ""; position: absolute; z-index: -4; inset: 0; background: url(/home/ground-phone.webp) center / 100% 100% no-repeat; transform-origin: 40% 40%; animation: hm-ground 36s ease-in-out infinite alternate; }
-@media (min-width: 1024px) { .hm-ground::before { right: auto; width: calc((50% + min(50vw, 660px) - 290px) * 1.87); background-image: url(/home/ground.webp); } }
+/* the archive's own deep saffron, as on its first lotus screen, softened: one hue from deep to amber, white cloud below
+   (made by project files home-saffron/). On a laptop its width follows his place in the row, so the light is behind him on every screen. */
+.hm-ground { background: #fffdf9; }
+.hm-ground::before { content: ""; position: absolute; z-index: -4; inset: 0; background: url(/home/ground-phone.webp) center / 100% 100% no-repeat; }
+.hm-bank { display: none; }
+@media (min-width: 1024px) {
+  .hm-ground { background: #7a3506; }
+  .hm-ground::before { right: auto; width: calc((50% + min(50vw, 660px) - 290px) * 1.87); background-image: url(/home/ground.webp); transform-origin: 40% 40%; animation: hm-ground 36s ease-in-out infinite alternate; }
+  .hm-bank { display: block; position: absolute; z-index: -2; pointer-events: none; left: 50%; width: max(106%, min(128%, 2480px)); aspect-ratio: 1840 / 517; bottom: 0; translate: -50% 49%; background: url(/home/cloud-back.webp) center bottom / 100% 100% no-repeat; filter: sepia(.2) saturate(1.2) hue-rotate(-10deg); animation: hm-bank 40s ease-in-out infinite alternate; }
+  .hm-bank:not(.hm-bank-far)::after { content: ""; position: absolute; left: 4%; width: 70%; aspect-ratio: 1840 / 456; top: 21%; background: url(/home/cloud-front.webp) center / 100% 100% no-repeat; }
+  /* a second bank far behind him, only as light on the saffron */
+  .hm-bank-far { --m: linear-gradient(90deg, transparent 46%, #000 72%), linear-gradient(#000 40%, transparent 92%); translate: -50% 12%; opacity: .3; filter: sepia(1) saturate(2.1) hue-rotate(-14deg) brightness(.98); -webkit-mask: var(--m); -webkit-mask-composite: source-in; mask: var(--m); mask-composite: intersect; animation: hm-bank-far 64s ease-in-out infinite alternate; }
+  .hf-text .hf-title { color: #fff6ea; } .hf-text > p { color: #fff1de; } .hf-text .hf-name { color: #ffdfae; } .hf-text .hm-rule { background: linear-gradient(90deg, transparent, #ffd78c); }
+  .hf-text .hm-sun { background-image: linear-gradient(100deg, #ffe9b8 0%, #ffcf73 45%, #fff0cf 70%, #ffd27c 100%); }
+}
 @keyframes hm-ground { from { transform: scale(1.03); } to { transform: scale(1.09) translate3d(.8%, -1.2%, 0); } }
+@keyframes hm-bank { from { transform: translateX(-20px) scaleX(-1); } to { transform: translateX(20px) scaleX(-1); } }
+@keyframes hm-bank-far { from { transform: translateX(34px); } to { transform: translateX(-34px); } }
 .hm-ground::after { content: ""; position: absolute; inset: auto 0 0; z-index: 2; height: clamp(34px, 9%, 72px); background: linear-gradient(transparent, #fff); pointer-events: none; }
-.hm-cloud { position: absolute; background: center bottom / 100% 100% no-repeat; pointer-events: none; filter: sepia(.16) saturate(1.25) hue-rotate(-10deg) brightness(1.01); }
+.hm-cloud { position: absolute; background: center bottom / 100% 100% no-repeat; pointer-events: none; filter: sepia(.18) saturate(1.2) hue-rotate(-10deg); }
 .hm-front { left: -61%; width: 222%; aspect-ratio: 1840 / 456; bottom: -21.5%; background-image: url(/home/cloud-front.webp); -webkit-mask: linear-gradient(90deg, transparent, #000 16% 88%, transparent), linear-gradient(#000 55%, transparent 96%); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, transparent, #000 16% 88%, transparent), linear-gradient(#000 55%, transparent 96%); mask-composite: intersect; animation: hm-near 20s ease-in-out infinite alternate; }
 .hm-mist { bottom: -23%; animation: hm-mist 17s ease-in-out infinite alternate; }
 .hm-puff { width: 40%; aspect-ratio: 660 / 360; bottom: 2%; background-image: url(/home/cloud-puff.webp); }
@@ -877,7 +889,7 @@ html.tj-immersive body { overflow: hidden; }
 /* he is simply there, quite still; it is the cloud before him that opens */
 .hm-him { animation: hm-him .8s ease .3s both; }
 @keyframes hm-him { from { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .hm-him, .hm-cloud, .hm-ground::before, .hm-sun, .hm-rim::before, .hm-warm::before, .hm-rule, .hm-dock { animation: none; } .hm-mist { display: none; } .hm-word, .hm-clear { animation: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .hm-him, .hm-cloud, .hm-ground::before, .hm-bank, .hm-sun, .hm-rim::before, .hm-warm::before, .hm-rule, .hm-dock { animation: none; } .hm-mist { display: none; } .hm-word, .hm-clear { animation: none; opacity: 1; } }
 
 /* Photo viewer */
 .pv { animation: pv-in .22s ease both; }

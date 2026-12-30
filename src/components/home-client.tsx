@@ -46,6 +46,7 @@ export function Hero() {
   const word = (w: string, d: number) => <span key={w} className="hm-word mr-[0.24em]" style={{ animationDelay: `${d}s` }}>{w}</span>;
   return (
     <section className="hm-ground hero-light relative isolate overflow-hidden">
+      <span aria-hidden className="hm-bank hm-bank-far" /><span aria-hidden className="hm-bank" />
       <div className="mx-auto grid max-w-[1240px] grid-cols-[minmax(0,1fr)] content-center items-center gap-7 px-5 pb-9 pt-5 min-h-[calc(100svh-52px)] lg:max-w-[1320px] sm:min-h-[calc(100svh-58px)] sm:gap-10 sm:px-10 lg:px-6 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)] lg:min-h-0 lg:content-stretch lg:gap-10 lg:pb-0">
         <div className="relative z-10 order-2 hf-text text-center lg:order-1 lg:pb-[clamp(16px,calc(20svh-110px),110px)] lg:text-left">
           <span className="hf-pill hm-clear hm-rim relative inline-flex items-center gap-2.5 rounded-full border border-[#c2621d]/35 bg-white py-1 pl-2.5 pr-4 text-[11.5px] font-semibold leading-snug text-[#6b2500] shadow-[0_12px_30px_-16px_rgba(107,37,0,.45)] sm:gap-3 sm:py-1.5 sm:pr-5 sm:text-[12.5px] lg:text-[13.5px]">
@@ -56,7 +57,7 @@ export function Hero() {
           {/* His name, set after a fine gold rule */}
           <p className="hm-clear mt-4 flex items-center justify-center gap-3 lg:justify-start" style={{ animationDelay: ".2s" }}>
             <span aria-hidden className="hm-rule h-px w-4 shrink-0 origin-right bg-gradient-to-r from-transparent to-[#c2621d] sm:w-10" />
-            <span className="text-[#8a3a05] text-[10.5px] font-semibold uppercase tracking-[0.1em] min-[400px]:text-[11px] sm:text-[13px] sm:tracking-[0.16em] lg:text-[14px]">Śrī Śrīmad Gour Govinda Swāmī Gurudeva</span>
+            <span className="hf-name text-[#8a3a05] text-[10.5px] font-semibold uppercase tracking-[0.1em] min-[400px]:text-[11px] sm:text-[13px] sm:tracking-[0.16em] lg:text-[14px]">Śrī Śrīmad Gour Govinda Swāmī Gurudeva</span>
             <span aria-hidden className="hm-rule h-px w-4 shrink-0 origin-left bg-gradient-to-l from-transparent to-[#c2621d] sm:w-10 lg:hidden" />
           </p>
           {/* the motto of Taptajīvanam: tapta-jīvanam, life for those who suffer */}
