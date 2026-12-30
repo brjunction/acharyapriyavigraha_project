@@ -1,7 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
-import { CutOut, VMask } from "@/components/motifs";
 import { PrabhupadaWords } from "@/components/gurudeva/prabhupada-words";
 import { Seen } from "@/components/gurudeva/seen";
 import { Voyage } from "@/components/prabhupada/voyage";
@@ -31,27 +30,21 @@ const WORLD: Year[] = [
   ["1975", "Vṛndāvana", "On 20 April the temple of Śrī Śrī Kṛṣṇa-Balarāma is opened. At this festival Śrīla Gurudeva accepts sannyāsa."],
   ["1977", "Bhubaneswar, and Vṛndāvana", "On 2 February he lays the foundation stone of the temple that Śrīla Gurudeva will build. On 14 November, at the Kṛṣṇa-Balarāma temple in Vṛndāvana, he leaves this world, aged 81. His samādhi stands there."],
 ];
-const SUMS: [string, string][] = [["69", "years old when he sailed for America"], ["14", "times around the world"], ["100+", "temples, āśramas and centres"], ["70+", "volumes written and translated"]];
+const SUMS: [string, string][] = [["70+", "volumes of books"], ["76", "languages they are read in"], ["3,700+", "lectures, talks and walks recorded"], ["6,500+", "letters kept and published"], ["100+", "temples, āśramas and centres"], ["14", "journeys around the world"]];
 /** The seven purposes in short, in our words; the full text is linked. */
 const SEVEN = ["To give spiritual knowledge to all people, for real unity and peace in the world.", "To make Kṛṣṇa known, as He is revealed in the Bhagavad-gītā and Śrīmad-Bhāgavatam.", "To bring the members closer to one another and to Kṛṣṇa.", "To teach and encourage saṅkīrtana, the chanting of the holy name together.", "To build holy places dedicated to Kṛṣṇa.", "To teach a simpler and more natural way of life.", "To publish and distribute books and magazines for all these purposes."];
-const GIFTS: [string, string][] = [
-  ["The holy name", "He asked his disciples to chant at least sixteen rounds of the mahā-mantra on beads every day."],
-  ["A pure life", "No meat, fish or eggs, no intoxication, no gambling, and no illicit sex: four rules that make devotion steady."],
-  ["The Deity", "Regular worship of Rādhā and Kṛṣṇa, Gaura-Nitāi and Jagannātha, in temples where it had never been known."],
-  ["Prasādam", "Food offered to Kṛṣṇa and given freely to everyone, from the first Sunday feasts in New York onwards."],
-  ["The festivals", "Ratha-yātrā, Janmāṣṭamī and Gaura-pūrṇimā in the streets of the great cities of the world."],
-  ["The books", "The Bhāgavatam, the Gītā and the Caitanya-caritāmṛta in clear English, with every verse explained."],
-];
-const BOOKS: [string, string, string][] = [
-  ["Bhagavad-gītā As It Is", "The words of Kṛṣṇa to Arjuna, with his commentary", "bg"],
-  ["Śrīmad-Bhāgavatam", "In thirty volumes; the work he translated until his last days", "sb"],
-  ["Śrī Caitanya-caritāmṛta", "The life and teachings of Śrī Caitanya Mahāprabhu, in seventeen volumes", "cc"],
-  ["Kṛṣṇa, the Supreme Personality of Godhead", "The pastimes of the Tenth Canto, told as a story", "kb"],
-  ["The Nectar of Devotion", "A summary study of Śrīla Rūpa Gosvāmī’s Bhakti-rasāmṛta-sindhu", "nod"],
+const GIFTS: [string, string][] = [["The holy name", "for everyone to chant"], ["The Bhāgavatam", "verse by verse, in English"], ["The Deity", "worshipped in every land"], ["Prasādam", "given freely to all"], ["Ratha-yātrā", "in the great cities"], ["A pure life", "simple, with Kṛṣṇa in the centre"]];
+/** His books as they stand on the shelf: name, note, Vedabase address, number of volumes, colour of the spine. */
+const BOOKS: [string, string, string, number, string][] = [
+  ["Śrīmad-Bhāgavatam", "Thirty volumes", "sb", 30, "#7a2a0c"],
+  ["Śrī Caitanya-caritāmṛta", "Seventeen volumes", "cc", 17, "#1f3a5c"],
+  ["Bhagavad-gītā As It Is", "The words of Kṛṣṇa to Arjuna", "bg", 1, "#a8741f"],
+  ["Kṛṣṇa, the Supreme Personality of Godhead", "The pastimes of the Tenth Canto", "kb", 1, "#24563f"],
+  ["The Nectar of Devotion", "Śrīla Rūpa Gosvāmī’s Bhakti-rasāmṛta-sindhu, in summary", "nod", 1, "#6a2145"],
 ];
 const STEPS: [string, string, string][] = [
-  ["September 1974", "Vṛndāvana", "Śrīla Gurudeva met Śrīla Prabhupāda at ISKCON’s centre in Vṛndāvana, and was soon initiated as Gour Govinda Dāsa."],
-  ["20 April 1975", "Vṛndāvana", "At the opening of the Śrī Śrī Kṛṣṇa-Balarāma temple he accepted sannyāsa."],
+  ["September 1974", "Vṛndāvana", "“Have you taken sannyāsa?” Śrīla Prabhupāda asked him at their first meeting. He had not. “Then I will give you sannyāsa.” Soon he was initiated as Gour Govinda Dāsa."],
+  ["20 April 1975", "Vṛndāvana", "At the opening of the Śrī Śrī Kṛṣṇa-Balarāma temple he received sannyāsa from Śrīla Prabhupāda, as promised."],
   ["1975 onwards", "Bhubaneswar", "On Śrīla Prabhupāda’s order he began ISKCON’s centre in Bhubaneswar, living in a mud hut."],
   ["12 February 1976", "Māyāpur", "Śrīla Prabhupāda wrote to him: “Krishna is with you and there is no need of disappointment.”"],
   ["January and February 1977", "Bhubaneswar", "Śrīla Prabhupāda came and stayed in a mud hut there. On 2 February, the appearance day of Lord Nityānanda, he laid the foundation stone of the temple."],
@@ -64,15 +57,15 @@ export default function Page() {
   return (
     <div className={g.page}>
       <section className={s.hero}>
-        <VMask name="mandala-saffron" className={g.mandala} />
         <div className={`${g.wrap} ${s.heroIn}`}>
           <div className={s.words}>
             <h1><small>His Divine Grace</small>A.C. Bhaktivedanta Swami Prabhupāda</h1>
             <p className={s.role}>Founder-ācārya of the International Society for Krishna Consciousness</p>
-            <p className={g.lead}>At the age of sixty-nine he crossed the ocean alone, on the order of his Guru, and gave Kṛṣṇa to the whole world. He is the beloved spiritual master of Śrīla Gurudeva, who gave him his whole life.</p>
+            <p className={g.lead}>At the age of sixty-nine he crossed the ocean alone, on the order of his Guru Mahārāja. In twelve years he gave the holy name of Kṛṣṇa to the whole world. He is the beloved spiritual master of Śrīla Gurudeva.</p>
+            <blockquote className={s.met}><p>“Have you taken sannyāsa?”</p><p>“Then I will give you sannyāsa.”</p><cite>Śrīla Prabhupāda to Śrīla Gurudeva, when they first met. Vṛndāvana, 1974</cite></blockquote>
             <div className={g.actions}><a href="#life" className={g.primary}>Read his life</a><a href="#words" className={g.quiet}><span>His words about Śrīla Gurudeva</span><ArrowRight size={15} /></a></div>
           </div>
-          <CutOut src="/legacy/prabhupada.webp" alt="Śrī Śrīmad A.C. Bhaktivedanta Swami Prabhupāda" fade={0} className={s.portrait} />
+          <img src="/photos/prabhupada-portrait.webp" width={800} height={833} alt="Śrī Śrīmad A.C. Bhaktivedanta Swami Prabhupāda" className={s.portrait} />
         </div>
       </section>
 
@@ -109,9 +102,10 @@ export default function Page() {
       <section className={g.part}>
         <div className={g.wrap}>
           <div className={s.world}>
-            <h2 className={`${g.h2} self-start min-[900px]:sticky min-[900px]:top-28`}>Twelve years that changed the world</h2>
+            <div className={s.stand}><div><img src="/photos/prabhupada-cut-staff.webp" srcSet="/photos/prabhupada-cut-staff-sm.webp 270w, /photos/prabhupada-cut-staff.webp 540w" sizes="250px" width={540} height={1600} alt="Śrīla Prabhupāda standing with his staff, in a garland of roses" loading="lazy" /><p>Germany, June 1974</p></div></div>
             <div>
-              <dl className={s.sums}>{SUMS.map(([n, t]) => <div key={n}><dt className="sr-only">{t}</dt><dd><b>{n}</b><span>{t}</span></dd></div>)}</dl>
+              <h2 className={g.h2}>Twelve years that changed the world</h2>
+              <img src="/photos/prabhupada-cut-staff.webp" width={540} height={1600} alt="" loading="lazy" className={s.standPhone} style={{ marginTop: 28 }} />
               <Years list={WORLD} />
             </div>
           </div>
@@ -135,25 +129,31 @@ export default function Page() {
       </section>
 
       <section className={g.part}>
-        <div className={`${g.wrap} ${s.name16}`}>
-          <h2 className={g.h2}>What he gave</h2>
+        <div className={`${g.wrap} ${s.gave}`}>
+          <h2 className={g.h2}>He gave Kṛṣṇa to the whole world</h2>
+          <blockquote className={s.who}>
+            <p><span>“Who came to the West?</span> <span>Who sowed the seed?</span> <span>Who laid the foundation of Kṛṣṇa consciousness?</span> <span>Who fulfilled the desire of Śrī Gaurāṅga Mahāprabhu?</span></p>
+            <p><b>Śrīla Prabhupāda was specially empowered.”</b></p>
+            <cite>Śrīla Gurudeva, Bhubaneswar, 6 November 1991</cite>
+          </blockquote>
+          <Seen className={s.sumsBox}><dl className={s.sums}>{SUMS.map(([n, d]) => <div key={d}><dt className="sr-only">{d}</dt><dd><b>{n}</b><span>{d}</span></dd></div>)}</dl></Seen>
+          <ul className={s.gifts}>{GIFTS.map(([n, d]) => <li key={n}><b>{n}</b><span>{d}</span></li>)}</ul>
           <p className={s.mantra} lang="sa-Latn"><span>Hare Kṛṣṇa Hare Kṛṣṇa</span> <span>Kṛṣṇa Kṛṣṇa Hare Hare</span><br /><span>Hare Rāma Hare Rāma</span> <span>Rāma Rāma Hare Hare</span></p>
-          <div className={s.gifts}>{GIFTS.map(([t, d]) => <div key={t}><h3>{t}</h3><p>{d}</p></div>)}</div>
         </div>
       </section>
 
       <section id="books" className={`${g.part} ${g.tint}`}>
-        <div className={`${g.wrap} ${s.iskcon}`}>
-          <Seen className={g.rise}>
-            <figure className={`${s.photo} ${g.tall}`} style={{ margin: 0 }}><img src="/photos/prabhupada-kirtana-1974.webp" width={1000} height={1524} alt="Śrīla Prabhupāda singing with karatālas, disciples behind him" loading="lazy" /><figcaption>In kīrtana, Germany, June 1974</figcaption></figure>
-          </Seen>
-          <div>
-            <blockquote className={s.quote}>“I will never die. I shall live for my books, and you will utilize.”</blockquote>
-            <cite className="block text-[13px] not-italic leading-relaxed text-ink-2" style={{ marginTop: 12 }}>Śrīla Prabhupāda to the press, San Francisco, 16 July 1975</cite>
-            <h2 className={g.h2} style={{ marginTop: 44 }}>His books</h2>
-            <div className={s.shelf}>{BOOKS.map(([t, d, k]) => <a key={k} href={`https://vedabase.io/en/library/${k}/`} target="_blank" rel="noreferrer"><b>{t}</b><ArrowUpRight size={17} /><span>{d}</span></a>)}</div>
-            <div className={g.more}><Out href="https://vedabase.io/en/library/">All his books on Vedabase</Out><Out href="https://vedabase.io/en/library/spl/">His biography, Śrīla Prabhupāda-līlāmṛta</Out><Out href="https://prabhupadavani.org">His recorded lectures and conversations</Out></div>
+        <div className={g.wrap}>
+          <div className={s.booksTop}>
+            <h2 className={g.h2}>His books</h2>
+            <div><blockquote className={s.quote}>“I will never die. I shall live for my books, and you will utilize.”</blockquote><cite className={s.by}>Śrīla Prabhupāda, San Francisco, 16 July 1975</cite></div>
           </div>
+          <Seen className={s.shelfBox}>
+            <div className={s.spines} aria-hidden>{BOOKS.map(([n, , k, v, c]) => <a key={k} href={`https://vedabase.io/en/library/${k}/`} target="_blank" rel="noreferrer" tabIndex={-1} data-one={v === 1 || undefined} style={{ "--n": v, "--c": c } as React.CSSProperties}>{Array.from({ length: v }, (_, x) => <i key={x} style={{ "--x": x } as React.CSSProperties}>{v === 1 ? <em>{n.split(",")[0]}</em> : <em>{x + 1}</em>}</i>)}</a>)}</div>
+          </Seen>
+          <div className={s.titles}>{BOOKS.map(([n, d, k, , c]) => <a key={k} href={`https://vedabase.io/en/library/${k}/`} target="_blank" rel="noreferrer" style={{ "--c": c } as React.CSSProperties}><b>{n}</b><span>{d}</span></a>)}</div>
+          <blockquote className={s.all}><p>“I want to show how everything is in Śrīla Prabhupāda’s books.”</p><cite className={s.by}>Śrīla Gurudeva, New York, July 1994</cite></blockquote>
+          <div className={g.more} style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "14px 32px", marginTop: 30 }}><Out href="https://vedabase.io/en/library/">Read all his books</Out><Out href="https://vedabase.io/en/library/spl/">His biography, Śrīla Prabhupāda-līlāmṛta</Out><Out href="https://prabhupadavani.org">Hear his lectures</Out></div>
         </div>
       </section>
 
@@ -164,7 +164,7 @@ export default function Page() {
             <div>
               <figure className={s.photo}><img src="/photos/gallery/large/40.webp" width={522} height={783} alt="Śrīla Prabhupāda walking with his cane, Śrīla Gurudeva behind him" loading="lazy" /><figcaption>Śrīla Prabhupāda in Bhubaneswar, Śrīla Gurudeva behind him</figcaption></figure>
               <ol className={s.steps}>{STEPS.map(([d, p, t]) => <li key={d}><b>{d}</b> <i>{p}</i><p>{t}</p></li>)}</ol>
-              <div className={g.more} style={{ marginTop: 0 }}><Link href="/teachings/articles/letters-from-his-guru" className={g.quiet}><span>All his letters to Śrīla Gurudeva</span><ArrowRight size={15} /></Link><Link href="/teachings/articles/seventeen-days-in-the-hut" className={g.quiet}><span>Seventeen days in the hut</span><ArrowRight size={15} /></Link></div>
+              <div className={g.more} style={{ marginTop: 0 }}><Link href="/books/the-life-of-srila-gurudeva/the-meeting" className={g.quiet}><span>The story of their meeting</span><ArrowRight size={15} /></Link><Link href="/teachings/articles/letters-from-his-guru" className={g.quiet}><span>All his letters to Śrīla Gurudeva</span><ArrowRight size={15} /></Link><Link href="/teachings/articles/seventeen-days-in-the-hut" className={g.quiet}><span>Seventeen days in the hut</span><ArrowRight size={15} /></Link></div>
             </div>
             <div><PrabhupadaWords /></div>
           </div>
@@ -174,8 +174,8 @@ export default function Page() {
       <section className={g.tint} style={{ paddingTop: 48 }}>
         <div className={g.wrap}>
           <nav className={g.next} aria-label="Continue" style={{ marginTop: 0 }}><Link href="/gurudeva/who-is-srila-gurudeva"><span><b>Who is Śrīla Gurudeva?</b><i>The life of his dear disciple</i></span><ArrowRight size={17} /></Link><Link href="/gurudeva/timeline"><span><b>Life timeline</b><i>Śrīla Gurudeva’s life, year by year</i></span><ArrowRight size={17} /></Link></nav>
-          <p className={g.source}>Sources: <a href="https://gbc.iskcon.org/srila-prabhupada/">the GBC of ISKCON</a>, <a href="https://iskcon.org/about-us/mission.php">iskcon.org</a>, <a href="https://vedabase.io/en/library/spl/">Śrīla Prabhupāda-līlāmṛta</a>, <a href="https://vanipedia.org/wiki/Timeline_of_Srila_Prabhupada's_Life_-_1965">Vanipedia</a> and <a href="https://en.wikipedia.org/wiki/A._C._Bhaktivedanta_Swami_Prabhupada">Wikipedia</a>. Śrīla Prabhupāda’s words are © the Bhaktivedanta Book Trust.<br />
-            Photographs, from Wikimedia Commons: Germany 1974, Christian Jansen (<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>), in one of them the background was removed; Golden Gate Park, Mukunda Goswami (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>), edges trimmed; the Jaladuta, Walter E. Frost, City of Vancouver Archives (<a href="https://commons.wikimedia.org/wiki/File:MS_Jaladuta,_1961.jpg">details</a>).</p>
+          <p className={g.source}>Sources: <a href="https://gbc.iskcon.org/srila-prabhupada/">the GBC of ISKCON</a>, <a href="https://iskcon.org/about-us/mission.php">iskcon.org</a>, <a href="https://vedabase.io/en/library/spl/">Śrīla Prabhupāda-līlāmṛta</a>, <a href="https://vanipedia.org/wiki/Timeline_of_Srila_Prabhupada's_Life_-_1965">Vanipedia</a> <a href="https://en.wikipedia.org/wiki/A._C._Bhaktivedanta_Swami_Prabhupada">Wikipedia</a>, for the first meeting the <a href="https://gopaljiu.org/?p=3579">life sketch of Gopal Jiu Publications</a>, and for the recordings and letters the <a href="https://vedabase.io/en/library/transcripts/">Bhaktivedanta VedaBase</a>. Śrīla Prabhupāda’s words are © the Bhaktivedanta Book Trust.<br />
+            Photographs, from Wikimedia Commons: Germany 1974, Christian Jansen (<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>), background removed; Golden Gate Park, Mukunda Goswami (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>), edges trimmed; the Jaladuta, Walter E. Frost, City of Vancouver Archives (<a href="https://commons.wikimedia.org/wiki/File:MS_Jaladuta,_1961.jpg">details</a>).</p>
         </div>
       </section>
     </div>
