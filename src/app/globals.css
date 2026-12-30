@@ -842,37 +842,43 @@ html.tj-immersive body { overflow: hidden; }
 .textLayer .endOfContent { display: block; position: absolute; inset: 100% 0 0; z-index: 0; cursor: default; user-select: none; }
 .textLayer span.pdf-hit { background: rgba(255, 170, 0, .42); border-radius: 2px; }
 
-/* The home page's first screen. Its ground is that of the app's section: white, soft sky, warm saffron, one bank of cloud. */
-.hm-ground { background: linear-gradient(180deg, #ffe6c2 0%, #ffeed9 34%, #fff8ee 52%, #fff6ea 76%, #ffe7cd 100%); }
-@media (min-width: 1024px) { .hm-ground { background: radial-gradient(38% 80% at 66% 0%, rgba(247,190,134,.62), transparent 100%), radial-gradient(60% 70% at 8% 0%, rgba(255,253,248,.95), transparent 72%), radial-gradient(46% 52% at 34% 74%, rgba(255,214,190,.75), transparent 72%), linear-gradient(180deg, #fff3e0 0%, #ffecd2 34%, #ffe0bd 64%, #fdd0a0 86%, #fccb96 100%); } }
-.hm-ground::after { content: ""; position: absolute; inset: auto 0 0; z-index: 2; height: clamp(34px, 9%, 72px); background: linear-gradient(transparent, #fff); pointer-events: none; }
-.hm-bank { --m: linear-gradient(#000 58%, transparent 97%); -webkit-mask: var(--m); mask: var(--m); display: none; position: absolute; z-index: -2; pointer-events: none; left: 50%; width: max(106%, min(128%, 2480px)); aspect-ratio: 1840 / 517; bottom: -7%; translate: -50% 0; background: url(/home/cream-back.webp) center bottom / 100% 100% no-repeat; opacity: .9; animation: hm-bank 46s ease-in-out infinite alternate; } @media (min-width: 1024px) { .hm-bank { display: block; } }
-.hm-bank-far { left: 0; translate: none; width: auto; height: 66%; aspect-ratio: 5520 / 517; bottom: 14%; opacity: .7; background: url(/home/cream-far.webp) 0 100% / 33.3333% 100% repeat-x; animation: hm-bank-far 150s linear -12s infinite; }
-/* on the phone the far clouds pass behind him only; the words below stay on calm cream */
-@media (max-width: 1023.98px) { .hm-bank-far { display: block; top: 23svh; bottom: auto; height: 27svh; opacity: 1; animation-duration: 84s; } }
-@keyframes hm-bank { from { transform: translateX(-4%) scaleX(-1); } to { transform: translateX(4%) scaleX(-1); } }
-@keyframes hm-bank-far { to { transform: translateX(-33.3333%); } }
-/* the deepest blue stands behind him, wide and without an edge; sizes here follow his picture */
-.hm-sky { --m: linear-gradient(90deg, rgba(0,0,0,0.000) 4.0%, rgba(0,0,0,0.005) 7.5%, rgba(0,0,0,0.035) 11.0%, rgba(0,0,0,0.104) 14.5%, rgba(0,0,0,0.210) 18.0%, rgba(0,0,0,0.347) 21.5%, rgba(0,0,0,0.500) 25.0%, rgba(0,0,0,0.653) 28.5%, rgba(0,0,0,0.790) 32.0%, rgba(0,0,0,0.896) 35.5%, rgba(0,0,0,0.965) 39.0%, rgba(0,0,0,0.995) 42.5%, rgba(0,0,0,1.000) 46.0%); position: absolute; inset: -30% -130% 10% -104%; z-index: -3; background: radial-gradient(34% 40% at 74% 26%, rgba(255,214,130,.85), transparent 72%), radial-gradient(30% 34% at 66% 74%, rgba(255,190,164,.8), transparent 74%), linear-gradient(180deg, #f3a964 0%, #f4ad6b 36%, #f8c391 64%, rgba(252,218,184,.6) 86%, rgba(255,232,208,0) 100%); -webkit-mask: var(--m); mask: var(--m); }
-.hm-cloud { position: absolute; background: center bottom / 100% 100% no-repeat; pointer-events: none; }
-.hm-back { -webkit-mask: linear-gradient(#000 58%, transparent 97%); mask: linear-gradient(#000 58%, transparent 97%); z-index: -1; left: -56%; width: 212%; aspect-ratio: 1840 / 517; bottom: 5%; background-image: url(/home/cream-back.webp); animation: hm-drift 24s ease-in-out infinite alternate; }
-.hm-front { left: -61%; width: 222%; aspect-ratio: 1840 / 456; bottom: -21.5%; background-image: url(/home/cream-front.webp); -webkit-mask: linear-gradient(90deg, transparent, #000 16% 88%, transparent), linear-gradient(#000 55%, transparent 96%); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, transparent, #000 16% 88%, transparent), linear-gradient(#000 55%, transparent 96%); mask-composite: intersect; animation: hm-near 20s ease-in-out infinite alternate; }
-.hm-mist { bottom: -23%; animation: hm-mist 17s ease-in-out infinite alternate; }
-.hm-puff { width: 40%; aspect-ratio: 660 / 360; bottom: 2%; background-image: url(/home/cream-puff.webp); }
-.hm-puff-l { left: -23.5%; animation: hm-puff 15s ease-in-out infinite alternate; }
-.hm-puff-r { right: -29%; animation: hm-puff 18s ease-in-out infinite alternate-reverse; }
-@keyframes hm-drift { from { transform: translate3d(-4%, 0, 0); } to { transform: translate3d(4%, -1.5%, 0); } }
-@keyframes hm-near { from { transform: translate3d(-2%, 0, 0); } to { transform: translate3d(2%, -2.5%, 0); } }
-@keyframes hm-mist { from { transform: translate3d(5%, 4%, 0) scaleX(-1); opacity: .15; } to { transform: translate3d(-3%, 0, 0) scaleX(-1); opacity: .85; } }
-@keyframes hm-puff { from { transform: translate3d(-3%, 1%, 0) scale(1); } to { transform: translate3d(3%, -3%, 0) scale(1.05); } }
+/* The home page's first screen: clean cream for the words, colour and floating cloud behind Śrīla Gurudeva. */
+.hm-ground { background: linear-gradient(180deg, #fffaf1 0%, #fffcf7 60%, #fff 100%); --s1: #5a8dc8; --s2: #7aa9da; --s3: #b3d0ec; --s4: #e9f0f6; --edge: #d5e6f6; }
+.hm-saffron { --s1: #ad4d0c; --s2: #c8691b; --s3: #e39b50; --s4: #fae0bd; --edge: #fbc985; }
+.hm-ground::after { content: ""; position: absolute; inset: auto 0 0; z-index: 2; height: clamp(26px, 6%, 48px); background: linear-gradient(transparent, #fff); pointer-events: none; }
+/* the air behind him: one colour that melts into the cream of the words, and clouds at several depths, all carried by one wind */
+.hm-air { position: absolute; z-index: -3; left: 50%; translate: -50% 0; width: 100vw; top: -90px; bottom: -34px; overflow: hidden; container-type: size; pointer-events: none; -webkit-mask: linear-gradient(#000 80%, transparent); mask: linear-gradient(#000 80%, transparent); }
+.hm-air::before { content: ""; position: absolute; inset: 0; background: radial-gradient(70% 34% at 50% 92%, rgba(255,246,230,.85), transparent), linear-gradient(180deg, var(--s1) 0%, var(--s2) 38%, var(--s3) 70%, var(--s4) 92%); }
+.hm-strip { position: absolute; left: 0; clip-path: inset(3px 0 0); background: 0 100% / 33.3333% 100% repeat-x; animation: hm-strip 100s linear infinite; }
+@keyframes hm-strip { from { transform: translateX(-33.3333%); } }
+.hm-far { bottom: 9%; height: 37%; aspect-ratio: 4800 / 272; background-image: url(/home/cloud-far.webp); }
+.hm-near { bottom: 0; height: 27%; aspect-ratio: 4800 / 242; background-image: url(/home/cloud-sea.webp); animation-duration: 74s; animation-delay: -31s; }
+.hm-sea { position: absolute; left: 50%; translate: -50% 0; width: 100vw; bottom: -34px; height: 78px; overflow: hidden; pointer-events: none; --m: linear-gradient(#000 45%, transparent 98%); -webkit-mask: var(--m); mask: var(--m); }
+.hm-sea .hm-strip { top: 4%; height: 185%; aspect-ratio: 4800 / 242; background-image: url(/home/cloud-sea.webp); animation-duration: 46s; }
+/* single clouds: --w width and --y height in parts of the air, --t one crossing, --d where in it to begin */
+.hm-c { position: absolute; left: 0; top: var(--y); width: calc(var(--w) * 1cqh); aspect-ratio: var(--r); background: var(--i) center / 100% 100% no-repeat; opacity: var(--o, 1); animation: hm-c var(--t) linear var(--d) infinite, hm-float 11s ease-in-out var(--d) infinite alternate; }
+@keyframes hm-c { from { transform: translateX(-100%); } to { transform: translateX(100cqw); } }
+@keyframes hm-float { from { translate: 0 -1.1cqh; } to { translate: 0 1.1cqh; } }
+@media (min-width: 1024px) {
+  .hm-air { left: 40%; right: 0; width: auto; translate: none; top: 0; bottom: 0; --m: radial-gradient(100% 150% at 100% 62%, rgba(0,0,0,1.000) 38.0%, rgba(0,0,0,0.988) 44.6%, rgba(0,0,0,0.924) 51.1%, rgba(0,0,0,0.790) 57.7%, rgba(0,0,0,0.603) 64.2%, rgba(0,0,0,0.397) 70.8%, rgba(0,0,0,0.210) 77.3%, rgba(0,0,0,0.076) 83.9%, rgba(0,0,0,0.012) 90.4%, rgba(0,0,0,0.000) 97.0%); -webkit-mask: var(--m); mask: var(--m); }
+  /* on its way to the cream the colour first grows light, so that no grey or brown stands between the two */
+  .hm-air::before { background: radial-gradient(100% 150% at 100% 62%, transparent 40%, var(--edge) 84%), radial-gradient(70% 34% at 60% 96%, rgba(255,246,230,.85), transparent), linear-gradient(180deg, var(--s1) 0%, var(--s2) 38%, var(--s3) 70%, var(--s4) 92%); }
+  .hm-sea { left: 43%; right: 0; width: auto; translate: none; bottom: 0; height: 13.5%; --m: linear-gradient(90deg, transparent 4%, #000 40%); }
+}
+/* the headline: a cloud lies over it, drifts away, and each word comes clear behind it */
+.hm-veil { position: absolute; z-index: 1; left: -12%; top: -34%; width: 78%; aspect-ratio: 3.1; background: url(/home/cloud-b.webp) center / 100% 100% no-repeat; pointer-events: none; opacity: 0; animation: hm-veil 3.4s cubic-bezier(.35,.1,.45,1) .1s both; }
+.hm-veil-2 { left: 26%; top: 6%; width: 84%; background-image: url(/home/cloud-a.webp); animation-delay: .35s; animation-duration: 3.8s; }
+@keyframes hm-veil { from { opacity: 0; transform: translateX(-7%) scale(1.06); } 14% { opacity: 1; } 45% { opacity: .95; } to { opacity: 0; transform: translateX(38%) scale(1.22); } }
+/* afterwards, now and then, sunlight passes over the words */
+.hm-lit { background: linear-gradient(100deg, var(--c) 0 40%, var(--g) 50%, var(--c) 60% 100%) 100% 0 / 320% 100% no-repeat; -webkit-background-clip: text; background-clip: text; color: transparent; --c: #1a1a1a; --g: #d4781f; padding-bottom: .12em; animation: hm-lit 11s linear var(--l, 4s) infinite; }
+.hm-gold { --c: #a6490a; --g: #f7b34d; }
+@keyframes hm-lit { 0% { background-position: 100% 0; } 11%, 100% { background-position: 0 0; } }
 /* the words come out of the cloud: soft and wide at first, then clear */
 .hm-word { display: inline-block; opacity: 0; animation: hm-clear 1.5s cubic-bezier(.2,.65,.2,1) forwards; }
 .hm-clear { opacity: 0; animation: hm-clear 1.5s cubic-bezier(.2,.65,.2,1) forwards; }
 @keyframes hm-clear { from { opacity: 0; transform: translateY(12px) scale(1.035); filter: blur(14px); } 60% { filter: blur(1.5px); } to { opacity: 1; transform: none; filter: none; } }
 .hm-rule { animation: hm-rule 1.6s cubic-bezier(.5,.1,.2,1) .9s both; } @keyframes hm-rule { from { transform: scaleX(0); } }
 /* like the low sun on a cloud: the colour warms and cools, very slowly */
-.hm-sun { background: linear-gradient(100deg, #8a3604 0%, #a6490a 30%, #b7550f 50%, #a6490a 70%, #8a3604 100%) 0 0 / 260% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: hm-sun 11s ease-in-out infinite alternate; }
-@keyframes hm-sun { to { background-position: 100% 0; } }
 /* sunlight walking along the rim of the archive line */
 .hm-rim::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1.5px; background: conic-gradient(from var(--hx-a, 0deg), transparent 0deg, rgba(240,162,60,.25) 40deg, #f0a23c 75deg, transparent 100deg); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: hx-border 9s linear infinite; pointer-events: none; }
 .hm-dock { animation: hm-dock .9s cubic-bezier(.2,.7,.2,1) var(--d, 0s) backwards; } @keyframes hm-dock { from { opacity: 0; transform: translateY(12px); } }
@@ -883,7 +889,7 @@ html.tj-immersive body { overflow: hidden; }
 /* he is simply there, quite still; it is the cloud before him that opens */
 .hm-him { animation: hm-him .8s ease .3s both; }
 @keyframes hm-him { from { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .hm-him, .hm-cloud, .hm-bank, .hm-sun, .hm-rim::before, .hm-warm::before, .hm-rule, .hm-dock { animation: none !important; } .hm-mist { display: none; } .hm-word, .hm-clear { animation: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .hm-him, .hm-strip, .hm-lit, .hm-rim::before, .hm-warm::before, .hm-rule, .hm-dock { animation: none; } .hm-c { animation-play-state: paused; } .hm-veil { display: none; } .hm-word, .hm-clear { animation: none; opacity: 1; } }
 
 /* Photo viewer */
 .pv { animation: pv-in .22s ease both; }

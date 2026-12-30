@@ -38,15 +38,21 @@ export function Stat({ n, label, suffix = "" }: { n: number; label: string; suff
 
 const QUICK = [["/teachings/audio", Headphones, "Audio"], ["/teachings/videos", PlayCircle, "Videos"], ["/teachings/books", BookOpen, "Books"], ["/teachings/quotes", QuoteIcon, "Quotes"], ["/gurudeva/diaries", NotebookPen, "Diary"], ["/gurudeva/gallery", ImageIcon, "Gallery"]] as const;
 
-/** The first screen: cream, soft orange, yellow and a breath of pink, with no blue at all, and clouds in the same tints. Śrīla
-    Gurudeva is complete on his āsana before the deepest orange, so that he stands out. Far clouds pass slowly behind him, nearer
-    ones breathe around his seat. The words come out of the cloud one by one. His picture itself never moves. */
+/* the clouds that pass behind him one by one: picture, its shape, width and height in parts of the air, seconds to cross, where to begin */
+const CLOUDS: [string, number, number, number, number, number, number?][] = [
+  ["d", 4.68, 52, 5, 104, -66, .5], ["a", 3.27, 40, 15, 92, -8, .7], ["c", 2.1, 32, 23, 88, -70, .8], ["b", 3.09, 50, 31, 78, -44, .95],
+  ["a", 3.27, 66, 40, 60, -6], ["c", 2.1, 48, 46, 56, -38], ["b", 3.09, 74, 52, 52, -23],
+];
+const cloud = ([n, r, w, y, t, d, o]: (typeof CLOUDS)[number], i: number) => <span key={n + i} className="hm-c" style={{ "--i": `url(/home/cloud-${n}.webp)`, "--r": r, "--w": w, "--y": `${y}%`, "--t": `${t}s`, "--d": `${d}s`, "--o": o ?? 1 } as React.CSSProperties} />;
+
+/** The first screen, one ground from left to right: clean cream behind the words, which melts into the colour behind Śrīla
+    Gurudeva. There creamy clouds float at several depths, all with one wind; none ever reaches the words. The headline comes
+    clear out of a cloud, and now and then sunlight passes over it. His picture itself never moves. */
 export function Hero() {
   const line = "relative inline-flex h-10 items-center justify-center gap-2 rounded-full border border-[#853500]/25 bg-white pl-1.5 pr-5 text-[12.5px] font-semibold text-[#6b2500] transition hover:-translate-y-0.5 hover:border-[#c2621d]/70 sm:justify-start lg:text-[13.5px]";
-  const word = (w: string, d: number) => <span key={w} className="hm-word mr-[0.24em]" style={{ animationDelay: `${d}s` }}>{w}</span>;
+  const word = (w: string, d: number, gold = "") => <span key={w} className="hm-word mr-[0.24em]" style={{ animationDelay: `${0.7 + d}s` }}><span className={`hm-lit ${gold}`} style={{ "--l": `${4.6 + d}s` } as React.CSSProperties}>{w}</span></span>;
   return (
     <section className="hm-ground hero-light relative isolate overflow-hidden">
-      <span aria-hidden className="hm-bank hm-bank-far" /><span aria-hidden className="hm-bank" />
       <div className="mx-auto grid max-w-[1240px] grid-cols-[minmax(0,1fr)] content-center items-center gap-7 px-5 pb-9 pt-5 min-h-[calc(100svh-52px)] lg:max-w-[1320px] sm:min-h-[calc(100svh-58px)] sm:gap-10 sm:px-10 lg:px-6 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)] lg:min-h-0 lg:content-stretch lg:gap-10 lg:pb-0">
         <div className="relative z-10 order-2 hf-text text-center lg:order-1 lg:pb-[clamp(16px,calc(20svh-110px),110px)] lg:text-left">
           <span className="hf-pill hm-clear hm-rim relative inline-flex items-center gap-2.5 rounded-full border border-[#c2621d]/35 bg-white py-1 pl-2.5 pr-4 text-[11.5px] font-semibold leading-snug text-[#6b2500] shadow-[0_12px_30px_-16px_rgba(107,37,0,.45)] sm:gap-3 sm:py-1.5 sm:pr-5 sm:text-[12.5px] lg:text-[13.5px]">
@@ -61,9 +67,10 @@ export function Hero() {
             <span aria-hidden className="hm-rule h-px w-4 shrink-0 origin-left bg-gradient-to-l from-transparent to-[#c2621d] sm:w-10 lg:hidden" />
           </p>
           {/* the motto of Taptajīvanam: tapta-jīvanam, life for those who suffer */}
-          <h1 className="mt-3 text-[30px] font-semibold leading-[1.15] tracking-[-0.03em] text-ink sm:mt-5 sm:text-[38px] lg:text-[43px] 2xl:text-[49px] hf-title">
-            {["Life", "for", "Those", "Aggrieved"].map((w, i) => word(w, 0.35 + i * 0.13))}<br className="max-sm:hidden" />
-            {["Within", "This"].map((w, i) => word(w, 0.87 + i * 0.13))}<span className="hm-word" style={{ animationDelay: "1.15s" }}><span className="hm-sun">Material World</span></span>
+          <h1 className="relative mt-3 text-[30px] font-semibold leading-[1.15] tracking-[-0.03em] text-ink sm:mt-5 sm:text-[38px] lg:text-[43px] 2xl:text-[49px] hf-title">
+            {["Life", "for", "Those", "Aggrieved"].map((w, i) => word(w, i * 0.17))}<br className="max-sm:hidden" />
+            {["Within", "This"].map((w, i) => word(w, 0.4 + i * 0.17))}<span className="whitespace-nowrap">{["Material", "World"].map((w, i) => word(w, 0.78 + i * 0.2, "hm-gold"))}</span>
+            <span aria-hidden className="hm-veil" /><span aria-hidden className="hm-veil hm-veil-2" />
           </h1>
           <p className="hm-clear mx-auto mt-4 max-w-[34rem] text-[14px] leading-relaxed text-ink-2 sm:text-[14.5px] lg:mx-0 lg:mt-5 lg:max-w-[37rem] lg:text-[15.5px] 2xl:text-[17px]" style={{ animationDelay: "1.1s" }}>
             One digital home for the whole legacy of Śrīla Gurudeva: his words, his writings, his life and the memories of those who loved him, preserved with care for every searching heart.
@@ -82,12 +89,14 @@ export function Hero() {
           </div>
         </div>
         {/* the whole photograph of his body, never cropped; his seat rests in the clouds */}
-        <div className="order-1 flex justify-center self-end lg:order-2 lg:justify-end"><div className="relative w-fit">
-          <span aria-hidden className="hm-sky" /><span aria-hidden className="hm-cloud hm-back" />
+        <div className="order-1 flex justify-center self-end lg:order-2 lg:justify-end"><div className="relative w-fit lg:static">
+          <div aria-hidden className="hm-air">
+            {CLOUDS.slice(0, 4).map(cloud)}<span className="hm-strip hm-far" />{CLOUDS.slice(4).map(cloud)}<span className="hm-strip hm-near" />
+          </div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/photos/gurudeva-harikatha.webp" srcSet="/photos/gurudeva-harikatha-sm.webp 850w, /photos/gurudeva-harikatha.webp 1700w" sizes="(min-width: 1536px) 640px, (min-width: 1024px) 560px, 80vw" alt="Śrīla Gurudeva speaking hari-kathā, his finger raised, the open book before him" width={1700} height={2295} fetchPriority="high" className="hm-him relative h-auto w-auto max-w-full max-h-[56svh] lg:max-h-[min(calc(100svh-78px),840px)]" />
-          {/* the clouds before him always cover the soft ends of his seat, wherever they have drifted */}
-          <span aria-hidden className="hm-cloud hm-puff hm-puff-l" /><span aria-hidden className="hm-cloud hm-puff hm-puff-r" /><span aria-hidden className="hm-cloud hm-front" /><span aria-hidden className="hm-cloud hm-front hm-mist" />
+          {/* the sea of cloud he rests in passes before the soft ends of his seat */}
+          <div aria-hidden className="hm-sea"><span className="hm-strip" /></div>
         </div></div>
       </div>
     </section>
