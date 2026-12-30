@@ -8,7 +8,7 @@ import {
   Music, BookOpen, FileText, Newspaper, Languages, Quote, Droplet, Lightbulb, BookHeart, MessageCircleQuestion, ListChecks, HandHeart,
   Library, Network, BookA, MapPin, CalendarRange, Users2, ArrowDownAZ, Info, HeartHandshake, MessageCircle, Phone, Globe, Archive, Megaphone,
   Map, Compass, Sunrise, Search, ShieldCheck, Accessibility, ListTree, Type, Download, Smartphone, GraduationCap, ExternalLink, Youtube, Image as ImageDl,
-  CalendarHeart, Monitor, TabletSmartphone, Radio,
+  CalendarHeart, Radio,
 } from "lucide-react";
 import { WEBFOLIO } from "./webfolio-on";
 import { ALL_LANGUAGES, REGIONS, STATUS_LABEL } from "./languages";
@@ -119,9 +119,7 @@ export const MENUS: NavMenu[] = [
         l("/resources/programmes", "Programmes & Schedules", "Festivals and events", CalendarRange),
       ]),
       g("Downloads", [
-        l("/resources/downloads#android", "Android app", "Download and install", Smartphone),
-        l("/resources/downloads#windows", "Windows app", "Comes later", Monitor),
-        l("/resources/downloads#ios", "iOS app", "Comes later", TabletSmartphone),
+        l("/resources/mobile-app", "Android app", "Download and install; iPhone comes later", Smartphone),
         l("/resources/vaishnava-calendar", "Gurudeva calendar", "Festivals and fasting days", CalendarDays),
       ]),
     ],
