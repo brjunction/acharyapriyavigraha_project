@@ -9,6 +9,7 @@ import { Hero } from "@/components/gopal/hero";
 import { SectionNav } from "@/components/gopal/section-nav";
 import { Journey } from "@/components/gopal/journey";
 import { Family } from "@/components/gopal/family";
+import { Place } from "@/components/gopal/place";
 import { Darsana } from "@/components/gopal/darsana";
 import { Seen } from "@/components/gopal/seen";
 import { BOOK, FESTIVALS, LIFE, NIGHT, SLOKA } from "@/components/gopal/content";
@@ -43,8 +44,9 @@ export default async function Page() {
 
       <section id="sloka" className={s.sloka}>
         <Seen className={s.slokaIn} at={0.3}>
-          <figure className={s.side}><span><img src={`${G}/42.webp`} width={1307} height={2000} alt="Śrīla Gurudeva after taking sannyāsa" loading="lazy" /></span><figcaption>Śrīla Gurudeva</figcaption></figure>
+          <figure className={s.side}><img src={`${G}/42.webp`} width={1307} height={2000} alt="Śrīla Gurudeva after taking sannyāsa" loading="lazy" /><figcaption>Śrīla Gurudeva</figcaption></figure>
           <div className={s.verse}>
+            <img src="/photos/gopal/lettering.webp" width={1355} height={325} alt="गोपाल जीऊ" className={s.lettering} />
             <h2 className={s.verseName}>The first words of His book</h2>
             <p lang="sa" className={s.deva}>{SLOKA.deva.map((l, i) => <span key={i}>{l.map((x) => <span key={x} className={s.word} style={{ "--n": w++ } as React.CSSProperties}>{x} </span>)}</span>)}</p>
             <p lang="sa-Latn" className={s.roman}>{SLOKA.roman.map((l) => <span key={l}>{l}</span>)}</p>
@@ -53,7 +55,7 @@ export default async function Page() {
             <p className={s.meaning2}>{SLOKA.second}</p>
             <p className={s.src}><Link href={`${BOOK}/invocation`}>Gopal Jiu, Invocation</Link></p>
           </div>
-          <figure className={s.side}><span><img src={`${G}/16.webp`} width={1163} height={2000} alt="Śrī Gopāl Jiu" loading="lazy" /></span><figcaption>Śrī Gopāl Jiu</figcaption></figure>
+          <figure className={s.side}><img src={`${G}/16.webp`} width={1163} height={2000} alt="Śrī Gopāl Jiu" loading="lazy" /><figcaption>Śrī Gopāl Jiu</figcaption></figure>
         </Seen>
       </section>
 
@@ -64,7 +66,7 @@ export default async function Page() {
         </div>
       </section>
 
-      <section className={s.nama}>
+      <section id="nama" className={s.nama}>
         <Seen className={s.namaIn}>
           <p className={s.namaQ}>“He came all the way from Vrindavan only to hear <em>nāma-saṅkīrtana</em>. He did not come to take food. He has no deficiency. He came here only for hearing <em>nāma</em>.”</p>
           <p className={s.namaBy}>What Śrīla Gurudeva told Ghanashyam Giri. Gopāl is <em>nāmapriya-ṭhākura</em>, the Lord who is always eager to hear the holy name.</p>
@@ -114,6 +116,13 @@ export default async function Page() {
             <figure className={s.old}><img src={`${G}/62.webp`} width={356} height={207} alt="The old temple of Gopāl in 1980" loading="lazy" /><figcaption>The same place in 1980, a small temple among the trees</figcaption></figure>
             <Link href="/gurudeva/iskcon-gadei-giri" className={s.more}>Visit ISKCON Gaḍeigiri<ArrowRight size={15} /></Link>
           </div>
+        </div>
+      </section>
+
+      <section id="place" className={s.placeBand}>
+        <div className={s.wrap}>
+          <header className={s.head}><h2>Gaḍeigiri, where Gopāl lives</h2><p>The village and the places around it, in the life of Śrīla Gurudeva. Choose a place on the map.</p></header>
+          <Place />
         </div>
       </section>
 
