@@ -99,7 +99,7 @@ export const hintOf = (c: Collection, f: FieldKey) => c.labels?.[f]?.[1];
 /** A photo; place, year and occasion are its “specifications”, shown beside it when it is opened large. */
 export type Img = { url: string; caption?: string; date?: string; place?: string; country?: string; year?: string; occasion?: string; w?: number; h?: number };
 /** The small version of a gallery photo, for grids and covers. Other pictures have one size only. */
-export const thumb = (url: string | null) => url?.startsWith("/photos/gallery/large/") ? url.replace("/large/", "/small/") : url;
+export const thumb = (url: string | null) => url?.startsWith("/photos/gallery/large/") ? url.replace("/large/", "/small/") : url?.startsWith("/photos/places/") ? url.replace(/-\d+\.webp$/, "-640.webp") : url;
 export type Chapter = { title: string; text: string };
 export type LinkT = { label: string; url: string };
 export type Item = {
