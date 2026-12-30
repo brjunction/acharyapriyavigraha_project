@@ -1,3 +1,4 @@
+import { toTrash } from "@/lib/trash";
 import { sql } from "@/lib/db";
 import { guard, json, fail } from "@/lib/api";
 import { slugify } from "@/lib/cms/blocks";
@@ -28,5 +29,5 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
 }
 export async function DELETE(req: Request) {
   const g = await guard("editor"); if ("res" in g) return g.res;
-  const b = await req.json(); await sql`delete from db_rows where id = ${b.row}`; return json({ ok: true });
+  const b = await req.json(); await toTrash("db_rows", [b.row], g.user.id); await sql`delete from db_rows where id = ${b.row}`; return json({ ok: true });
 }

@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Plus, Trash2, Database as Db, ArrowLeft } from "lucide-react";
-import { Btn, Field, Input, Modal, Select, Textarea, api, toast } from "./ui";
+import { Btn, Field, Input, Modal, Select, Textarea, api, toast, ask } from "./ui";
 
 const TYPES = [["text", "Long text"], ["short", "Short text"], ["number", "Number"], ["date", "Date"], ["link", "Web link"], ["image", "Picture address"], ["select", "Choice"]];
 const keyOf = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") || "field";
@@ -34,11 +34,11 @@ export function DatabaseEditor({ id }: { id: string }) {
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><h1 className="text-[26px] font-bold tracking-[-0.03em]">{d.name}</h1><div className="flex gap-2"><Btn onClick={() => setFO(true)}>Columns</Btn><Btn kind="primary" onClick={() => setEd({ title: "", data: {}, status: "published" })}><Plus size={16} />Add a record</Btn></div></div>
       <div className="card overflow-x-auto"><table className="w-full min-w-[560px] text-left text-[13px]"><thead className="bg-band/70 text-[12px] text-ink-3"><tr><th className="px-4 py-2.5">Title</th>{fields.slice(0, 3).map((f) => <th key={f.key} className="px-4 py-2.5">{f.label}</th>)}<th /></tr></thead>
         <tbody className="divide-y divide-line">{rows.map((r) => <tr key={r.id} className="cursor-pointer hover:bg-band/50" onClick={() => setEd(r)}><td className="px-4 py-2.5 font-medium">{r.title}</td>{fields.slice(0, 3).map((f) => <td key={f.key} className="max-w-[260px] truncate px-4 py-2.5 text-ink-2">{String(r.data?.[f.key] ?? "")}</td>)}
-          <td className="px-3"><button onClick={async (e) => { e.stopPropagation(); if (confirm("Delete this record?")) { await api(`/api/admin/dbs/${id}/rows`, "DELETE", { row: r.id }); load(); } }} className="text-[#a3281e]"><Trash2 size={15} /></button></td></tr>)}
+          <td className="px-3"><button onClick={async (e) => { e.stopPropagation(); if ((await ask("Delete this record?"))) { await api(`/api/admin/dbs/${id}/rows`, "DELETE", { row: r.id }); load(); } }} className="text-[#a3281e]"><Trash2 size={15} /></button></td></tr>)}
           {!rows.length && <tr><td colSpan={5} className="p-8 text-center text-ink-3">No records yet.</td></tr>}</tbody></table></div>
       {ed && <Modal title={ed.id ? "Edit record" : "New record"} wide onClose={() => setEd(null)}><div className="space-y-3.5">
         <Field label="Title"><Input value={ed.title} onChange={(e) => setEd({ ...ed, title: e.target.value })} /></Field>
-        {fields.map((f) => <Field key={f.key} label={f.label}>{f.type === "text" ? <Textarea value={ed.data?.[f.key] ?? ""} onChange={(e) => setEd({ ...ed, data: { ...ed.data, [f.key]: e.target.value } })} /> : f.type === "select" ? <Select value={ed.data?.[f.key] ?? ""} onChange={(e) => setEd({ ...ed, data: { ...ed.data, [f.key]: e.target.value } })}><option value="">—</option>{(f.options || []).map((o: string) => <option key={o}>{o}</option>)}</Select> : <Input type={f.type === "number" ? "number" : f.type === "date" ? "date" : "text"} value={ed.data?.[f.key] ?? ""} onChange={(e) => setEd({ ...ed, data: { ...ed.data, [f.key]: e.target.value } })} />}</Field>)}
+        {fields.map((f) => <Field key={f.key} label={f.label}>{f.type === "text" ? <Textarea value={ed.data?.[f.key] ?? ""} onChange={(e) => setEd({ ...ed, data: { ...ed.data, [f.key]: e.target.value } })} /> : f.type === "select" ? <Select value={ed.data?.[f.key] ?? ""} onChange={(e) => setEd({ ...ed, data: { ...ed.data, [f.key]: e.target.value } })}><option value="">Not set</option>{(f.options || []).map((o: string) => <option key={o}>{o}</option>)}</Select> : <Input type={f.type === "number" ? "number" : f.type === "date" ? "date" : "text"} value={ed.data?.[f.key] ?? ""} onChange={(e) => setEd({ ...ed, data: { ...ed.data, [f.key]: e.target.value } })} />}</Field>)}
         {ed.id && <Field label="Visible on the website"><Select value={ed.status} onChange={(e) => setEd({ ...ed, status: e.target.value })}><option value="published">Yes</option><option value="draft">Hidden (draft)</option></Select></Field>}
         <div className="flex justify-end gap-2"><Btn onClick={() => setEd(null)}>Cancel</Btn><Btn kind="primary" onClick={saveRow}>Save</Btn></div></div></Modal>}
       {fieldsOpen && <ColumnsModal d={d} onClose={() => setFO(false)} onSaved={() => { setFO(false); load(); }} />}

@@ -1,3 +1,4 @@
+import { toTrash } from "@/lib/trash";
 import { sql } from "@/lib/db";
 import { guard, json, fail } from "@/lib/api";
 import { can } from "@/lib/auth";
@@ -34,5 +35,5 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   return json({ ok: true });
 }
 export async function DELETE(_: Request, { params }: { params: Promise<{ id: string }> }) {
-  const g = await guard("editor"); if ("res" in g) return g.res; const { id } = await params; await sql`delete from book_nodes where id = ${id}`; revalidatePath("/books", "layout"); return json({ ok: true });
+  const g = await guard("editor"); if ("res" in g) return g.res; const { id } = await params; await toTrash("book_nodes", [id], g.user.id); await sql`delete from book_nodes where id = ${id}`; revalidatePath("/books", "layout"); return json({ ok: true });
 }

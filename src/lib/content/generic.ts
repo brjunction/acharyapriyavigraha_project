@@ -18,7 +18,7 @@ export function cleanBy(s: Spec, b: Record<string, any>) {
   const o: Record<string, any> = {};
   for (const k of s.cols) if (k in b) {
     let v = b[k];
-    if (s.ints.includes(k)) v = v === "" || v === null || v === undefined ? null : Number(v) || null;
+    if (s.ints.includes(k)) v = v === "" || v === null || v === undefined ? (k === "position" ? 0 : null) : Number(v) || (k === "position" ? 0 : null);
     else if (s.arrays.includes(k)) v = Array.isArray(v) ? v.map((x) => String(x).trim()).filter(Boolean) : String(v || "").split(/[;,]/).map((x) => x.trim()).filter(Boolean);
     else if (s.dates.includes(k)) v = v ? String(v).slice(0, 10) : null;
     else if (k === "audio_id") v = v && /^[0-9a-f-]{36}$/.test(v) ? v : null;

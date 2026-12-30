@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Instagram, Facebook, Youtube, Mail, Phone, MapPin, ArrowUpRight } from "lucide-react";
 import { SITE, IMG } from "@/lib/data";
+import { getDetails } from "@/lib/site-details";
 import { getMenus } from "@/lib/menus-server";
 import { PaisleyField, LogoMark, Toran, Orn } from "./motifs";
 import { Signature } from "./signature";
@@ -8,7 +9,8 @@ import { Signature } from "./signature";
 const SOCIAL_ICONS = { Instagram, Facebook, YouTube: Youtube } as const;
 
 export async function Footer() {
-  const MENUS = await getMenus();
+  const [MENUS, site] = await Promise.all([getMenus(), getDetails()]);
+  const social = [["Instagram", site.instagram], ["Facebook", site.facebook], ["YouTube", site.youtube]].filter(([, href]) => href).map(([name, href]) => ({ name, href }));
   return (
     <footer className="mt-24">
       <Toran className="text-[#592300]" />
@@ -50,23 +52,23 @@ export async function Footer() {
                 <ArrowUpRight size={16} className="hidden text-[#f0dfd1]/60 sm:block transition group-hover:text-white" />
               </Link>
               <div className="mt-3 flex gap-2">
-                {SITE.social.map((s) => { const I = SOCIAL_ICONS[s.name as keyof typeof SOCIAL_ICONS]; return (
+                {social.map((s) => { const I = SOCIAL_ICONS[s.name as keyof typeof SOCIAL_ICONS]; return (
                   <a key={s.name} href={s.href} target="_blank" rel="noreferrer" aria-label={s.name} title={s.name}
                     className="flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-white/5 text-white transition sm:h-9 sm:w-9 hover:-translate-y-0.5 hover:bg-white hover:text-[#592300]"><I size={15} /></a>
                 ); })}
               </div>
               <ul className="mt-3 space-y-1.5 break-all text-[11px] text-[#f0dfd1]/80 sm:mt-4 sm:break-normal sm:text-[12px]">
-                <li className="flex items-center gap-2"><Mail size={13} className="text-[#e6c9b4]" />{SITE.email}</li>
-                <li className="flex items-center gap-2"><Phone size={13} className="text-[#e6c9b4]" />{SITE.phone}</li>
+                <li className="flex items-center gap-2"><Mail size={13} className="text-[#e6c9b4]" />{site.email}</li>
+                <li className="flex items-center gap-2"><Phone size={13} className="text-[#e6c9b4]" />{site.phone}</li>
               </ul>
             </div>
           </div>
 
           <div className="mt-10 flex flex-wrap justify-center gap-y-6 border-t border-white/10 pt-7 sm:mt-14 sm:gap-y-9 sm:pt-9">
-            {[...SITE.locations, ...SITE.moreTemples].map((l) => (
+            {site.temples.map((l) => (
               <div key={l.name} className="flex w-1/2 flex-col items-center gap-1.5 text-balance px-2 text-center text-[11px] leading-snug sm:px-4 sm:text-[12px] lg:w-1/4">
                 <MapPin size={15} className="shrink-0 text-[#e6c9b4]" />
-                <div><p className="font-semibold text-white"><Link href={l.href} className="underline-offset-4 hover:underline">{l.name}</Link></p>{l.lines.map((x) => <p key={x} className="text-[#f0dfd1]/65">{x}</p>)}</div>
+                <div><p className="font-semibold text-white">{l.href ? <Link href={l.href} className="underline-offset-4 hover:underline">{l.name}</Link> : l.name}</p>{l.lines.map((x) => <p key={x} className="text-[#f0dfd1]/65">{x}</p>)}</div>
               </div>
             ))}
           </div>

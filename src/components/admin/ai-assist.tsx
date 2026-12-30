@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import { Sparkles, X, Check, AlertTriangle } from "lucide-react";
 import { Btn, Textarea, api, toast } from "./ui";
+import { Select as Choice } from "./select";
 
 type Task = { key: string; label: string; hint: string };
 const STD = new Set(["paragraph", "heading", "quote", "bulletListItem", "numberedListItem", "checkListItem"]);
@@ -22,7 +23,7 @@ export function AiAssist({ blocks, onReplace, onSummary, context }: { blocks: ()
     const bl = blocks(); const special = bl.filter((b) => !STD.has(b.type)).length;
     const before = await toMarkdown(bl); if (!before.trim()) return toast("There is no text yet.", true);
     setBusy(true);
-    try { const r = await api<{ text: string }>("/api/admin/ai", "POST", { task, text: before, instruction: task === "custom" ? ins : undefined, context }); if (task === "summary") { onSummary?.(r.text); toast("Summary written — check it in Details."); } else setRes({ before, after: r.text, special }); }
+    try { const r = await api<{ text: string }>("/api/admin/ai", "POST", { task, text: before, instruction: task === "custom" ? ins : undefined, context }); if (task === "summary") { onSummary?.(r.text); toast("Summary written. Check it in Details."); } else setRes({ before, after: r.text, special }); }
     catch (e: any) { toast(e.message, true); } finally { setBusy(false); }
   };
   const use = async () => { if (!res) return; onReplace(await toBlocks(res.after)); setRes(null); toast("Used. Read it through, then Save."); };
@@ -33,7 +34,7 @@ export function AiAssist({ blocks, onReplace, onSummary, context }: { blocks: ()
     <div>
       <p className="flex items-center gap-1.5 text-[12px] font-medium text-zinc-500"><Sparkles className="size-3.5 text-[#7c4dff]" />AI assistant</p>
       {!cfg.ready ? <p className="mt-1.5 text-[12px] leading-relaxed text-zinc-500">Add a Gemini (or other) key in Studio → Settings → AI assistant to use it here.</p> : <>
-        <select value={task} onChange={(e) => setTask(e.target.value)} className="mt-2 h-9 w-full rounded-md border border-zinc-200 bg-white px-2 text-[13px]">{cfg.tasks.filter((x) => x.key !== "summary" || onSummary).map((x) => <option key={x.key} value={x.key}>{x.label}</option>)}</select>
+        <Choice value={task} onChange={(e) => setTask(e.target.value)} className="mt-2 h-9 w-full rounded-md border border-zinc-200 bg-white px-2 text-[13px]">{cfg.tasks.filter((x) => x.key !== "summary" || onSummary).map((x) => <option key={x.key} value={x.key}>{x.label}</option>)}</Choice>
         {t && <p className="mt-1.5 text-[11.5px] leading-relaxed text-zinc-500">{t.hint}</p>}
         {task === "custom" && <Textarea rows={3} value={ins} onChange={(e) => setIns(e.target.value)} placeholder="e.g. Put each Q&A turn in its own paragraph" className="mt-2 text-[12.5px]" />}
         <Btn kind="primary" busy={busy} disabled={task === "custom" && !ins.trim()} onClick={run} className="mt-2 w-full"><Sparkles />{busy ? "Working… (a long lecture can take a minute)" : "Run"}</Btn>
@@ -46,13 +47,13 @@ export function AiAssist({ blocks, onReplace, onSummary, context }: { blocks: ()
         </div>
         <div className="flex flex-wrap gap-x-4 gap-y-1 border-b border-zinc-200 bg-zinc-50 px-4 py-2 text-[12px] text-zinc-600">
           <span>Words before: {wb.toLocaleString()} · after: {wa.toLocaleString()}</span>
-          {drift > 0.02 && task !== "custom" && <span className="flex items-center gap-1 text-amber-700"><AlertTriangle className="size-3.5" />The number of words changed by {(drift * 100).toFixed(1)}% — read carefully before using.</span>}
+          {drift > 0.02 && task !== "custom" && <span className="flex items-center gap-1 text-amber-700"><AlertTriangle className="size-3.5" />The number of words changed by {(drift * 100).toFixed(1)}%, so read carefully before using.</span>}
           {res.special > 0 && <span className="flex items-center gap-1 text-amber-700"><AlertTriangle className="size-3.5" />{res.special} picture or special blocks are not included in the result.</span>}
           {/\[\?/.test(res.after) && <span className="text-[#7c4dff]">Words marked [?like this?] were unclear to the AI.</span>}
         </div>
         <div className="grid min-h-0 flex-1 md:grid-cols-2">
           <div className="min-h-0 overflow-y-auto border-r border-zinc-200 p-5"><p className="mb-2 text-[11.5px] font-semibold uppercase tracking-wide text-zinc-400">Before</p><pre className="whitespace-pre-wrap font-sans text-[13.5px] leading-relaxed text-zinc-600">{res.before}</pre></div>
-          <div className="min-h-0 overflow-y-auto p-5"><p className="mb-2 text-[11.5px] font-semibold uppercase tracking-wide text-[#7c4dff]">After — you can edit it here</p><textarea value={res.after} onChange={(e) => setRes({ ...res, after: e.target.value })} className="h-[calc(100%-28px)] min-h-[60vh] w-full resize-none bg-transparent font-sans text-[13.5px] leading-relaxed text-zinc-900 outline-none" /></div>
+          <div className="min-h-0 overflow-y-auto p-5"><p className="mb-2 text-[11.5px] font-semibold uppercase tracking-wide text-[#7c4dff]">After: you can edit it here</p><textarea value={res.after} onChange={(e) => setRes({ ...res, after: e.target.value })} className="h-[calc(100%-28px)] min-h-[60vh] w-full resize-none bg-transparent font-sans text-[13.5px] leading-relaxed text-zinc-900 outline-none" /></div>
         </div>
       </div>}
     </div>

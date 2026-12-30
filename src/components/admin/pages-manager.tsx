@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Plus, Trash2, BookOpen, FileText, ChevronRight } from "lucide-react";
 import { TEMPLATES } from "@/lib/cms/blocks";
-import { Btn, Field, Input, Modal, Select, api, toast } from "./ui";
+import { Btn, PageHeader, Field, Input, Modal, Select, api, toast, ask } from "./ui";
 
 type Row = { id: string; parent_id: string | null; title: string; path: string; type: string; status: string; updated_at: string };
 
@@ -15,10 +15,10 @@ export function PagesManager() {
   const load = () => api<Row[]>("/api/admin/pages").then(setRows).catch((e) => toast(e.message, true));
   useEffect(() => { load(); if (sp.get("new")) setMk({}); }, []); // eslint-disable-line
   const depth = (p: string) => p.split("/").length - 2;
-  const del = async (r: Row) => { if (!confirm(`Delete “${r.title}” and everything inside it?`)) return; await api(`/api/admin/pages/${r.id}`, "DELETE").catch((e) => toast(e.message, true)); load(); };
+  const del = async (r: Row) => { if (!(await ask(`Delete “${r.title}” and everything inside it?`))) return; await api(`/api/admin/pages/${r.id}`, "DELETE").catch((e) => toast(e.message, true)); load(); };
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between"><div><h1 className="text-[26px] font-bold tracking-[-0.03em]">Pages & books</h1><p className="text-ink-3">Click a page to edit it exactly as visitors see it.</p></div><Btn kind="primary" onClick={() => setMk({})}><Plus size={16} />New page</Btn></div>
+      <PageHeader icon={FileText} title="Website pages" description="Open a page to change it as visitors see it."><Btn kind="primary" onClick={() => setMk({})}><Plus />New page</Btn></PageHeader>
       <div className="card divide-y divide-line">
         {!rows ? <p className="p-5 text-ink-3">Loading…</p> : !rows.length ? <p className="p-6 text-ink-3">No pages yet. Press “New page” and pick a template.</p> : rows.map((r) => (
           <div key={r.id} className="group flex items-center gap-2 px-3 py-2.5 hover:bg-band/60" style={{ paddingLeft: 12 + depth(r.path) * 22 }}>

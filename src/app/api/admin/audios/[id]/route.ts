@@ -1,3 +1,4 @@
+import { toTrash } from "@/lib/trash";
 import { sql } from "@/lib/db";
 import { guard, json, fail } from "@/lib/api";
 import { revalidatePath } from "next/cache";
@@ -14,7 +15,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   const g = await guard("contributor"); if ("res" in g) return g.res;
   const { id } = await params; const b = await req.json();
   const cur = (await sql`select * from audios where id = ${id}`)[0]; if (!cur) return fail("Not found", 404);
-  const a = clean(b); if (g.user.role === "contributor") delete a.status;
+  const a = clean(b); if (g.user.role === "contributor") { if (a.status && a.status !== cur.status && Object.keys(b).length === 1) return fail("Only an editor can put this on the website or hide it. What you write is kept.", 403); delete a.status; }
   if ("code" in a) a.code = validCode(a.code); if ("file_title" in a && a.file_title) a.file_title = String(a.file_title).replace(/\.mp3$/i, "");
   if (!cur.file_title && !a.file_title) a.file_title = fileTitle({ ...cur, ...a });
   if (!cur.code && !a.code) a.code = await nextCode({ ...cur, ...a }, id);
@@ -36,5 +37,5 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
 }
 export async function DELETE(_: Request, { params }: { params: Promise<{ id: string }> }) {
   const g = await guard("editor"); if ("res" in g) return g.res;
-  const { id } = await params; await sql`delete from audios where id = ${id}`; revalidatePath("/teachings/audio"); return json({ ok: true });
+  const { id } = await params; await toTrash("audios", [id], g.user.id); await sql`delete from audios where id = ${id}`; revalidatePath("/teachings/audio"); return json({ ok: true });
 }

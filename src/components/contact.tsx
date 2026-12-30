@@ -3,27 +3,24 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Mail, Phone, MessageCircle, MapPin, Youtube, Instagram, Facebook, Send, Copy, Check, ArrowUpRight, type LucideIcon } from "lucide-react";
-import { SITE } from "@/lib/data";
+import type { SiteDetails } from "@/lib/site-details";
 import { More, W } from "@/components/about/more";
 
-const WA = "https://chat.whatsapp.com/I8oPWbXQt9c7mTpken8eF6";
-const tel = SITE.phone.replace(/\s/g, "");
 const TOPICS = ["A question", "A correction on the website", "Sending recordings, photos or texts", "Offering service", "Gopāl Jiu magazine", "Something else"];
-const WAYS: [LucideIcon, string, string, string, string][] = [
-  [Mail, "Email", SITE.email, `mailto:${SITE.email}`, "We reply within a few days"],
-  [Phone, "Phone", SITE.phone, `tel:${tel}`, "India, call or SMS"],
-  [MessageCircle, "WhatsApp", "WhatsApp daily offering", WA, "Śrīla Gurudeva’s words every day"],
-];
-const FOLLOW: [LucideIcon, string, string][] = [[Youtube, "YouTube", SITE.youtube], [Instagram, "Instagram", "https://www.instagram.com/taptajivanam"], [Facebook, "Facebook", "https://www.facebook.com/tapta.jivanam"], [MessageCircle, "WhatsApp", WA]];
-
 function CopyBtn({ text, what }: { text: string; what: string }) {
   const [ok, setOk] = useState(false);
   return <button type="button" onClick={() => { navigator.clipboard?.writeText(text); setOk(true); setTimeout(() => setOk(false), 1400); }} aria-label={ok ? "Copied" : `Copy the ${what}`} className="flex size-10 shrink-0 items-center justify-center rounded-full text-[#a57b4c] transition hover:bg-white hover:text-[#853500]">{ok ? <Check size={16} /> : <Copy size={16} />}</button>;
 }
 
-export function Contact() {
+export function Contact({ site }: { site: SiteDetails }) {
+  const WAYS = ([
+    [Mail, "Email", site.email, `mailto:${site.email}`, "We reply within a few days"],
+    [Phone, "Phone", site.phone, `tel:${site.phone.replace(/\s/g, "")}`, "India, call or SMS"],
+    [MessageCircle, "WhatsApp", "WhatsApp daily offering", site.whatsapp, "Śrīla Gurudeva’s words every day"],
+  ] as [LucideIcon, string, string, string, string][]).filter((x) => x[2] && x[3]);
+  const FOLLOW = ([[Youtube, "YouTube", site.youtube], [Instagram, "Instagram", site.instagram], [Facebook, "Facebook", site.facebook], [MessageCircle, "WhatsApp", site.whatsapp]] as [LucideIcon, string, string][]).filter((x) => x[2]);
   const [f, setF] = useState({ name: "", email: "", topic: TOPICS[0], message: "" });
-  const send = (e: React.FormEvent) => { e.preventDefault(); const body = `${f.message}\n\n— ${f.name}${f.email ? ` (${f.email})` : ""}`; location.href = `mailto:${SITE.email}?subject=${encodeURIComponent(`${f.topic} — Taptajīvanam website`)}&body=${encodeURIComponent(body)}`; };
+  const send = (e: React.FormEvent) => { e.preventDefault(); const body = `${f.message}\n\n— ${f.name}${f.email ? ` (${f.email})` : ""}`; location.href = `mailto:${site.email}?subject=${encodeURIComponent(`${f.topic} — Taptajīvanam website`)}&body=${encodeURIComponent(body)}`; };
   const field = "h-11 w-full rounded-xl border border-[#e0d0b2] bg-white px-3.5 text-[14.5px] text-ink outline-none transition placeholder:text-ink-3 focus:border-[#853500] focus:ring-4 focus:ring-[#853500]/10";
   const label = "mb-1.5 block text-[13px] font-medium text-ink-2";
   return (
@@ -63,7 +60,7 @@ export function Contact() {
         <h2 className="text-[24px] text-ink sm:text-[30px]">Visit</h2>
         <p className="mt-2 text-[15px] text-ink-2">Temples and places connected with Taptajīvanam.</p>
         <ul className="mt-7 grid border-t border-line sm:grid-cols-2 sm:gap-x-14">
-          {SITE.locations.map((l) => (
+          {site.temples.slice(0, 4).map((l) => (
             <li key={l.name} className="flex items-start gap-4 border-b border-line py-5">
               <MapPin size={19} strokeWidth={1.8} className="mt-0.5 shrink-0 text-[#c2621d]" />
               <div className="min-w-0 flex-1"><h3 className="text-[16px] text-ink"><Link href={l.href} className="transition hover:text-saffron">{l.name}</Link></h3>{l.lines.map((x) => <p key={x} className="text-[14px] leading-relaxed text-ink-2">{x}</p>)}</div>

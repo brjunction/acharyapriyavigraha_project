@@ -1,3 +1,4 @@
+import { toTrash } from "@/lib/trash";
 import { sql } from "@/lib/db";
 import { guard, json, fail } from "@/lib/api";
 import { nodeSlug, nodeSearch } from "@/lib/content/books";
@@ -28,8 +29,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       for (const x of items) { const n = by.get(x.id); const p = x.parent_id || null; const pos = Number(x.position) || 0; if (n.parent_id === p && n.position === pos) continue;
         const slug = n.parent_id === p ? n.slug : await nodeSlug(book, p, n.title, n.id); await sql`update book_nodes set parent_id = ${p}, position = ${pos}, slug = ${slug} where id = ${x.id}`; }
       return done(); }
-    case "delete": if (!ids.length) return fail("Choose chapters first."); await sql`delete from book_nodes where id = any(${ids}::uuid[])`; return done({ ok: true, n: ids.length });
-    case "delete-all": await sql`delete from book_nodes where book_id = ${book}`; return done();
+    case "delete": if (!ids.length) return fail("Choose chapters first."); await toTrash("book_nodes", ids, g.user.id); await sql`delete from book_nodes where id = any(${ids}::uuid[])`; return done({ ok: true, n: ids.length });
+    case "delete-all": await toTrash("book_nodes", (await sql`select id from book_nodes where book_id = ${book} and parent_id is null`).map((x: any) => x.id), g.user.id); await sql`delete from book_nodes where book_id = ${book}`; return done();
     case "hide": case "show": await sql`update book_nodes set status = ${b.op === "show" ? "published" : "draft"} where id = any(${ids}::uuid[])`; return done();
     case "discard": await sql`update book_nodes set draft = null where id = any(${ids}::uuid[])`; return done();
     case "publish": {

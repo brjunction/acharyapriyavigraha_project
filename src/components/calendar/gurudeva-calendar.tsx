@@ -1,5 +1,6 @@
 "use client";
 /* Gurudeva calendar: a wall calendar. His photograph for the month, the month with its moon, and the day you touch. */
+import { OptionList } from "@/components/ui/option-list";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ChevronLeft, ChevronRight, MapPin } from "lucide-react";
@@ -63,7 +64,7 @@ export function GurudevaCalendar({ events, lunar, checked, today: t0 }: { checke
           <div className="order-1 min-w-0 lg:order-2">
             <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-3">
               <h2 className="mr-auto text-[24px] font-semibold tracking-[-0.025em] text-[#211a15] sm:text-[30px]">{MONTHS[m]} <span className="font-normal text-[#8a7d70]">{y}</span></h2>
-              {places.length > 1 && <label className="flex items-center gap-2 text-[13px] text-[#5d534b]"><MapPin size={15} className="text-[#853500]" /><select value={place} onChange={(e) => setPlace(e.target.value)} className="h-10 rounded-full border border-[#e6d8c2] bg-white px-3">{places.map((p) => <option key={p}>{p}</option>)}</select></label>}
+              {places.length > 1 && <OptionList label="Place" value={place} onChange={setPlace} options={places.map((p) => ({ value: p, label: p }))} icon={<MapPin size={15} className="text-[#853500]" />} className="h-10 rounded-full border border-[#e6d8c2] bg-white pl-3.5 pr-3 text-[13px] text-[#5d534b]" />}
               {ym !== today.slice(0, 7) && <button type="button" onClick={() => show(today)} className="h-10 rounded-full border border-[#e6d8c2] bg-white px-4 text-[13px] font-medium text-[#5d534b] transition hover:border-[#853500] hover:text-[#853500]">Today</button>}
               <span className="flex gap-2"><button type="button" className={arrow} disabled={ym <= low} onClick={() => turn(-1)} aria-label="Previous month"><ChevronLeft size={18} /></button><button type="button" className={arrow} disabled={ym >= last} onClick={() => turn(1)} aria-label="Next month"><ChevronRight size={18} /></button></span>
             </div>

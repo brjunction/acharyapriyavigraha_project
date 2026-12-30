@@ -1,3 +1,4 @@
+import { toTrash } from "@/lib/trash";
 import { sql } from "@/lib/db";
 import { guard, json } from "@/lib/api";
 import { revalidatePath } from "next/cache";
@@ -26,5 +27,5 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ iid: s
 }
 export async function DELETE(_: Request, { params }: { params: Promise<{ iid: string }> }) {
   const g = await guard("editor"); if ("res" in g) return g.res; const { iid } = await params;
-  await sql`delete from magazine_issues where id = ${iid}`; revalidatePath("/teachings/magazines", "layout"); return json({ ok: true });
+  await toTrash("magazine_issues", [iid], g.user.id); await sql`delete from magazine_issues where id = ${iid}`; revalidatePath("/teachings/magazines", "layout"); return json({ ok: true });
 }

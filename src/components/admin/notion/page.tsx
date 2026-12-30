@@ -6,7 +6,7 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Eye, MoreHorizontal, ImagePlus, Smile, History, Globe, X, FileText, ChevronRight, Trash2 } from "lucide-react";
 import { PAGE_TEMPLATES } from "@/lib/cms/templates";
 import { slugify } from "@/lib/cms/blocks";
-import { Btn, Field, Input, Select, Textarea, api, toast } from "../ui";
+import { Btn, Field, Input, Select, Textarea, api, toast, ask } from "../ui";
 import { MediaPicker } from "../media-picker";
 import { PageIcon } from "../../page-icon";
 
@@ -152,7 +152,7 @@ function Drawer({ onClose, page, all, title, slug, setSlug, parent, setParent, t
           <Btn onClick={async () => setVers(await api(`/api/admin/pages/${page.id}/versions`).catch(() => []))}><History size={15} />Earlier versions</Btn>
           {vers && <div className="space-y-1">{vers.length ? vers.map((v) => <button key={v.id} onClick={async () => { const r = await api<{ blocks: any[] }>(`/api/admin/pages/${page.id}/versions?v=${v.id}`); onRestore(r.blocks); toast("Earlier version restored."); onClose(); }} className="block w-full rounded-lg border border-line px-3 py-1.5 text-left text-[13px] hover:bg-band">{new Date(v.created_at).toLocaleString()}</button>) : <p className="text-[13px] text-ink-3">No earlier versions yet.</p>}</div>}
           {bgPic && <MediaPicker onClose={() => setBgPic(false)} onPick={(i) => { setS("bgImage", i[0].url); setBgPic(false); }} />}
-          <Btn kind="danger" onClick={async () => { if (!confirm("Delete this page and every page inside it?")) return; await api(`/api/admin/pages/${page.id}`, "DELETE"); window.dispatchEvent(new Event("tj:pages-changed")); window.location.href = "/admin"; }}><Trash2 size={15} />Delete page</Btn>
+          <Btn kind="danger" onClick={async () => { if (!(await ask("Delete this page and every page inside it?"))) return; await api(`/api/admin/pages/${page.id}`, "DELETE"); window.dispatchEvent(new Event("tj:pages-changed")); window.location.href = "/admin"; }}><Trash2 size={15} />Delete page</Btn>
         </div>
       </aside>
     </div>

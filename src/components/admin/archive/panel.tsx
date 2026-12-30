@@ -1,8 +1,8 @@
 "use client";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Plus, Search, Trash2, ExternalLink, ArrowLeft, Image as ImageIcon, ArrowUp, ArrowDown, Star, Eye, EyeOff, FolderInput, ListTree, X, Link2, ClipboardList } from "lucide-react";
-import { Btn, Badge, Card, Field, Input, Select, Textarea, Modal, api, toast, cn } from "../ui";
+import { Plus, MoreHorizontal, Trash2, ExternalLink, ArrowLeft, Image as ImageIcon, ArrowUp, ArrowDown, Star, Eye, EyeOff, FolderInput, ListTree, X, Link2, ClipboardList } from "lucide-react";
+import { Btn, Badge, Card, Field, Input, Select, Textarea, Modal, PageHeader, MenuButton, SearchBox, Switch, TickedBar, Loading, Empty, useLink, api, toast, cn, ask } from "../ui";
 import { MediaPicker } from "../media-picker";
 import { COLLECTIONS, has, labelOf, hintOf, whenOf, type Collection, type FieldKey, type Img, type Chapter } from "@/lib/archive/config";
 import { ArchiveIcon } from "@/components/archive/icon";
@@ -21,48 +21,46 @@ export function ArchivePanel({ coll }: { coll: string }) {
   const items = data?.items || []; const sections = data?.sections || [];
   const shown = useMemo(() => items.filter((r) => (!sec || (sec === "_none" ? !sections.some((s) => s.key === r.section) : r.section === sec)) && (!hidden || r.status !== "published") && (!q || fold([r.title, r.subtitle, r.person, r.recipient, r.place, r.country, r.year].join(" ")).includes(fold(q)))), [items, sec, q, hidden, sections]);
   const loose = items.filter((r) => !sections.some((s) => s.key === r.section)).length;
-  const move = async (r: Row, d: number) => { const list = shown; const i = list.findIndex((x) => x.id === r.id); const j = i + d; if (j < 0 || j >= list.length) return; const ids = list.map((x) => x.id); [ids[i], ids[j]] = [ids[j], ids[i]]; await api(`/api/admin/archive/${coll}`, "PATCH", { order: ids }); load(); };
-  const bulk = async (set: Record<string, string | null>) => { await api(`/api/admin/archive/${coll}`, "PATCH", { ids: sel, set }).catch((e) => toast(e.message, true)); setSel([]); load(); };
+  const move = async (r: Row, d: number) => { const list = shown; const i = list.findIndex((x) => x.id === r.id); const j = i + d; if (j < 0 || j >= list.length) return; const ids = list.map((x) => x.id); [ids[i], ids[j]] = [ids[j], ids[i]]; await api(`/api/admin/archive/${coll}`, "PATCH", { order: ids }).catch((e) => toast(e.message, true)); load(); };
+  const bulk = async (set: Record<string, string | null>) => { try { await api(`/api/admin/archive/${coll}`, "PATCH", { ids: sel, set }); toast(`${sel.length} changed.`); setSel([]); load(); } catch (e: any) { toast(e.message, true); } };
 
+  useLink((id) => id && setEdit(id)); const Icon = useMemo(() => function CollIcon({ className }: { className?: string }) { return <ArchiveIcon name={c.icon} className={className} />; }, [c.icon]);
+  const flip = async (r: Row, on: boolean) => { const put = (st: string) => setData((d) => d && { ...d, items: d.items.map((x) => (x.id === r.id ? { ...x, status: st } : x)) }); put(on ? "published" : "draft"); try { await api(`/api/admin/archive/${coll}`, "PATCH", { ids: [r.id], set: { status: on ? "published" : "draft" } }); if (r.ready) load(); } catch (e: any) { put(r.status); toast(e.message, true); } };
   if (edit) return <ItemEditor c={c} id={edit} sections={sections} defSection={sec && sec !== "_none" ? sec : sections[0]?.key || ""} onClose={() => { setEdit(null); load(); }} />;
   return (
     <div>
-      <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
-        <div className="flex gap-3"><span className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-zinc-200 bg-white"><ArchiveIcon name={c.icon} className="size-5 text-zinc-700" /></span>
-          <div><h1 className="text-[20px] font-semibold tracking-tight text-zinc-950">{c.label}</h1><p className="mt-0.5 max-w-2xl text-[13px] text-zinc-500">{c.intro}</p></div></div>
-        <div className="flex flex-wrap gap-2"><a href={c.base} target="_blank"><Btn><ExternalLink />View on website</Btn></a>{c.layout === "people" && <Btn onClick={() => setNames(true)}><ClipboardList />Paste a list of names</Btn>}<Btn onClick={() => setSecs(true)}><ListTree />Sections</Btn><Btn kind="primary" onClick={() => setEdit("new")}><Plus />Add {c.singular}</Btn></div>
-      </div>
+      <PageHeader icon={Icon} title={c.label} description={c.intro}><a href={c.base} target="_blank"><Btn><ExternalLink />View on website</Btn></a>
+        <MenuButton size="icon" label={<MoreHorizontal />} items={[{ label: "Sections", hint: "Rename, add or put them in order", icon: ListTree, on: () => setSecs(true) }, ...(c.layout === "people" ? [{ label: "Paste a list of names", hint: "Many people at once", icon: ClipboardList, on: () => setNames(true) }] : [])]} />
+        <Btn kind="primary" onClick={() => setEdit("new")}><Plus />Add {c.singular}</Btn></PageHeader>
       <div className="mb-3 flex gap-1 overflow-x-auto border-b border-zinc-200 [scrollbar-width:none]">
         {[["", "All", items.length] as const, ...sections.map((s) => [s.key, s.title, items.filter((r) => r.section === s.key).length] as const), ...(loose ? [["_none", "No section", loose] as const] : [])].map(([k, l, n]) => (
-          <button key={k} onClick={() => setSec(k)} className={cn("-mb-px shrink-0 border-b-2 px-3 py-2 text-[13px] transition", sec === k ? "border-zinc-900 font-medium text-zinc-950" : "border-transparent text-zinc-500 hover:text-zinc-900")}>{l} <span className="text-[11.5px] text-zinc-400">{n}</span></button>))}
+          <button key={k} onClick={() => setSec(k)} className={cn("-mb-px shrink-0 border-b-2 px-3 py-2 text-[13px] transition", sec === k ? "border-[#853500] font-medium text-zinc-950" : "border-transparent text-zinc-500 hover:text-zinc-900")}>{l} <span className="text-[11.5px] text-zinc-400">{n}</span></button>))}
       </div>
       {sec && sec !== "_none" && <p className="mb-3 text-[12.5px] text-zinc-500">{sections.find((s) => s.key === sec)?.description}</p>}
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <div className="relative min-w-[220px] flex-1"><Search className="absolute left-2.5 top-2.5 size-4 text-zinc-400" /><Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Search ${c.label.toLowerCase()}`} className="pl-8" /></div>
+        <SearchBox value={q} onChange={setQ} placeholder={`Search ${c.label.toLowerCase()}`} className="min-w-[200px] flex-1" />
         <label className="flex items-center gap-2 text-[12.5px] text-zinc-600"><input type="checkbox" checked={hidden} onChange={(e) => setHidden(e.target.checked)} />Only hidden</label>
       </div>
-      {sel.length > 0 && <div className="sticky top-2 z-10 mb-3 flex flex-wrap items-center gap-2 rounded-lg border border-zinc-200 bg-white p-2 shadow-sm">
-        <span className="px-1 text-[12.5px] font-medium">{sel.length} selected</span>
+      {sel.length > 0 && <TickedBar n={sel.length} onClear={() => setSel([])}>
+        {sel.length < shown.length && <button onClick={() => setSel(shown.map((x) => x.id))} className="text-[#853500] underline-offset-2 hover:underline">Tick all {shown.length}</button>}
         <Select className="!h-8 !w-auto" value="" onChange={(e) => e.target.value && bulk({ section: e.target.value })}><option value="">Move to section…</option>{sections.map((s) => <option key={s.key} value={s.key}>{s.title}</option>)}</Select>
-        <Btn size="sm" onClick={() => bulk({ status: "published" })}><Eye />Show</Btn><Btn size="sm" onClick={() => bulk({ status: "draft" })}><EyeOff />Hide</Btn>
-        <button onClick={() => setSel([])} className="ml-auto px-2 text-[12px] text-zinc-500">Clear</button>
-      </div>}
-      {data && !items.length ? (
-        <Card className="flex flex-col items-center px-6 py-14 text-center"><ArchiveIcon name={c.icon} className="size-8 text-zinc-300" /><p className="mt-3 text-[14px] font-medium">Nothing here yet</p><p className="mt-1 max-w-md text-[13px] text-zinc-500">Add the first {c.singular}. Sections ({sections.map((s) => s.title).join(", ")}) can be renamed or added under “Sections”.</p><Btn kind="primary" className="mt-4" onClick={() => setEdit("new")}><Plus />Add {c.singular}</Btn></Card>
+        <Btn size="sm" onClick={() => bulk({ status: "published" })}><Eye />Make live</Btn><Btn size="sm" onClick={() => bulk({ status: "draft" })}><EyeOff />Hide</Btn></TickedBar>}
+      {!data ? <Card><Loading rows={8} /></Card> : !items.length ? (
+        <Empty icon={Icon} title="Nothing here yet" text={`Add the first ${c.singular}.`}><Btn kind="primary" onClick={() => setEdit("new")}><Plus />Add {c.singular}</Btn></Empty>
       ) : (
         <Card className="divide-y divide-zinc-100">
           {shown.map((r, i) => (
-            <div key={r.id} className="group flex items-center gap-3 px-3 py-2 hover:bg-zinc-50">
-              <input type="checkbox" checked={sel.includes(r.id)} onChange={(e) => setSel((s) => (e.target.checked ? [...s, r.id] : s.filter((x) => x !== r.id)))} />
+            <div key={r.id} className="group flex items-center gap-3 px-3 py-2 hover:bg-[#fdfaf7]">
+              <input type="checkbox" aria-label={`Tick ${r.title}`} checked={sel.includes(r.id)} onChange={(e) => setSel((s) => (e.target.checked ? [...s, r.id] : s.filter((x) => x !== r.id)))} />
               <button onClick={() => setEdit(r.id)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
                 {r.thumb ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={r.thumb} alt="" className={cn("size-10 shrink-0 object-cover", c.layout === "people" || c.layout === "quotes" ? "rounded-full" : "rounded-md")} /> : <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-zinc-100 text-zinc-400"><ImageIcon className="size-4" /></span>}
                 <span className="min-w-0 flex-1"><span className="flex items-center gap-2"><span className="truncate text-[13.5px] font-medium text-zinc-900">{r.title}</span>{r.featured && <Star className="size-3.5 shrink-0 fill-amber-400 text-amber-400" />}</span>
                   <span className="block truncate text-[12px] text-zinc-500">{[c.layout === "letters" ? [r.person, r.recipient].filter(Boolean).join(" → ") : r.person, r.subtitle, whenOf(r as any, true), [r.place, r.country].filter(Boolean).join(", "), r.photos ? `${r.photos} photos` : "", r.status_label].filter(Boolean).join(" · ")}</span></span>
                 {!sec && <span className="hidden shrink-0 text-[11.5px] text-zinc-400 md:block">{sections.find((s) => s.key === r.section)?.title || "No section"}</span>}
-                {r.ready && <span title="Shown on the website until you edit it. Open it to change, hide or delete it."><Badge>Ready-made</Badge></span>}
-                {r.status !== "published" && <Badge>Hidden</Badge>}
+                {r.ready && <span className="hidden sm:inline" title="Shown on the website until you edit it. Open it to change, hide or delete it."><Badge>Ready-made</Badge></span>}
               </button>
               {sec && <span className="flex shrink-0 opacity-0 transition group-hover:opacity-100"><button disabled={i === 0} onClick={() => move(r, -1)} className="rounded p-1 text-zinc-500 hover:bg-zinc-200 disabled:opacity-30" title="Move up"><ArrowUp className="size-3.5" /></button><button disabled={i === shown.length - 1} onClick={() => move(r, 1)} className="rounded p-1 text-zinc-500 hover:bg-zinc-200 disabled:opacity-30" title="Move down"><ArrowDown className="size-3.5" /></button></span>}
+              <Switch on={r.status === "published"} onChange={(v) => flip(r, v)} label={r.status === "published" ? `“${r.title}” is on the website. Click to hide` : `“${r.title}” is hidden. Click to show`} />
             </div>))}
           {data && items.length > 0 && !shown.length && <p className="p-8 text-center text-[13px] text-zinc-500">Nothing matches.</p>}
         </Card>)}
@@ -118,16 +116,17 @@ function ItemEditor({ c, id, sections, defSection, onClose }: { c: Collection; i
     catch (e: any) { toast(e.message, true); } finally { setBusy(false); }
   };
   useEffect(() => { const k = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); save(); } }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); });
-  if (!a) return <p className="p-6 text-zinc-500">Opening…</p>;
+  useEffect(() => { if (!dirty) return; const h = (e: BeforeUnloadEvent) => e.preventDefault(); window.addEventListener("beforeunload", h); return () => window.removeEventListener("beforeunload", h); }, [dirty]);
+  if (!a) return <Loading />;
   const F = (k: FieldKey, fb: string, el: React.ReactNode) => has(c, k) ? <Field label={labelOf(c, k, fb)} hint={hintOf(c, k)}>{el}</Field> : null;
   const inp = (k: FieldKey, fb: string, ph?: string, type = "text") => F(k, fb, <Input type={type} value={a[k] ?? ""} onChange={(e) => set(k, e.target.value)} placeholder={ph} />);
   const wide = has(c, "body");
   return (
     <div className="-mx-4 -my-8 sm:-mx-8">
-      <div className="sticky top-0 z-20 flex h-12 items-center gap-2 border-b border-zinc-200 bg-white/90 px-4 backdrop-blur sm:px-8">
-        <Btn size="sm" kind="ghost" onClick={() => { if (!dirty || confirm("Leave without saving?")) onClose(); }}><ArrowLeft />{c.label}</Btn>
+      <div className="sticky top-[52px] z-30 flex h-12 items-center gap-2 border-b border-zinc-200 bg-white/95 lg:top-0 px-4 backdrop-blur sm:px-8">
+        <Btn size="sm" kind="ghost" onClick={async () => { if (!dirty || (await ask("Leave without saving?"))) onClose(); }}><ArrowLeft />{c.label}</Btn>
         <span className="flex-1 truncate text-[12.5px] text-zinc-500">{dirty ? "Unsaved changes" : cur === "new" ? `New ${c.singular}` : "Saved"}</span>
-        <Select value={a.status} onChange={(e) => set("status", e.target.value)} className="!h-8 !w-auto"><option value="published">Live</option><option value="draft">Hidden</option></Select>
+        <label className="flex items-center gap-2 text-[12.5px] text-zinc-600"><span className="max-sm:hidden">{a.status === "published" ? "On the website" : "Hidden"}</span><Switch on={a.status === "published"} onChange={(v) => set("status", v ? "published" : "draft")} label="On the website" /></label>
         {a.slug && a.status === "published" && <a href={a.slug === "smriti-bhavan" ? "/gurudeva/smriti-bhavan" : `${c.base}/${a.slug}`} target="_blank"><Btn size="sm"><ExternalLink />View</Btn></a>}
         <Btn size="sm" kind="primary" busy={busy} onClick={save}>Save</Btn>
       </div>
@@ -138,12 +137,12 @@ function ItemEditor({ c, id, sections, defSection, onClose }: { c: Collection; i
           {has(c, "summary") && <Field label={labelOf(c, "summary", "Summary")} hint={hintOf(c, "summary")} className="mt-5"><Textarea rows={2} value={a.summary || ""} onChange={(e) => set("summary", e.target.value)} /></Field>}
           {has(c, "images") && <ImagesEditor c={c} images={a.images || []} cover={a.cover} onChange={(v) => set("images", v)} onCover={(u) => set("cover", u)} onAdd={() => setPick("images")} />}
           {has(c, "chapters") && <ChaptersEditor label={labelOf(c, "chapters", "Chapters")} hint={hintOf(c, "chapters")} value={a.chapters || []} onChange={(v) => set("chapters", v)} />}
-          {wide && <><p className="mt-6 text-[12px] font-medium text-zinc-700">{labelOf(c, "body", "Full text")} <span className="font-normal text-zinc-400">— type “/” for headings, pictures, quotes, videos…</span></p>
-            <div className="site-canvas -mx-[54px] mt-1 min-h-[40vh] rounded-lg"><NotionEditor initial={a.body || []} pageId="" onChange={(b) => { body.current = b; setDirty(true); }} /></div></>}
+          {wide && <><p className="mt-6 text-[12px] font-medium text-zinc-700">{labelOf(c, "body", "Full text")} </p>
+            <div className="site-canvas -mx-[54px] mt-1 min-h-[40vh] rounded-lg"><NotionEditor initial={a.body || []} pageId="" onChange={(b) => { body.current = b; setDirty(true); }} barClass="top-[100px] lg:top-12" /></div></>}
         </div>
         <aside className="space-y-4 lg:sticky lg:top-16 lg:self-start">
           <Card className="space-y-4 p-4">
-            <Field label="Section"><Select value={a.section || ""} onChange={(e) => set("section", e.target.value)}><option value="">—</option>{sections.map((s) => <option key={s.key} value={s.key}>{s.title}</option>)}</Select></Field>
+            <Field label="Section"><Select value={a.section || ""} onChange={(e) => set("section", e.target.value)}><option value="">Not set</option>{sections.map((s) => <option key={s.key} value={s.key}>{s.title}</option>)}</Select></Field>
             {inp("person", "Person")}{inp("person_role", "Role")}{inp("recipient", "To")}
             {has(c, "status_label") && <Field label={labelOf(c, "status_label", "Status")}><Input list="dl-status" value={a.status_label || ""} onChange={(e) => set("status_label", e.target.value)} /><datalist id="dl-status">{["Ongoing", "Completed", "Upcoming", "Planned"].map((x) => <option key={x} value={x} />)}</datalist></Field>}
             {(has(c, "date") || has(c, "year") || has(c, "date_label")) && <div className="grid grid-cols-2 gap-2">{inp("date", "Date", "", "date")}{inp("year", "Year", "", "number")}<div className="col-span-2">{inp("date_label", "Date as written", "e.g. Kārttika 1986")}</div></div>}
@@ -155,7 +154,7 @@ function ItemEditor({ c, id, sections, defSection, onClose }: { c: Collection; i
             <label className="flex items-center gap-2 text-[13px]"><input type="checkbox" checked={!!a.featured} onChange={(e) => set("featured", e.target.checked)} /><Star className="size-3.5 text-amber-500" />Feature it (shown first)</label>
           </Card>
           {has(c, "related") && c.related && <RelatedPicker c={c} coll={c.related} value={a.related || []} onChange={(v) => set("related", v)} />}
-          {cur !== "new" && <Btn size="sm" kind="danger" onClick={async () => { if (!confirm(`Delete this ${c.singular}?`)) return; await api(`/api/admin/archive/${c.key}/${cur}`, "DELETE"); onClose(); }}><Trash2 />Delete {c.singular}</Btn>}
+          {cur !== "new" && <Btn size="sm" kind="danger" onClick={async () => { if (!(await ask(`Delete this ${c.singular}? It waits in Recently deleted for 60 days.`))) return; await api(`/api/admin/archive/${c.key}/${cur}`, "DELETE"); onClose(); }}><Trash2 />Delete {c.singular}</Btn>}
         </aside>
       </div>
       {pick && <MediaPicker multiple={pick === "images"} onClose={() => setPick(null)} onPick={(xs) => { if (pick === "cover") set("cover", xs[0]?.url || null); else set("images", [...(a.images || []), ...xs.map((x) => ({ url: x.url, caption: x.alt || "" }))]); setPick(null); }} />}
@@ -174,7 +173,7 @@ function ImagesEditor({ c, images, cover, onChange, onCover, onAdd }: { c: Colle
         <div key={m.url + i} className="group overflow-hidden rounded-lg border border-zinc-200 bg-white">
           <div className="relative aspect-square bg-zinc-100">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={m.url} alt="" className="h-full w-full object-cover" />
             <div className="absolute inset-x-1 top-1 flex justify-between opacity-0 transition group-hover:opacity-100"><span className="flex gap-0.5"><button onClick={() => mv(i, -1)} className="rounded bg-white/90 p-1"><ArrowUp className="size-3 -rotate-90" /></button><button onClick={() => mv(i, 1)} className="rounded bg-white/90 p-1"><ArrowDown className="size-3 -rotate-90" /></button></span><button onClick={() => onChange(images.filter((_, j) => j !== i))} className="rounded bg-white/90 p-1 text-red-600"><X className="size-3" /></button></div>
-            {has(c, "cover") && <button onClick={() => onCover(m.url)} className={cn("absolute bottom-1 left-1 rounded px-1.5 py-0.5 text-[10.5px]", cover === m.url ? "bg-zinc-900 text-white" : "bg-white/90 opacity-0 group-hover:opacity-100")}>{cover === m.url ? "Cover" : "Make cover"}</button>}
+            {has(c, "cover") && <button onClick={() => onCover(m.url)} className={cn("absolute bottom-1 left-1 rounded px-1.5 py-0.5 text-[10.5px]", cover === m.url ? "bg-[#f3e4d8] font-medium text-[#6d2b00]" : "bg-white/90 opacity-0 group-hover:opacity-100")}>{cover === m.url ? "Cover" : "Make cover"}</button>}
           </div>
           <input value={m.caption || ""} onChange={(e) => up(i, "caption", e.target.value)} placeholder="Caption" className="w-full border-t border-zinc-100 px-2 py-1.5 text-[12px] outline-none" />
           {([["place", "Place"], ["country", "Country"], ["year", "Year"], ["occasion", "Occasion"]] as const).map(([k, l]) => <label key={k} className="flex items-center border-t border-zinc-100 px-2 text-[12px]"><span className="w-[58px] shrink-0 text-zinc-400">{l}</span><input value={m[k] || ""} onChange={(e) => up(i, k, e.target.value)} className="min-w-0 flex-1 py-1.5 outline-none" /></label>)}

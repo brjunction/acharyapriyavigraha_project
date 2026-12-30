@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Plus, BookOpen } from "lucide-react";
-import { api, toast } from "./ui";
+import { api, toast, askText } from "./ui";
 import { PageIcon } from "../page-icon";
 
 type P = { id: string; parent_id: string | null; title: string; path: string; status: string; type: string; icon?: string; position: number };
@@ -13,7 +13,7 @@ export function BooksAdmin() {
   const books = pages.filter((p) => p.type === "book");
   const count = useMemo(() => (b: P) => pages.filter((p) => p.path.startsWith(b.path + "/")).length, [pages]);
   const make = async () => {
-    const title = prompt("Name of the book"); if (!title) return;
+    const title = (await askText("Name of the book")); if (!title) return;
     const parent = pages.find((p) => p.path === "/teachings/books");
     const r = await api<{ id: string }>("/api/admin/pages", "POST", parent ? { parent_id: parent.id, template: "book", title } : { path: `/teachings/books/${title.toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`, template: "book", title });
     window.dispatchEvent(new Event("tj:pages-changed")); window.location.href = `/admin/pages/${r.id}`;

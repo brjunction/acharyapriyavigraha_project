@@ -53,6 +53,7 @@ function line(j: Job) {
   return `Saving the new videos${j.added ? `: ${n(j.added)} saved` : ""}`;
 }
 
+const RANK = { error: 0, working: 1, waiting: 2, done: 3 };
 /** The progress panel in the corner; put it once on a page that fetches. */
 export function FetchPanel({ onDone }: { onDone?: () => void }) {
   const js = useJobs();
@@ -63,18 +64,18 @@ export function FetchPanel({ onDone }: { onDone?: () => void }) {
   return (
     <div role="status" aria-live="polite" className="fixed bottom-4 right-4 z-[80] w-[360px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-[0_20px_50px_-20px_rgba(0,0,0,.35)]">
       <div className="flex items-start justify-between gap-3 border-b border-zinc-100 px-4 py-3">
-        <div><p className="text-[13px] font-semibold">{on ? `Bringing in videos from YouTube` : bad ? `Finished, ${bad} with a problem` : "Finished"}</p>
-          {on && <p className="mt-0.5 text-[11.5px] leading-snug text-zinc-500">You can go on working or close this page. It carries on by itself.</p>}</div>
+        <div><p className="text-[13px] font-semibold">{on ? `Bringing in videos${js.length > 1 ? `, ${js.filter((j) => !busy(j)).length} of ${js.length} playlists ready` : " from YouTube"}` : bad ? `Finished, ${bad} with a problem` : "Finished"}</p>
+          {on && <p className="mt-0.5 text-[12px] leading-snug text-zinc-500">You can go on working or close this page. It carries on by itself.</p>}</div>
         {!on && <button onClick={() => put([])} className="text-zinc-400 hover:text-zinc-900" aria-label="Close"><X className="size-4" /></button>}
       </div>
-      <ul className="max-h-[50vh] divide-y divide-zinc-100 overflow-y-auto">
-        {js.map((j) => (
+      <ul className="max-h-[min(50vh,300px)] divide-y divide-zinc-100 overflow-y-auto">
+        {[...js].sort((a, b) => RANK[a.state] - RANK[b.state]).map((j) => (
           <li key={j.id} className="flex items-start gap-2.5 px-4 py-2.5">
             <span className="mt-0.5">{j.state === "done" ? <Check className="size-4 text-emerald-600" /> : j.state === "error" ? <AlertTriangle className="size-4 text-red-600" /> : j.state === "working" ? <Loader2 className="size-4 animate-spin text-zinc-500" /> : <span className="block size-4 rounded-full border-2 border-zinc-200" />}</span>
             <span className="min-w-0 flex-1">
               <span className="block truncate text-[12.5px] font-medium">{j.name}</span>
               <span className={`block text-[11.5px] leading-snug ${j.state === "error" ? "text-red-600" : "text-zinc-500"}`}>{j.state === "error" ? j.error : line(j)}</span>
-              {j.state === "working" && <span className="mt-1.5 block h-1 overflow-hidden rounded-full bg-zinc-100"><span className="block h-full rounded-full bg-zinc-900 transition-[width] duration-700" style={{ width: `${j.phase === "list" ? (j.total ? Math.min(85, (j.found / j.total) * 85) : 8) : 92}%` }} /></span>}
+              {j.state === "working" && <span className="mt-1.5 block h-1 overflow-hidden rounded-full bg-zinc-100"><span className="block h-full rounded-full bg-[#853500] transition-[width] duration-700" style={{ width: `${j.phase === "list" ? (j.total ? Math.min(85, (j.found / j.total) * 85) : 8) : 92}%` }} /></span>}
               {j.state === "error" && <button onClick={() => fetchSources([j])} className="mt-1 inline-flex items-center gap-1 text-[11.5px] font-medium text-zinc-700 hover:text-zinc-950"><RotateCw className="size-3" />Try again</button>}
             </span>
           </li>))}

@@ -9,6 +9,9 @@ import { Announcement } from "@/components/announcement";
 import { EditBar } from "@/components/edit-bar";
 import { FooterSwitch } from "@/components/footer-switch";
 import { NavToggle } from "@/components/nav-toggle";
+import { getDetails } from "@/lib/site-details";
+
+export const generateMetadata = async () => ({ description: (await getDetails()).description });
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const [saved, theme, simple] = await Promise.all([getSavedMenus(), getTheme(), getSimpleCfg()]);

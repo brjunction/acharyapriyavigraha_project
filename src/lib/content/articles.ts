@@ -11,7 +11,7 @@ export function cleanArticle(b: Record<string, any>) {
   const o: Record<string, any> = {};
   for (const k of ARTICLE_COLS) if (k in b) {
     let v = b[k];
-    if (k === "series_part" || k === "position" || k === "issue_position") v = v === "" || v == null ? (k === "position" ? 0 : null) : Number(v) || null;
+    if (k === "series_part" || k === "position" || k === "issue_position") v = v === "" || v == null ? (k === "position" ? 0 : null) : k === "position" ? Number(v) || 0 : Number(v) || null;
     else if (k === "topics") v = Array.isArray(v) ? v.map(String).map((x) => x.trim()).filter(Boolean) : String(v || "").split(/[;,]/).map((x) => x.trim()).filter(Boolean);
     else if (k === "body") v = JSON.stringify(Array.isArray(v) ? v : []);
     else if (k === "date") v = v ? String(v).slice(0, 10) : null;

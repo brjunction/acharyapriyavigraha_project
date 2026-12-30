@@ -1,3 +1,4 @@
+import { toTrash } from "@/lib/trash";
 import { sql } from "@/lib/db";
 import { guard, json, fail } from "@/lib/api";
 import { VIDEO, insertRow, cleanBy } from "@/lib/content/generic";
@@ -17,7 +18,7 @@ export async function POST(req: Request) {
   }
   if (Array.isArray(b.import)) { let added = 0; for (const x of b.import.slice(0, 500)) if (x.title) { await insertRow(VIDEO, x); added++; } freshSite(); return json({ added }); }
   const ids: string[] = b.ids || []; if (!ids.length) return fail("Choose some videos first.");
-  if (b.delete) await sql`delete from videos where id = any(${ids})`;
+  if (b.delete) { await toTrash("videos", ids, g.user.id); await sql`delete from videos where id = any(${ids})`; }
   if (b.set) { const a = cleanBy(VIDEO, b.set); const sets: string[] = []; const vals: any[] = []; for (const [k, v] of Object.entries(a)) { vals.push(v); sets.push(`${k} = $${vals.length}`); } if (sets.length) { vals.push(ids); await sql.query(`update videos set ${sets.join(", ")} where id = any($${vals.length})`, vals); } }
   freshSite(); return json({ ok: true });
 }

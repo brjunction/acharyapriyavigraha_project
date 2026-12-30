@@ -1,3 +1,4 @@
+import { toTrash } from "@/lib/trash";
 import { sql } from "@/lib/db";
 import { guard, json, fail } from "@/lib/api";
 import { fold } from "@/lib/content/text";
@@ -29,5 +30,5 @@ export async function PATCH(req: Request) {
 }
 export async function DELETE(req: Request) {
   const g = await guard("editor"); if ("res" in g) return g.res; const b = await req.json(); const ids: string[] = (b.ids || []).slice(0, 2000);
-  await sql`delete from diary_entries where id = any(${ids})`; revalidatePath("/gurudeva/diaries"); return json({ ok: true });
+  await toTrash("diary_entries", ids, g.user.id); await sql`delete from diary_entries where id = any(${ids})`; revalidatePath("/gurudeva/diaries"); return json({ ok: true });
 }

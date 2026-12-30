@@ -6,6 +6,7 @@ import { WIDGET, type WField } from "@/lib/cms/widget-defs";
 import { WidgetView, Styled, type WStyle } from "@/components/cms/widgets";
 import { COLORS } from "@/lib/cms/colors";
 import { MediaPicker } from "../media-picker";
+import { Select as Choice } from "../select";
 
 const inp = "h-8 w-full rounded-lg border border-line bg-white px-2.5 text-[13px] outline-none focus:border-saffron";
 const TONES = ["orange", "yellow", "green", "blue", "purple", "pink", "red", "brown", "gray"];
@@ -14,7 +15,7 @@ const parse = (s: string) => { try { return JSON.parse(s || "{}"); } catch { ret
 function Input({ f, v, set }: { f: WField; v: any; set: (v: any) => void }) {
   const [pic, setPic] = useState(false);
   if (f.kind === "area") return <textarea rows={3} value={v ?? ""} onChange={(e) => set(e.target.value)} className="w-full rounded-lg border border-line bg-white px-2.5 py-1.5 text-[13px] leading-relaxed outline-none focus:border-saffron" />;
-  if (f.kind === "select") return <select value={v ?? ""} onChange={(e) => set(e.target.value)} className={inp}>{f.options!.map((o) => <option key={o} value={o}>{o}</option>)}</select>;
+  if (f.kind === "select") return <Choice value={v ?? ""} onChange={(e) => set(e.target.value)} className={inp}>{f.options!.map((o) => <option key={o} value={o}>{o}</option>)}</Choice>;
   if (f.kind === "tone") return <div className="flex flex-wrap gap-1.5">{TONES.map((t) => <button key={t} title={t} onClick={() => set(t)} className={`h-6 w-6 rounded-full ring-1 ring-black/10 ${v === t ? "ring-2 ring-saffron ring-offset-1" : ""}`} style={{ background: COLORS[t].bg }} />)}</div>;
   if (f.kind === "image") return <div className="flex items-center gap-2">{v ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={v} alt="" className="h-8 w-8 rounded object-cover" /> : null}<button onClick={() => setPic(true)} className="flex h-8 items-center gap-1 rounded-lg border border-line px-2.5 text-[12.5px] text-ink-2 hover:border-saffron"><ImageIcon size={14} />{v ? "Change" : "Choose picture"}</button>{v && <button onClick={() => set("")} className="text-[12px] text-ink-3">Remove</button>}{pic && <MediaPicker onClose={() => setPic(false)} onPick={(i) => { set(i[0].url); setPic(false); }} />}</div>;
   if (f.kind === "items") return <Items f={f} v={Array.isArray(v) ? v : []} set={set} />;

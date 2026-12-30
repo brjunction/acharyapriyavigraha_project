@@ -1,3 +1,4 @@
+import { toTrash } from "@/lib/trash";
 import { sql } from "@/lib/db";
 import { guard, json, fail } from "@/lib/api";
 import { revalidatePath } from "next/cache";
@@ -32,6 +33,7 @@ export async function POST(req: Request) {
     let n = 0;
     if (op === "delete") {
       if (!ids.length) return fail("Tick the items to delete.");
+      await toTrash(k.table, ids, g.user.id);
       n = (await sql.query(`delete from ${k.table} where id = any($1::uuid[]) returning id`, [ids]) as any[]).length;
     } else {
       const status = op === "publish" ? "published" : "draft";

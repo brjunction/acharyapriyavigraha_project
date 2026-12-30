@@ -1,9 +1,12 @@
 import { sql } from "@/lib/db";
 import { guard, json, fail } from "@/lib/api";
 
-export async function GET() {
+/** The newest first, 60 at a time. ?page=2&q=lotus (searches the description and the file name) → { rows, total } */
+export async function GET(req: Request) {
   const g = await guard("contributor"); if ("res" in g) return g.res;
-  return json(await sql`select id, filename, mime, size, alt, created_at from media where filename <> 'issue-page.webp' order by created_at desc limit 300`);
+  const u = new URL(req.url).searchParams; const q = (u.get("q") || "").trim().toLowerCase().replace(/[%_\\]/g, " "); const page = Math.max(1, Number(u.get("page")) || 1); const like = `%${q}%`;
+  const rows = await sql`select id, filename, mime, size, alt, created_at, count(*) over()::int as total from media where filename <> 'issue-page.webp' and (${q} = '' or lower(filename) like ${like} or lower(alt) like ${like}) order by created_at desc, id limit 60 offset ${(page - 1) * 60}`;
+  return json({ rows: rows.map(({ total, ...r }) => r), total: rows[0]?.total || 0 });
 }
 export async function POST(req: Request) {
   const g = await guard("contributor"); if ("res" in g) return g.res;

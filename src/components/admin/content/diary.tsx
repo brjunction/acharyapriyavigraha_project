@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { NotebookPen, Plus, Search, Trash2, Upload, ExternalLink, Download, ChevronLeft, ChevronRight, Eye, EyeOff, BookCopy, AlertTriangle, Image as ImageIcon, Languages, Save } from "lucide-react";
-import { Btn, Badge, Card, Field, Input, Select, Textarea, PageHeader, Sheet, Empty, Modal, api, toast } from "../ui";
+import { FileBox, Btn, Badge, Card, Field, Input, Select, Textarea, PageHeader, Sheet, Empty, Modal, SearchBox, Loading, TickedBar, useLink, api, toast, ask, askText } from "../ui";
 import { MediaPicker } from "../media-picker";
 import { BOOK_LANGS, langName, langNative } from "@/lib/content/book-langs";
 
@@ -17,6 +17,7 @@ export function DiaryPanel() {
   const [edit, setEdit] = useState<string | null>(null); const [imp, setImp] = useState(false); const [cover, setCover] = useState(false);
   const load = useCallback(() => api<R[]>("/api/admin/diary").then(setRows).catch((e) => toast(e.message, true)), []);
   useEffect(() => { load(); }, [load]);
+  useLink((id) => id && setEdit(id));
   const all = rows || [];
   const years = useMemo(() => { const m = new Map<string, R[]>(); all.forEach((r) => m.set(yearOf(r), [...(m.get(yearOf(r)) || []), r])); return [...m.entries()]; }, [all]);
   const volumes = useMemo(() => Array.from(new Set(all.map((r) => r.volume).filter(Boolean))) as string[], [all]);
@@ -25,43 +26,40 @@ export function DiaryPanel() {
     && (!q || fold(`${r.preview} ${r.date || ""} ${r.date_note || ""}`).includes(fold(q)))), [all, year, month, vol, need, q]);
   const dupes = useMemo(() => { const c = new Map<string, number>(); all.forEach((r) => r.date && c.set(r.date, (c.get(r.date) || 0) + 1)); return new Set([...c].filter(([, n]) => n > 1).map(([d]) => d)); }, [all]);
   const stats = { total: all.length, empty: all.filter((r) => !r.has_translation).length, hidden: all.filter((r) => r.status !== "published").length, undated: all.filter((r) => !r.date).length };
-  const bulk = async (set: Record<string, string | null>) => { await api("/api/admin/diary", "PATCH", { ids: sel, set }).catch((e) => toast(e.message, true)); toast(`${sel.length} entries updated.`); setSel([]); load(); };
+  const bulk = async (set: Record<string, string | null>) => { try { await api("/api/admin/diary", "PATCH", { ids: sel, set }); toast(`${sel.length} ${sel.length === 1 ? "page" : "pages"} changed.`); setSel([]); load(); } catch (e: any) { toast(e.message, true); } };
   const order = shown.map((r) => r.id);
 
   return (
     <div>
-      <PageHeader icon={NotebookPen} title="Devotional Diary" description="The diary Śrīla Gurudeva wrote as prayers to Śrī Gopāl Jiu. Each entry is one page: its date (or the date as written), the notebook it is in, and its English translation.">
-        <a href="/gurudeva/diaries" target="_blank"><Btn><ExternalLink />Open the diary</Btn></a><Btn onClick={() => setCover(true)}><ImageIcon />Cover photo</Btn><Btn onClick={() => setImp(true)}><Upload />Import</Btn><Btn kind="primary" onClick={() => setEdit("new")}><Plus />Add a page</Btn>
+      <PageHeader icon={NotebookPen} title="Devotional Diary" description="His prayers to Śrī Gopāl Jiu, page by page, with their English translation.">
+        <a href="/gurudeva/diaries" target="_blank"><Btn><ExternalLink />View on website</Btn></a><Btn onClick={() => setCover(true)}><ImageIcon />Cover photo</Btn><Btn onClick={() => setImp(true)}><Upload />Import</Btn><Btn kind="primary" onClick={() => setEdit("new")}><Plus />Add a page</Btn>
       </PageHeader>
       <div className="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
         {([["", "All pages", stats.total], ["empty", "Without translation", stats.empty], ["undated", "Without a date", stats.undated], ["hidden", "Hidden", stats.hidden]] as const).map(([k, l, n]) => (
-          <button key={k} onClick={() => setNeed(k)} className={`rounded-xl border p-3 text-left transition ${need === k ? "border-zinc-900 bg-zinc-50" : "border-zinc-200 hover:border-zinc-300"}`}><p className="text-[20px] font-semibold tabular-nums">{n}</p><p className="text-[12px] text-zinc-500">{l}</p></button>))}
+          <button key={k} onClick={() => setNeed(k)} className={`rounded-xl border p-3 text-left transition ${need === k ? "border-[#853500] bg-[#fdf6f0]" : "border-zinc-200 hover:border-zinc-300"}`}><p className="text-[20px] font-semibold tabular-nums">{n}</p><p className="text-[12px] text-zinc-500">{l}</p></button>))}
       </div>
-      {rows && !rows.length ? <Empty icon={NotebookPen} title="No pages yet" text="Add the first page of the diary, or import many from Excel."><Btn kind="primary" onClick={() => setEdit("new")}><Plus />Add a page</Btn></Empty> :
+      {!rows ? <Card><Loading /></Card> : !rows.length ? <Empty icon={NotebookPen} title="No pages yet" text="Add the first page of the diary, or import many from Excel."><Btn kind="primary" onClick={() => setEdit("new")}><Plus />Add a page</Btn></Empty> :
       <div className="grid gap-5 lg:grid-cols-[190px_minmax(0,1fr)]">
         <aside className="lg:sticky lg:top-4 lg:self-start">
           <p className="mb-1 px-2 text-[11.5px] font-medium text-zinc-500">Years</p>
           <div className="max-h-[60vh] space-y-0.5 overflow-y-auto max-lg:flex max-lg:gap-1 max-lg:space-y-0 max-lg:overflow-x-auto">
-            <button onClick={() => { setYear(""); setMonth(0); }} className={`flex w-full items-center justify-between rounded-md px-2 py-1 text-[13px] ${!year ? "bg-zinc-200/70 font-medium" : "hover:bg-zinc-100"}`}>All years<span className="text-[11.5px] text-zinc-500">{all.length}</span></button>
+            <button onClick={() => { setYear(""); setMonth(0); }} className={`flex w-full items-center justify-between rounded-md px-2 py-1 text-[13px] ${!year ? "bg-[#f3e4d8] font-medium text-[#6d2b00]" : "hover:bg-zinc-100"}`}>All years<span className="text-[11.5px] text-zinc-500">{all.length}</span></button>
             {years.map(([y, rs]) => (
               <div key={y}>
-                <button onClick={() => { setYear(y); setMonth(0); }} className={`flex w-full items-center justify-between rounded-md px-2 py-1 text-[13px] tabular-nums ${year === y && !month ? "bg-zinc-200/70 font-medium" : "hover:bg-zinc-100"}`}>{y}<span className="text-[11.5px] text-zinc-500">{rs.length}</span></button>
-                {year === y && y !== "Undated" && <div className="ml-3 border-l border-zinc-200 pl-1 max-lg:hidden">{MONTHS.map((m, i) => { const n = rs.filter((r) => Number(r.date?.slice(5, 7)) === i + 1).length; return n ? <button key={m} onClick={() => setMonth(i + 1)} className={`flex w-full justify-between rounded px-2 py-0.5 text-[12px] ${month === i + 1 ? "bg-zinc-200/70 font-medium" : "text-zinc-600 hover:bg-zinc-100"}`}>{m}<span className="text-zinc-400">{n}</span></button> : null; })}</div>}
+                <button onClick={() => { setYear(y); setMonth(0); }} className={`flex w-full items-center justify-between rounded-md px-2 py-1 text-[13px] tabular-nums ${year === y && !month ? "bg-[#f3e4d8] font-medium text-[#6d2b00]" : "hover:bg-zinc-100"}`}>{y}<span className="text-[11.5px] text-zinc-500">{rs.length}</span></button>
+                {year === y && y !== "Undated" && <div className="ml-3 border-l border-zinc-200 pl-1 max-lg:hidden">{MONTHS.map((m, i) => { const n = rs.filter((r) => Number(r.date?.slice(5, 7)) === i + 1).length; return n ? <button key={m} onClick={() => setMonth(i + 1)} className={`flex w-full justify-between rounded px-2 py-0.5 text-[12px] ${month === i + 1 ? "bg-[#f3e4d8] font-medium text-[#6d2b00]" : "text-zinc-600 hover:bg-zinc-100"}`}>{m}<span className="text-zinc-400">{n}</span></button> : null; })}</div>}
               </div>))}
           </div>
           {volumes.length > 0 && <><p className="mb-1 mt-4 px-2 text-[11.5px] font-medium text-zinc-500">Notebooks</p><Select value={vol} onChange={(e) => setVol(e.target.value)}><option value="">All notebooks</option>{volumes.map((v) => <option key={v} value={v}>Notebook {v}</option>)}</Select></>}
         </aside>
         <div className="min-w-0">
-          <div className="relative mb-3"><Search className="absolute left-2.5 top-2.5 size-4 text-zinc-400" /><Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search the text or a date (no diacritics needed)" className="pl-8" /></div>
-          {sel.length > 0 && <div className="sticky top-2 z-10 mb-3 flex flex-wrap items-center gap-2 rounded-lg border border-zinc-200 bg-white p-2 shadow-sm">
-            <span className="px-1 text-[12.5px] font-medium">{sel.length} selected</span>
-            <Btn size="sm" onClick={() => { const v = prompt("Put these pages in notebook… (empty to clear)"); if (v !== null) bulk({ volume: v.trim() || null }); }}><BookCopy />Set notebook</Btn>
+          <SearchBox value={q} onChange={setQ} placeholder="Search the text or a date" className="mb-3" />
+          {sel.length > 0 && <TickedBar n={sel.length} onClear={() => setSel([])}>
+            <Btn size="sm" onClick={async () => { const v = (await askText("Put these pages in notebook… (empty to clear)")); if (v !== null) bulk({ volume: v.trim() || null }); }}><BookCopy />Set notebook</Btn>
             <Btn size="sm" onClick={() => bulk({ status: "published" })}><Eye />Show</Btn><Btn size="sm" onClick={() => bulk({ status: "draft" })}><EyeOff />Hide</Btn>
-            <Btn size="sm" kind="danger" onClick={async () => { if (!confirm(`Delete ${sel.length} pages? This cannot be undone.`)) return; await api("/api/admin/diary", "DELETE", { ids: sel }); setSel([]); load(); }}><Trash2 />Delete</Btn>
-            <button onClick={() => setSel([])} className="ml-auto px-2 text-[12px] text-zinc-500">Clear</button>
-          </div>}
+            <Btn size="sm" kind="danger" onClick={async () => { if (!(await ask(`Delete ${sel.length} pages? They wait in Recently deleted for 60 days.`))) return; await api("/api/admin/diary", "DELETE", { ids: sel }); setSel([]); load(); }}><Trash2 />Delete</Btn></TickedBar>}
           <Card className="divide-y divide-zinc-100">
-            <label className="flex items-center gap-3 px-4 py-2 text-[12px] text-zinc-500"><input type="checkbox" checked={!!shown.length && sel.length === shown.length} onChange={(e) => setSel(e.target.checked ? order : [])} />{shown.length} pages{year ? ` in ${month ? `${MONTHS[month - 1]} ` : ""}${year}` : ""}</label>
+            <label className="flex items-center gap-3 px-4 py-2 text-[12px] text-zinc-500"><input type="checkbox" checked={!!shown.length && sel.length === shown.length} onChange={(e) => setSel(e.target.checked ? order : [])} />{shown.length} {shown.length === 1 ? "page" : "pages"}{year ? ` in ${month ? `${MONTHS[month - 1]} ` : ""}${year}` : ""}</label>
             {shown.slice(0, 500).map((r) => (
               <div key={r.id} className="flex items-start gap-3 px-4 py-2.5 hover:bg-zinc-50">
                 <input type="checkbox" className="mt-1" checked={sel.includes(r.id)} onChange={(e) => setSel((s) => (e.target.checked ? [...s, r.id] : s.filter((x) => x !== r.id)))} />
@@ -96,9 +94,9 @@ function EntryEditor({ id, order, onGo, onClose, onSaved }: { id: string; order:
     } catch (x: any) { toast(x.message, true); } finally { setBusy(false); }
   };
   const k = order.indexOf(id); const prev = order[k - 1], next = order[k + 1];
-  const nav = (to?: string) => { if (!to) return; if (dirty && !confirm("Leave without saving the changes?")) return; onGo(to); };
+  const nav = async (to?: string) => { if (!to) return; if (dirty && !(await ask("Leave without saving the changes?"))) return; onGo(to); };
   return (
-    <Sheet width="max-w-3xl" title={id === "new" ? "New diary page" : <span className="flex items-center gap-2"><button disabled={!prev} onClick={() => nav(prev)} className="rounded p-1 hover:bg-zinc-100 disabled:opacity-30" title="Previous page"><ChevronLeft className="size-4" /></button>{e.date || e.date_note || "Diary page"}<button disabled={!next} onClick={() => nav(next)} className="rounded p-1 hover:bg-zinc-100 disabled:opacity-30" title="Next page"><ChevronRight className="size-4" /></button></span>}
+    <Sheet guard width="max-w-3xl" title={id === "new" ? "New diary page" : <span className="flex items-center gap-2"><button disabled={!prev} onClick={() => nav(prev)} className="rounded p-1 hover:bg-zinc-100 disabled:opacity-30" title="Previous page"><ChevronLeft className="size-4" /></button>{e.date || e.date_note || "Diary page"}<button disabled={!next} onClick={() => nav(next)} className="rounded p-1 hover:bg-zinc-100 disabled:opacity-30" title="Next page"><ChevronRight className="size-4" /></button></span>}
       onClose={onClose} actions={<>{id === "new" ? <Btn size="sm" busy={busy} onClick={() => save("again")}>Save and add next</Btn> : next && <Btn size="sm" busy={busy} onClick={() => save("next")}>Save and open next</Btn>}<Btn size="sm" kind="primary" busy={busy} onClick={() => save()}>Save</Btn></>}>
       <div className="space-y-5 p-5">
         <div className="grid gap-4 sm:grid-cols-4">
@@ -121,7 +119,7 @@ function EntryEditor({ id, order, onGo, onClose, onSaved }: { id: string; order:
           </div>
         </details>
         <div className="grid gap-4 sm:grid-cols-2"><Field label="Notes for the team" hint="Not shown on the website"><Input value={e.notes || ""} onChange={(x) => set("notes", x.target.value)} /></Field><Field label="Shown on the website"><Select value={e.status} onChange={(x) => set("status", x.target.value)}><option value="published">Yes</option><option value="draft">No, hidden</option></Select></Field></div>
-        {id !== "new" && <div className="flex items-center justify-between border-t border-zinc-200 pt-4"><a href={`/gurudeva/diaries/${e.slug}`} target="_blank" className="text-[12.5px] text-zinc-600 hover:text-zinc-900">See it in the diary →</a><Btn size="sm" kind="danger" onClick={async () => { if (!confirm("Delete this page?")) return; await api(`/api/admin/diary/${id}`, "DELETE"); onSaved(); onClose(); }}><Trash2 />Delete</Btn></div>}
+        {id !== "new" && <div className="flex items-center justify-between border-t border-zinc-200 pt-4"><a href={`/gurudeva/diaries/${e.slug}`} target="_blank" className="text-[12.5px] text-zinc-600 hover:text-zinc-900">See it in the diary →</a><Btn size="sm" kind="danger" onClick={async () => { if (!(await ask("Delete this page?"))) return; await api(`/api/admin/diary/${id}`, "DELETE"); onSaved(); onClose(); }}><Trash2 />Delete</Btn></div>}
       </div>
       {pick && <MediaPicker onClose={() => setPick(false)} onPick={(xs) => { if (xs[0]) set("scan_url", xs[0].url); setPick(false); }} />}
     </Sheet>
@@ -136,7 +134,7 @@ function Translations({ id }: { id: string }) {
   useEffect(() => { api<Tr[]>(at).then(setList).catch((e) => toast(e.message, true)); }, [at]);
   const have = new Set((list || []).map((x) => x.lang)); const free = BOOK_LANGS.filter(([c]) => c !== "en" && !have.has(c));
   const save = async () => { if (!t) return; setBusy(true); try { setList(await api<Tr[]>(at, "PUT", t)); toast(`${langName(t.lang)} saved.`); setT(null); } catch (e: any) { toast(e.message, true); } finally { setBusy(false); } };
-  const remove = async () => { if (!t || !confirm(`Delete the ${langName(t.lang)} translation of this page?`)) return; try { setList(await api<Tr[]>(at, "DELETE", { lang: t.lang })); setT(null); } catch (e: any) { toast(e.message, true); } };
+  const remove = async () => { if (!t || !(await ask(`Delete the ${langName(t.lang)} translation of this page?`))) return; try { setList(await api<Tr[]>(at, "DELETE", { lang: t.lang })); setT(null); } catch (e: any) { toast(e.message, true); } };
   if (!list) return <p className="text-[12.5px] text-zinc-500">Opening…</p>;
   if (!t) return (
     <div className="flex flex-wrap items-center gap-2">
@@ -188,7 +186,7 @@ function DiaryImport({ onClose, onDone }: { onClose: () => void; onDone: () => v
   return (
     <Modal title="Import diary pages" description="Download the Excel template, fill one row per page (Date, Date as written, Notebook, Page, Translation) and choose the file. CSV files with the same columns work too." onClose={onClose}>
       <a href="/api/admin/diary/sheet"><Btn size="sm"><Download />Download the template</Btn></a>
-      <input type="file" accept=".xlsx,.csv" onChange={(e) => e.target.files?.[0] && read(e.target.files[0])} className="mt-4 block text-[13px]" />
+      <FileBox accept=".xlsx,.csv" onFile={read} />
       {items && <p className="mt-3 text-[13px]">{items.length} pages with a translation found.</p>}
       <div className="mt-5 flex justify-end gap-2"><Btn onClick={onClose}>Cancel</Btn><Btn kind="primary" busy={busy} disabled={!items?.length} onClick={async () => { setBusy(true); const r = await api<{ added: number }>("/api/admin/diary", "POST", { import: items }).catch((x) => { toast(x.message, true); return { added: 0 }; }); toast(`${r.added} pages added.`); onDone(); }}><Upload />Import</Btn></div>
     </Modal>

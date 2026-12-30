@@ -2,10 +2,11 @@
 /* Studio → Videos → Page sections: how the Videos page is organised. Each section has a design and a colour,
    is fed by playlists or channels, and every video in it can be reordered, moved to another section or removed. */
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowUp, ArrowDown, Plus, Trash2, Eye, EyeOff, Home, ChevronsUp, ChevronsDown, Youtube, Unlink, Check, LayoutGrid, GripVertical, X, Copy, FolderInput, ChevronRight, Search, Folder, CornerDownRight, RefreshCw } from "lucide-react";
+import { ArrowUp, ArrowDown, Plus, Trash2, Eye, EyeOff, Home, ChevronsUp, ChevronsDown, Youtube, Unlink, Check, LayoutGrid, GripVertical, X, Copy, FolderInput, ChevronRight, Search, Folder, CornerDownRight, MoreHorizontal, ExternalLink } from "lucide-react";
 import { fetchSources, watchSources, FetchPanel } from "./fetch-runner";
-import { Btn, Badge, Card, Input, Select, Textarea, Empty, api, toast, cn } from "../ui";
+import { Btn, Badge, Card, Input, Select, Textarea, Empty, Tabs, Switch, MenuButton, Loading, api, ask, askText, toast, cn } from "../ui";
 import { LAYOUTS, COLORS, FOLDS } from "@/lib/video-layouts";
+import { Select as Choice } from "../select";
 
 type Sec = { id: string; name: string; slug: string; intro: string | null; layout: string; color: string; position: number; on_home: boolean; on_tabs: boolean; hidden: boolean; videos: number; kinds: string[]; parent_id: string | null; fold: string };
 const KINDS: [string, string][] = [["lecture", "Lectures"], ["short", "Shorts"], ["daily-diary", "Daily diary"], ["kirtan", "Kīrtanas"], ["festival", "Festivals"], ["darshan", "Darśanas"], ["documentary", "Documentaries"], ["memory", "Memories"], ["other", "Other"]];
@@ -34,7 +35,7 @@ function Sketch({ k }: { k: string }) {
   );
 }
 
-export function VideoSections({ onSources }: { onSources: () => void }) {
+export function VideoSections({ onSources, onDirty }: { onSources: () => void; onDirty?: (d: boolean) => void }) {
   // Everything is edited here first (instant), then sent at once with Publish.
   const [d, setD] = useState<{ sections: Sec[]; sources: Src[] } | null>(null);
   const [secs, setSecs] = useState<Sec[]>([]); const [deleted, setDeleted] = useState<string[]>([]);
@@ -65,12 +66,14 @@ export function VideoSections({ onSources }: { onSources: () => void }) {
     } catch (e: any) { toast(e.message, true); }
   }, [loadAll]);
   useEffect(() => { if (!dirty) return; const h = (e: BeforeUnloadEvent) => { e.preventDefault(); }; window.addEventListener("beforeunload", h); return () => window.removeEventListener("beforeunload", h); }, [dirty]);
+  useEffect(() => { onDirty?.(dirty); return () => onDirty?.(false); }, [dirty]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [part, setPart] = useState<"videos" | "feeds" | "look">("videos");
   const post = async (body: any) => { try { return await api<any>(API, "POST", body); } catch (e: any) { toast(e.message, true); } };
   const publish = async () => {
     setPublishing(true);
     const items: Record<string, string[]> = {}; const gone: Record<string, string[]> = {}; touched.forEach((id) => { if (itemsOf[id] && !deleted.includes(id)) { items[id] = itemsOf[id].map((x) => x.youtube_id); const kept = new Set(items[id]); gone[id] = [...(known.current[id] || [])].filter((y) => !kept.has(y)); } });
     const r = await post({ publish: { sections: secs.map((x, i) => ({ id: x.id, name: x.name, intro: x.intro, layout: x.layout, color: x.color, on_home: x.on_home, hidden: x.hidden, kinds: x.kinds, position: i, on_tabs: x.on_tabs, parent_id: x.parent_id || null, fold: x.fold || "none" })), deleted, items, gone, adds } });
-    setPublishing(false); if (r) { toast("Published — the website shows it now."); await loadAll(cur); }
+    setPublishing(false); if (r) { toast("Published. The website shows it now."); await loadAll(cur); }
   };
   /** Server actions that read YouTube publish pending changes first, then reload. */
   const server = async (body: any) => { if (dirty) await publish(); const r = await post(body); await loadAll(cur); return r; };
@@ -104,138 +107,132 @@ export function VideoSections({ onSources }: { onSources: () => void }) {
 
   return (
     <div>
-    {/* Publish bar: changes are made here instantly and go to the website in one step */}
-    <div className={cn("sticky top-2 z-20 mb-4 flex flex-wrap items-center gap-3 rounded-xl border px-4 py-2.5 transition", dirty ? "border-amber-300 bg-amber-50 shadow-sm" : "border-zinc-200 bg-white")}>
-      <span className={cn("size-2.5 rounded-full", dirty ? "bg-amber-500" : "bg-emerald-500")} />
-      <p className="flex-1 text-[13px]">{dirty ? <><b>Unpublished changes.</b> Keep arranging — nothing is sent until you publish.</> : "Everything is published."}</p>
-      {dirty && <Btn size="sm" disabled={publishing} onClick={() => confirm("Throw away the changes made since the last publish?") && loadAll(cur)}>Discard</Btn>}
-      <Btn kind="primary" busy={publishing} disabled={!dirty} onClick={publish}><Check />Publish</Btn>
-    </div>
+    {/* Changes are made here at once and go to the website in one step */}
+    {dirty && <div className="sticky top-[60px] z-30 mb-4 flex flex-wrap items-center gap-3 rounded-xl border border-[#e7d3c4] bg-[#fdf6f0] px-4 py-2.5 shadow-[0_8px_24px_-14px_rgba(40,20,5,.3)] lg:top-2">
+      <p className="min-w-0 flex-1 text-[13px]"><span className="font-medium">Not on the website yet.</span> <span className="text-zinc-600">Publish when the arrangement is right.</span></p>
+      <Btn size="sm" disabled={publishing} onClick={async () => { if (await ask("Throw away the changes made since the last publish?")) loadAll(cur); }}>Discard</Btn>
+      <Btn size="sm" kind="primary" busy={publishing} onClick={publish}><Check />Publish</Btn>
+    </div>}
     <FetchPanel onDone={refresh} />
-    <div className="grid gap-6 lg:grid-cols-[290px_minmax(0,1fr)]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[290px_minmax(0,1fr)]">
       <aside className="space-y-3">
-        <Card className="p-3">
-          <div className="flex gap-2"><Input value={name} onChange={(e) => setName(e.target.value)} placeholder="New section — e.g. SG Diary" onKeyDown={(e) => e.key === "Enter" && name.trim() && newSection(name).then(() => setName(""))} />
-            <Btn kind="primary" disabled={!name.trim()} onClick={() => newSection(name).then(() => setName(""))} title="Add a section"><Plus /></Btn></div>
-        </Card>
         <Card className="overflow-hidden">
           <div className="flex items-center gap-2 border-b border-zinc-100 px-3 py-2">
             <Search className="size-3.5 shrink-0 text-zinc-400" /><input value={find} onChange={(e) => setFind(e.target.value)} placeholder={`Find among ${secs.length} sections`} className="min-w-0 flex-1 bg-transparent text-[12.5px] outline-none" />
             {tree.some(({ x }) => kids(x.id).length) && <button onClick={() => setClosed((c) => (c.size ? new Set() : new Set(secs.filter((x) => kids(x.id).length).map((x) => x.id))))} className="shrink-0 text-[11.5px] text-zinc-500 hover:text-zinc-900">{closed.size ? "Open all" : "Fold all"}</button>}
           </div>
-          <div className="max-h-[calc(100vh-220px)] overflow-y-auto">
+          <div className="max-h-[calc(100vh-300px)] min-h-[180px] overflow-y-auto">
           {tree.length ? tree.filter(({ x }) => (find ? x.name.toLowerCase().includes(find.toLowerCase()) : !hiddenBy(x))).map(({ x, depth }) => { const hasKids = kids(x.id).length > 0; const isOpen = !closed.has(x.id); return (
-            <div key={x.id} className={cn("group flex items-center gap-1.5 border-b border-zinc-100 py-2 pr-2 last:border-0", x.id === cur ? "bg-zinc-100" : "hover:bg-zinc-50", x.hidden && "opacity-50")} style={{ paddingLeft: 8 + (find ? 0 : depth) * 16 }}>
+            <div key={x.id} className={cn("group flex items-center gap-1.5 border-b border-zinc-100 py-2 pr-2 last:border-0", x.id === cur ? "bg-[#f8ece2]" : "hover:bg-[#fdfaf7]", x.hidden && "opacity-50")} style={{ paddingLeft: 8 + (find ? 0 : depth) * 16 }}>
               {hasKids && !find ? <button onClick={() => setClosed((c) => { const n = new Set(c); if (n.has(x.id)) n.delete(x.id); else n.add(x.id); return n; })} className="p-0.5 text-zinc-400 hover:text-zinc-900" aria-label={isOpen ? "Fold" : "Open"}><ChevronRight className={cn("size-3.5 transition", isOpen && "rotate-90")} /></button> : <span className="w-[18px] shrink-0 text-zinc-300">{depth > 0 && <CornerDownRight className="size-3" />}</span>}
               <span className="size-2.5 shrink-0 rounded-full" style={{ background: SW[x.color] }} />
               <button onClick={() => { setCur(x.id); setShow(100); setLog([]); setSel(new Set()); }} className="min-w-0 flex-1 text-left">
                 <span className="flex items-center gap-1 truncate text-[13px] font-medium">{["folder", "tabs"].includes(x.layout) && <Folder className="size-3.5 shrink-0 text-zinc-400" />}{x.name}</span>
-                <span className="block truncate text-[11px] text-zinc-500">{LAYOUTS.find(([k]) => k === x.layout)?.[1].split(" — ")[0]}{["folder", "tabs"].includes(x.layout) ? ` · ${kids(x.id).length} inside` : ` · ${x.videos} videos`}{x.parent_id ? "" : x.on_home && x.on_tabs !== false ? " · Home + tab" : x.on_home ? " · Home" : x.on_tabs !== false ? " · tab" : " · not shown"}{x.fold && x.fold !== "none" ? " · folds" : ""}</span>
+                <span className="block truncate text-[11.5px] text-zinc-500">{["folder", "tabs"].includes(x.layout) ? `${kids(x.id).length} sections inside` : `${x.videos} ${x.videos === 1 ? "video" : "videos"}`}{x.hidden ? ", hidden" : ""}</span>
               </button>
-              <span className="flex flex-col opacity-0 group-hover:opacity-100"><button onClick={() => moveSec(x.id, -1)} className="text-zinc-400 hover:text-zinc-900" title="Up"><ArrowUp className="size-3.5" /></button><button onClick={() => moveSec(x.id, 1)} className="text-zinc-400 hover:text-zinc-900" title="Down"><ArrowDown className="size-3.5" /></button></span>
-            </div>); }) : <p className="p-3 text-[12.5px] text-zinc-500">No sections yet. Make the first one above.</p>}
+              <span className="flex flex-col opacity-0 group-focus-within:opacity-100 group-hover:opacity-100"><button onClick={() => moveSec(x.id, -1)} className="text-zinc-400 hover:text-zinc-900" title="Up"><ArrowUp className="size-3.5" /></button><button onClick={() => moveSec(x.id, 1)} className="text-zinc-400 hover:text-zinc-900" title="Down"><ArrowDown className="size-3.5" /></button></span>
+            </div>); }) : <p className="p-3 text-[12.5px] text-zinc-500">No sections yet.</p>}
           </div>
+          <div className="border-t border-zinc-100 p-2"><button onClick={async () => { const nm = await askText("Name of the new section", "", "Create"); if (nm?.trim()) { setPart("feeds"); newSection(nm.trim()); } }} className="flex w-full items-center justify-center gap-2 rounded-lg py-2 text-[13px] font-medium text-[#853500] hover:bg-[#fdf6f0]"><Plus className="size-4" />New section</button></div>
         </Card>
       </aside>
 
-      {!s ? <Empty icon={LayoutGrid} title="Make a section" text="Sections are the tabs and blocks of the Videos page: Shorts, SG Diary, GGS Enhanced and so on." /> : (
+      {!d ? <Card><Loading /></Card> : !s ? <Empty icon={LayoutGrid} title="Make a section" text="Sections are the tabs and blocks of the Videos page: Shorts, SG Diary, GGS Enhanced and so on." /> : (
         <div className="space-y-4">
           <Card className="p-4">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="size-4 rounded-full" style={{ background: SW[s.color] }} />
-              <input key={`n${s.id}`} defaultValue={s.name} onBlur={(e) => e.target.value.trim() && e.target.value !== s.name && up({ name: e.target.value })} className="min-w-0 flex-1 rounded px-1 text-[18px] font-semibold outline-none hover:bg-zinc-50 focus:bg-zinc-50" />
-              {!s.parent_id && <>
-              <Btn size="sm" onClick={() => up({ on_home: !s.on_home })} title="Show a few of its videos on the Videos Home">{s.on_home ? <Check className="text-emerald-600" /> : <Home />}{s.on_home ? "On Home" : "Not on Home"}</Btn>
-              <Btn size="sm" onClick={() => up({ on_tabs: !s.on_tabs })} title="Show it as a tab along the top of the Videos pages">{s.on_tabs ? <Check className="text-emerald-600" /> : <LayoutGrid />}{s.on_tabs ? "As a tab" : "No tab"}</Btn></>}
-              <Btn size="sm" onClick={() => up({ hidden: !s.hidden })}>{s.hidden ? <EyeOff /> : <Eye />}{s.hidden ? "Hidden" : "Shown"}</Btn>
-              <a href={`/teachings/videos/s/${s.slug}`} target="_blank" className="text-[12.5px] text-zinc-500 underline">Open</a>
-              <button onClick={() => confirm(`Delete the section “${s.name}”? Its videos stay in the archive.`) && (() => { setDeleted((dl) => [...dl, s.id]); setSecs((xs) => xs.filter((x) => x.id !== s.id).map((x) => (x.parent_id === s.id ? { ...x, parent_id: s.parent_id } : x))); setCur(secs.find((x) => x.id !== s.id)?.id || null); setDirty(true); })()} className="p-1.5 text-zinc-400 hover:text-red-600" title="Delete section"><Trash2 className="size-4" /></button>
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="size-3.5 shrink-0 rounded-full" style={{ background: SW[s.color] }} />
+              <input key={`n${s.id}`} aria-label="Name of the section" defaultValue={s.name} onBlur={(e) => e.target.value.trim() && e.target.value !== s.name && up({ name: e.target.value })} className="min-w-0 flex-1 rounded-md px-1.5 py-0.5 text-[17px] font-semibold tracking-tight outline-none hover:bg-zinc-50 focus:bg-zinc-50" />
+              <label className="flex items-center gap-2 text-[12.5px] text-zinc-600">{s.hidden ? "Hidden" : "On the website"}<Switch on={!s.hidden} onChange={(v) => up({ hidden: !v })} label="On the website" /></label>
+              <MenuButton size="icon" label={<MoreHorizontal />} items={[{ label: "See it on the website", icon: ExternalLink, on: () => { window.open(`/teachings/videos/s/${s.slug}`, "_blank"); } }, { label: "New section inside this one", icon: CornerDownRight, on: async () => { const nm = await askText(`Name of the new section inside “${s.name}”`, "", "Create"); if (nm?.trim()) newSection(nm.trim(), s.id); } }, { label: "Delete this section", hint: "Its videos stay", icon: Trash2, danger: true, on: async () => { if (!(await ask(`Delete the section “${s.name}”? Its videos stay in the Studio.`))) return; setDeleted((dl) => [...dl, s.id]); setSecs((xs) => xs.filter((x) => x.id !== s.id).map((x) => (x.parent_id === s.id ? { ...x, parent_id: s.parent_id } : x))); setCur(secs.find((x) => x.id !== s.id)?.id || null); setDirty(true); } }]} />
             </div>
-            <input key={`i${s.id}`} defaultValue={s.intro || ""} placeholder="A short line under the name (optional)" onBlur={(e) => e.target.value !== (s.intro || "") && up({ intro: e.target.value })} className="mt-1 w-full rounded px-1 text-[13px] text-zinc-600 outline-none hover:bg-zinc-50 focus:bg-zinc-50" />
-            <div className="mt-3 grid gap-2 sm:grid-cols-3">
-              <label className="text-[12px] font-medium text-zinc-500">Inside
-                <Select value={s.parent_id || ""} onChange={(e) => up({ parent_id: e.target.value || null, ...(e.target.value ? { on_tabs: false } : {}) })} className="mt-1 !h-8 text-[12.5px]">
-                  <option value="">— Top level (its own block and tab)</option>
+            <input key={`i${s.id}`} aria-label="Line under the name" defaultValue={s.intro || ""} placeholder="A short line under the name (optional)" onBlur={(e) => e.target.value !== (s.intro || "") && up({ intro: e.target.value })} className="mt-1 w-full rounded-md px-1.5 py-0.5 text-[13px] text-zinc-600 outline-none hover:bg-zinc-50 focus:bg-zinc-50" />
+            {kids(s.id).length > 0 && <p className="mt-2 flex flex-wrap items-center gap-1.5 px-1.5 text-[12px] text-zinc-500">Inside: {kids(s.id).map((k) => <button key={k.id} onClick={() => setCur(k.id)} className="rounded-full border border-zinc-200 px-2.5 py-0.5 text-zinc-700 hover:border-zinc-400">{k.name}</button>)}</p>}
+            {!["folder", "tabs"].includes(s.layout) ? <div className="mt-3"><Tabs value={part} onChange={(v) => setPart(v as any)} items={[["videos", s.layout === "playlists" ? "Playlists" : s.layout === "channels" ? "Channels" : `Videos ${items.length || ""}`], ...(s.layout === "playlists" || s.layout === "channels" ? [] : [["feeds", "Playlists & links"] as [string, string]]), ["look", "Look and place"]]} /></div> : null}
+          </Card>
+
+          {(part === "look" || ["folder", "tabs"].includes(s.layout)) && <Card className="p-4">
+            {!s.parent_id && <div className="mb-4 grid gap-3 sm:grid-cols-2">{([["on_home", "On the first page of Videos", "Its first videos are shown there"], ["on_tabs", "As a tab along the top", "Visitors can open it from every Videos page"]] as const).map(([k, l, h]) => <label key={k} className="flex items-center justify-between gap-3 rounded-lg border border-zinc-200 px-3 py-2.5"><span><span className="block text-[13px] font-medium">{l}</span><span className="block text-[12px] text-zinc-500">{h}</span></span><Switch on={s[k]} onChange={(v) => up({ [k]: v })} label={l} /></label>)}</div>}
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="text-[12.5px] font-medium">Placed inside
+                <Select value={s.parent_id || ""} onChange={(e) => up({ parent_id: e.target.value || null, ...(e.target.value ? { on_tabs: false } : {}) })} className="mt-1.5 !text-[13px]">
+                  <option value="">Nothing, it stands by itself</option>
                   {tree.filter(({ x }) => x.id !== s.id && !below(s.id).has(x.id)).map(({ x, depth }) => <option key={x.id} value={x.id}>{"\u00a0\u00a0".repeat(depth)}{depth ? "↳ " : ""}{x.name}</option>)}
                 </Select>
               </label>
-              <label className="text-[12px] font-medium text-zinc-500">Folding
-                <Select value={s.fold || "none"} onChange={(e) => up({ fold: e.target.value })} className="mt-1 !h-8 text-[12.5px]">{FOLDS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</Select>
+              <label className="text-[12.5px] font-medium">Opening and closing
+                <Select value={s.fold || "none"} onChange={(e) => up({ fold: e.target.value })} className="mt-1.5 !text-[13px]">{FOLDS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</Select>
               </label>
-              <div className="flex items-end"><Btn size="sm" className="w-full" onClick={() => { const nm = prompt(`Name of the new section inside “${s.name}”`); if (nm?.trim()) newSection(nm.trim(), s.id); }}><Plus />Sub-section inside</Btn></div>
             </div>
-            {kids(s.id).length > 0 && <p className="mt-2 flex flex-wrap items-center gap-1.5 text-[12px] text-zinc-500">Inside: {kids(s.id).map((k) => <button key={k.id} onClick={() => setCur(k.id)} className="rounded-full border border-zinc-200 px-2 py-0.5 text-zinc-700 hover:border-zinc-400">{k.name}</button>)}</p>}
-            <p className="mb-2 mt-4 text-[12px] font-medium text-zinc-500">Design</p>
+            <p className="mb-2 mt-4 text-[12.5px] font-medium">Design</p>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-5">
               {LAYOUTS.map(([k, l]) => (
-                <button key={k} onClick={() => up({ layout: k })} className={cn("rounded-xl border p-1.5 text-left transition", s.layout === k ? "border-zinc-900 ring-1 ring-zinc-900" : "border-zinc-200 hover:border-zinc-400")} style={{ color: SW[s.color] }}>
+                <button key={k} onClick={() => up({ layout: k })} className={cn("rounded-xl border p-1.5 text-left transition", s.layout === k ? "border-[#853500] bg-[#fdfaf7] ring-1 ring-[#853500]" : "border-zinc-200 hover:border-zinc-400")} style={{ color: SW[s.color] }}>
                   <Sketch k={k} /><span className="block px-1 pb-0.5 text-[12px] font-medium text-zinc-900">{l.split(" — ")[0]}</span><span className="block px-1 text-[11px] leading-snug text-zinc-500">{l.split(" — ")[1]}</span>
                 </button>))}
             </div>
-            <p className="mb-2 mt-4 text-[12px] font-medium text-zinc-500">Colour</p>
+            <p className="mb-2 mt-4 text-[12.5px] font-medium">Colour</p>
             <div className="flex flex-wrap gap-2">{COLORS.map((c) => <button key={c} title={c} onClick={() => up({ color: c })} className={cn("size-8 rounded-full ring-offset-2 transition", s.color === c && "ring-2 ring-zinc-900")} style={{ background: SW[c] }} />)}</div>
             {!["playlists", "channels", "folder", "tabs"].includes(s.layout) && <>
-              <p className="mb-1 mt-4 text-[12px] font-medium text-zinc-500">Include every video of these kinds — automatically, now and later</p>
-              <div className="flex flex-wrap gap-1.5">{KINDS.map(([k, l]) => { const on = (s.kinds || []).includes(k); return <button key={k} onClick={() => up({ kinds: on ? s.kinds.filter((x) => x !== k) : [...(s.kinds || []), k] })} className={cn("flex items-center gap-1 rounded-full border px-3 py-1 text-[12.5px] transition", on ? "border-zinc-900 bg-zinc-900 text-white" : "border-zinc-200 text-zinc-700 hover:border-zinc-400")}>{on && <Check className="size-3.5" />}{l}</button>; })}</div>
+              <p className="mb-1 mt-4 text-[12.5px] font-medium">Also show every video of these kinds, now and later</p>
+              <div className="flex flex-wrap gap-1.5">{KINDS.map(([k, l]) => { const on = (s.kinds || []).includes(k); return <button key={k} onClick={() => up({ kinds: on ? s.kinds.filter((x) => x !== k) : [...(s.kinds || []), k] })} className={cn("flex items-center gap-1 rounded-full border px-3 py-1 text-[12.5px] transition", on ? "border-[#853500] bg-[#f3e4d8] font-medium text-[#6d2b00]" : "border-zinc-200 text-zinc-700 hover:border-zinc-400")}>{on && <Check className="size-3.5" />}{l}</button>; })}</div>
             </>}
-          </Card>
+          </Card>}
 
-          {["folder", "tabs"].includes(s.layout) ? <Card className="p-4 text-[13px] text-zinc-600"><b className="text-zinc-900">{s.layout === "tabs" ? "Tabs" : "Folder"}:</b> this section shows only the sections inside it{s.layout === "tabs" ? ", as tabs to switch between" : ", one below another"}. Use <b>Sub-section inside</b> above, or set another section’s <b>Inside</b> to “{s.name}”.</Card> : <>
-          <Card className="p-4">
-            <p className="text-[13.5px] font-semibold">{s.layout === "playlists" ? "Playlists in this section" : s.layout === "channels" ? "Channels in this section" : "Fed by"} <span className="font-normal text-zinc-500">— {s.layout === "playlists" ? "each shows as one card that plays in order" : s.layout === "channels" ? "each shows as a channel card with its picture" : "new videos from these join this section by themselves"}</span></p>
+          {["folder", "tabs"].includes(s.layout) ? <p className="px-1 text-[12.5px] leading-relaxed text-zinc-500">This section holds other sections{s.layout === "tabs" ? ", as tabs to switch between" : ", one below another"}. To add one, use the menu beside its name, or open another section and place it inside “{s.name}”.</p> : <>
+          {(part === "feeds" || (part === "videos" && (s.layout === "playlists" || s.layout === "channels"))) && <Card className="p-4">
+            <p className="text-[13.5px] font-semibold">{s.layout === "channels" ? "Channels in this section" : "Playlists in this section"}</p><p className="text-[12.5px] text-zinc-500">{s.layout === "playlists" ? "Each is one card that plays in order." : s.layout === "channels" ? "Each is a card with its picture." : "Their new videos join this section by themselves."}</p>
             <div className="mt-2 space-y-1.5">
               {attached.map((x) => (
                 <div key={x.id} className="flex items-center gap-2.5 rounded-lg border border-zinc-100 px-2.5 py-2">
                   {x.avatar ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={x.avatar} alt="" className={cn("shrink-0 object-cover", x.kind === "channel" ? "size-8 rounded-full" : "h-8 w-12 rounded")} /> : <Youtube className="size-5 text-red-600" />}
-                  <span className="min-w-0 flex-1"><span className="block truncate text-[13px]">{x.name || x.url} <span className="text-zinc-400">· {x.kind} · {x.videos ?? 0} videos{x.sync_state ? " · being fetched" : !x.last_synced_at ? " · not fetched" : ""}</span></span>{x.sync_error && <span className="block truncate text-[11.5px] text-red-600" title={x.sync_error}>✕ {x.sync_error}</span>}</span>
-                  <button onClick={() => fetchSources([{ id: x.id, name: x.name }], refresh)} title="Fetch now" className="flex items-center gap-1 rounded px-1.5 py-1 text-[12px] text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900"><RefreshCw className="size-3.5" />Fetch</button>
-                  {s.layout !== "playlists" && s.layout !== "channels" && <label className="flex items-center gap-1.5 text-[12px] text-zinc-600"><input type="checkbox" checked={x.new_on_top ?? x.kind === "channel"} onChange={(e) => server({ newOnTop: { source: x.id, on: e.target.checked } })} />New at top</label>}
-                  <button onClick={() => server({ detach: { source: x.id } })} title="Take this playlist out of the section — its videos stay" className="flex items-center gap-1 rounded px-1.5 py-1 text-[12px] text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900"><Unlink className="size-3.5" />Unlink</button>
-                  <button onClick={() => confirm("Take this playlist out of the section, and remove its videos from the section too?") && server({ detach: { source: x.id, purge: true } })} title="Take it out with its videos" className="flex items-center gap-1 rounded px-1.5 py-1 text-[12px] text-zinc-500 hover:bg-red-50 hover:text-red-600"><Trash2 className="size-3.5" />Remove with videos</button>
+                  <span className="min-w-0 flex-1"><span className="block truncate text-[13px] font-medium">{x.name || x.url}</span><span className="block text-[12px] text-zinc-500">{x.kind === "channel" ? "Channel" : `${x.videos ?? 0} videos`}{x.sync_state ? ", being fetched" : x.kind === "playlist" && !x.last_synced_at ? ", not fetched yet" : ""}</span>{x.sync_error && <span className="block truncate text-[12px] text-red-700" title={x.sync_error}>{x.sync_error}</span>}</span>
+                  {x.kind === "playlist" && <Btn size="sm" onClick={() => fetchSources([{ id: x.id, name: x.name }], refresh)} title="Match it with YouTube now">Update</Btn>}
+                  <MenuButton size="icon" label={<MoreHorizontal />} items={[...(s.layout !== "playlists" && s.layout !== "channels" ? [{ label: (x.new_on_top ?? x.kind === "channel") ? "Put new videos at the end" : "Put new videos at the top", hint: `Now they come at the ${(x.new_on_top ?? x.kind === "channel") ? "top" : "end"}`, icon: ChevronsUp, on: () => { server({ newOnTop: { source: x.id, on: !(x.new_on_top ?? x.kind === "channel") } }); } }] : []), { label: "Take out, keep its videos here", icon: Unlink, on: () => { server({ detach: { source: x.id } }); } }, { label: "Take out with its videos", hint: "The videos stay in the Studio", icon: Trash2, danger: true, on: async () => { if (await ask("Remove this playlist and its videos from the section? They stay in the Studio.")) server({ detach: { source: x.id, purge: true } }); } }]} />
                 </div>))}
               {!attached.length && <p className="text-[12.5px] text-zinc-500">Nothing yet. Paste a playlist or channel link below, or choose one already added.</p>}
             </div>
             {free.length > 0 && <Select value="" onChange={(e) => { const v = e.target.value; if (!v) return; const f = free.find((x) => x.id === v); server({ attach: { id: s.id, source: v } }).then((r) => { if (r && f?.kind === "playlist") watchSources([{ id: v, name: f.name }], refresh); }); }} className="mt-2 !h-8 !w-auto text-[12.5px]"><option value="">Add a playlist or channel already in the Studio…</option>{free.map((x) => <option key={x.id} value={x.id}>{x.name || x.url}</option>)}</Select>}
             <p className="mt-4 text-[13.5px] font-semibold">Add links</p>
-            <p className="text-[12px] text-zinc-500">One per line: single videos are added to this section; a playlist or channel link brings in all its videos and keeps feeding this section.</p>
-            <Textarea rows={3} value={links} onChange={(e) => setLinks(e.target.value)} placeholder={"https://youtu.be/…\nhttps://www.youtube.com/playlist?list=PL…"} className="mt-2 font-mono text-[12.5px]" />
+            <p className="text-[12px] text-zinc-500">One in each line. A video link adds that video; a playlist link brings in all its videos, also later.</p>
+            <Textarea rows={3} value={links} onChange={(e) => setLinks(e.target.value)} placeholder={"https://youtu.be/…\nhttps://www.youtube.com/playlist?list=PL…"} aria-label="YouTube links" className="mt-2" />
             <div className="mt-2 flex flex-wrap gap-2">
               {[["end", "Add to the end"], ["top", "Add to the top"]].map(([k, l]) => <Btn key={k} kind={k === "end" ? "primary" : undefined} busy={busy === k} disabled={!links.trim()} onClick={async () => { setBusy(k); const r = await server({ add: { id: s.id, top: k === "top", links: links.split(/[\n\s,]+/).filter(Boolean) } }); setBusy(""); if (r?.results) { setLog(r.results); setLinks(""); const src = r.results.filter((x: any) => x.source).map((x: any) => ({ id: x.source, name: /“(.+)”/.exec(x.note)?.[1] || null })); watchSources(src, refresh); } }}><Plus />{l}</Btn>)}
-              <Btn onClick={onSources}><Youtube />All channels & playlists</Btn>
+              <Btn onClick={onSources}><Youtube />All playlists & channels</Btn>
             </div>
-            {log.length > 0 && <ul className="mt-2 space-y-0.5 rounded-md bg-zinc-50 p-2.5 text-[12px]">{log.map((l, i) => <li key={i} className={l.ok ? "text-zinc-700" : "text-red-600"}>{l.ok ? "✓ " : "✕ "}{l.note}</li>)}</ul>}
-          </Card>
+            {log.length > 0 && <ul className="mt-2 space-y-0.5 rounded-md bg-zinc-50 p-2.5 text-[12px]">{log.map((l, i) => <li key={i} className={l.ok ? "text-zinc-700" : "text-red-600"}>{l.note}</li>)}</ul>}
+          </Card>}
 
-          {s.layout !== "playlists" && s.layout !== "channels" && <Card className="overflow-hidden">
+          {part === "videos" && s.layout !== "playlists" && s.layout !== "channels" && <Card className="overflow-hidden">
             <div className="flex flex-wrap items-center gap-2 border-b border-zinc-100 px-4 py-3">
               <input type="checkbox" aria-label="Tick all" checked={!!items.length && sel.size === items.length} onChange={(e) => setSel(e.target.checked ? new Set(items.map((x) => x.youtube_id)) : new Set())} className="size-4" />
-              <p className="text-[13.5px] font-semibold">Videos in this section <span className="font-normal text-zinc-500">{items.length} · drag to reorder · the first ones show on Home</span></p>
+              <p className="flex-1 text-[12.5px] text-zinc-500">Drag a video to change its place. The first ones show on the first page.</p><Btn size="sm" onClick={() => setPart("feeds")}><Plus />Add videos</Btn>
             </div>
             {sel.size > 0 && (
-              <div className="sticky top-0 z-10 flex flex-wrap items-center gap-1.5 border-b border-zinc-200 bg-zinc-900 px-4 py-2 text-[12.5px] text-white">
+              <div className="sticky top-0 z-10 flex flex-wrap items-center gap-1.5 border-b border-zinc-200 bg-[#4a1d02] px-4 py-2 text-[12.5px] text-white">
                 <b className="mr-1">{sel.size} ticked</b>
                 <button onClick={() => bulk("top")} className="flex items-center gap-1 rounded-md bg-white/10 px-2.5 py-1 hover:bg-white/20"><ChevronsUp className="size-3.5" />To the top</button>
                 <button onClick={() => bulk("bottom")} className="flex items-center gap-1 rounded-md bg-white/10 px-2.5 py-1 hover:bg-white/20"><ChevronsDown className="size-3.5" />To the bottom</button>
-                <label className="flex items-center gap-1 rounded-md bg-white/10 px-2 py-0.5"><FolderInput className="size-3.5" /><select value="" onChange={(e) => e.target.value && bulk("move", e.target.value)} className="bg-transparent py-0.5 text-white outline-none [&>option]:text-zinc-900"><option value="">Move to…</option>{secs.filter((x) => x.id !== s.id).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
-                <label className="flex items-center gap-1 rounded-md bg-white/10 px-2 py-0.5"><Copy className="size-3.5" /><select value="" onChange={(e) => e.target.value && bulk("copy", e.target.value)} className="bg-transparent py-0.5 text-white outline-none [&>option]:text-zinc-900"><option value="">Also add to…</option>{secs.filter((x) => x.id !== s.id).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
-                <button onClick={() => confirm(`Remove ${sel.size} videos from this section? They stay in the archive.`) && bulk("drop")} className="flex items-center gap-1 rounded-md bg-red-500/90 px-2.5 py-1 hover:bg-red-500"><Trash2 className="size-3.5" />Remove</button>
+                <label className="flex items-center gap-1 rounded-md bg-white/10 px-2 py-0.5"><FolderInput className="size-3.5" /><Choice value="" onChange={(e) => e.target.value && bulk("move", e.target.value)} className="bg-transparent py-0.5 text-white outline-none [&>option]:text-zinc-900"><option value="">Move to…</option>{secs.filter((x) => x.id !== s.id).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</Choice></label>
+                <label className="flex items-center gap-1 rounded-md bg-white/10 px-2 py-0.5"><Copy className="size-3.5" /><Choice value="" onChange={(e) => e.target.value && bulk("copy", e.target.value)} className="bg-transparent py-0.5 text-white outline-none [&>option]:text-zinc-900"><option value="">Also add to…</option>{secs.filter((x) => x.id !== s.id).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</Choice></label>
+                <button onClick={() => bulk("drop")} title="They stay in the Studio" className="flex items-center gap-1 rounded-md bg-white/10 px-2.5 py-1 hover:bg-white/20"><X className="size-3.5" />Take out</button>
                 <button onClick={() => setSel(new Set())} className="ml-auto flex items-center gap-1 text-white/70 hover:text-white"><X className="size-3.5" />Clear</button>
               </div>)}
-            {!items.length ? <p className="p-4 text-[12.5px] text-zinc-500">No videos yet — tick kinds above or paste links.</p> : <ol className="divide-y divide-zinc-100">
+            {!items.length ? <p className="p-4 text-[12.5px] text-zinc-500">No videos yet. Press Add videos and paste a playlist link.</p> : <ol className="divide-y divide-zinc-100">
               {items.slice(0, show).map((v, i) => { const on = sel.has(v.youtube_id); return (
                 <li key={v.youtube_id} draggable onDragStart={() => setDrag(i)} onDragOver={(e) => { e.preventDefault(); setOver(i); }} onDragLeave={() => setOver((o) => (o === i ? null : o))} onDrop={() => drop(i)} onDragEnd={() => { setDrag(null); setOver(null); }}
-                  className={cn("group flex items-center gap-2.5 px-3 py-2 transition", on ? "bg-zinc-100" : "hover:bg-zinc-50", drag === i && "opacity-40", over === i && drag !== null && drag !== i && "shadow-[inset_0_2px_0_#18181b]")}>
+                  className={cn("group flex items-center gap-2.5 px-3 py-2 transition", on ? "bg-[#fdf6f0]" : "hover:bg-[#fdfaf7]", drag === i && "opacity-40", over === i && drag !== null && drag !== i && "shadow-[inset_0_2px_0_#853500]")}>
                   <GripVertical className="size-4 shrink-0 cursor-grab text-zinc-300 group-hover:text-zinc-500" />
                   <input type="checkbox" checked={on} onChange={() => {}} onClick={(e) => tick(i, e.shiftKey)} className="size-4 shrink-0" aria-label="Tick" />
                   <span className="w-7 shrink-0 text-right text-[11.5px] tabular-nums text-zinc-400">{i + 1}</span>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={`https://i.ytimg.com/vi/${v.youtube_id}/mqdefault.jpg`} alt="" loading="lazy" className="aspect-video w-24 shrink-0 rounded object-cover" />
-                  <span className="min-w-0 flex-1"><span className="line-clamp-2 text-[13px]">{v.title || <span className="text-zinc-400">Coming with the next fetch</span>}</span><span className="text-[11.5px] text-zinc-400">{[KINDS.find(([k]) => k === v.kind)?.[1], dur(v.duration_sec), v.status && v.status !== "published" ? v.status : ""].filter(Boolean).join(" · ")}</span></span>
+                  <span className="min-w-0 flex-1"><span className="line-clamp-2 text-[13px]">{v.title || <span className="text-zinc-400">Coming with the next fetch</span>}</span><span className="text-[11.5px] text-zinc-400">{[KINDS.find(([k]) => k === v.kind)?.[1], dur(v.duration_sec), v.status && v.status !== "published" ? "hidden" : ""].filter(Boolean).join(" · ")}</span></span>
                   <span className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100">
                     <button title="To the top" onClick={() => mv(i, 0)} className="p-1 text-zinc-500 hover:text-zinc-900"><ChevronsUp className="size-4" /></button>
                     <button title="Up" onClick={() => mv(i, i - 1)} className="p-1 text-zinc-500 hover:text-zinc-900"><ArrowUp className="size-4" /></button>
                     <button title="Down" onClick={() => mv(i, i + 1)} className="p-1 text-zinc-500 hover:text-zinc-900"><ArrowDown className="size-4" /></button>
-                    <button title="Remove from this section" onClick={() => dropOne(v.youtube_id)} className="p-1 text-zinc-400 hover:text-red-600"><Trash2 className="size-4" /></button>
+                    <button title="Take out of this section" onClick={() => dropOne(v.youtube_id)} className="p-1 text-zinc-400 hover:text-red-600"><X className="size-4" /></button>
                   </span>
                 </li>); })}
             </ol>}
