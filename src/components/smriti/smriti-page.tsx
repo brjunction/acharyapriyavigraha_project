@@ -47,7 +47,8 @@ export function SmritiPage({ data }: { data: Collection }) {
   }, [jump, load]);
   useEffect(() => { queueMicrotask(read); addEventListener("popstate", read); addEventListener("hashchange", read); return () => { removeEventListener("popstate", read); removeEventListener("hashchange", read); }; }, [read]);
   useEffect(() => { if (by !== "kind" && parts.length && aim.current) { const a = aim.current; aim.current = null; requestAnimationFrame(() => jump(a, "auto")); } }, [by, parts, jump]);
-  const top = () => { const b = bar.current; if (b && b.parentElement!.getBoundingClientRect().top < -40) scrollTo({ top: scrollY + b.parentElement!.getBoundingClientRect().top - 120, behavior: "instant" as ScrollBehavior }); };
+  /** After another arrangement or a new word the results begin just below the search. */
+  const top = () => { const y = bar.current!.parentElement!.getBoundingClientRect().top - (innerWidth < 640 ? 52 : 58); if (y < -30) scrollTo({ top: scrollY + y, behavior: "instant" as ScrollBehavior }); };
   const arrange = (v: By) => { if (v === by) return; load(); history.pushState(history.state, "", v === "kind" ? location.pathname : `${location.pathname}?by=${v}`); setBy(v); setAt(""); top(); };
   const go = (id: string) => { history.replaceState(history.state, "", `${location.pathname}${location.search}#${id}`); setAt(id); jump(id); };
 

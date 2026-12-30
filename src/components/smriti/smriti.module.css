@@ -105,7 +105,7 @@
 .leaf:hover { color: #fff; } .leaf:hover svg { transform: translateX(2px); }
 .enter { display: inline-flex; width: fit-content; min-height: 42px; margin-top: auto; align-items: center; gap: 8px; border-radius: 999px; background: #fff3e4; padding: 0 20px; font-size: 14px; font-weight: 600; color: #6b2a00; transition: background .2s; }
 .enter:hover { background: #fff; }
-@media (max-width: 639px) { .diary { flex-direction: column-reverse; } .diary > img { width: 74%; height: auto; mask-image: linear-gradient(0deg, transparent, #000 18%); } .enter { margin-top: 20px; } }
+@media (max-width: 639px) { .diary { flex-direction: column-reverse; } .diary > img { width: 100%; height: auto; mask-image: linear-gradient(0deg, transparent, #000 18%); } .enter { margin-top: 20px; } }
 .letter { display: block; border: 1px solid #eadcc9; border-radius: 14px; background: linear-gradient(135deg, #fffaf2, #fbf1e2); padding: 22px 24px 18px; transition: border-color .2s, box-shadow .2s; }
 .letter:hover { border-color: #d5b08b; box-shadow: 0 14px 30px -22px rgb(90 40 5 / .6); }
 
