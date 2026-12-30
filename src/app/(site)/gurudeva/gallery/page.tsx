@@ -9,6 +9,6 @@ export const revalidate = 300;
 export default async function Page({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
   const cms = await cmsOverride("/gurudeva/gallery"); if (cms) return cms;
   const [{ view }, items] = await Promise.all([searchParams, listItems("gallery")]);
-  const albums = items.filter((i) => i.images?.length).map((i) => ({ slug: i.slug, title: i.title, cover: i.cover, images: i.images }));
+  const albums = items.filter((i) => i.images?.length).map((i) => ({ slug: i.slug, title: i.title, year: i.year, place: i.place, country: i.country, cover: i.cover, images: i.images }));
   return <div className="bg-white"><GalleryPage albums={albums} all={view === "all"} /></div>;
 }
