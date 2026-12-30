@@ -21,3 +21,7 @@ export function MediaHeader({ at, title, intro, stats }: { at: string; title: st
     </div>
   );
 }
+/** The tabs in a slim bar, above a page that opens with its own stage. */
+export function MediaBar({ at }: { at: string }) {
+  return <div className="border-b border-line bg-white"><div className="mx-auto max-w-[1400px] px-3 pt-1.5 sm:px-6"><MediaTabs at={at} /></div></div>;
+}

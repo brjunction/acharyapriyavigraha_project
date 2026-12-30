@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { ROUTES, itemMetadata } from "@/components/cms/collection";
 import { WordPage } from "@/components/words/word-page";
 import { NestedPage, cmsMetadata } from "@/lib/cms/render";
-import { VideoPage, ShelfPage, SectionPage, ChannelsPage, SearchVideosPage, VideosShell, AdvancedVideosPage } from "@/components/media/video-page";
+import { VideoPage, ShelfPage, SectionPage, ChannelsPage, SearchVideosPage, AdvancedVideosPage } from "@/components/media/video-page";
+import { VideosShell } from "@/components/media/video-shell";
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ slug: string; rest: string[] }> }): Promise<Metadata> {
   const { slug, rest } = await params; const route = `/teachings/${slug}`; if (rest.length !== 1 || ROUTES[route]?.table !== "excerpts") return {};
