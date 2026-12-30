@@ -1,0 +1,110 @@
+/* Śrīla Prabhupāda. The shared parts come from gurudeva/who-is.module.css; only what is his own stands here. */
+.hero { position: relative; isolation: isolate; overflow: hidden; background: linear-gradient(180deg, #fdf9f1 0%, #faefdc 70%, #f8ead2 100%); }
+.hero::before { content: ""; position: absolute; z-index: -1; right: calc(50% - 740px); top: 50%; width: 900px; height: 900px; translate: 0 -48%; border-radius: 50%; background: radial-gradient(circle, #fffefb 0%, rgba(255, 252, 244, .8) 34%, rgba(255, 252, 244, 0) 66%); }
+.heroIn { display: grid; }
+.words { padding: 44px 0 0; }
+.words h1 { margin-top: 12px; font-family: var(--font-reading-serif); font-weight: 400; font-size: 34px; line-height: 1.12; letter-spacing: -.015em; color: #2e1204; }
+.words h1 small { display: block; font-size: .56em; line-height: 1.4; letter-spacing: 0; color: #6d4a2e; }
+.role { margin-top: 14px; font-size: 14.5px; font-weight: 600; line-height: 1.5; color: var(--saffron); }
+.portrait { display: block; width: 100%; max-width: 400px; margin: 12px auto 0; align-self: end; }
+@media (min-width: 900px) { .heroIn { grid-template-columns: minmax(0, 1fr) 500px; gap: 40px; } .words { align-self: center; padding: 56px 0 64px; } .words h1 { font-size: 47px; } .portrait { max-width: 520px; margin-top: 34px; } }
+
+/* ---------- the prayer ---------- */
+.prayer { padding: 60px 0; text-align: center; }
+.prayer .verse { font-family: var(--font-reading-serif); font-style: italic; font-size: clamp(14px, 4.35vw, 19px); line-height: 1.7; color: #5a2206; }
+.prayer .verse + .verse { margin-top: 18px; }
+.prayer .meaning { max-width: 43em; margin: 26px auto 0; font-size: 14.5px; line-height: 1.75; color: #55483d; }
+@media (min-width: 900px) { .prayer { padding: 88px 0; } .prayer .verse { font-size: 25px; } .prayer .meaning { font-size: 15.5px; } }
+
+/* ---------- before the voyage ---------- */
+.years { margin-top: 36px; display: grid; }
+.years li { display: grid; gap: 4px; border-top: 1px solid #ecdfc9; padding: 20px 0; }
+.years .y { font-family: var(--font-reading-serif); font-size: 25px; line-height: 1.2; font-variant-numeric: lining-nums tabular-nums; color: var(--saffron); }
+.years h3 { font-size: 16px; font-weight: 600; line-height: 1.45; letter-spacing: -.01em; color: #2e1204; }
+.years p { margin-top: 4px; font-size: 15px; line-height: 1.7; color: #4b4038; }
+@media (min-width: 640px) { .years li { grid-template-columns: 96px 1fr; gap: 20px; } .years .y { font-size: 28px; } }
+@media (min-width: 900px) { .two { display: block; columns: 2; column-gap: 64px; } .two li { break-inside: avoid; } }
+
+/* ---------- the voyage ---------- */
+.dark { position: relative; isolation: isolate; overflow: hidden; background: radial-gradient(80% 60% at 78% 12%, #6f300e 0%, #4b1c08 52%, #37130400 100%), #371304; color: #f6e5cd; padding: 60px 0; }
+.dark h2 { color: #fff3df; }
+.dark .top { display: grid; gap: 32px; align-items: center; }
+.dark .say { margin-top: 16px; max-width: 36em; font-size: 15.5px; line-height: 1.75; color: #ecd3b4; }
+.photo { margin: 0; }
+.photo img { display: block; width: 100%; height: auto; border-radius: 6px; }
+.photo figcaption { margin-top: 9px; font-size: 12.5px; line-height: 1.5; color: var(--ink-2); }
+.dark .photo img { filter: sepia(.42) brightness(.94); }
+.dark .photo figcaption { color: #d9b78f; }
+@media (min-width: 900px) { .dark { padding: 104px 0; } .dark .top { grid-template-columns: 1fr 1.08fr; gap: 64px; } .dark .say { font-size: 16px; } }
+.voyage { margin-top: 44px; }
+.sea { position: relative; }
+.sea svg { display: block; width: 100%; height: auto; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); }
+.land path { fill: #6d3818; stroke: #451a07; stroke-width: .4; }
+.wake { fill: none; stroke: #f0c078; stroke-width: .7; stroke-dasharray: .8 2.4; opacity: .45; }
+.course { fill: none; stroke: #f4c67c; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.ship { fill: #fff6e2; offset-distance: 0%; opacity: 0; filter: drop-shadow(0 0 3px #ffd38c); }
+.port { fill: #ffe2ad; stroke: #451a07; stroke-width: .7; opacity: 0; transition: opacity .5s, r .2s; }
+.voyage[data-seen] .course { stroke-dashoffset: 0; transition: stroke-dashoffset 5.2s cubic-bezier(.45, .1, .4, 1); }
+.voyage[data-seen] .ship { opacity: 1; offset-distance: 100%; transition: offset-distance 5.2s cubic-bezier(.45, .1, .4, 1), opacity .3s; }
+.voyage[data-seen] .port { opacity: 1; }
+.name { position: absolute; white-space: nowrap; font-size: 13px; font-weight: 500; line-height: 1; color: #fbe6c6; transition: color .2s; }
+.name[data-at="t"] { translate: -50% -190%; } .name[data-at="b"] { translate: -50% 100%; } .name[data-at="l"] { translate: calc(-100% - 10px) -50%; } .name[data-at="r"] { translate: 12px -50%; }
+.name[data-on] { color: #fff; text-decoration: underline; text-decoration-color: #f4c67c; text-underline-offset: 4px; }
+@media (max-width: 640px) { .name { font-size: 11.5px; } .name[data-quiet] { display: none; } .name[data-at="b"] { translate: -22% 100%; } .sea { margin-inline: -20px; } }
+.ports { margin-top: 26px; display: grid; }
+.ports li { display: grid; grid-template-columns: 104px 1fr; gap: 1px 12px; border-top: 1px solid rgba(240, 192, 120, .2); padding: 11px 0; }
+.ports time { font-size: 13px; line-height: 1.6; color: #f0c078; } .ports b { font-size: 14.5px; font-weight: 600; color: #fff3df; } .ports span { grid-column: 2; font-size: 13px; line-height: 1.5; color: #dcbd98; }
+@media (min-width: 900px) { .ports { grid-template-columns: repeat(7, 1fr); gap: 20px; } .ports li { display: block; padding: 14px 0 0; transition: border-color .2s; } .ports li:hover { border-color: #f4c67c; } .ports b, .ports span { display: block; } .ports b { margin-top: 2px; } .ports span { margin-top: 4px; } }
+.sung { margin: 52px auto 0; max-width: 40em; text-align: center; font-family: var(--font-reading-serif); font-size: 21px; line-height: 1.5; color: #fff3df; }
+.sung cite { margin-top: 14px; display: block; font-family: var(--font-sans); font-style: normal; font-size: 13px; line-height: 1.6; color: #dcbd98; }
+@media (min-width: 900px) { .sung { margin-top: 76px; font-size: 28px; } }
+
+/* ---------- the twelve years: he stands beside them ---------- */
+.world { display: grid; gap: 20px; }
+.stand { display: none; }
+@media (min-width: 900px) { .world { grid-template-columns: 380px minmax(0, 1fr); gap: 72px; } .stand { display: block; } .stand div { position: sticky; top: 96px; } .stand img { display: block; height: min(640px, calc(100vh - 190px)); width: auto; margin: 0 auto; } .stand p { margin-top: 14px; text-align: center; font-size: 12.5px; color: var(--ink-2); } }
+.standPhone { display: block; height: 440px; width: auto; margin: 0 auto 8px; }
+@media (min-width: 900px) { .standPhone { display: none; } }
+.sums { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 20px; margin-top: 30px; }
+.sums b { display: block; font-family: var(--font-reading-serif); font-weight: 400; font-size: 40px; line-height: 1; font-variant-numeric: lining-nums; color: var(--saffron); }
+.sums span { display: block; margin-top: 7px; font-size: 13.5px; line-height: 1.45; color: var(--ink-2); }
+@media (min-width: 900px) { .sums { grid-template-columns: repeat(4, auto); justify-content: space-between; } .sums b { font-size: 50px; } }
+
+/* ---------- ISKCON ---------- */
+.iskcon { display: grid; gap: 32px; }
+@media (min-width: 900px) { .iskcon { grid-template-columns: 1fr 1fr; gap: 72px; align-items: start; } }
+.seven { margin-top: 26px; display: grid; }
+.seven li { display: grid; grid-template-columns: 34px 1fr; border-top: 1px solid #e9dcc6; padding: 13px 0; font-size: 15px; line-height: 1.6; color: #453a31; }
+.seven li > i { font-family: var(--font-reading-serif); font-style: normal; font-size: 19px; line-height: 1.25; color: var(--saffron); }
+
+/* ---------- the holy name, and what he gave ---------- */
+.name16 { text-align: center; }
+.mantra span { display: inline-block; white-space: nowrap; }
+.mantra { margin-top: 26px; font-family: var(--font-reading-serif); font-size: 25px; line-height: 1.5; color: #5a2206; }
+@media (min-width: 900px) { .mantra { font-size: 38px; line-height: 1.42; } }
+.gifts { margin-top: 48px; display: grid; gap: 26px 48px; text-align: left; }
+.gifts h3 { font-family: var(--font-reading-serif); font-weight: 400; font-size: 21px; letter-spacing: 0; color: #2e1204; }
+.gifts p { margin-top: 6px; font-size: 14.5px; line-height: 1.7; color: var(--ink-2); }
+@media (min-width: 640px) { .gifts { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 900px) { .gifts { grid-template-columns: repeat(3, 1fr); gap: 40px 56px; } }
+
+/* ---------- books ---------- */
+.shelf { margin-top: 30px; display: grid; border-top: 1px solid #ecdfc9; }
+.shelf a { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 16px; border-bottom: 1px solid #ecdfc9; padding: 15px 0; transition: padding .3s; }
+.shelf a:hover { padding-left: 10px; }
+.shelf b { font-family: var(--font-reading-serif); font-weight: 400; font-size: 20px; line-height: 1.3; color: #2e1204; }
+.shelf a:hover b { color: var(--saffron); }
+.shelf span { grid-column: 1; font-size: 13.5px; line-height: 1.5; color: var(--ink-2); }
+.shelf svg { grid-row: 1 / 3; grid-column: 2; color: #a08468; }
+.quote { font-family: var(--font-reading-serif); font-size: 26px; line-height: 1.35; color: #2e1204; }
+@media (min-width: 900px) { .quote { font-size: 33px; } }
+.quote + cite { display: block; margin-top: 12px; font-style: normal; font-size: 13px; line-height: 1.6; color: var(--ink-2); }
+
+/* ---------- master and disciple ---------- */
+.bond { display: grid; gap: 44px; }
+@media (min-width: 900px) { .bond { grid-template-columns: 380px minmax(0, 1fr); gap: 72px; } }
+.steps { position: relative; margin-top: 26px; border-left: 1px solid #e2cda6; }
+.steps li { position: relative; padding: 0 0 24px 22px; }
+.steps li::before { content: ""; position: absolute; left: -4.5px; top: 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--saffron); box-shadow: 0 0 0 4px #fbf6ed; }
+.steps b { font-size: 14.5px; font-weight: 600; color: #2e1204; } .steps i { font-style: normal; font-size: 13.5px; color: var(--ink-2); }
+.steps p { margin-top: 3px; font-size: 15px; line-height: 1.65; color: #453a31; }
