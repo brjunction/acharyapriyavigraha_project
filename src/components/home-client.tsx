@@ -3,7 +3,7 @@ import { WEBFOLIO } from "@/lib/webfolio-on";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ScrollText, ArrowRight, Search, Play, Pause, SkipForward, ChevronLeft, ChevronRight, Headphones, Quote as QuoteIcon, Copy, Check, PlayCircle, BookOpen, UserRound, NotebookPen, Image as ImageIcon } from "lucide-react";
+import { ScrollText, ArrowRight, Search, Play, Pause, SkipForward, ChevronLeft, ChevronRight, Headphones, Quote as QuoteIcon, Copy, Check, PlayCircle, BookOpen, UserRound, NotebookPen, Image as ImageIcon, Sparkles, RadioTower, Landmark } from "lucide-react";
 import { CONVERSATION, LETTER } from "@/lib/prabhupada";
 import { LECTURES, fmtDate, DIARY, IMG, LANGUAGES, QUOTE_OF_DAY, TIMELINE } from "@/lib/data";
 import { Img } from "./img";
@@ -36,7 +36,7 @@ export function Stat({ n, label, suffix = "" }: { n: number; label: string; suff
   return <div ref={ref}><p className="text-[26px] font-bold leading-none tracking-[-0.03em] tabular text-ink">{v.toLocaleString()}{suffix}</p><p className="mt-1.5 text-[11.5px] text-ink-3">{label}</p></div>;
 }
 
-const QUICK = [["/teachings/audio", Headphones, "Audio"], ["/teachings/videos", PlayCircle, "Videos"], ["/teachings/books", BookOpen, "Books"], ["/teachings/quotes", QuoteIcon, "Quotes"], ["/gurudeva/diaries", NotebookPen, "Diary"], ["/gurudeva/gallery", ImageIcon, "Gallery"]] as const;
+const QUICK = [["/teachings/audio", Headphones, "Audio"], ["/teachings/videos", PlayCircle, "Videos"], ["/teachings/books", BookOpen, "Books"], ["/teachings/quotes", QuoteIcon, "Quotes"], ["/gurudeva/diaries", NotebookPen, "Diary"], ["/gurudeva/gallery", ImageIcon, "Gallery"], ["/tattva", Sparkles, "Tattva"], ["/teachings/radio", RadioTower, "Radio"]] as const;
 
 /* small stars, here and there: [x %, y %, size, twinkle s] */
 const STARS: [number, number, number, number?][] = [[3, 12, 1.2, 5], [8, 38, .9], [12, 6, 1.6, 7], [17, 24, .9], [22, 9, 1.1, 4.5], [28, 52, .8], [32, 4, 1.3, 6], [37, 18, .9], [42, 8, 1.7, 5.5], [46, 31, .9, 4], [50, 14, 1.1], [54, 4, .9, 6.5], [57, 27, 1.2, 5], [59, 46, .9], [5, 70, .8], [62, 10, 1, 7.5], [68, 5, .8], [90, 7, 1.3, 4.8], [94, 19, .9], [97, 33, 1.4, 6.2], [98.5, 52, 1, 5.2], [86, 3, .9], [99, 9, .8], [35, 72, .8], [53, 62, 1, 6.8]];
@@ -72,15 +72,16 @@ export function Hero() {
             One digital home for the whole legacy of Śrīla Gurudeva: his words, his writings, his life and the memories of those who loved him, preserved with care for every searching heart.
           </p>
           {/* a dock of quick ways in: still by itself, an icon lifts only when pointed at, pressed or focused */}
-          <nav aria-label="Quick links" style={{ animationDelay: "1.2s" }} className="hf-dock hm-clear mx-auto mt-8 grid max-w-[31rem] grid-cols-6 divide-x divide-[#e9cfa4]/70 overflow-hidden rounded-2xl bg-[linear-gradient(180deg,#ffffff,#fffaf1)] shadow-[0_20px_40px_-26px_rgba(120,60,10,.6)] ring-1 ring-[#f0d3a8] lg:mx-0">
+          <nav aria-label="Quick links" style={{ animationDelay: "1.2s" }} className="hf-dock hm-clear mx-auto mt-8 grid max-w-[34rem] grid-cols-4 sm:grid-cols-8 max-sm:[&>*:nth-child(n+5)]:border-t max-sm:[&>*:nth-child(5)]:border-l-0 [&>*]:border-[#e9cfa4]/70 divide-x divide-[#e9cfa4]/70 overflow-hidden rounded-2xl bg-[linear-gradient(180deg,#ffffff,#fffaf1)] shadow-[0_20px_40px_-26px_rgba(120,60,10,.6)] ring-1 ring-[#f0d3a8] lg:mx-0">
             {QUICK.map(([h, I, l], i) => (
               <Link key={h} href={h} style={{ "--d": `${1.35 + i * 0.08}s` } as React.CSSProperties} className="hm-dock group/d flex flex-col items-center gap-1.5 px-1 py-2.5 text-[11px] font-semibold text-[#4a1a00] transition hover:bg-[#ffe2b5]/60 hover:text-[#2e1000] sm:text-[11.5px]">
                 <I size={17} strokeWidth={1.8} className="text-[#b0500f] transition duration-300 group-hover/d:-translate-y-0.5 group-hover/d:scale-110 group-focus-visible/d:-translate-y-0.5 group-active/d:scale-95" />{l}
               </Link>))}
           </nav>
-          <div className="hf-ways hm-clear mx-auto mt-6 grid max-w-[31rem] grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:justify-center lg:mx-0 lg:justify-start" style={{ animationDelay: "1.45s" }}>
+          <div className="hf-ways hm-clear mx-auto mt-6 grid max-w-[36rem] grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:justify-center lg:mx-0 lg:justify-start" style={{ animationDelay: "1.45s" }}>
             <Link href="/teachings/audio" className="hm-warm group/b relative inline-flex h-9 items-center justify-center gap-2 rounded-full bg-[linear-gradient(120deg,#c65d14,#a8430a_45%,#7a2f02)] pl-1.5 pr-5 text-[12.5px] font-semibold text-white shadow-[0_14px_30px_-12px_rgba(122,47,2,.7)] ring-1 ring-[#a8430a]/40 transition hover:-translate-y-0.5 sm:justify-start"><span className="flex size-7 items-center justify-center rounded-full bg-white/18"><Headphones size={15} /></span><span className="sm:hidden">Listen</span><span className="max-sm:hidden">Listen to His Lectures</span></Link>
             <Link href="/teachings/books" className={`hm-lift ${line}`}><span className="flex size-7 items-center justify-center rounded-full bg-[#b0500f]/12"><BookOpen size={15} /></span><span className="sm:hidden">Read</span><span className="max-sm:hidden">Read His Books</span></Link>
+            <Link href="/gurudeva/smriti-bhavan" className={`hm-lift max-sm:col-span-2 ${line}`}><span className="flex size-7 items-center justify-center rounded-full bg-[#b0500f]/12"><Landmark size={15} /></span>Open Smṛti Bhavan</Link>
             {WEBFOLIO && <Link href="/webfolio" className={`${line} col-span-2`}><span className="flex size-7 items-center justify-center rounded-full bg-[#c2621d]/12"><ScrollText size={15} /></span>Digital WebFolio</Link>}
           </div>
         </div>
