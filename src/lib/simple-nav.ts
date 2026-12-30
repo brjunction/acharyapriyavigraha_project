@@ -60,6 +60,10 @@ const POS: Record<string, string> = { "/photos/gurudeva-writing.webp": "18% 22%"
 const TAB_IMG: Record<string, string> = { Meditation: "/photos/menu-garland.webp" };
 /** A group’s own colour, where it does not follow the order below. */
 const TAB_ACC: Record<string, string> = { "News & Updates": "leaf", Downloads: "saffron" };
+/** The picture of a page, if it has one; the opened Advanced menus use the same ones. */
+export function pictureOf(href: string): { img: string; pos?: string } | undefined {
+  for (const m of SIMPLE_DEFAULTS) { const f = m.featured.find((x) => x.href === href); if (f && isImgIcon(f.icon)) return { img: f.icon!, pos: POS[f.icon!] }; }
+}
 /** Colours for the groups inside a Simple menu, in order. */
 export const GROUP_ACC = ["saffron", "rose", "teal", "indigo", "leaf", "gold", "plum"];
 export function groupsOf(m: SimpleMenu): { title: string; acc: string; items: SimpleLink[] }[] {

@@ -1,4 +1,5 @@
 import { GopalJiu } from "@/components/gopal-icon";
+import { TimelineIcon } from "@/components/timeline-icon";
 import { Lotus } from "@/components/lotus-icon";
 import type { LucideIcon } from "lucide-react";
 import {
@@ -33,7 +34,7 @@ export const MENUS: NavMenu[] = [
         l("/gurudeva/who-is-srila-gurudeva", "Who is Śrīla Gurudeva?", "His biographies", UserRound),
         l("/gurudeva/radha-gopal-jiu", "His Beloved Deity", "Śrī Śrī Rādhā-Gopāl Jiu", GopalJiu as unknown as LucideIcon),
         l("/gurudeva/diaries", "His Diary", "His prayers to Śrī Gopāl Jiu", NotebookPen),
-        l("/gurudeva/timeline", "Life Timeline", "His life, year by year", Clock),
+        l("/gurudeva/timeline", "Life Timeline", "His life, year by year", TimelineIcon as unknown as LucideIcon),
         l("/gurudeva/on-this-day", "On this day", "His life, lectures and diary on today’s date", CalendarHeart),
       ]),
       g("Meditation", [
