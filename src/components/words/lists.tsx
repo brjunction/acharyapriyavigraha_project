@@ -38,7 +38,7 @@ function Instructions({ rows, grouped }: { rows: QuoteItem[]; grouped: boolean }
 
 const Desires = ({ rows }: { rows: QuoteItem[] }) => (
   <div className={c.thread}>{rows.map((q, i) => { const r = i % 2 === 1; const x = r ? 12 : 98; return (
-    <article key={q.slug} className={c.wish} data-side={r ? "r" : "l"} style={{ ["--bow" as string]: r ? "-34px" : "34px" }}>
+    <article key={q.slug} className={c.wish} data-side={r ? "r" : "l"} style={{ ["--bow" as string]: r ? "-43px" : "43px" }}>
       <svg viewBox="0 0 110 100" preserveAspectRatio="none" aria-hidden className="max-[899px]:hidden"><path d={`M55 0 C55 22 ${x} 22 ${x} 50 S55 78 55 100`} /></svg>
       <svg viewBox="0 0 20 100" preserveAspectRatio="none" aria-hidden className="min-[900px]:hidden"><path d="M10 0V100" /></svg>
       <i className={c.bead} aria-hidden />
