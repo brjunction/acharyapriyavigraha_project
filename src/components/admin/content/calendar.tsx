@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CalendarDays, Download, Upload, FileSpreadsheet, Plus, ChevronLeft, ChevronRight, Trash2 } from "lucide-react";
 import { CAL_KINDS } from "@/lib/content/calendar";
+import { PREPARED } from "@/lib/content/calendar-prepared";
 import { Btn, Badge, Card, Field, Input, Select, Textarea, PageHeader, Modal, Empty, api, toast, cn } from "../ui";
 
 type E = { id: string; date: string; title: string; kind: string; fasting: string | null; paran: string | null; description: string | null; location: string; link: string | null };
@@ -14,6 +15,9 @@ export function CalendarPanel() {
   useEffect(() => { load(); }, [load]);
   const months = Array.from({ length: 12 }, (_, m) => (data?.rows || []).filter((r) => Number(String(r.date).slice(5, 7)) === m + 1));
   const save = async () => { try { if (edit!.id) await api(`/api/admin/calendar/${edit!.id}`, "PATCH", edit); else await api("/api/admin/calendar", "POST", edit); setEdit(null); load(); toast("Saved."); } catch (e: any) { toast(e.message, true); } };
+  // The website shows the prepared days of a year until the Studio has its own full list (20 days or more).
+  const prepared = data && data.rows.length < 20 && PREPARED.some((p) => p[0].startsWith(`${year}-`));
+  const bring = async () => { try { const r = await api<{ added: number }>(`/api/admin/calendar/prepared?year=${year}`, "POST", {}); toast(`${r.added} days brought in. Touch a day to correct it.`); load(); } catch (e: any) { toast(e.message, true); } };
   return (
     <div>
       <PageHeader icon={CalendarDays} title="Vaiṣṇava calendar" description="Festivals, Ekādaśīs, appearance and disappearance days. Fill a whole year in Excel and import it, or add single days here.">
@@ -28,6 +32,7 @@ export function CalendarPanel() {
         <span className="text-[12.5px] text-zinc-500">{data?.rows.length || 0} days in {year}</span>
         <span className="ml-auto flex flex-wrap gap-1">{data?.years.map((y) => <button key={y.y} onClick={() => setYear(y.y)} className={cn("rounded-md px-2 py-1 text-[12px]", y.y === year ? "bg-zinc-900 text-white" : "bg-zinc-100 text-zinc-600")}>{y.y}</button>)}</span>
       </div>
+      {prepared && <Card className="mb-5 flex flex-wrap items-center gap-x-6 gap-y-3 p-4"><p className="min-w-0 flex-1 basis-72 text-[13px] leading-relaxed text-zinc-600"><b className="block font-semibold text-zinc-900">The website already shows prepared days for {year}</b>They were worked out for Bhubaneswar. Bring them in here to correct, add or delete days. The website then shows what is here. The printed calendar (PDF) does not change by itself.</p><Btn kind="primary" onClick={bring}><Download />Bring in the prepared days</Btn></Card>}
       {data && !data.rows.length ? <Empty icon={CalendarDays} title={`Nothing for ${year} yet`} text="Download the Excel template, fill the year, and import it here."><div className="flex gap-2"><a href="/api/admin/calendar/file?type=template&format=xlsx"><Btn><FileSpreadsheet />Excel template</Btn></a><Btn kind="primary" onClick={() => setImp(true)}><Upload />Import</Btn></div></Empty> : (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{months.map((list, m) => (
           <Card key={m} className="p-4"><p className="mb-2 font-semibold">{new Date(year, m, 1).toLocaleDateString("en-GB", { month: "long" })}</p>

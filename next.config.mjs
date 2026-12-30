@@ -11,8 +11,10 @@ export default {
       // WebFolio is hidden for now: see src/lib/webfolio-on.ts. Temporary, so its addresses can come back.
       { source: "/webfolio", destination: "/teachings", permanent: false },
       { source: "/webfolio/:path((?!sw\\.js|manifest\\.webmanifest|icon-).+)", destination: "/teachings", permanent: false },
-      // The Windows app page offered only the WebFolio.
-      { source: "/resources/windows-app", destination: "/resources", permanent: false },
+      // The apps have one page together.
+      { source: "/resources/mobile-app", destination: "/resources/downloads#android", permanent: false },
+      { source: "/resources/windows-app", destination: "/resources/downloads#windows", permanent: false },
+      { source: "/resources/ios-app", destination: "/resources/downloads#ios", permanent: false },
       // everyone who serves the archive is on the Thank List
       { source: "/about/team", destination: "/thank-list", permanent: false },
       { source: "/gaudiya", destination: "/teachings/books", permanent: true },
