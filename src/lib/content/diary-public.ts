@@ -20,8 +20,14 @@ export async function diaryCover(): Promise<{ image: string; caption: string | n
   try { const v = (await sql`select value from settings where key = 'diary_cover'`)[0]?.value as any; return v?.image ? { image: String(v.image), caption: v.caption || null } : null; } catch { return null; }
 }
 
-/** The languages the published diary pages can be read in, English first. */
-export async function diaryLanguages(): Promise<string[]> {
-  if (!hasDb()) return ["en"];
-  try { const r = (await sql`select distinct t.lang from translations t join diary_entries d on d.id = t.entity_id where t.entity = 'diary' and t.status = 'published' and d.status = 'published' order by t.lang`) as any[]; return ["en", ...r.map((x) => x.lang).filter((l) => l !== "en")]; } catch { return ["en"]; }
+/** The languages the published diary pages can be read in, English first, with the number of pages in each. */
+export async function diaryLanguages(): Promise<{ lang: string; pages: number }[]> {
+  if (!hasDb()) return [{ lang: "en", pages: 0 }];
+  try {
+    return (await sql`select lang, count(*)::int as pages from (
+      select 'en' as lang from diary_entries where status = 'published' and coalesce(translation, '') <> ''
+      union all select coalesce(original_lang, 'or') from diary_entries d where status = 'published' and coalesce(original, '') <> '' and (coalesce(translation, '') <> '' or exists (select 1 from translations t where t.entity = 'diary' and t.entity_id = d.id and t.status = 'published')) and not exists (select 1 from translations t where t.entity = 'diary' and t.entity_id = d.id and t.status = 'published' and t.lang = coalesce(d.original_lang, 'or'))
+      union all select t.lang from translations t join diary_entries d on d.id = t.entity_id where t.entity = 'diary' and t.status = 'published' and d.status = 'published'
+    ) x group by lang order by (lang = 'en') desc, lang`) as { lang: string; pages: number }[];
+  } catch { return [{ lang: "en", pages: 0 }]; }
 }
