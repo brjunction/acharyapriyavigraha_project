@@ -6,7 +6,7 @@
 /* ---------- grounds: the light of the app section, in four hours of the day ---------- */
 .dawn, .grove, .rose, .morning { position: relative; isolation: isolate; overflow: hidden; }
 .dawn { background: radial-gradient(46% 58% at 50% 56%, #ffe9c4 0%, transparent 100%), linear-gradient(180deg, #fff 0%, #fdeee0 38%, #fbdcbf 78%, #fff6ec 100%); }
-.grove { background: linear-gradient(180deg, #fff 0%, #e2f2ee 36%, #edf2df 72%, #fbeac6 100%); }
+.grove { background: linear-gradient(180deg, #fff 0%, #fff8ec 40%, #fdf0dc 100%); }
 .rose { background: linear-gradient(180deg, #fff 0%, #fcecec 36%, #faeae0 72%, #fbe2c4 100%); }
 .morning { background: radial-gradient(60% 60% at 50% 50%, #fff8e6 0%, transparent 100%), linear-gradient(180deg, #fff 0%, #fdf0d8 44%, #fae0b6 100%); }
 
@@ -40,14 +40,12 @@
   .smHim { width: 500px; margin: 0; justify-self: center; align-self: end; padding: 0; } .smSun { width: 392px; top: -44px; }
 }
 
-/* ---------- Śrī Gopāl Jiu before a fan of peacock feathers ---------- */
-.fan { position: relative; width: min(100%, 720px); aspect-ratio: 800 / 506; margin-inline: auto; }
-.plume { transform: none; transition: transform 1.3s cubic-bezier(.2, .9, .2, 1), opacity .8s; }
-:global(.js-reveal .reveal:not(.in)) .plume { transform: scale(.4); opacity: 0 !important; }
-.plumeIn { opacity: .9; transition: transform .7s cubic-bezier(.2, .9, .2, 1), opacity .5s, filter .5s; } .plumeIn[data-on] { opacity: 1; transform: scale(1.075); filter: saturate(1.25) drop-shadow(0 0 9px rgb(240 180 70 / .75)); }
-.gopal { position: absolute; left: 50%; bottom: -3%; height: 72%; aspect-ratio: 957 / 1052; translate: -47% 0; filter: drop-shadow(0 16px 18px rgb(40 50 30 / .28)); pointer-events: none; } .gopal img { width: 100%; height: 100%; }
-.plaque { position: relative; display: flex; align-items: center; gap: 10px; max-width: 540px; min-height: 86px; margin: 10px auto 0; padding: 12px 10px; border-radius: 22px; background: rgb(255 255 255 / .86); box-shadow: 0 0 0 1px rgb(20 120 110 / .16), 0 22px 36px -28px rgb(30 70 50 / .6); }
-.step { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; color: #0f6f68; transition: background .3s; } .step:hover { background: #e2f2ee; }
+/* ---------- Śrī Gopāl Jiu: His whole photograph on a white mount, and the ways into His story ---------- */
+.darsana { display: block; width: min(100%, 392px); margin-inline: auto; padding: 10px; border-radius: 22px; background: #fff; box-shadow: 0 0 0 1px #edd5b0, 0 36px 60px -36px rgb(110 60 15 / .55), 0 10px 20px -16px rgb(110 60 15 / .4); }
+.darsana img { display: block; width: 100%; height: auto; border-radius: 13px; }
+.ways { position: relative; display: grid; gap: 22px; padding-left: 28px; }
+.ways::before { content: ""; position: absolute; left: 4px; top: 11px; bottom: 34px; width: 1.5px; background: linear-gradient(#f0bd68, #c2621d 55%, #853500); }
+.ways li { position: relative; } .ways li::before { content: ""; position: absolute; left: -28px; top: 8px; width: 9px; height: 9px; border-radius: 50%; background: #c2621d; box-shadow: 0 0 0 3px #fff8ec, 0 0 0 4px #e3b27f; } .ways li:hover::before { background: #853500; }
 
 /* ---------- Pastimes & Glorifications: four sheets, as the pages of the app ---------- */
 .sheets { position: relative; height: 446px; max-width: 660px; margin-inline: auto; perspective: 1400px; }
@@ -151,4 +149,4 @@
 .heart p { text-wrap: balance; }
 @media (max-width: 639px) { .service span, .heart p { display: none; } .service svg { width: 23px; height: 23px; } .flower { width: min(94%, 360px); } }
 
-@media (prefers-reduced-motion: reduce) { .belt, .cloud, .turn, .saidIn, .thread::before, .thread li, .cloud { animation: none !important; } .track { overflow-x: auto; } .reel + .reel { display: none; } .page, .plume, .plumeIn, .smThread, .smLit, .block, .lid { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .belt, .cloud, .turn, .saidIn, .thread::before, .thread li, .cloud { animation: none !important; } .track { overflow-x: auto; } .reel + .reel { display: none; } .page, .smThread, .smLit, .block, .lid { transition: none; } }

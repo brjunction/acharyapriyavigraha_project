@@ -858,16 +858,16 @@ html.tj-immersive body { overflow: hidden; }
 
 /* The first screen: a dark saffron night. One sky for the whole width; near the moon it deepens into night,
    at the horizon it warms, and the clouds open into the white of the page. */
-.hm-ground { background: linear-gradient(180deg, #180702 0%, #2e1004 30%, #481a06 62%, #61270a 100%); }
+.hm-ground { --h: min(47svh, calc((100vw - 56px) * 1.35)); background: linear-gradient(180deg, #180702 0, #2c0f04 24svh, #491a06 calc(var(--h) - 10px), #7a360e calc(var(--h) + 34px), #c47a35 calc(var(--h) + 74px), #efbe7e calc(var(--h) + 108px), #fde3bd calc(var(--h) + 140px), #fff5e4 calc(var(--h) + 190px), #fff5e4 calc(100% - 110px), #fff 100%); }
 /* a grain too fine to see keeps the long shades of the sky smooth, without bands */
-.hm-ground::before { content: ""; position: absolute; inset: 0; z-index: -2; background: url(/home/grain.png) 0 0 / 160px; pointer-events: none; }
-.hm-stars { position: absolute; inset: 0 0 auto; z-index: -5; }
+.hm-ground::before { content: none; }
+.hm-stars { position: absolute; inset: 0 0 auto; z-index: -5; height: calc(var(--h) - 10px); }
 .hm-tw { animation: hm-tw var(--t, 5s) ease-in-out var(--l, 0s) infinite alternate; }
 @keyframes hm-tw { from { opacity: .16; } to { opacity: .95; } }
 /* a soft creamy light behind the words, without an edge */
-.hm-cream { position: absolute; z-index: -4; left: 50%; top: 47%; width: 150%; height: 150%; translate: -50% -50%; background: radial-gradient(closest-side, rgba(255,226,186,.10) 0%, rgba(255,214,164,.06) 40%, rgba(255,200,140,.02) 72%, transparent 100%); pointer-events: none; }
-.hm-night, .hm-light { position: absolute; left: 50%; top: 41%; aspect-ratio: 1; translate: -50% -50%; pointer-events: none; }
-.hm-night { z-index: -4; width: 330%; background: radial-gradient(closest-side, rgba(24,8,8,.92) 0%, rgba(27,9,6,.78) 36%, rgba(32,11,5,.36) 62%, rgba(38,14,5,.10) 84%, transparent 100%); }
+
+.hm-light { position: absolute; left: 50%; top: 41%; aspect-ratio: 1; translate: -50% -50%; pointer-events: none; }
+
 /* the moonlight: it grows and fades, slowly, like a breath; the moon's own face brightens with it */
 .hm-light { z-index: -3; width: 250%; background: radial-gradient(closest-side, rgba(255,224,160,.95) 0%, rgba(255,206,128,.66) 42%, rgba(250,164,72,.32) 58%, rgba(240,136,44,.12) 78%, transparent 100%); animation: hm-glow 11s ease-in-out infinite; }
 @keyframes hm-glow { 0%, 100% { opacity: .34; transform: scale(.9); } 50% { opacity: 1; transform: scale(1.06); } }
@@ -879,21 +879,24 @@ html.tj-immersive body { overflow: hidden; }
 /* a soft shade around him, so that he stands clearly before the bright moon */
 .hm-him { filter: drop-shadow(0 0 12px rgba(104,44,8,.42)) drop-shadow(0 0 2px rgba(90,36,6,.35)); }
 /* the horizon: the night melts into cream and then into the white of the page, without a line */
-.hm-ground::after { content: ""; position: absolute; z-index: -1; inset: auto 0 0; height: 150px; background: linear-gradient(rgba(214,132,58,0) 0%, rgba(222,144,70,.10) 22%, rgba(238,176,108,.32) 44%, rgba(252,216,164,.62) 63%, rgba(255,241,220,.9) 82%, #fff 100%); pointer-events: none; }
+
 /* a very little cloud, only beneath him, where the photograph ends; it stands still */
 .hm-far, .hm-near { position: absolute; pointer-events: none; left: 50%; translate: -50% 0; overflow: hidden; background: no-repeat; --x: linear-gradient(90deg, transparent 2%, rgba(0,0,0,.12) 6%, rgba(0,0,0,.6) 15%, #000 26%, #000 75%, rgba(0,0,0,.6) 85%, rgba(0,0,0,.12) 94%, transparent 98%); -webkit-mask: var(--x), var(--y); -webkit-mask-composite: source-in; -webkit-mask-repeat: no-repeat; mask: var(--x), var(--y); mask-composite: intersect; mask-repeat: no-repeat; clip-path: inset(0 3%); }
 .hm-far { z-index: -1; width: 134%; height: 21%; bottom: -1%; background-image: url(/home/dusk-far.webp); background-size: auto 100%; background-position: 7% 100%; opacity: .8; --y: linear-gradient(#000 50%, transparent 96%); }
 .hm-near { width: 126%; height: 20%; bottom: -10.5%; background-image: url(/home/dusk-near.webp); background-size: auto 100%; background-position: 23% 100%; --y: linear-gradient(#000 34%, rgba(0,0,0,.72) 50%, rgba(0,0,0,.34) 68%, rgba(0,0,0,.1) 84%, transparent 98%); }
 @media (min-width: 1024px) {
-  .hm-ground { background: linear-gradient(180deg, #180702 0%, #2d0f04 30%, #491a06 62%, #66290a 100%); }
+  /* the words stand on clean cream; to the right it warms like a dawn into the dark saffron night around the moon */
+  .hm-ground { background: linear-gradient(97deg, #fff5e4 calc(50% - 110px), #ffefd6 calc(50% - 50px), #fce0b8 calc(50% + 10px), #f2c083 calc(50% + 74px), #d9934c calc(50% + 142px), #ac6225 calc(50% + 212px), #77370f calc(50% + 290px), #4a1c07b3 calc(50% + 380px), #2a0e0400 calc(50% + 520px)), linear-gradient(180deg, #180702 0%, #2d0f04 34%, #4c1b06 72%, #5e240a 100%); }
+  .hm-ground::after { content: ""; position: absolute; z-index: -1; inset: auto 0 0; height: 130px; background: linear-gradient(rgba(255,240,216,0), rgba(255,240,216,.05) 25%, rgba(255,242,222,.26) 50%, rgba(255,248,238,.68) 75%, #fff); pointer-events: none; }
+  .hm-stars { height: 62%; -webkit-mask: linear-gradient(90deg, transparent 66%, #000 78%); mask: linear-gradient(90deg, transparent 66%, #000 78%); }
   .hm-moon { width: 124%; left: 51%; top: 43%; margin: -62% 0 0 -62%; } .hm-moon::before { background-image: url(/home/moon-ivory.webp); }
-  .hm-night { left: 51%; top: 43%; width: 340%; } .hm-light { left: 51%; top: 43%; width: 226%; }
+  .hm-light { left: 51%; top: 43%; width: 226%; }
 }
-@media (min-width: 1536px) and (min-height: 830px) { .hm-moon { width: 114%; left: 55%; margin: -57% 0 0 -57%; } .hm-night, .hm-light { left: 55%; } .hm-light { width: 204%; } }
-@media (min-width: 1024px) and (max-width: 1279.98px) { .hm-night, .hm-light { left: 60%; } .hm-light { width: 176%; } .hm-moon { width: 104%; left: 60%; margin: -52% 0 0 -52%; } }
+@media (min-width: 1536px) and (min-height: 830px) { .hm-moon { width: 114%; left: 55%; margin: -57% 0 0 -57%; } .hm-light { left: 55%; } .hm-light { width: 204%; } }
+@media (min-width: 1024px) and (max-width: 1279.98px) { .hm-light { left: 60%; } .hm-light { width: 176%; } .hm-moon { width: 104%; left: 60%; margin: -52% 0 0 -52%; } }
 /* now and then moonlight passes over the headline */
-.hm-lit { background: linear-gradient(100deg, var(--c) 0 38%, var(--g) 50%, var(--c) 62% 100%) 100% 0 / 320% 100% no-repeat; -webkit-background-clip: text; background-clip: text; color: transparent; --c: #fff3de; --g: #ffcf7d; padding-bottom: .12em; animation: hm-lit 12s linear var(--l, 4s) infinite; }
-.hm-gold { --c: #ffc65e; --g: #fffaf0; }
+.hm-lit { background: linear-gradient(100deg, var(--c) 0 38%, var(--g) 50%, var(--c) 62% 100%) 100% 0 / 320% 100% no-repeat; -webkit-background-clip: text; background-clip: text; color: transparent; --c: #35180a; --g: #b4560f; padding-bottom: .12em; animation: hm-lit 12s linear var(--l, 4s) infinite; }
+.hm-gold { --c: #b04a0a; --g: #f0a23c; }
 @keyframes hm-lit { 0% { background-position: 100% 0; } 12%, 100% { background-position: 0 0; } }
 /* the verse below: on a phone its translation opens at a tap */
 @media (max-width: 639.98px) { .vs-tr { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .45s cubic-bezier(.2,.75,.2,1), visibility .45s; } .vs-tr > div { min-height: 0; overflow: hidden; } .vs-tr[data-open="1"] { grid-template-rows: 1fr; visibility: visible; } }
@@ -907,7 +910,7 @@ html.tj-immersive body { overflow: hidden; }
 .hm-rim::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1.5px; background: conic-gradient(from var(--hx-a, 0deg), transparent 0deg, rgba(240,162,60,.25) 40deg, #f0a23c 75deg, transparent 100deg); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: hx-border 9s linear infinite; pointer-events: none; }
 .hm-dock { animation: hm-dock .9s cubic-bezier(.2,.7,.2,1) var(--d, 0s) backwards; } @keyframes hm-dock { from { opacity: 0; transform: translateY(12px); } }
 /* the first button is warm like the sun: its light breathes under it */
-.hm-warm::before { content: ""; position: absolute; inset: 6px 10px -7px; z-index: -1; border-radius: 999px; background: linear-gradient(100deg, #ffd76a, #f09a3c); filter: blur(13px); opacity: .45; animation: hm-warm 5s ease-in-out infinite alternate; transition: inset .4s ease; }
+.hm-warm::before { content: none; }
 .hm-warm:hover::before { inset: 4px 2px -12px; } @keyframes hm-warm { to { opacity: .95; transform: scale(1.03, 1.12); } }
 .hm-lift { transition: transform .4s cubic-bezier(.2,.7,.2,1), box-shadow .4s ease, border-color .4s ease; } .hm-lift:hover { box-shadow: 0 16px 30px -16px rgba(107,37,0,.4); }
 /* he is simply there, quite still; it is the cloud before him that opens */
@@ -920,7 +923,6 @@ html.tj-immersive body { overflow: hidden; }
 .pv-photo { animation: pv-in .35s ease both; }
 @keyframes pv-in { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .pv, .pv-photo { animation: none; } }
-
 
 /* Devotional Diary, front page: the photograph passes without an edge into air made from its own colours */
 .dh { position: relative; overflow: hidden; background: #23130b; }
